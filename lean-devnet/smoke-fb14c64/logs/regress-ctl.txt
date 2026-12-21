@@ -1,0 +1,20 @@
+== 2026-12-21T20:03:50Z ctl smoke
+   exit 0 20:05:40.922 DONE ctl: 115 pass, 0 fail; funder 5.419406245 SOL
+== 2026-12-21T20:05:40Z ctl w0
+   exit 0 
+== 2026-12-21T20:05:51Z ctl trade
+   exit 0 20:08:43.411 DONE ctl: 91 pass, 0 fail; funder 5.33929423 SOL
+== 2026-12-21T20:08:43Z ctl payouts
+   exit 0 20:11:25.880 DONE ctl: 100 pass, 0 fail; funder 5.309775545 SOL
+== 2026-12-21T20:11:25Z ctl withdraw
+   exit 0 20:13:13.130 DONE ctl: 67 pass, 0 fail; funder 5.277326135 SOL
+== 2026-12-21T20:13:13Z ctl deposits
+   exit 0 20:15:05.417 DONE ctl: 89 pass, 0 fail; funder 5.250786425 SOL
+== 2026-12-21T20:15:05Z ctl liq
+   exit 0 20:18:22.288 DONE ctl: 54 pass, 0 fail; funder 5.183910265 SOL
+== 2026-12-21T20:18:22Z ctl keeper
+   exit 0 20:21:45.073 DONE ctl: 26 pass, 0 fail; funder 5.130629085 SOL
+== 2026-12-21T20:21:45Z ctl kpath
+   exit 0 20:22:14.360 DONE ctl: 8 pass, 0 fail; txs sent by the pusher 7; funder 5.11545938 SOL
+== 2026-12-21T20:22:14Z ctl t22p
+   exit 0 20:22:40.581 DONE ctl: 25 pass, 0 fail; funder 5.099586855 SOL

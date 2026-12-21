@@ -1,0 +1,15 @@
+{
+ "core": "CnwZGohCvdGHA25W27wDvFYhfnRVhNGqcMFW3QS4GZJZ",
+ "mint": "D8uAi5GHxxt3QVnGmoYKjz4jjcnNJZnwT7dujovs26Yw",
+ "dex": "93J5nMRYvh9nLAoCeiQCB7fiSzxe7zL2D4xMZxTZGqY8",
+ "dex2": "6fb4qainV4K5HbheW1L9L8QUhEgoZevTmaDwwcMm4yj1",
+ "market": "Fx1HB8D53b75j9jMqjhgr1b98pMZP9xP2WHf1QdMtSfC",
+ "marketZeroAuth": "jzDqjrnChhCunoEMZGjK49bNEuez7Dq5rDRiUywh5Yi",
+ "marketDex2": "ASfkDDXQ41P9Bj33joyj5BcHkWr95neTWqBVuA4JmnJk",
+ "insAuth": "2rdfLhUySg2fJ4nREvqp5jGJga73fhHSi774VwH8rGgf",
+ "bufAuth": "C3sPNFeX8vrioFaWLaVEYbrsVefxhfzLwVkXrfEjU3pS",
+ "rewardRecipient": "EphntchYd7Fyayqvmqow2jH7hMH8TvWPgTYBdj5EiiEZ",
+ "alicePfl": "8oPFW8bFrgwzd8AR8wounwLinfMQosG2oUDjqERB62CK",
+ "bobPfl": "EPSkXfjQNRCPmZQGWjMEXh4Ff8x3KuSYV4EBKPLCwv4t",
+ "stranger": "aBjdSP9gWC2WyjwRQ8SkCworrVnGYKZjWW9Dpdwv81E"
+}

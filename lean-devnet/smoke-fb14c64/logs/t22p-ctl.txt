@@ -1,0 +1,28 @@
+20:22:15.455 T22P ctl: core CnwZGohCvdGHA25W27wDvFYhfnRVhNGqcMFW3QS4GZJZ funder JCNRfUHe4dy9eoR1KL9tiU774b72xG5GbgaWuwZaknqp (5.11545938 SOL)
+20:22:20.248 PASS A.ins: ins ATA is a 170 B Token-2022 account (type byte 2 = Account, state 1) | expect 170 B | actual 170 B type 2 state 1
+20:22:20.263 PASS A.buf: buf ATA is a 170 B Token-2022 account (type byte 2 = Account, state 1) | expect 170 B | actual 170 B type 2 state 1
+20:22:20.272 PASS A.rew: rew ATA is a 170 B Token-2022 account (type byte 2 = Account, state 1) | expect 170 B | actual 170 B type 2 state 1
+20:22:20.288 PASS A.third: third ATA is a 170 B Token-2022 account (type byte 2 = Account, state 1) | expect 170 B | actual 170 B type 2 state 1
+20:22:20.303 PASS A.otherMint: otherMint ATA is a 170 B Token-2022 account (type byte 2 = Account, state 1) | expect 170 B | actual 170 B type 2 state 1
+20:22:28.388 PASS S.trade: Trade OPEN 50 units alice long / bob short at $100 on the T22 Dex (fee 10 bps -> reward pot) | expect OK | actual OK | no4tL68rpAqLc846mQZRZzjcemuq2BrSodGQuzafFULDt5GPy7ahMnKoff2EvtLjzmHaTY9FAR5bkpW8fAsEK8V
+20:22:28.399 info S.market: insurance 20.000000 buffer 20.000000 rewardAccrued 10.000000
+20:22:29.715 PASS T9.own-ata170: WithdrawInsurance 2.000000 to its own 170 B T22 ATA | expect OK | actual OK | 4DXpbec5v1UjP3jWpJSZacHAVbEWzd5X4pepbaowaH2MYv3LuQ7QSZQnFoATBPvpRcTERzTeLRtyv4FDcyHSrJc3
+20:22:29.909 PASS T9.own.books: exact books: market bucket @184, Dex bucket @104 + vaultBalance -2.000000, no other word; vault -amt, dest +amt | expect -2.000000 | actual dex words [88,104] mkt words [184]; vault -2.000000 dest +2.000000
+20:22:31.165 PASS T9.third-ata170: WithdrawInsurance 2.000000 to a third party's 170 B T22 ATA | expect OK | actual OK | 4J9YWXoZyn5NRUKUcZyCJugR3s9JGqo1sm7id6Xci98Dm5wwmcpMD1CoFuHfgLCMcgZTqwgZb7i3SAsK9fqu7VVN
+20:22:31.342 PASS T9.third.books: exact books: market bucket @184, Dex bucket @104 + vaultBalance -2.000000, no other word; vault -amt, dest +amt | expect -2.000000 | actual dex words [88,104] mkt words [184]; vault -2.000000 dest +2.000000
+20:22:32.526 PASS T9.other-mint-ata: WithdrawInsurance to a 170 B ATA of ANOTHER Token-2022 mint | expect (any failure) | actual Custom:3 custom:3 (ix#1) | 2pHNc46LbDzTDVdYjGWPDwo6Ln7qaXzPEs7zAZkKr6PDHvefg4QcY483Yd6bAzeGhTcnDdSWzr5PLDpc9zrBEcM7
+20:22:32.550 PASS T9.other-mint.frame: rejected, Dex / market bytes unchanged | expect unchanged | actual unchanged
+20:22:33.796 PASS T25.own-ata170: WithdrawBuffer 2.000000 to its own 170 B T22 ATA | expect OK | actual OK | 47GBnipstEdibtKCowrckBFJNAoG8RgB6QjbfehKLLt26adctdcKKa487yiw1SyZ2uWVgeDpSac3ZbjiDhT8ATdR
+20:22:33.923 PASS T25.own.books: exact books: market bucket @400, Dex bucket @128 + vaultBalance -2.000000, no other word; vault -amt, dest +amt | expect -2.000000 | actual dex words [88,128] mkt words [400]; vault -2.000000 dest +2.000000
+20:22:35.181 PASS T25.third-ata170: WithdrawBuffer 2.000000 to a third party's 170 B T22 ATA | expect OK | actual OK | 3UnCZgZYaEzbgQXzYfzvQxrmCSb9Mnu9aBJfJA5AnejPT1VYkktKxGWMg6fcBvBoU54B1uxC7FFUwKjLraFpDnLQ
+20:22:35.314 PASS T25.third.books: exact books: market bucket @400, Dex bucket @128 + vaultBalance -2.000000, no other word; vault -amt, dest +amt | expect -2.000000 | actual dex words [88,128] mkt words [400]; vault -2.000000 dest +2.000000
+20:22:36.469 PASS T25.other-mint-ata: WithdrawBuffer to a 170 B ATA of ANOTHER Token-2022 mint | expect (any failure) | actual Custom:3 custom:3 (ix#1) | P2ixRghvogATq4W95UbLreCiKsc65RDKBWXJr5SjbTbPLmqHotwYNfaew2iDQBLUrr5yYFjdYQNqV4UzyCtPiYz
+20:22:36.497 PASS T25.other-mint.frame: rejected, Dex / market bytes unchanged | expect unchanged | actual unchanged
+20:22:37.759 PASS T21.own-ata170: ClaimReward 2.500000 to its own 170 B T22 ATA | expect OK | actual OK | 3jD549MQAxyqxwuV3zUNofRG12BUw6bwwYHveR4eDkp3WzVW6rH2v3kHWqp9ebgTUAGTirdu4vSZdQpJoVgM8SyP
+20:22:37.885 PASS T21.own.books: exact books: market bucket @304, Dex bucket @120 + vaultBalance -2.500000, no other word; vault -amt, dest +amt | expect -2.500000 | actual dex words [88,120] mkt words [304]; vault -2.500000 dest +2.500000
+20:22:39.171 PASS T21.third-ata170: ClaimReward 2.500000 to a third party's 170 B T22 ATA | expect OK | actual OK | 5HGKjVywPmSoj3qqMTa35YQjVoCqGrQwirGmmkdVhveinipcs4SxrEr6vVEeA9F3fnEwYhtQQq8Lt8QYXJPiu7sh
+20:22:39.371 PASS T21.third.books: exact books: market bucket @304, Dex bucket @120 + vaultBalance -2.500000, no other word; vault -amt, dest +amt | expect -2.500000 | actual dex words [88,120] mkt words [304]; vault -2.500000 dest +2.500000
+20:22:40.534 PASS T21.other-mint-ata: ClaimReward to a 170 B ATA of ANOTHER Token-2022 mint | expect (any failure) | actual Custom:3 custom:3 (ix#1) | 3gecvJr4DtctZG4QuGggiw54kxXBR94C1qWJYAhg8nbQuHgPYGWsMN1m3eN5uHj3wuZ5BMFGALrCTGRLtbjdsej2
+20:22:40.553 PASS T21.other-mint.frame: rejected, Dex / market bytes unchanged | expect unchanged | actual unchanged
+20:22:40.572 PASS T.V: T22 Dex V == SPL == C+I+R+Rew+B | expect equal | actual V=$627.000000 SPL=$627.000000 C=$590.000000 I=$16.000000 R=$0.000000 Rew=$5.000000 B=$16.000000
+20:22:40.581 DONE ctl: 25 pass, 0 fail; funder 5.099586855 SOL

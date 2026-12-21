@@ -1,0 +1,7 @@
+== 2026-12-21T19:53:55Z funding (devnet)
+main funder 43mLgJQZzP7RzEFp6EnabMKkyfdt1JZ9PhWMEkxnio1o before: 11.281033421 SOL
+id.json (devnet) A3Mu2nQd.. before: 384.342451962 SOL
+ctl funder JCNRfUHe4dy9eoR1KL9tiU774b72xG5GbgaWuwZaknqp before: 0 SOL
+Signature: 59mtecXhDGebVHDzaQ278HxgzDTRf9gZr2fHYLf3Eftedukp5QqbmA8VAhyaGTdW9o3pu14suJfFCuA1MwAerH42
+ctl funder after: 6 SOL
+id.json (devnet) after: 378.342446962 SOL

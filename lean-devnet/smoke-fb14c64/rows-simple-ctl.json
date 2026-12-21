@@ -1,0 +1,985 @@
+[
+ {
+  "id": "P1.accept",
+  "ok": true,
+  "what": "Op 5 on a fresh 976 B zero program-owned account",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "2Ehox6e521a8j3oJC4MCyUWZYcVnzBtFSnz6kxPTupbnYMQRzsLWsvxHcf6bapqfMz7ajvjQ3ssN4kT4kJdUwr2",
+  "tag": "OK"
+ },
+ {
+  "id": "P1.bytes",
+  "ok": true,
+  "what": "data == {u64 magic PFLO @0 (legCount 0), dex @24, owner @56}, every other byte 0",
+  "expect": "exact",
+  "actual": "exact; changed vs zero 0..3,24..87",
+  "sig": null
+ },
+ {
+  "id": "P2.initialized",
+  "ok": true,
+  "what": "Op 5 on the now-initialized portfolio",
+  "expect": "AccountAlreadyInitialized",
+  "actual": "AccountAlreadyInitialized (ix#1)",
+  "sig": "RiKTfXNJrn9rSSz9gRrD924PzCBVXTffH2jMcGvh8f51jM4mA35vg3osyqxgAP3zRyvTAJnDGD6MtFkzRv5DLjK",
+  "tag": "AccountAlreadyInitialized"
+ },
+ {
+  "id": "P3.975",
+  "ok": true,
+  "what": "Op 5 on a zero program-owned 975 B account",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "36HhjNemBnZ3LmDptAqdLzUJabmCHLY6noQpVnigg7eLEK7ZQaAt5GcbRAVpSvhFKSfUVVyEv6Z6EhnBZ6FsNdW",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "P4.977",
+  "ok": true,
+  "what": "Op 5 on a zero program-owned 977 B account",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "5oJPNw436TgMLTjKbJ2qqqoUfunyb88qvTRL8q6wiHr42Z7rvjUuVQTnV2Hh1zoKqB21nzAXnwBmcfV7Z1WgTVoC",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "P5.readonly",
+  "ok": true,
+  "what": "Op 5 with the portfolio READ-ONLY",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "22baZLBJDKSino2gpwuXoFpmZ7LJRrbLZLVjgHn2vqHgPrWgFd4H677HE9zvYBN5SDa6YwYeUmfHLks6BjKutZM2",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "P6.foreign-owner",
+  "ok": true,
+  "what": "Op 5 on a 976 B zero account owned by another program",
+  "expect": "IllegalOwner",
+  "actual": "IllegalOwner (ix#1)",
+  "sig": "ebpFs6s59e1BfkgnGgQQ8jRu4zTAH5Jbw3WzwzTNRjg8zSjXiEdoG65BMkDEqsSU1ntqZBQkzujuZgU1iom12Yd",
+  "tag": "IllegalOwner"
+ },
+ {
+  "id": "P7.unsigned",
+  "ok": true,
+  "what": "Op 5 with the owner NOT signing",
+  "expect": "MissingRequiredSignature",
+  "actual": "MissingRequiredSignature (ix#1)",
+  "sig": "2eSEGMGASdF4Ymxgref7YEJ1KvZpXvQYJGBGqra7hLgvqbn3yK6R943JRKKbQhPt4DQxSZksPMFZQwBXvrq9Radw",
+  "tag": "MissingRequiredSignature"
+ },
+ {
+  "id": "P8.dup",
+  "ok": true,
+  "what": "Op 5 with portfolio == dex",
+  "expect": "Custom:109 aliasedAccounts",
+  "actual": "Custom:109 aliasedAccounts (ix#1)",
+  "sig": "Sa1b7RZ6vsYVrLxsPAwupWfYkBx65GfM7G1bgRFGchqgSYzwexjzHEfK5vk5asnF2E5N8ZUQxxyfZYQKHDFZmif",
+  "tag": "Custom:109"
+ },
+ {
+  "id": "P9.two-accounts",
+  "ok": true,
+  "what": "Op 5 with 2 accounts (no owner)",
+  "expect": "NotEnoughAccountKeys",
+  "actual": "NotEnoughAccountKeys (ix#1)",
+  "sig": "eHvXbi1zvG5qyM4Z2LdWqC5xfSw2saxnv13xttQqzBpsrNaShgJMNt6vwAeNDLrJbKvQGztZS2mxJPLWWDobP7Z",
+  "tag": "NotEnoughAccountKeys"
+ },
+ {
+  "id": "P10.market-as-dex",
+  "ok": true,
+  "what": "Op 5 with a Market (464 B, MKTP) as the dex",
+  "expect": "Custom:100 invalidMagic",
+  "actual": "Custom:100 invalidMagic (ix#1)",
+  "sig": "41kK1pLF99E5szTFKBBnsZAui3nGhrRbJvJS7qGSiqg4QSM3ywqqGZaJCJBKhaqMxts29r7FgNM7zqdGokW5kec9",
+  "tag": "Custom:100"
+ },
+ {
+  "id": "P11.pfl-as-dex",
+  "ok": true,
+  "what": "Op 5 with an initialized Portfolio (976 B) as the dex",
+  "expect": "Custom:100 invalidMagic",
+  "actual": "Custom:100 invalidMagic (ix#1)",
+  "sig": "tmQLReVjScGzDEv3enohU7inMJuVoeHjumPtyNNnZhdVVsykz3vSeEoSm614BKpypzAYT4h2iTDh3ZSiZjHTcKt",
+  "tag": "Custom:100"
+ },
+ {
+  "id": "P12.zero-dex",
+  "ok": true,
+  "what": "Op 5 with a zero program-owned 136 B dex (exact size, wrong magic)",
+  "expect": "Custom:100 invalidMagic",
+  "actual": "Custom:100 invalidMagic (ix#1)",
+  "sig": "9rJN9hchXWs3PpvBtomMN57MoUPfhG7dkxbVcPHEY4rzGA9646dsEgqrDeRjQqW415vP48iHXXMfW93KRBuy7Dy",
+  "tag": "Custom:100"
+ },
+ {
+  "id": "P13.small-dex",
+  "ok": true,
+  "what": "Op 5 with a zero program-owned 100 B dex (undersize)",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "5WMw5D3bLfzD3C2CXVnk5tx4tZxYDEzzXa3vmFt6UY9BRm2hCpXdjKkBT45hrLRrac6E7xBrbtAnCUNT4pF7hoTJ",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "P14.foreign-dex",
+  "ok": true,
+  "what": "Op 5 with a 136 B dex owned by another program",
+  "expect": "IllegalOwner",
+  "actual": "IllegalOwner (ix#1)",
+  "sig": "5z5jWs1VVGTRGGy2g4WEMF2Z1P77mJGXxXvkzugo29mepyAsCEgs66DVtnmcqa84VMjHXg37FM9DrS5CUxPhqxnV",
+  "tag": "IllegalOwner"
+ },
+ {
+  "id": "P15.multi",
+  "ok": true,
+  "what": "MULTI-FAULT: unsigned owner + a Market as the dex",
+  "expect": "(any; compared new vs ctl)",
+  "actual": "Custom:100 invalidMagic (ix#1)",
+  "sig": "66xfL8j4EAgDioVtUcnjKi6wF9RSM8AzmVezux3rHLnZZC4MGEpXaVvDnVr1EFBjCCezpSVL1bQjkFLVUhEs1PEx",
+  "tag": "Custom:100"
+ },
+ {
+  "id": "P16.multi2",
+  "ok": true,
+  "what": "MULTI-FAULT: unsigned owner + read-only portfolio",
+  "expect": "(any; compared new vs ctl)",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "5XHfdn7wzNe2EzdZ1WH1qrucQeeE4mXFnq1QC8PJ33KaqPvfbL1iSV1uA7aqefBLj7prrNvtgx8VbBDrxBPnyA2s",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "P17.dex2",
+  "ok": true,
+  "what": "Op 5 into the second Dex (control accept)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "5m4YBd4hXg8V2vTJdBa2edjoB7EUF8Q11kdKf4T9tGzQHPTKBv3VubH5YcZXL7M5zUsZdKPYpmzjeksgLKR6sRC5",
+  "tag": "OK"
+ },
+ {
+  "id": "P.V",
+  "ok": true,
+  "what": "conservation V == SPL == C+I+R+Rew+B (DEX)",
+  "expect": "ok",
+  "actual": "V=$0.000000 SPL=$0.000000 C=$0.000000 I=$0.000000 R=$0.000000 Rew=$0.000000 B=$0.000000",
+  "sig": null
+ },
+ {
+  "id": "R1.active",
+  "ok": true,
+  "what": "Op 16 on an ACTIVE market",
+  "expect": "Custom:101 invalidStatus",
+  "actual": "Custom:101 invalidStatus (ix#1)",
+  "sig": "52H8xXasMAppukZtH6zNDvTN6Ctkf27AcSP2vRE6a9bVy5PAbRY7p6xp1w5E4qMrC2Zu21b1LxXUqVrnoBbMi6gR",
+  "tag": "Custom:101"
+ },
+ {
+  "id": "R2.oi-open",
+  "ok": true,
+  "what": "Op 16 in WINDDOWN with OI / raw / active legs open",
+  "expect": "Custom:118 nonzeroOi",
+  "actual": "Custom:118 nonzeroOi (ix#1)",
+  "sig": "5kddeVLFvviWLFp6y1KiU16yNmV3VmHkB2u7Df11RB425WagWkdXuQj4S2e3xQpqPuBMfxReSGtkusZrU5ww13K7",
+  "tag": "Custom:118"
+ },
+ {
+  "id": "R3.clear-B",
+  "ok": true,
+  "what": "ClearDeadLeg B (the loser, short)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "26xi3f4knYVEvx5HiRRhnKKxsqpNBTyzW3sRJri1zF3EYkgWp3qu9D57SvYWUfCxETBbdKixwgMybnHvGJ9b5Sqe",
+  "tag": "OK"
+ },
+ {
+  "id": "R3.state",
+  "ok": null,
+  "what": "after B's clear: oi 2000000/0 raw 2000000/0 activeLegs 1 R 600000 totPnl 0",
+  "actual": "after B's clear: oi 2000000/0 raw 2000000/0 activeLegs 1 R 600000 totPnl 0",
+  "sig": null
+ },
+ {
+  "id": "R4.one-side",
+  "ok": true,
+  "what": "Op 16 with only the short side cleared (long OI / raw / leg open)",
+  "expect": "Custom:118 nonzeroOi",
+  "actual": "Custom:118 nonzeroOi (ix#1)",
+  "sig": "3DUEkRGcCceWfwL2fGkdNjShVmNcHdBG3yGmAyjZYKWtotB1CDUvgFdEyEW8HfkxZRJyCZz8dv89SLG7cgCwjgRE",
+  "tag": "Custom:118"
+ },
+ {
+  "id": "R5.clear-A",
+  "ok": true,
+  "what": "ClearDeadLeg A (the winner, long)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "2A4Ui2H7osafZ1vZFHvTSWYo9rArbZ1xL5Nfj7e3VcJAvHYedrT8RBvBbxkD6W69YmFCpimThWqKRbZHnQpv7Es5",
+  "tag": "OK"
+ },
+ {
+  "id": "R6.foreign-dex",
+  "ok": true,
+  "what": "Op 16 with another Dex",
+  "expect": "Custom:127 dexMismatch",
+  "actual": "Custom:127 dexMismatch (ix#1)",
+  "sig": "5jfyousXTkgGQFUUEmjuK4LjS8PGUsQmt8ibDjvTCcEAEPmW6M2Zf8NLrnX8koL7Vuyc5WdWCzftZbVMbfNT3KK",
+  "tag": "Custom:127"
+ },
+ {
+  "id": "R7.ro-dex",
+  "ok": true,
+  "what": "Op 16 with the dex READ-ONLY",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "U7BkkoCJpupqCfajDLrovSuZYXvd7nXv1QZeufnc5LtUsP8YBgmDGRx5GkPMbfuDLuHVmssbt7EGkKHr2a9yNBn",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "R8.ro-mkt",
+  "ok": true,
+  "what": "Op 16 with the market READ-ONLY",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "5MA22yRLQ4m57rLoDFUxbPwPyog9xCXRCJMvkQdAesUJ2MoVWeQyLnzHEMnWfkgdgfWLdzbFicf9G2Pe4gBJLyMS",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "R9.mkt-as-dex",
+  "ok": true,
+  "what": "Op 16 with a Market (464 B) as the dex",
+  "expect": "Custom:100 invalidMagic",
+  "actual": "Custom:100 invalidMagic (ix#1)",
+  "sig": "MMvR2t21VhxkFrUsJnfLryhsYgufsqQ55sArGjLpaykVN3LSokdGDJAEax2PXpkFLJXMEdaw8138fH5zmA9uMx8",
+  "tag": "Custom:100"
+ },
+ {
+  "id": "R10.pfl-as-dex",
+  "ok": true,
+  "what": "Op 16 with a Portfolio (976 B) as the dex",
+  "expect": "Custom:100 invalidMagic",
+  "actual": "Custom:100 invalidMagic (ix#1)",
+  "sig": "2Ycc8Lx47vVpYSw6zZ21K1WPQc8oB7fFFEHXMvWPkBLQNqfbCHY8RemRTsW4rPZw3u6KkUboGEDvbn9UEEV5iUnZ",
+  "tag": "Custom:100"
+ },
+ {
+  "id": "R11.pfl-as-mkt",
+  "ok": true,
+  "what": "Op 16 with a Portfolio (976 B) as the market",
+  "expect": "Custom:100 invalidMagic",
+  "actual": "Custom:100 invalidMagic (ix#1)",
+  "sig": "5qZZ2BRKTm5so2DebN66z7HmwTGvSkW2fFzPS9RMbr4hXGxW1ZZMFWVQmRed2dbEdRaJkwrtRxfPJAdR139SQ4uf",
+  "tag": "Custom:100"
+ },
+ {
+  "id": "R12.dex-as-mkt",
+  "ok": true,
+  "what": "Op 16 with the Dex (136 B, undersize) as the market",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "2JKjDrcnv7fFmHrmuPNu2WQ2jgffeDPJ4HgZfFFBqJ7xQibAf9GZaa1TLrwBtLGFezVM7Z1HxdYtPjwohUaQ6XKd",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "R13.dup",
+  "ok": true,
+  "what": "Op 16 with dex == market",
+  "expect": "Custom:109 aliasedAccounts",
+  "actual": "Custom:109 aliasedAccounts (ix#1)",
+  "sig": "5Bfi6Dbv9Ez9AqMGDgiHTiU5rNhX2exjmJTRmw9XTzAo9UK3QZWcuUQXj7zxtQ39QP5e9k5TZNjtYpCCJ5ZZ7Mfk",
+  "tag": "Custom:109"
+ },
+ {
+  "id": "R14.one-account",
+  "ok": true,
+  "what": "Op 16 with 1 account",
+  "expect": "NotEnoughAccountKeys",
+  "actual": "NotEnoughAccountKeys (ix#1)",
+  "sig": "3kKUR69KowyUBVZZNZyvj9ohW6kSk9qtKy9x5deimcS3aQAdYztAk4qiSbY5oA2tQPWSQVtdKqwHrDBFJjb2tgB2",
+  "tag": "NotEnoughAccountKeys"
+ },
+ {
+  "id": "R15.multi",
+  "ok": true,
+  "what": "MULTI-FAULT: read-only dex + a Portfolio as the market",
+  "expect": "(any; compared new vs ctl)",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "3RCZPNfEzBFKLUFe55q5M9DcB58aTSfVCEBbkfZYyYAaEvwsRm7H2TsjKVfbhXP9WrTHApKrsd9d2B1UBkTaGuFg",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "R16.pre",
+  "ok": true,
+  "what": "precondition: totPnl > 0, OI / active legs 0",
+  "expect": "totPnl > 0",
+  "actual": "totPnl 600000 R 600000 I 5000000 oi 0/0 legs 0",
+  "sig": null
+ },
+ {
+  "id": "R16.resolve",
+  "ok": true,
+  "what": "Op 16 resolve with totPnl != 0 (stranger pays)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "458dsqStG8WkpJwvDRATbPVghKffT9xFDF2GwN2yKAAFmAjfbYVSh1Nfp1VKmPKSHVxDM3ei7xp1PvmtM6brbrnF",
+  "tag": "OK"
+ },
+ {
+  "id": "R16.effect",
+  "ok": true,
+  "what": "num = min(R, totPnl), den = totPnl, RESOLVED, insFronted 0; buckets and the dex bytes unchanged",
+  "expect": "num 600000 den 600000",
+  "actual": "num 600000 den 600000 status 2 insFronted 0; market bytes changed 4,272..274,280..282; dex none",
+  "sig": null
+ },
+ {
+  "id": "R17.again",
+  "ok": true,
+  "what": "Op 16 on a RESOLVED market",
+  "expect": "Custom:101 invalidStatus",
+  "actual": "Custom:101 invalidStatus (ix#1)",
+  "sig": "2oX6mkvDCyPAnqT2ZzNabBVXmmps4khoAM7nArk5jcKsJA9oNv5gsHf51UiwkUXBY2SamfWtwFUfAeSeb47hdGrj",
+  "tag": "Custom:101"
+ },
+ {
+  "id": "R.V",
+  "ok": true,
+  "what": "conservation V == SPL == C+I+R+Rew+B (DEX)",
+  "expect": "ok",
+  "actual": "V=$205.000000 SPL=$205.000000 C=$199.400000 I=$5.000000 R=$0.600000 Rew=$0.000000 B=$0.000000",
+  "sig": null
+ },
+ {
+  "id": "S.IWB.pre",
+  "ok": true,
+  "what": "precondition (insAuth, rewRec, bufAuth): WINDDOWN, totPnl 0, R > 0, I > 0, B > 0, OI / legs 0",
+  "expect": "R>0 I>0 B>0 totPnl 0",
+  "actual": "R 1 I 3000000 B 2000000 totPnl 0 Rew 0 oi 0/0 legs 0 status 1",
+  "sig": null
+ },
+ {
+  "id": "S.IWB.resolve",
+  "ok": true,
+  "what": "Op 16 sweep resolve (S.IWB)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "3wkX4ppiMhMVNcnmt6ER5kEo2UvAvBsRNZ7LyXS9rV1Sp6KdDZgweBiGJgZpaxg6D9gMArkKNjNKTUCYyNu1PvQs",
+  "tag": "OK"
+ },
+ {
+  "id": "S.IWB.effect",
+  "ok": true,
+  "what": "buckets after the sweep == the REVIEW arm table (market + Dex totals)",
+  "expect": "R 0 I 3000001 B 2000000 Rew 0",
+  "actual": "R 0 I 3000001 B 2000000 Rew 0 num/den 0/0 status 2; dex dR -1 dI 1 dB 0 dW 0",
+  "sig": null
+ },
+ {
+  "id": "S.IWb.pre",
+  "ok": true,
+  "what": "precondition (insAuth, rewRec, no bufAuth): WINDDOWN, totPnl 0, R > 0, I > 0, B > 0, OI / legs 0",
+  "expect": "R>0 I>0 B>0 totPnl 0",
+  "actual": "R 1 I 3000000 B 2000000 totPnl 0 Rew 0 oi 0/0 legs 0 status 1",
+  "sig": null
+ },
+ {
+  "id": "S.IWb.resolve",
+  "ok": true,
+  "what": "Op 16 sweep resolve (S.IWb)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "cfGi1ErEGtVAhGCj1t9tvu2ZR6XQdjqX46LG44HwbidNEgT8WCYJzmxgahHnRPHx2K7WwYzpt2v4BWbZbpqhtHY",
+  "tag": "OK"
+ },
+ {
+  "id": "S.IWb.effect",
+  "ok": true,
+  "what": "buckets after the sweep == the REVIEW arm table (market + Dex totals)",
+  "expect": "R 0 I 3000001 B 0 Rew 2000000",
+  "actual": "R 0 I 3000001 B 0 Rew 2000000 num/den 0/0 status 2; dex dR -1 dI 1 dB -2000000 dW 2000000",
+  "sig": null
+ },
+ {
+  "id": "S.IwB.pre",
+  "ok": true,
+  "what": "precondition (insAuth, no rewRec, bufAuth): WINDDOWN, totPnl 0, R > 0, I > 0, B > 0, OI / legs 0",
+  "expect": "R>0 I>0 B>0 totPnl 0",
+  "actual": "R 1 I 3000000 B 2000000 totPnl 0 Rew 0 oi 0/0 legs 0 status 1",
+  "sig": null
+ },
+ {
+  "id": "S.IwB.resolve",
+  "ok": true,
+  "what": "Op 16 sweep resolve (S.IwB)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "2UL7NcTKd3qEN6tUSB4hW7xaiRLZMBYC6MmF6QWJHqJY2QjT2wBfuTwt8LAHg5EsJR676cyyiyFVZMrQa2kuTFKK",
+  "tag": "OK"
+ },
+ {
+  "id": "S.IwB.effect",
+  "ok": true,
+  "what": "buckets after the sweep == the REVIEW arm table (market + Dex totals)",
+  "expect": "R 0 I 3000001 B 2000000 Rew 0",
+  "actual": "R 0 I 3000001 B 2000000 Rew 0 num/den 0/0 status 2; dex dR -1 dI 1 dB 0 dW 0",
+  "sig": null
+ },
+ {
+  "id": "S.Iwb.pre",
+  "ok": true,
+  "what": "precondition (insAuth, no rewRec, no bufAuth): WINDDOWN, totPnl 0, R > 0, I > 0, B > 0, OI / legs 0",
+  "expect": "R>0 I>0 B>0 totPnl 0",
+  "actual": "R 1 I 3000000 B 2000000 totPnl 0 Rew 0 oi 0/0 legs 0 status 1",
+  "sig": null
+ },
+ {
+  "id": "S.Iwb.resolve",
+  "ok": true,
+  "what": "Op 16 sweep resolve (S.Iwb)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "311YxARyTD9qATtVEkq29sM1yeXpGZiguYu5j5hKkuosreCDx4ezhNa9iZBp3vWMxHZjRPL5UMsqWit6BfELiUP7",
+  "tag": "OK"
+ },
+ {
+  "id": "S.Iwb.effect",
+  "ok": true,
+  "what": "buckets after the sweep == the REVIEW arm table (market + Dex totals)",
+  "expect": "R 0 I 5000001 B 0 Rew 0",
+  "actual": "R 0 I 5000001 B 0 Rew 0 num/den 0/0 status 2; dex dR -1 dI 2000001 dB -2000000 dW 0",
+  "sig": null
+ },
+ {
+  "id": "S.iWB.pre",
+  "ok": true,
+  "what": "precondition (no insAuth, rewRec, bufAuth): WINDDOWN, totPnl 0, R > 0, I > 0, B > 0, OI / legs 0",
+  "expect": "R>0 I>0 B>0 totPnl 0",
+  "actual": "R 1 I 3000000 B 2000000 totPnl 0 Rew 0 oi 0/0 legs 0 status 1",
+  "sig": null
+ },
+ {
+  "id": "S.iWB.resolve",
+  "ok": true,
+  "what": "Op 16 sweep resolve (S.iWB)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "4L93CdzXqiaGQuXvvHTxWz2Ec8thyiKyt97e9Jit6XP2S65Kg4SK3oAs15Cth2n6ir1HyykprqKW8Dhfd4KQCaKm",
+  "tag": "OK"
+ },
+ {
+  "id": "S.iWB.effect",
+  "ok": true,
+  "what": "buckets after the sweep == the REVIEW arm table (market + Dex totals)",
+  "expect": "R 0 I 0 B 2000000 Rew 3000001",
+  "actual": "R 0 I 0 B 2000000 Rew 3000001 num/den 0/0 status 2; dex dR -1 dI -3000000 dB 0 dW 3000001",
+  "sig": null
+ },
+ {
+  "id": "S.iWb.pre",
+  "ok": true,
+  "what": "precondition (no insAuth, rewRec, no bufAuth): WINDDOWN, totPnl 0, R > 0, I > 0, B > 0, OI / legs 0",
+  "expect": "R>0 I>0 B>0 totPnl 0",
+  "actual": "R 1 I 3000000 B 2000000 totPnl 0 Rew 0 oi 0/0 legs 0 status 1",
+  "sig": null
+ },
+ {
+  "id": "S.iWb.resolve",
+  "ok": true,
+  "what": "Op 16 sweep resolve (S.iWb)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "2qTTrQEdFygHu9PxpHrTKGpM5FrUMzyjmY4avxFg5n1YEFodbiVc2kE1vpph4xmpFr8SAEtP6K1Bom3b3v59vJzr",
+  "tag": "OK"
+ },
+ {
+  "id": "S.iWb.effect",
+  "ok": true,
+  "what": "buckets after the sweep == the REVIEW arm table (market + Dex totals)",
+  "expect": "R 0 I 0 B 0 Rew 5000001",
+  "actual": "R 0 I 0 B 0 Rew 5000001 num/den 0/0 status 2; dex dR -1 dI -3000000 dB -2000000 dW 5000001",
+  "sig": null
+ },
+ {
+  "id": "S.iwB.pre",
+  "ok": true,
+  "what": "precondition (no insAuth, no rewRec, bufAuth): WINDDOWN, totPnl 0, R > 0, I > 0, B > 0, OI / legs 0",
+  "expect": "R>0 I>0 B>0 totPnl 0",
+  "actual": "R 1 I 3000000 B 2000000 totPnl 0 Rew 0 oi 0/0 legs 0 status 1",
+  "sig": null
+ },
+ {
+  "id": "S.iwB.resolve",
+  "ok": true,
+  "what": "Op 16 sweep resolve (S.iwB)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "SZQbRtJicw2z7R4WRuXLpmsH5qBoozAo5wtuoZPZP6wCBmL762egatSu5fjaGsEWEnmiPnFmjgWGecucr9U6qEV",
+  "tag": "OK"
+ },
+ {
+  "id": "S.iwB.effect",
+  "ok": true,
+  "what": "buckets after the sweep == the REVIEW arm table (market + Dex totals)",
+  "expect": "R 0 I 3000001 B 2000000 Rew 0",
+  "actual": "R 0 I 3000001 B 2000000 Rew 0 num/den 0/0 status 2; dex dR -1 dI 1 dB 0 dW 0",
+  "sig": null
+ },
+ {
+  "id": "S.iwb.pre",
+  "ok": true,
+  "what": "precondition (no insAuth, no rewRec, no bufAuth): WINDDOWN, totPnl 0, R > 0, I > 0, B > 0, OI / legs 0",
+  "expect": "R>0 I>0 B>0 totPnl 0",
+  "actual": "R 1 I 3000000 B 2000000 totPnl 0 Rew 0 oi 0/0 legs 0 status 1",
+  "sig": null
+ },
+ {
+  "id": "S.iwb.resolve",
+  "ok": true,
+  "what": "Op 16 sweep resolve (S.iwb)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "3xpYujmiTNzf82tcaWp1iwVjw1UrpYnYUZcGgeLpXh3p6rgBjs8GgEB4KsUz885x122DUADwjCwH6EExTGLTNxpU",
+  "tag": "OK"
+ },
+ {
+  "id": "S.iwb.effect",
+  "ok": true,
+  "what": "buckets after the sweep == the REVIEW arm table (market + Dex totals)",
+  "expect": "R 0 I 3000001 B 2000000 Rew 0",
+  "actual": "R 0 I 3000001 B 2000000 Rew 0 num/den 0/0 status 2; dex dR -1 dI 1 dB 0 dW 0",
+  "sig": null
+ },
+ {
+  "id": "S.V",
+  "ok": true,
+  "what": "conservation V == SPL == C+I+R+Rew+B (DEX)",
+  "expect": "ok",
+  "actual": "V=$1045.000000 SPL=$1045.000000 C=$999.399992 I=$25.000006 R=$0.600000 Rew=$10.000002 B=$10.000000",
+  "sig": null
+ },
+ {
+  "id": "C1.dest-other",
+  "ok": true,
+  "what": "Op 19 of an empty portfolio by its owner, rent -> a third account (dest != owner)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "3Yq36NWEEpYoDedJ7sypSvAp9MjJ8vQPmStcsjsKsct3mspjUfRgDqbmU1vHURfzMAp6qZw6zpWjX2bUGVNSxTt9",
+  "tag": "OK"
+ },
+ {
+  "id": "C1.effect",
+  "ok": true,
+  "what": "account reaped; dest +all its lamports",
+  "expect": "+2842800",
+  "actual": "reaped true; dest +2842800",
+  "sig": null
+ },
+ {
+  "id": "C2.dest-auth",
+  "ok": true,
+  "what": "Op 19 with dest == authority (the owner; dup slot)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "35rrBo3keXTkpZ5qEj16Vo2zeDFF1Awer8aaPcn5uTwnwZkkYg3xC1eujMGccJUKfaEkD6hyQPxJ4UNGpnpwt181",
+  "tag": "OK"
+ },
+ {
+  "id": "C2.effect",
+  "ok": true,
+  "what": "owner +all the portfolio lamports",
+  "expect": "+2842800",
+  "actual": "+2842800",
+  "sig": null
+ },
+ {
+  "id": "C3.pre-resolve",
+  "ok": true,
+  "what": "Op 16 of an empty market",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "2Mys3oDTBwKVAWpD64UcJKd8NvjavWuRMX88ikyRbM481sXNHcwhQFXXQUY882Kr2iM5sdcrgVCk8QLfW3dQr4v1",
+  "tag": "OK"
+ },
+ {
+  "id": "C3.stranger-market",
+  "ok": true,
+  "what": "Op 19 of the drained RESOLVED market by a STRANGER, rent -> the stranger",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "2UCb3cweqBZsy73DpP8VopfGb8CTvR2YKhyyqnF6xdHMdbXAXBkbSzUKTsR1gvEaYHseKVkM5A4PCPc3NupjrKiC",
+  "tag": "OK"
+ },
+ {
+  "id": "C3.effect",
+  "ok": true,
+  "what": "stranger +market rent (- its own 5,000 fee)",
+  "expect": "+1519400",
+  "actual": "+1519400",
+  "sig": null
+ },
+ {
+  "id": "C4.rent",
+  "ok": null,
+  "what": "rent-exempt minimum for 976 B on this cluster: 2842800 lamports",
+  "actual": "rent-exempt minimum for 976 B on this cluster: 2842800 lamports",
+  "sig": null
+ },
+ {
+  "id": "C4.close-refund-short",
+  "ok": true,
+  "what": "close + re-fund 2842799 lamports (1 under rent) in one tx",
+  "expect": "(any; compared new vs ctl)",
+  "actual": "{\"InsufficientFundsForRent\":{\"account_index\":2}}",
+  "sig": "23htCJThyuzktT6v4YNMwTVEKmUr6mXEUWiawzWZt1wTgyavjRXQ2v2A3dDkFtyM4sXSbftZHkHVMhwPdnU2QnXT",
+  "tag": "{\"InsufficientFundsForRent\":{\"account_index\":2}}"
+ },
+ {
+  "id": "C4.close-refund",
+  "ok": true,
+  "what": "close + re-fund 2842800 lamports in one tx",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "4qDxcdKZ2jUVkVs2BfFtJc1r1VKadBedSQvuGkEQZ9hpaVwgyUDYLoS2HP2f9NGddRWtoTHX5cNkyEjiryvzYscF",
+  "tag": "OK"
+ },
+ {
+  "id": "C4.tombstone",
+  "ok": true,
+  "what": "account alive, program-owned, 976 B, MAGIC_CLOSED @0, every other byte 0",
+  "expect": "tombstone",
+  "actual": "owner core len 976 magic 0x44454144 restZero true lamports 2842800 sha 3b1bdb2f765db525",
+  "sig": null
+ },
+ {
+  "id": "C4.op5-on-tomb",
+  "ok": true,
+  "what": "Op 5 on the tombstone",
+  "expect": "AccountAlreadyInitialized",
+  "actual": "AccountAlreadyInitialized (ix#1)",
+  "sig": "4eGtykk8thWEpNnqUuWJ2x9q97KMj2ex4zC49hRLLxho9FZPpc9eYQy6J3433eXzBovbfLatkBb4ihmhXd5ku1fU",
+  "tag": "AccountAlreadyInitialized"
+ },
+ {
+  "id": "C4.op19-on-tomb",
+  "ok": true,
+  "what": "Op 19 on the tombstone",
+  "expect": "Custom:100 invalidMagic",
+  "actual": "Custom:100 invalidMagic (ix#1)",
+  "sig": "qZwcLL9zsnRw5FxWVhvZQYmfm539T8jxBD5xtL6c3rEUVXKnxB4rJk4GadApDqaoxuCTMvHNzDGU92awXwVJ2Pz",
+  "tag": "Custom:100"
+ },
+ {
+  "id": "C5.capital",
+  "ok": true,
+  "what": "Op 19 of a portfolio with capital",
+  "expect": "Custom:119 nonzeroState",
+  "actual": "Custom:119 nonzeroState (ix#1)",
+  "sig": "4stCynbhRJNyzxdUj2JKrT5Y6vxFLZzLvAVQkHKjUH9xuoys7X66oVGQEmtntbqEHhSRLcZ3NHMm3FwT11hcm9fy",
+  "tag": "Custom:119"
+ },
+ {
+  "id": "C6.state",
+  "ok": null,
+  "what": "Copen capital 47500000 lockedMm 2500000 legs 1",
+  "actual": "Copen capital 47500000 lockedMm 2500000 legs 1",
+  "sig": null
+ },
+ {
+  "id": "C6.open-leg",
+  "ok": true,
+  "what": "Op 19 of a portfolio with an open leg (lockedMm > 0, side != flat)",
+  "expect": "Custom:119 nonzeroState",
+  "actual": "Custom:119 nonzeroState (ix#1)",
+  "sig": "QVa8CEehVw7SbNGZqBL9Ek4iQHDHaTzehzEWZhcd6m6baifPSoZmXM1jgXYNjVYEUAD98d1MVHxPqbLVhCwTCYa",
+  "tag": "Custom:119"
+ },
+ {
+  "id": "C7.stranger-pfl",
+  "ok": true,
+  "what": "Op 19 of an EMPTY portfolio signed by a stranger",
+  "expect": "Custom:111 ownerMismatch",
+  "actual": "Custom:111 ownerMismatch (ix#1)",
+  "sig": "5xfRYBDC1YHqzrwTMmnHpRtFP782EGHhPALm4SLncpvidYm18QD9BZw9uVSDvevWHks7qP3a63ttfLZiuWDcjAFX",
+  "tag": "Custom:111"
+ },
+ {
+  "id": "C8.active-market",
+  "ok": true,
+  "what": "Op 19 of an ACTIVE market",
+  "expect": "Custom:101 invalidStatus",
+  "actual": "Custom:101 invalidStatus (ix#1)",
+  "sig": "4qoB3U5t19ZKVbsvPV2z2oJNYbimyzzu7NvkZq1vJnFaeNGiDMuDSmKeqDqaF2KNXdTUx3mVyadv7wfNL52vLiSz",
+  "tag": "Custom:101"
+ },
+ {
+  "id": "C9.bucket",
+  "ok": true,
+  "what": "Op 19 of a RESOLVED market with a bucket left (I 3000001 B 2000000 Rew 0)",
+  "expect": "Custom:119 nonzeroState",
+  "actual": "Custom:119 nonzeroState (ix#1)",
+  "sig": "3WkYAf1s58wZs3ujhvvxiYRrZoTsQtn93iPDREjE14k8ayVbp5CqMLdRqbLmchEbKmu6WiGZxGwqPtWz61hgqYAr",
+  "tag": "Custom:119"
+ },
+ {
+  "id": "C10.acc-eq-dest",
+  "ok": true,
+  "what": "Op 19 with acc == dest",
+  "expect": "Custom:109 aliasedAccounts",
+  "actual": "Custom:109 aliasedAccounts (ix#1)",
+  "sig": "3PTBy9VRe7aTvYCXL1FY1GJxBmdcKKVDKMz8PNvqFVNvL7iUyfVQr3Xx6hFc1yPRW5PZRXtu8Nzyx1f1r2j9E5Xi",
+  "tag": "Custom:109"
+ },
+ {
+  "id": "C11.dex",
+  "ok": true,
+  "what": "Op 19 of the Dex (136 B)",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "wEeEa8inVCn3MT4mDw4QgZfnN4kGu1JgwtqZkwEpHHYLquvFyVvUxcUBf1LApg4zwjM51u6k4HXW9oK4xAus11J",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "C12.foreign",
+  "ok": true,
+  "what": "Op 19 of a 976 B account owned by another program",
+  "expect": "IllegalOwner",
+  "actual": "IllegalOwner (ix#1)",
+  "sig": "2mz32VQW629hVg8nL2rwWRznREJ9TbBW9XSEBvZeorGWeiLv7xuVDShGhoCTBE79zjgHfydZnKG3kARyrvexB8KY",
+  "tag": "IllegalOwner"
+ },
+ {
+  "id": "C13.multi",
+  "ok": true,
+  "what": "MULTI-FAULT: read-only dest + an account owned by another program",
+  "expect": "(any; compared new vs ctl)",
+  "actual": "IllegalOwner (ix#1)",
+  "sig": "4tX9JGZtu1JGaMQL1yvjceLTnbsMxo6YpkcSbPaR2X8WRgzw7arbxnouGHvAP2SYfrXcEYFv8BxjqnYajZtnut9x",
+  "tag": "IllegalOwner"
+ },
+ {
+  "id": "C14.ro-acc",
+  "ok": true,
+  "what": "Op 19 with the account READ-ONLY",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "aAjwdfc5hHrw6dw3NUYWFEgLXgdfKa5wxqJx12o6YWy4DXYaoemHXWbALFNCs26sKCjtxtUMADSNAnFB6KcYfKS",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "C15.two-accounts",
+  "ok": true,
+  "what": "Op 19 with 2 accounts",
+  "expect": "NotEnoughAccountKeys",
+  "actual": "NotEnoughAccountKeys (ix#1)",
+  "sig": "daUCMTWq422HiRMNFc5e6ijyFtdBSm5FVX8HPP9QVH7TjUwKPmocUbAzHEcAw6LvcxHfhSFEyjGDobR1H65P4NE",
+  "tag": "NotEnoughAccountKeys"
+ },
+ {
+  "id": "C16.unsigned",
+  "ok": true,
+  "what": "Op 19 with the authority NOT signing",
+  "expect": "MissingRequiredSignature",
+  "actual": "MissingRequiredSignature (ix#1)",
+  "sig": "2tqX9sz9bvYobLnoF4CRp8BybhBU4zk7KdhXbBhHf294kd1bKuYt2uVosAQi2JnrmGBehhqy2GY5ZVWFLj67BpFr",
+  "tag": "MissingRequiredSignature"
+ },
+ {
+  "id": "C17.close-dex2-pfl",
+  "ok": true,
+  "what": "Op 19 of the second Dex's empty portfolio by its owner",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "5CnvzvQYyNckfvrzS6wvZFX8hxZefkqmXNoCc8MdFYduzFYASb4WLobY1abZebxYdNNHBWzjLebvx3uK34XNo8mS",
+  "tag": "OK"
+ },
+ {
+  "id": "X.rent",
+  "ok": null,
+  "what": "rent-exempt minimum for 464 B: 1524400 lamports",
+  "actual": "rent-exempt minimum for 464 B: 1524400 lamports",
+  "sig": null
+ },
+ {
+  "id": "X1.resolve",
+  "ok": true,
+  "what": "Op 16 of the empty market",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "GZ5sSo4ZavQZ3x5DbHCqY9VsJFV7Z2rZ8NB2WYnWe2ZfG1urTssdNKq64dnvkJMAA6cTVMyEsSAU2uTSfF2xWCF",
+  "tag": "OK"
+ },
+ {
+  "id": "X1.close-refund-short",
+  "ok": true,
+  "what": "market close + re-fund 1524399 lamports (1 under rent) in one tx",
+  "expect": "(any; compared new vs ctl)",
+  "actual": "{\"InsufficientFundsForRent\":{\"account_index\":2}}",
+  "sig": "4CyEHJudo8HiyeBaT9sSpFkjmL4tx8typnipadEBcqUxZvWsBKeDaPXM3StAPU2cvfbkpvuZEqqdaRw6YPWxawpF",
+  "tag": "{\"InsufficientFundsForRent\":{\"account_index\":2}}"
+ },
+ {
+  "id": "X1.close-refund",
+  "ok": true,
+  "what": "market close (dest = funder) + re-fund 1524400 lamports in one tx",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "mswtdzNh496mpm5HTLTYswcfpYMgLnZwNeDDhczh5Ahf1TJcbFFYzhkPfLH8VHYxcMDN98Zim8TNG2cMtASu4sr",
+  "tag": "OK"
+ },
+ {
+  "id": "X1.tombstone",
+  "ok": true,
+  "what": "market alive, program-owned, 464 B, MAGIC_CLOSED @0, every other byte 0, lamports = the re-fund",
+  "expect": "tombstone",
+  "actual": "owner core len 464 magic 0x44454144 restZero true lamports 1524400 sha 6eda2c9734e948b3; funder net -10000 (fee 10000 incl.)",
+  "sig": null
+ },
+ {
+  "id": "X1.op2-on-tomb",
+  "ok": true,
+  "what": "Op 2 CreateMarket on the market tombstone",
+  "expect": "(any failure)",
+  "actual": "AccountAlreadyInitialized (ix#1)",
+  "sig": "euzAmrJzJbq3yD5kAg5SanE3z4djWVkVrW7Vf98KGoXGABaxXWbM9yyMBD1BtVJ9X8noWJPzFFtSeCS8vR6c4K3",
+  "tag": "AccountAlreadyInitialized"
+ },
+ {
+  "id": "X1.op19-on-tomb",
+  "ok": true,
+  "what": "Op 19 on the market tombstone",
+  "expect": "(any failure)",
+  "actual": "Custom:100 invalidMagic (ix#1)",
+  "sig": "5MwBQLs2LRhgfXhDLNXms5MZPjSeGfLUqBnvgWRwBvUNZxwBB1VoCubafroAV86XvEFGEemdUT7qvFp9p443myTi",
+  "tag": "Custom:100"
+ },
+ {
+  "id": "X1.stranded",
+  "ok": null,
+  "what": "market tombstone 3jwAgtvX5ckpf4L8N2h7ZrAxvEjEaGXmPTuFyZvNdJv5 keeps 1524400 lamports (not reclaimable: Op 19 refuses it)",
+  "actual": "market tombstone 3jwAgtvX5ckpf4L8N2h7ZrAxvEjEaGXmPTuFyZvNdJv5 keeps 1524400 lamports (not reclaimable: Op 19 refuses it)",
+  "sig": null
+ },
+ {
+  "id": "X2.dest-dex",
+  "ok": true,
+  "what": "Op 19 of an empty portfolio with dest = the Dex (program-owned, writable)",
+  "expect": "(any; compared new vs ctl)",
+  "actual": "OK",
+  "sig": "4nY9N7NcjtLuYukRGDzV6raUFkvc5v5P6EyGQEL8eMe842hxBnZB9oNbWzD28cJh5c2ayXPRaCBujMJYGQmiMJvz",
+  "tag": "OK"
+ },
+ {
+  "id": "X2.effect",
+  "ok": true,
+  "what": "outcome recorded (compared new vs ctl): Dex lamports delta, Dex data, portfolio reaped",
+  "expect": "(compare)",
+  "actual": "dex +2842800 (pfl rent 2842800) data none reaped true",
+  "sig": null
+ },
+ {
+  "id": "X3.ro-dest",
+  "ok": true,
+  "what": "Op 19 with dest READ-ONLY (a third wallet, not payer, not writable elsewhere)",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "oVzmbaAb9PyymtTRpUthkUNJV51mzjjMo2G5Pe8rCak1oSomQK1jbkSvbAkLyLj1U8AXZHyCDXY8twihMQkqBqk",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "X3.frame",
+  "ok": true,
+  "what": "rejected: portfolio bytes and lamports unchanged",
+  "expect": "unchanged",
+  "actual": "bytes none lamports 0",
+  "sig": null
+ },
+ {
+  "id": "X3.reclaim",
+  "ok": true,
+  "what": "Op 19 of the same portfolio, dest writable (reclaim)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "3qoWQwUoM4ZYSSU1p6hNyd6CepRYp21jGnBAkMtzpR3RgUnGXi8Sfh7y7fL9QHoyGPj8N9BksBNwon7DRVpdSMfD",
+  "tag": "OK"
+ },
+ {
+  "id": "X4.reaped-pfl",
+  "ok": true,
+  "what": "C1's portfolio key after the plain close: reaped (System, 0 B, 0 lamports)",
+  "expect": "reaped",
+  "actual": "reaped",
+  "sig": null
+ },
+ {
+  "id": "X4.reaped-mkt",
+  "ok": true,
+  "what": "C3's market key after the plain close: reaped",
+  "expect": "reaped",
+  "actual": "reaped",
+  "sig": null
+ },
+ {
+  "id": "X4.op5-reaped",
+  "ok": true,
+  "what": "Op 5 on the reaped portfolio key (not re-created)",
+  "expect": "(any failure)",
+  "actual": "IllegalOwner (ix#1)",
+  "sig": "2dDmAkvxHvHQm7cy5JUzyW8nUUgjeLANwn5Y2YakixySXRu1bF2AJkgEw6T9PCSXNLGS8kVNVHKQp1soD6vaCXWW",
+  "tag": "IllegalOwner"
+ },
+ {
+  "id": "X4.op19-reaped",
+  "ok": true,
+  "what": "Op 19 on the reaped portfolio key",
+  "expect": "(any failure)",
+  "actual": "IllegalOwner (ix#1)",
+  "sig": "3mZceJbj5smpFf7FKa5KY7ByQ4yVm3tx2PrkCLvmsAG3jpWJF9UWYqNaCE5YcuNF4pvBjYP8kprx2GA9wFHh5PQX",
+  "tag": "IllegalOwner"
+ },
+ {
+  "id": "X4.op2-reaped-mkt",
+  "ok": true,
+  "what": "Op 2 CreateMarket on the reaped market key (not re-created)",
+  "expect": "(any failure)",
+  "actual": "IllegalOwner (ix#1)",
+  "sig": "5jtmCQhk3jpMs8yth9tbKFHodVeoagzCEHbQPActNo676qC16ZZTfy9ZthpALWf4VZrZs1bNavVXZWHSMnDWfM49",
+  "tag": "IllegalOwner"
+ },
+ {
+  "id": "X4.recreate",
+  "ok": true,
+  "what": "re-create the reaped key (976 B, program-owned) + Op 5 in one tx (deliberate reuse)",
+  "expect": "(any; compared new vs ctl)",
+  "actual": "OK",
+  "sig": "3RdyM1UYnNuuNv7SA8KCsDPKQq1gXNX6KGR9VBRCUo5RjLzYZ8tXvPgWrgVoYF7qbiuzxzN27B4SsAedLqFoPF36",
+  "tag": "OK"
+ },
+ {
+  "id": "X4.recreate.bytes",
+  "ok": true,
+  "what": "outcome recorded (compared new vs ctl)",
+  "expect": "(compare)",
+  "actual": "owner core len 976 sha 2ec89e76795917cd",
+  "sig": null
+ },
+ {
+  "id": "X4.reclaim",
+  "ok": true,
+  "what": "Op 19 of the re-created portfolio (reclaim)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "2Hm64yjEwLMAy15kjL2RjMq2nFDcGYSAzr8x4V8eFVLHtHBYEWPJCGBUdHCdUAzRR4kcP4TrDTnQKw7Gj9wETHve",
+  "tag": "OK"
+ },
+ {
+  "id": "C.V",
+  "ok": true,
+  "what": "conservation V == SPL == C+I+R+Rew+B (DEX)",
+  "expect": "ok",
+  "actual": "V=$1150.000000 SPL=$1150.000000 C=$1104.399992 I=$25.000006 R=$0.600000 Rew=$10.000002 B=$10.000000",
+  "sig": null
+ }
+]

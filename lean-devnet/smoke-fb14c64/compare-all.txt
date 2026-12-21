@@ -1,0 +1,91 @@
+== rows-simple-new.json vs rows-simple-ctl.json
+DIFF X4.recreate.bytes: new true:owner core len 976 sha 05e5215f7a426d12 | ctl true:owner core len 976 sha 2ec89e76795917cd | outcome recorded (compared new vs ctl)
+rows 114/114: 108 identical, 1 different outcome, 0 info rows differ; new pass 109 fail 0; ctl pass 109 fail 0
+== rows-ins-new.json vs rows-ins-ctl.json
+DIFF I0.code: new true:f452cbdca1896fd0 | ctl true:c4d66534a0303abb | on-chain insurance programdata == the local ELF
+DIFF L10.00: new true:InvalidInstructionData | ctl true:OK | 10 B: burn + 1 byte 00 [payout now 499950]
+ONLY-NEW L10.00.frame
+DIFF L16.00: new true:InvalidInstructionData | ctl true:OK | 16 B: burn + 7 bytes 00 [payout now 499950]
+ONLY-NEW L16.00.frame
+DIFF L16.FF: new true:InvalidInstructionData | ctl true:OK | 16 B: burn + 7 bytes FF [payout now 499950]
+ONLY-NEW L16.FF.frame
+DIFF L18.min2^63: new true:Custom:515 | ctl true:OK | 18 B: burn + minPayout 2^63 + 1 tail bytes 00 [payout now 499950]
+ONLY-NEW L18.min2^63.frame
+DIFF L18.minPay+1: new true:Custom:515 | ctl true:OK | 18 B: burn + minPayout payout + 1 (not met) + 1 tail bytes 00 [payout now 499950]
+ONLY-NEW L18.minPay+1.frame
+DIFF L25.min2^63: new true:Custom:515 | ctl true:OK | 25 B: burn + minPayout 2^63 + 8 tail bytes AB [payout now 499950]
+ONLY-NEW L25.min2^63.frame
+DIFF L25.minPay+1: new true:Custom:515 | ctl true:OK | 25 B: burn + minPayout payout + 1 (not met) + 8 tail bytes AB [payout now 499950]
+ONLY-NEW L25.minPay+1.frame
+DIFF L32.min2^63: new true:Custom:515 | ctl true:OK | 32 B: burn + minPayout 2^63 + 15 tail bytes AB [payout now 499950]
+ONLY-NEW L32.min2^63.frame
+DIFF L32.minPay+1: new true:Custom:515 | ctl true:OK | 32 B: burn + minPayout payout + 1 (not met) + 15 tail bytes AB [payout now 499950]
+ONLY-NEW L32.minPay+1.frame
+INFO-DIFF Z.withdraw-rest
+  new: withdraw 7499250 shares: 5HPxb92rYHdXxwPP3c1NdmoY847uHr3ZiqsgTxfq1JwuE3DcQLS5xX9Jd3PQU3v3NBVv9SKd5nGxAMmyGsHKndkB
+  ctl: withdraw 2999700 shares: 3YATtjQ1Xrqh5jXYMVbJBCrMHXb3Q9tGzxRYS7bdZc6gTQQpDLRrmdD2bbfW9v8tnAnqfaBY7mnyH2UG2dmebbWF
+INFO-DIFF Z.stranded
+  new: left on chain: market insurance 1000 (the pool's dead shares), pool HLP22W4N / market / dex rent (Op 19 needs empty buckets)
+  ctl: left on chain: market insurance 1000 (the pool's dead shares), pool 8vr4EGmA / market / dex rent (Op 19 needs empty buckets)
+ONLY-CTL L10.00.paid
+ONLY-CTL L16.00.paid
+ONLY-CTL L16.FF.paid
+ONLY-CTL L18.min2^63.paid
+ONLY-CTL L18.minPay+1.paid
+ONLY-CTL L25.min2^63.paid
+ONLY-CTL L25.minPay+1.paid
+ONLY-CTL L32.min2^63.paid
+ONLY-CTL L32.minPay+1.paid
+rows 42/42: 16 identical, 28 different outcome, 2 info rows differ; new pass 35 fail 0; ctl pass 35 fail 0
+== rows-t22p-new.json vs rows-t22p-ctl.json
+rows 26/26: 25 identical, 0 different outcome, 0 info rows differ; new pass 25 fail 0; ctl pass 25 fail 0
+== rows-kpath-new.json vs rows-kpath-ctl.json
+INFO-DIFF bed.pyth
+  new: Hermes BTC/USD 44750.36 conf 22992703 publish 1797884503; price-feed account GJ2bfPSgXcEBWMfuFXicboWqWf75Xy4dESX36ojBciNV (shard 7)
+  ctl: Hermes BTC/USD 44750.82 conf 22534319 publish 1797884506; price-feed account GJ2bfPSgXcEBWMfuFXicboWqWf75Xy4dESX36ojBciNV (shard 7)
+INFO-DIFF bed.mp
+  new: MP mark 45197.86 oi 3000/3000 maxMove 40 fundingCfg cap 1000 kL 4611686018427387904 kS 4611686018427387904
+  ctl: MP mark 45198.33 oi 3000/3000 maxMove 40 fundingCfg cap 1000 kL 4611686018427387904 kS 4611686018427387904
+INFO-DIFF K1.cu
+  new: crank tx CU 50176 of limit 295301 (headroom 245125); adapter 2946; core Op 4 827@d2; post txs [84595]
+  ctl: crank tx CU 50158 of limit 295178 (headroom 245020); adapter 2946; core Op 4 827@d2; post txs [84595]
+INFO-DIFF K2.cu
+  new: crank tx CU 3096 of limit 40302 (headroom 37206); adapter 2946; core Op 4 827@d2; post txs []
+  ctl: crank tx CU 3096 of limit 40179 (headroom 37083); adapter 2946; core Op 4 827@d2; post txs []
+INFO-DIFF K3.cu
+  new: crank tx CU 3365 of limit 40303 (headroom 36938); adapter 3215; core Op 4 920@d2; post txs []
+  ctl: crank tx CU 3365 of limit 40180 (headroom 36815); adapter 3215; core Op 4 920@d2; post txs []
+INFO-DIFF K4.cu
+  new: crank tx CU 3015 of limit 40304 (headroom 37289); adapter 2865; core Op 4 753@d2; post txs []
+  ctl: crank tx CU 3015 of limit 40181 (headroom 37166); adapter 2865; core Op 4 753@d2; post txs []
+INFO-DIFF E1.cu
+  new: crank tx CU 2661 of limit 40504 (headroom 37843); adapter 2511; core Op 4 491@d2; post txs []
+  ctl: crank tx CU 2661 of limit 40218 (headroom 37557); adapter 2511; core Op 4 491@d2; post txs []
+INFO-DIFF E2.cu
+  new: crank tx CU 2634 of limit 40505 (headroom 37871); adapter 2484; core Op 4 464@d2; post txs []
+  ctl: crank tx CU 2634 of limit 40219 (headroom 37585); adapter 2484; core Op 4 464@d2; post txs []
+rows 16/16: 8 identical, 0 different outcome, 8 info rows differ; new pass 8 fail 0; ctl pass 8 fail 0
+== rows-keeper-new.json vs rows-keeper-ctl.json
+rows 56/56: 26 identical, 0 different outcome, 0 info rows differ; new pass 26 fail 0; ctl pass 26 fail 0
+== rows-liq-new.json vs rows-liq-ctl.json
+rows 63/63: 54 identical, 0 different outcome, 0 info rows differ; new pass 54 fail 0; ctl pass 54 fail 0
+== rows-pay-new.json vs rows-pay-ctl.json
+rows 102/102: 100 identical, 0 different outcome, 0 info rows differ; new pass 100 fail 0; ctl pass 100 fail 0
+== rows-wd-new.json vs rows-wd-ctl.json
+rows 68/68: 67 identical, 0 different outcome, 0 info rows differ; new pass 67 fail 0; ctl pass 67 fail 0
+== rows-dep-new.json vs rows-dep-ctl.json
+rows 89/89: 89 identical, 0 different outcome, 0 info rows differ; new pass 89 fail 0; ctl pass 89 fail 0
+== rows-tr-new.json vs rows-tr-ctl.json
+INFO-DIFF B3.effect
+  new: victim leg after probe: side long raw 2000000 posPnl 0 lockedMm 5000000 lastRefresh 535617896
+  ctl: victim leg after probe: side long raw 2000000 posPnl 0 lockedMm 5000000 lastRefresh 535617901
+rows 97/97: 91 identical, 0 different outcome, 1 info rows differ; new pass 91 fail 0; ctl pass 91 fail 0
+== rows-w0-new.json vs rows-w0-ctl.json
+rows 4/4: 4 identical, 0 different outcome, 0 info rows differ; new pass 4 fail 0; ctl pass 4 fail 0
+== rows-new.json vs rows-ctl.json
+DIFF S0.code: new true:69f85b9304e37be0 restZero=true auth=<key> | ctl true:d43c661b8439349c restZero=true auth=<key> | on-chain code sha256 == the local ELF, rest zero, upgrade authority = the smoke funder
+DIFF M1.bind.frame: new true:diff 112..126,128..132,134..143; matcherCtx <key> | ctl true:diff 112..143; matcherCtx <key> | matcherCtx (bytes 112..143) == F42hEAJA…, every other byte unchanged
+DIFF M16.extra-trailing.frame: new true:diff 112..126,128..132,134..143; matcherCtx <key> | ctl true:diff 112..143; matcherCtx <key> | matcherCtx (bytes 112..143) == F42hEAJA…, every other byte unchanged
+DIFF M16b.clear.frame: new true:diff 112..126,128..132,134..143; matcherCtx <key> | ctl true:diff 112..143; matcherCtx <key> | matcherCtx (bytes 112..143) == 11111111…, every other byte unchanged
+DIFF M20.cpi: new true:reachedMatcher=true; InvalidInstructionData; tail ["Program <key> consumed 750 of 597778 compute units","Program <key> failed: invalid instruction data","Program <key> consumed 2822 of 599850 compute units","Program <key> failed: invalid instruction data"] | ctl true:reachedMatcher=true; InvalidInstructionData; tail ["Program <key> consumed 766 of 597778 compute units","Program <key> failed: invalid instruction data","Program <key> consumed 2838 of 599850 compute units","Program <key> failed: invalid instruction data"] | the matcher program IS invoked (core read the bound key)
+rows 126/126: 110 identical, 5 different outcome, 0 info rows differ; new pass 115 fail 0; ctl pass 115 fail 0

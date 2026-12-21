@@ -1,0 +1,89 @@
+[
+ {
+  "id": "K1",
+  "arm": "clamped",
+  "posted": true,
+  "crankTx": 50158,
+  "limit": 295178,
+  "headroom": 245020,
+  "adapter": 2946,
+  "coreOp4": "827@d2",
+  "postTxs": [
+   84595
+  ],
+  "sigs": [
+   "5bd5w8Y9FiTZo37JSiZUEystgXwBa4qeVz9JLbYTXhfiiXHpVqK3tmvwafQUEcPTijxxtRK7EDLouHDLQkUE7HXb",
+   "3UVR8sFe2iq1EKhiyWoy2BRAkjaEXFkF5TwvnhUeLqaNrLmKDsVNCwcsckESkxzJrZWDa5t6z47yF9AuZbzeTVMC"
+  ]
+ },
+ {
+  "id": "K2",
+  "arm": "clamped",
+  "posted": false,
+  "crankTx": 3096,
+  "limit": 40179,
+  "headroom": 37083,
+  "adapter": 2946,
+  "coreOp4": "827@d2",
+  "postTxs": [],
+  "sigs": [
+   "4BvtrQkavj7dKyn9HxG36kSm5mRdSeTNBgcgizSLWKg6F8zZhCMNUBMcpdzsDVohk4oo1uaami4f9s8aPWadZVP2"
+  ]
+ },
+ {
+  "id": "K3",
+  "arm": "in-band+funding",
+  "posted": false,
+  "crankTx": 3365,
+  "limit": 40180,
+  "headroom": 36815,
+  "adapter": 3215,
+  "coreOp4": "920@d2",
+  "postTxs": [],
+  "sigs": [
+   "5UbHwNQD29QgFMtkuYFizbh4UBgb3AUNhW2NUMw3AaYhzoP33nbi2FQ4Pr8MfJhUotuVgqK7v5g3vZyUAoaiAPdr"
+  ]
+ },
+ {
+  "id": "K4",
+  "arm": "in-band",
+  "posted": false,
+  "crankTx": 3015,
+  "limit": 40181,
+  "headroom": 37166,
+  "adapter": 2865,
+  "coreOp4": "753@d2",
+  "postTxs": [],
+  "sigs": [
+   "37mrVtYDGT7H8MECZQQg1PhBKpcd2LcFpKHy7vXgNP7kbRZ2Mkwe5r5NedA48GFLRm94JsKr2cBJG3C54QiZizMp"
+  ]
+ },
+ {
+  "id": "E1",
+  "arm": "empty-snap",
+  "posted": false,
+  "crankTx": 2661,
+  "limit": 40218,
+  "headroom": 37557,
+  "adapter": 2511,
+  "coreOp4": "491@d2",
+  "postTxs": [],
+  "sigs": [
+   "5rXTvaimPWjn3kMyDWazggYpb2trqVJuVVtHgToVd3gH5rTyLP8dTov81D4FLS1ksNYenzSVytugP2oKwftdMBgE"
+  ]
+ },
+ {
+  "id": "E2",
+  "arm": "empty-snap",
+  "posted": false,
+  "crankTx": 2634,
+  "limit": 40219,
+  "headroom": 37585,
+  "adapter": 2484,
+  "coreOp4": "464@d2",
+  "postTxs": [],
+  "sigs": [
+   "VMZ2E9TZXuHAyUqS3E4D7mmAoCrSunvpmyMNRW9shbhVf1m9TouwmjkJStbSFMhpSDEAw7ttRNBtXYssWXR3g8d"
+  ]
+ }
+]

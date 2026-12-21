@@ -1,0 +1,8 @@
+core-new   151 accounts 0.337500 SOL
+core-ctl   151 accounts 0.337500 SOL
+ins-new      1 accounts 0.002060 SOL
+ins-ctl      1 accounts 0.002060 SOL
+adapter      6 accounts 0.006798 SOL
+matcher      2 accounts 0.010218 SOL
+feed         8 accounts 0.013720 SOL
+total stranded-on-close 0.709856 SOL (program-owned data accounts; token vaults / mints / ATAs of SPL not counted)

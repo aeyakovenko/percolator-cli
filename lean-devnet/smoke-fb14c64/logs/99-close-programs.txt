@@ -1,0 +1,47 @@
+== 2026-12-21T20:23:37Z close programs (devnet)
+main funder before: 10.153036751 SOL
+ctl funder before: 5.099586855 SOL
+-- close core-new 6ib2aakCRk1VMEU7NiN4WVNUFUemdBT4DUhrWwcbL4Zy
+
+Closed Program Id 6ib2aakCRk1VMEU7NiN4WVNUFUemdBT4DUhrWwcbL4Zy, 0.331569875 SOL reclaimed
+
+-- close ins-new HMYHRTzYSNVGzn1A6eUgVPiQrejfnz9AwBSRbHP9tgZH
+
+Closed Program Id HMYHRTzYSNVGzn1A6eUgVPiQrejfnz9AwBSRbHP9tgZH, 0.074461275 SOL reclaimed
+
+-- close adapter EH49Fj6cXVQcV4GCfHE8xNmHRyZ5Bmn3SLFb8a8eJq8j
+
+Closed Program Id EH49Fj6cXVQcV4GCfHE8xNmHRyZ5Bmn3SLFb8a8eJq8j, 0.065005875 SOL reclaimed
+
+-- close matcher 9WkN9JJyoHoa3hXhrg8tmtuM7shsybxtnudBPxmLoSnA
+
+Closed Program Id 9WkN9JJyoHoa3hXhrg8tmtuM7shsybxtnudBPxmLoSnA, 0.091579875 SOL reclaimed
+
+-- close feed HYqS9K4jz3SPaSby51JAfbFGkgjYEWLVDAGKb14uzy3F
+
+Closed Program Id HYqS9K4jz3SPaSby51JAfbFGkgjYEWLVDAGKb14uzy3F, 0.069187675 SOL reclaimed
+
+-- close core-ctl CnwZGohCvdGHA25W27wDvFYhfnRVhNGqcMFW3QS4GZJZ
+
+Closed Program Id CnwZGohCvdGHA25W27wDvFYhfnRVhNGqcMFW3QS4GZJZ, 0.331817075 SOL reclaimed
+
+-- close ins-ctl BiRXj17NsRvbigzVHPMAuzu82i7uhtKbwLqofBpLXWWF
+
+Closed Program Id BiRXj17NsRvbigzVHPMAuzu82i7uhtKbwLqofBpLXWWF, 0.074275875 SOL reclaimed
+
+== verify
+6ib2aakCRk1VMEU7NiN4WVNUFUemdBT4DUhrWwcbL4Zy: Error: Program 6ib2aakCRk1VMEU7NiN4WVNUFUemdBT4DUhrWwcbL4Zy has been closed
+HMYHRTzYSNVGzn1A6eUgVPiQrejfnz9AwBSRbHP9tgZH: Error: Program HMYHRTzYSNVGzn1A6eUgVPiQrejfnz9AwBSRbHP9tgZH has been closed
+EH49Fj6cXVQcV4GCfHE8xNmHRyZ5Bmn3SLFb8a8eJq8j: Error: Program EH49Fj6cXVQcV4GCfHE8xNmHRyZ5Bmn3SLFb8a8eJq8j has been closed
+9WkN9JJyoHoa3hXhrg8tmtuM7shsybxtnudBPxmLoSnA: Error: Program 9WkN9JJyoHoa3hXhrg8tmtuM7shsybxtnudBPxmLoSnA has been closed
+HYqS9K4jz3SPaSby51JAfbFGkgjYEWLVDAGKb14uzy3F: Error: Program HYqS9K4jz3SPaSby51JAfbFGkgjYEWLVDAGKb14uzy3F has been closed
+CnwZGohCvdGHA25W27wDvFYhfnRVhNGqcMFW3QS4GZJZ: Error: Program CnwZGohCvdGHA25W27wDvFYhfnRVhNGqcMFW3QS4GZJZ has been closed
+BiRXj17NsRvbigzVHPMAuzu82i7uhtKbwLqofBpLXWWF: Error: Program BiRXj17NsRvbigzVHPMAuzu82i7uhtKbwLqofBpLXWWF has been closed
+== buffers
+43mLgJQZzP7RzEFp6EnabMKkyfdt1JZ9PhWMEkxnio1o:  Buffer Address                               | Authority                                    | Balance  
+JCNRfUHe4dy9eoR1KL9tiU774b72xG5GbgaWuwZaknqp:  Buffer Address                               | Authority                                    | Balance  
+== sweep ctl funder -> main
+Signature: 2BSmtk2MNfXvc6yBchQR2Cg7MS7iL2A9UzbFZm7Aep5PD1NKJkYeENTnVopGsnWXgVTxphabE54T8hkTjT7BqyHh
+ctl funder after: 0 SOL
+main funder after: 16.290481131 SOL
+id.json (devnet) after: 378.342446962 SOL

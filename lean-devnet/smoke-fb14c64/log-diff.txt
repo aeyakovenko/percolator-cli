@@ -1,0 +1,19 @@
+UNEXPECTED (not whitelisted) log differences:
+ins      L17.minPay                 log lines 12 vs 12; only ctl: ["Program log: 0x35, 0x7a0ee, 0x7a0ee, 0x7271da, 0x7a12c8"]; only new: ["Program log: 0x35, 0x7a0ee, 0x7a0ee, 0x8954a4, 0x90f592"]
+ins      L18.minPay                 log lines 12 vs 12; only ctl: ["Program log: 0x35, 0x7a0ee, 0x7a0ee, 0x5b8f10, 0x632ffe"]; only new: ["Program log: 0x35, 0x7a0ee, 0x7a0ee, 0x81b3b6, 0x8954a4"]
+ins      L25.minPay                 log lines 12 vs 12; only ctl: ["Program log: 0x35, 0x7a0ee, 0x7a0ee, 0x44ac46, 0x4c4d34"]; only new: ["Program log: 0x35, 0x7a0ee, 0x7a0ee, 0x7a12c8, 0x81b3b6"]
+ins      L32.minPay                 log lines 12 vs 12; only ctl: ["Program log: 0x35, 0x7a0ee, 0x7a0ee, 0x2dc97c, 0x356a6a"]; only new: ["Program log: 0x35, 0x7a0ee, 0x7a0ee, 0x7271da, 0x7a12c8"]
+
+WHITELISTED Op 19 close log (REVIEW-ae2be8a: expected on ctl only):
+simple   C1.dest-other              Op 19 tx: "Program log: 0x0, 0x0, 0x0, 0x0, 0x0" x1 on ctl, x0 on new OK; core depth-1 CU new 1153 ctl 1259 delta -106
+simple   C2.dest-auth               Op 19 tx: "Program log: 0x0, 0x0, 0x0, 0x0, 0x0" x1 on ctl, x0 on new OK; core depth-1 CU new 1152 ctl 1258 delta -106
+simple   C3.stranger-market         Op 19 tx: "Program log: 0x0, 0x0, 0x0, 0x0, 0x0" x1 on ctl, x0 on new OK; core depth-1 CU new 686 ctl 792 delta -106
+simple   C4.close-refund            Op 19 tx: "Program log: 0x0, 0x0, 0x0, 0x0, 0x0" x1 on ctl, x0 on new OK; core depth-1 CU new 1153 ctl 1259 delta -106
+simple   C17.close-dex2-pfl         Op 19 tx: "Program log: 0x0, 0x0, 0x0, 0x0, 0x0" x1 on ctl, x0 on new OK; core depth-1 CU new 1152 ctl 1258 delta -106
+simple   X1.close-refund            Op 19 tx: "Program log: 0x0, 0x0, 0x0, 0x0, 0x0" x1 on ctl, x0 on new OK; core depth-1 CU new 687 ctl 793 delta -106
+simple   X2.dest-dex                Op 19 tx: "Program log: 0x0, 0x0, 0x0, 0x0, 0x0" x1 on ctl, x0 on new OK; core depth-1 CU new 1153 ctl 1259 delta -106
+simple   X3.reclaim                 Op 19 tx: "Program log: 0x0, 0x0, 0x0, 0x0, 0x0" x1 on ctl, x0 on new OK; core depth-1 CU new 1153 ctl 1259 delta -106
+simple   X4.reclaim                 Op 19 tx: "Program log: 0x0, 0x0, 0x0, 0x0, 0x0" x1 on ctl, x0 on new OK; core depth-1 CU new 1153 ctl 1259 delta -106
+journey  R6.close-alice             Op 19 tx: "Program log: 0x0, 0x0, 0x0, 0x0, 0x0" x1 on ctl, x0 on new OK; core depth-1 CU new 1152 ctl 1258 delta -106
+journey  R6.close-bob               Op 19 tx: "Program log: 0x0, 0x0, 0x0, 0x0, 0x0" x1 on ctl, x0 on new OK; core depth-1 CU new 1152 ctl 1258 delta -106
+journey  R7.close-market            Op 19 tx: "Program log: 0x0, 0x0, 0x0, 0x0, 0x0" x1 on ctl, x0 on new OK; core depth-1 CU new 687 ctl 793 delta -106
