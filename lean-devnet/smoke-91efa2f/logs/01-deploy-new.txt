@@ -1,0 +1,3 @@
+== deploy core-new (91efa2f 7175df5d) from funder 43mLgJQZ
+Program Id: 3w4LDCSN6ERnjU9qYHFv9jZ2MUrwd4phMrSAd2phDmFt
+Signature: 4z6eUhDMHuPyNf4kd1uuuLgpUfFuYtzRaji36cE13XDjT5uFd1XVeNhAMFnfHteNnvfdvaj9W6crnQGZ2ytoTeBy

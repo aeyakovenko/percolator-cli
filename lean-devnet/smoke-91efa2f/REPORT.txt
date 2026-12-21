@@ -1,0 +1,72 @@
+DEVNET SMOKE of percolator-lean 91efa2f ("Core-Audit-Slim": e937316 DeclEvent.silent + dsl_entry for Ops 14 / 22, 30a3e3e
+pubkeyEq4 in Cash / Withdraw + recertify, 91efa2f docs) -- 2026-12-21, Helius devnet RPC, DEVNET ONLY.
+CONTROL = the 68dc15a core (e6438d27…, /home/ubuntu/build-tree/frozen-68dc15a). The new and control cores ran off separate
+fresh devnet funders.
+
+VERDICT: PASS. The ONLY differences are the expected ones on Ops 14 / 22: the zero event log is dropped and each call
+costs -106 CU. There are no error-code changes and no new acceptances.
+- All 4 existing vector sets, identical on both cores:
+
+    set                                  new      control  outcomes identical
+    Op 14 / 22 + full journey (smoke.ts) 115/115  115/115  115/115
+    Op 14 word-0 (w0.ts)                 4/4      4/4      4/4
+    deposits 6 / 8 / 24 (deposits.ts)    89/89    89/89    89/89
+    Op 7 (withdraw.ts)                   67/67    67/67    67/67
+
+  Conservation passed at every checkpoint on both cores.
+- Book / state rows are identical. The only text differences are three Op 22 frame rows (M1 / M16 / M16b), whose byte-range
+  strings depend on the per-run random matcher key: a key byte that happens to equal the old value is not listed.
+  Every one of those rows PASSES (only the 32 matcherCtx bytes changed, == the key) on both cores.
+- Event logs (log-diff.txt): on every successful Op 14 (4 tx) and Op 22 (8 tx), the control logs one extra line,
+  "Program log: 0x0, 0x0, 0x0, 0x0, 0x0" (the zero sol_log_64 event). The new core does not (5 log lines vs 6). No other
+  tx in the 58 compared pairs differs in its logs (program-id / CU numbers normalized).
+- CU (cu-table.txt): Ops 14 / 22 are exactly -106 CU on all 12 successful calls:
+    Op 14     293 vs 399  (-26.6%)
+    Op 22 bind  218 vs 324  (-32.7%)
+    Op 22 clear 186 vs 292  (-36.3%)
+    Op 22 bind with 4 accounts 244 vs 350
+  Ops 6 / 7 / 8 / 24 (pubkeyEq4): 0 CU change on every path (owner, delegate, T22, open leg, IM boundary). pubkeyEq4 is the
+  same 4-word compare as the old local pubkeyEq, so identical code is expected. Every other op: 0 change.
+  46 of 58 pairs show delta 0.
+
+================================================================ 1. BYTES
+/home/ubuntu/build-tree/bc2a0c6 built 91efa2f (head). elf-91efa2f-strict.log: 32 CERTIFIED lines, 0 unverified peephole rewrites,
+ELF-DONE. Each copied file's sha256 matches the log. Copies are in /home/ubuntu/build-tree/frozen-91efa2f.
+  percolator.so 115136 B 7175df5dd6436c3b4810246ec3f484912692b76baa5775c0b3e9b0a27116a3bf  CHANGED vs 68dc15a (e6438d27…, 115280 B)
+  the other 7 programs: byte-identical to 68dc15a (elf-sha-table.txt, elf/SHA256SUMS, elf-certify-excerpt.txt)
+Attribution: the intermediate heads 56c90a8 .. a759fa0 (the p6-vault commits and the lean-svm 66fe2cb7 pin) still produced
+core e6438d27 in our autobuild, so the whole core delta comes from e937316 + 30a3e3e.
+
+================================================================ 2. SOURCE -> PREDICTION
+- Op 14: handleStartWindDown = dsl_entry Impl.startWindDownHandler (same 1-account parse, dup 109, same AccountSpec + read
+  checks); the handler is VerifiedHandlerEv with event = silent.
+- Op 22: same unroll_handler bodies; only the event changed to silent.
+- Cash: the local pubkeyEq became DslArith.pubkeyEq4 (identical definition).
+=> predicted: same results and codes, no zero event log on 14 / 22, lower CU on 14 / 22, nothing else. Observed exactly that.
+
+================================================================ 3. DEPLOYMENT (fresh ids, devnet; both CLOSED at the end)
+new core (91efa2f 7175df5d…): 3w4LDCSN6ERnjU9qYHFv9jZ2MUrwd4phMrSAd2phDmFt
+  deploy 4z6eUhDMHuPyNf4kd1uuuLgpUfFuYtzRaji36cE13XDjT5uFd1XVeNhAMFnfHteNnvfdvaj9W6crnQGZ2ytoTeBy
+  funder: fresh devnet key 43mLgJQZzP7RzEFp6EnabMKkyfdt1JZ9PhWMEkxnio1o
+ctl core (68dc15a e6438d27…): Pf3zQaDXX4Vin7X8xPnMH89EuD7BXCgk6JUjL4AjqjY
+  deploy 5aNcbh4K3QmndS6LFoW8n5XnLac23MC4pLiW2syRAC1shDnGJSbGBkWWbAetQGuguQRDMnRxGBcni7PpAkXtmqvu
+  funder: a second fresh devnet key HKkERQi8zDGR8MHRRAzoeWuLcvtX8zXV3P7m36h5hz6n (3 SOL from the first; swept back)
+Fresh test beds per run (bed-*.json). id.json was not used. Programs were closed (logs/99-close-programs.txt).
+
+================================================================ 4. VECTOR SETS (unchanged scripts, see their headers)
+smoke.ts    (from smoke-61e4f58): Op 22 bind / rebind / clear + 13 rejects + TradeWithMatcher pin; Op 14 rejects + stale
+            transition (frame = status byte) + 101 again / after resolve; the journey deposit -> trade -> withdraw ->
+            wind-down -> ClearDeadLeg -> resolve -> claim -> withdraw all -> close portfolios + market; 10 conservation points
+w0.ts       (from smoke-61e4f58): Op 14 on a maxFrontBps-5000 market, word 0 bytes 5..7 preserved
+deposits.ts (from smoke-a8aa05c): Ops 6 / 8 / 24 owner + delegate with exact books, 19 rejects each, WINDDOWN / RESOLVED, T22
+withdraw.ts (from smoke-68dc15a): Op 7 flat / open leg / IM boundary +-1 at the current mark / freshness / 25 rejects /
+            stale oracle / WINDDOWN / full after resolve / T22
+comparisons: compare-{journey,w0,deposits,wd}-new-vs-ctl.txt; signatures of every attempted tx: sigs.txt.
+
+================================================================ 5. DEVNET SOL
+main funder 7.141935006 -> 6.986335996 SOL (after the ctl funder was swept back): 0.156 SOL SPENT. That covers 8 script runs
+and 2 deploys, plus rent left in the per-run test accounts. Program rent (2 x ~0.297) was reclaimed.
+
+Files: REPORT.txt, smoke.ts, w0.ts, deposits.ts, withdraw.ts, run.sh, cu.mjs (now also diffs normalized tx logs), cu.json,
+cu-table.txt, log-diff.txt, sigs.txt, compare-*.txt, elf-sha-table.txt, elf/SHA256SUMS, elf-certify-excerpt.txt, rows-*.json,
+bed-*.json, logs/.

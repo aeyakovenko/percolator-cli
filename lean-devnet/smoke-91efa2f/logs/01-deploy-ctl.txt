@@ -1,0 +1,5 @@
+main before 7.141935006 SOL
+Signature: 2YuN2SZ6ZH3ivtPKkodknCR5SyvWMNhTsXuCoTNskLYhWfkWbHVyCTHTuvfeYeF3YWLhQGEJrdWEcuyeRaPEtMVP
+== deploy core-ctl (68dc15a e6438d27) from funder-ctl
+Program Id: Pf3zQaDXX4Vin7X8xPnMH89EuD7BXCgk6JUjL4AjqjY
+Signature: 5aNcbh4K3QmndS6LFoW8n5XnLac23MC4pLiW2syRAC1shDnGJSbGBkWWbAetQGuguQRDMnRxGBcni7PpAkXtmqvu
