@@ -4418,6 +4418,46 @@ for _old, _pins, _why in [
     _o, _n, _v, _r = [r for r in R if r[0] == V + _old][-1]
     add(_old, _n + _pins, _v, _P6 + _why + "|| prior: " + _r[:600])
 
+# ---------------- e9019d9..31dc18b (#220 Stage 2 / #176 M10: companion non-CPI CoreRely footprints, linked
+# Insurance Op 2 -> Core Op 9/25 -> SPL v1 in progAdm, DexMatch vNavZero -> vNavLe, Percolator/Audit/CrossProgramCustody)
+# Review: proof-ledger/REVIEW-31dc18b.md. Checker BEFORE re-pin at 31dc18b: 18 same, 0 changed, 0 missing-unreviewed,
+# 213 ok, 529 WEAKER (= e9019d9; nothing stale: no program / Core / Insurance / ledger-reachable def changed; the 5 changed
+# defs DexMatch / CoreDexStep / CoreOpStep / progAdm / nonCoreContract reach no ledger row). Strict restores: NONE.
+# Scripted name-stripped match: 529 WEAKER baseline statements vs the 67 new / changed public theorems in range: 0 hits.
+# By reading (rows below re-reasoned + pinned, verdicts unchanged): the new Audit promise is a top-level, forward,
+# single-tx Op 2 under InsWithdrawCorePreReady (LocalTxSetup, all accounts funded, classic SPL); the S01 rows are
+# handler-on-any-state (backward, any CpiContract handler) or carry pending / exitCap / zero-payout / receipt-frame
+# conjuncts or a request -> any trace -> withdraw shape that it does not state (precedent: e9019d9 Matchers rows).
+# The 4 refinement rows need LP-holding / pool-NAV traces with deposit + Core + vault steps; progAdm still excludes
+# Insurance Ops 0 / 1 and 25 other companion ops, and its Op 2 arm states only an existential bucket debit.
+_X = "Percolator.Verify.PromiseCrossProgramAudit."
+_S2 = "31dc18b #220 Stage 2 re-review (REVIEW-31dc18b.md): NOT restored. "
+for _old, _pins, _why in [
+    ("TypedInsDelayedExitEndToEnd.ins_delayed_exit_end_to_end", [_X + "insuranceWithdrawLinkedCoreCpiPreservesC13AndClaim_proved"],
+     "New Audit promise covers only the final Op 2 tx from a matured receipt (pre-state facts); no request -> any trace "
+     "-> withdraw, and its NV is an instant (delay 0) kind-0 pool. "),
+    ("TypedInsWithdrawExists.handleWithdrawK_exists", [_X + "insuranceWithdrawLinkedCoreCpiPreservesC13AndClaim_proved"],
+     "Real linked Core + exact dest credit now stated top-level, but WdConcl's pending / exitCap updates, zero-payout arm "
+     "and receipt / footprint frame are not; scope moves from handler on any state to a LocalTxSetup top-level tx. "),
+    ("TypedCorePoolNavComplete.compiled_insurance_withdraw_exact_share_burn", [_X + "insuranceWithdrawLinkedCoreCpiPreservesC13AndClaim_proved"],
+     "Baseline is backward over every successful handler run with any CoreInsWithdrawCpiContract handler; the new "
+     "promise is forward under InsWithdrawCorePreReady and does not imply it. "),
+    ("TypedCorePoolNavComplete.compiled_buffer_withdraw_exact_share_burn", [_X + "insuranceWithdrawLinkedCoreCpiPreservesC13AndClaim_proved"],
+     "As the insurance row: backward over any run vs forward under PreReady; no kind-1 NV. "),
+    ("TypedInsResolvedExitCommitReadback.commitTx_withdraw_spl_settlement", [_X + "insuranceWithdrawLinkedCoreCpiPreservesC13AndClaim_proved"],
+     "Baseline reads back any run's SPL deltas (EndToEndPoolHyps); the new promise states dest + pay only under PreReady "
+     "and drops the vault debit conjunct (proved in _full, not in the Audit statement). "),
+    ("TypedInsNoDilutionTrace.lp_no_dilution_over_full_interleaved_trace", [_X + "percolator6_multiProg_preserves_c13"],
+     "6-prog trace preserves C13 / buckets only; no LP holding, no pool NAV trace, deposits not admitted. "),
+    ("TypedBufferNavAndBounty.combinedBufTrace_refines_bufferTrace", [_X + "percolator6_multiProg_preserves_c13"],
+     "No BufferTrace refinement; the Op 2 kind-1 arm is an existential totalBuffer debit. "),
+    ("TypedCoreLiveOpsDischarge.compiled_core_liveOps_discharge_ins_buf_laws", [_X + "percolator6_multiProg_preserves_c13"],
+     "No per-op insurance / buffer step law on the tracked market; buckets only. "),
+    ("TypedCorePoolNavComplete.compiled_core_and_pool_trace_nav", [_X + "percolator6_multiProg_preserves_c13"],
+     "No InsPoolTrace / BufferTrace / NAV-per-share monotonicity; buckets only, deposits not admitted. ")]:
+    _o, _n, _v, _r = [r for r in R if r[0] == V + _old][-1]
+    add(_old, _n + _pins, _v, _S2 + _why + "|| prior: " + _r[:600])
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
