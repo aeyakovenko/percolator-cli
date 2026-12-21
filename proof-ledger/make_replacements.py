@@ -4643,6 +4643,19 @@ add("TypedInsWithdrawMinPayout.handleWithdrawK_rejects_below_minPayout", _n, _v,
     "ix[9..17]), so the earlier 'when ix.len = 17 else 0' text is superseded. Lengths 10..16 fail inside withdrawQuery "
     "(InvalidInstructionData), so they never meet the `withdrawQuery eval = ok v` premise. Verdict kept || " + _r[:900])
 
+# 43453b4..b5b8eea (fb14c64 Simd0460Safety fix; fdaeb81 / 87f8601 / 1b3c77c #220 AgaveNoCoreCpi + companionNonCpi
+# constructor, dead oracle footprints + linked_core_callee_view deleted, docs; 07a6a93 / b5b8eea #319 VaultSpotEquity
+# dedup). Review: proof-ledger/REVIEW-b5b8eea.md. No program, ELF pin or lean-svm pin change. Checker at b5b8eea with
+# the 43453b4 pins: 18 / 0 / 0 / 213 / 529 (no pinned fingerprint reaches CompiledPercolator6Step, VaultSpotNoDilution
+# or the deleted decls). Per-decl script: 3 changed Vault Audit defs + 1 changed Vault theorem: VaultSpotNoDilution /
+# VaultSpotNoDilutionNV / depositVault_spotNoDilution are WEAKER by text (NAV lines and the Ops 3/9 arm deleted as
+# duplicates of WithdrawVaultSpotEquityCap; deposit_ / withdraw_no_dilution_nat now have 0 call sites), the bundle
+# VaultSpotEquityPromises is EQUIVALENT up to those two pure-Nat lemmas; CapNV STRONGER (Op 3 leg + lamports, burn).
+# CompiledPercolator6Step + companionNonCpi: premise AgaveNoCoreCpi implies CoreRely and `companion` is kept, so the
+# same step set (EQUIVALENT); fb14c64 closeAccount_growthReserve_invariant: projection rename (EQUIVALENT); 3 added /
+# 11 removed (dead) theorems. Strict restores: NONE (5 new / changed public theorems in 43453b4..b5b8eea vs 529 WEAKER
+# baselines, 0 hits; control 18 / 18); none is an instance of a #330-#335 generic. Re-pin only.
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
