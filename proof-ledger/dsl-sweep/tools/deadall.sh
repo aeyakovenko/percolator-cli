@@ -9,7 +9,8 @@ run core 'Core/' Percolator.Core.dispatch
 run vault 'PercolatorVault' Percolator.PercolatorVault.dispatch
 run ins 'Insurance' Percolator.InsuranceModule.dispatch
 run rew 'Reward' Percolator.RewardModule.dispatch
-run gov 'Governance' Percolator.GovernanceModule.dispatch Percolator.IncentivesModule.dispatch
+# gov: own dispatch only (the Incentives dispatch is not in the gov pool); a Gov helper used only by Incentives would show here
+run gov 'Governance' Percolator.GovernanceModule.dispatch
 run inc 'Incentives' Percolator.IncentivesModule.dispatch
 run orc 'OracleAdapter|EwmaOracle' Percolator.OracleAdapter.dispatch Percolator.EwmaOracle.dispatch
 run mat 'Matcher.lean|LimitMatcher|OracleAmmMatcher' Percolator.Matcher.dispatch Percolator.LimitMatcher.dispatch Percolator.OracleAmmMatcher.dispatch

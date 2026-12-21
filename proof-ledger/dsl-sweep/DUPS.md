@@ -19,10 +19,12 @@ LOC = non-blank lines after stripping comments. Nothing was built.
      to the cluster's largest copy (difflib), not the whole copy.
    - **S short-name:** same last name component in ≥ 2 files (used only to find program helpers such as
      `getClockSlot`, `requireNonDup`, `mkSplTokAcct`, `withdrawCompute*`).
-3. `clusters.py` merges E → A → F (a decl is listed once, in its first pass) and keeps clusters with ≥ 20
-   duplicated lines or ≥ 3 copies: **181 clusters (19 E, 34 A, 128 F)** in `data/clusters.tsv`, each copy with
-   file:line, LOC and the number of stripped lines identical to the largest copy. `data/clusters-all.tsv` has
-   every percolator-involving cluster.
+3. `clusters.py` merges E → A → F and **counts every decl once**: a decl already in an earlier cluster is
+   removed from later ones (a cluster left with < 2 copies is dropped), and the duplicated-line figure is
+   recomputed on what remains. `data/clusters-all.tsv`: 447 percolator-involving clusters (108 E, 141 A, 198 F),
+   979 distinct decls. `data/clusters.tsv`: the **161 clusters with ≥ 20 duplicated lines or ≥ 3 copies
+   (19 E, 28 A, 114 F; 407 distinct decls)**, each copy with file:line, LOC and the number of stripped lines
+   identical to the largest copy.
 4. **Recall test before trusting the scan** (all known pairs from REVIEW-b524fb4 / 4289bb8 / e48f1b4 / 9164c2e
    are found): `adminDexSpec` = `dexSpec` (E59); `writeU64_mem_byte` ×2 (F53); `readU64_congr` ×2 (E20);
    `resolvedDustSweep` = `resolveDustSweepPure` (E3); `getClockSlot` ×3 (E34); `ewo_ba_readU64_of_mem` =
@@ -31,11 +33,20 @@ LOC = non-blank lines after stripping comments. Nothing was built.
    Not found by the scan, added by hand: `checkedAddScalar` vs `Scalar.add` (different text, same lowering),
    `Kernels.sweepResolvedDust` vs the Audit sweep (program vs pure form), `mulHi64` (2 lines, below the
    3-line floor), the 1-2 line helpers `satAdd64` / `requireNonDup` / `pubkeyIsZero`.
-5. Every cluster is assigned to one **family** (`tools/families.py`, rendered by `tools/gen_dups.py`): copies
-   that share one home and one fix. **All 181 clusters are assigned** (0 residual); one draft per family below.
-   Program-source families are marked **ELF change**: under the upgrade rule they land with the next planned
-   redeploy (new program ids), never alone.
-6. "Identical lines in the non-largest copies" is an upper bound on what a family removes (for fuzzy clusters
+5. **Filing is per family, not per cluster** (161 one-cluster issues would bury the fixes): a family
+   (`tools/families.py`, rendered by `tools/gen_dups.py`) groups clusters whose copies share one home and one
+   fix; a cluster whose fix is not obvious from the family text carries its own `→` change line. Of the 161
+   threshold clusters, **159 are in families and 2 are in the appendix** (same skeleton, different statements:
+   removable only by a kit, not filed); 0 residual. Families also name 17 smaller clusters.
+6. **Small dups:** every remaining exact / alpha cluster of `clusters-all.tsv` (144 clusters, < 20 lines and
+   < 3 copies) is filed in one draft per program (DUP-40..49, `tools/gen_small.py`), each spot with a keep /
+   replace line by a fixed rule: keep the lowest layer (lean-svm > program > Audit > Abi > Proofs > Verify; tie →
+   largest, then first path). The remaining 125 sub-threshold fuzzy clusters (near-copies under 20 identical
+   lines) are listed in `data/clusters-all.tsv` only.
+7. Program-source families are marked **ELF change**: under the upgrade rule they land with the next planned
+   redeploy (new program ids), never alone. Where a "same body" claim swaps an ELF-reachable helper, the bodies
+   were diffed and the draft says identical / different error code / different accept set.
+8. "Identical lines in the non-largest copies" is an upper bound on what a family removes (for fuzzy clusters
    the copies share a skeleton, so the real saving needs the named kit); it is evidence, not a target.
 
 ## Summary of drafts
@@ -44,36 +55,50 @@ LOC = non-blank lines after stripping comments. Nothing was built.
 |---|---|---|---|---|---|
 | DUP-01 | Core: old hand-written Op 10 / 11 / 23 handlers kept as proof bridge targets (dead in the ELF) | 3 | 6 | 91 | no |
 | DUP-02 | Core: resolved-market dust / orphan sweep exists in 4 copies | 2 | 4 | 66 | yes |
-| DUP-03 | Core: per-market leg lookup written 5 times; Ops 13 / 17 search the legs twice | 3 | 8 | 127 | yes |
+| DUP-03 | Core: per-market leg lookup written 5 times; Ops 13 / 17 search the legs twice | 2 | 4 | 77 | yes |
 | DUP-04 | Withdraw / request compute written twice (Scalar spec + SolanaM run + rfl bridge) in Core, Vault and Insurance | 1 | 2 | 7 | yes |
 | DUP-05 | Core: single-side leg close math in 3 places (Op 12 kernel, Op 13 DSL compute, dead Op 12 plan) | 0 | 0 | 0 | yes |
 | DUP-06 | Companion programs re-implement 6 lean-svm helpers in 4-5 copies each (clock, non-dup, saturating add, zero-fill, burn, token-program check) | 2 | 6 | 24 | yes |
 | DUP-07 | PDA seed writers ×7 and PDA re-derivation checks ×3 across 5 programs | 1 | 3 | 16 | yes |
 | DUP-08 | Small numeric / key helpers duplicated between Core, Vault, Matcher and OracleAmm | 0 | 0 | 0 | yes |
-| DUP-09 | Allowed-market list loops: copy / membership written twice (Matcher, Vault) plus a subset check | 1 | 4 | 31 | yes |
+| DUP-09 | Allowed-market list loops: copy / membership written twice (Matcher, Vault) plus a subset check | 0 | 0 | 0 | yes |
 | DUP-10 | Governance ↔ Incentives: drain-close and dest-resolution helpers copied (Incentives imports Governance) | 0 | 0 | 0 | yes |
 | DUP-11 | Insurance: two hand CPI builders and two System CPI builders with the same skeleton | 1 | 2 | 22 | yes |
 | DUP-12 | Typed account declarations and runners duplicated in Core | 1 | 3 | 12 | yes |
 | DUP-13 | Program bodies restated as proof-side mirrors (Oracles crank ×2, OracleAmm init) | 3 | 7 | 251 | no |
 | DUP-14 | Core small dups: duplicate specs, a re-implemented Scalar.add, dead restatements, runtime-dead checks | 0 | 0 | 0 | yes |
-| DUP-20 | Vault exit proofs: Witness248 / WitnessOpen / ExitFwdNV re-prove VaultExitFwd and PromiseVaultPayFwd | 29 | 69 | 1181 | no |
-| DUP-21 | Core vault-bucket proofs: insurance / buffer / reward / collateral arms proved one by one | 19 | 54 | 664 | no |
-| DUP-22 | Core DSL-spec Verify bridges re-prove SDK-level lemmas per op (b524fb4 wave) | 5 | 12 | 124 | no |
-| DUP-23 | Liquidation proofs: mode 0 / mode 1 forward chains and their Aux twins | 10 | 25 | 817 | no |
-| DUP-24 | Core misc proof twins (Proofs ↔ Verify) | 19 | 46 | 639 | no |
-| DUP-25 | SIMD-0460 safety wrappers (b909050): one-line instances and three copies of one skeleton | 5 | 21 | 101 | no |
-| DUP-26 | Oracles: Adapter and EWMA proofs are renamed copies of each other | 11 | 26 | 490 | no |
+| DUP-20 | Vault exit proofs: Witness248 / WitnessOpen / ExitFwdNV re-prove VaultExitFwd and PromiseVaultPayFwd | 26 | 59 | 1058 | no |
+| DUP-21 | Core vault-bucket proofs: insurance / buffer / reward / collateral arms proved one by one | 15 | 40 | 464 | no |
+| DUP-22 | Core DSL-spec Verify bridges re-prove SDK-level lemmas per op (b524fb4 wave) | 4 | 9 | 120 | no |
+| DUP-23 | Liquidation proofs: mode 0 / mode 1 forward chains and their Aux twins | 8 | 19 | 783 | no |
+| DUP-24 | Core misc proof twins (Proofs ↔ Verify) | 16 | 37 | 565 | no |
+| DUP-25 | SIMD-0460 safety wrappers (b909050): one-line instances and three copies of one skeleton | 4 | 18 | 85 | no |
+| DUP-26 | Oracles: Adapter and EWMA proofs are renamed copies of each other | 10 | 22 | 480 | no |
 | DUP-27 | Insurance proofs: per-op copies of chain, slot-read, frame and System-CPI lemmas | 10 | 24 | 475 | no |
 | DUP-28 | Incentives proofs: list / parse helpers in 3 files and per-op step twins | 13 | 29 | 723 | no |
 | DUP-29 | Governance proofs: lock / unlock and init / create step-fact twins | 5 | 10 | 559 | no |
-| DUP-30 | Matchers proofs: FootKit tactics copied into Verify, and op twins | 19 | 55 | 799 | no |
-| DUP-31 | Six-program companion steps: the same CoreRely / footprint lemma per op | 9 | 39 | 304 | no |
-| DUP-32 | Pyth / feed vocabulary in 4 places (Oracles Audit, Vault CrossAudit, Verify, Matchers Impl) next to lean-svm DslFeeds | 4 | 10 | 120 | no |
-| DUP-33 | AuditChecker copies lean-svm Svm/Checker helpers | 1 | 2 | 24 | no |
-| DUP-34 | Reward / Cash SPL proofs re-prove lean-svm SPL lemmas | 9 | 19 | 473 | no |
+| DUP-30 | Matchers proofs: FootKit tactics copied into Verify, and op twins | 17 | 43 | 709 | no |
+| DUP-31 | Six-program companion steps: the same CoreRely / footprint lemma per op | 8 | 36 | 254 | no |
+| DUP-32 | Pyth / feed vocabulary in 4 places (Oracles Audit, Vault CrossAudit, Verify, Matchers Impl) next to lean-svm DslFeeds | 3 | 7 | 83 | no |
+| DUP-33 | AuditChecker copies lean-svm Svm/Checker helpers | 13 | 26 | 96 | no |
+| DUP-34 | Reward / Cash SPL proofs re-prove lean-svm SPL lemmas | 8 | 16 | 467 | no |
 
-Totals: 29 drafts (14 program-source DUP-01..14, 15 proof-side DUP-20..34), 186 script clusters (181 at the threshold + 5 smaller ones
-named in a family), 486 decl copies, 8,140 stripped lines identical to a largest copy.
+Family totals: 29 drafts (14 program-source DUP-01..14, 15 proof-side DUP-20..34), 176 clusters, 432 distinct
+decl copies, 7,487 stripped lines identical to a largest copy. Small-dup totals: 10 drafts (DUP-40..49),
+144 clusters, 1,077 duplicated lines.
+
+| draft | scope | clusters | duplicated lines |
+|---|---|---|---|
+| DUP-40 | Core | 25 | 179 |
+| DUP-41 | Vault | 13 | 116 |
+| DUP-42 | Insurance | 8 | 62 |
+| DUP-43 | Reward | 3 | 21 |
+| DUP-44 | Governance | 4 | 22 |
+| DUP-45 | Incentives | 3 | 23 |
+| DUP-46 | Oracles | 24 | 203 |
+| DUP-47 | Matchers | 18 | 118 |
+| DUP-48 | Verify (cross-program) | 33 | 255 |
+| DUP-49 | cross-program | 13 | 78 |
 
 ## #264 rows → drafts (so #264 can be closed as superseded)
 
@@ -138,7 +163,6 @@ dependencies and the review row it supersedes.
 - **Copies (script cluster id, pass, copies with file:line and non-blank LOC; `identical` = stripped lines equal to the largest copy):**
   - `F29` (fuzzy, 68 dup lines): `findLegIdx3_run_iff` Verify/ClaimResolvedDslSpec.lean:239-341 (103 L, largest); `findLegIdx2_run_iff` Verify/ClearDeadLegDslSpec.lean:59-161 (103 L, 68 identical)
   - `A26` (alpha, 19 dup lines): `matchLegAt_run_iff` Verify/ClaimResolvedDslSpec.lean:219-237 (19 L, largest); `matchLegAt2_run_iff` Verify/ClearDeadLegDslSpec.lean:37-55 (19 L, 9 identical)
-  - `F40` (fuzzy, 50 dup lines): `findLegLoop` Core/Kernels.lean:170-192 (23 L, 18 identical); `findEmptySlotLoop` Core/Kernels.lean:195-213 (19 L, 15 identical); `checkAllLegsFreshLoop` Core/Kernels.lean:387-416 (30 L, largest); `checkAllLegsFlatLoop` Core/Kernels.lean:461-481 (21 L, 17 identical)
   - program: `Kernels.findLegLoop` Core/Kernels.lean:170-192 (23 L); `Impl.matchLegAt` / `findLegIdx3` Core/Impl/AdminOpsDsl.lean:106-119; `Impl.matchLegAt2` / `findLegIdx2` :170-183 (twins, alpha A110); `Impl.matchLegMarket` over `pflLegsTable` Core/Impl/TradeDsl.lean:35-44 (the slot-generic one)
   - double search: Op 13 `findLegLoop` TradeAndLiqOps.lean:207 then `findLegIdx2` inside `clearDeadLegCloseHandler`; Op 17 `findLegIdx3` inside `claimPayoutHandler` then `findLegLoop` TradeAndLiqOps.lean:255
   - proof: `leg_ptr_eq` Verify/ClaimResolvedDslSpec.lean:206-209 / `leg_ptr_eq2` Verify/ClearDeadLegDslSpec.lean:29-35
@@ -182,14 +206,14 @@ dependencies and the review row it supersedes.
 - **Copies (script cluster id, pass, copies with file:line and non-blank LOC; `identical` = stripped lines equal to the largest copy):**
   - `E34` (exact, 10 dup lines): `getClockSlot` Core/Kernels.lean:89-93 (5 L, largest); `getClockSlot` InsuranceModule.lean:222-226 (5 L, 5 identical); `getSlot` RewardModule.lean:418-422 (5 L, 4 identical)
   - `F146` (fuzzy, 15 dup lines): `tokenBurnSigned` RewardModule.lean:547-565 (19 L, largest); `tokenBurn` SVM:LeanSVM/CPI.lean:165-185 (17 L, 13 identical); `tokenInitializeAccount3` SVM:LeanSVM/CPI.lean:361-376 (15 L, 2 identical)
-  - clock: `PercolatorVault.getClockSlot` PercolatorVault.lean:611-615 (5) — same body as `LeanSVM.getClockSlot` svm:LeanSVM/Input.lean:845-849
-  - non-dup: `requireNonDup` RewardModule.lean:403-404, InsuranceModule.lean:219-220, PercolatorVault.lean:629-630 vs `AccountView.requireNonDup` svm:LeanSVM/Input.lean:92 (Gov / Incentives already call the lean-svm one)
-  - saturating add: `satAdd64` RewardModule.lean:464, InsuranceModule.lean:484, PercolatorVault.lean:875, `ammSatAdd64` OracleAmmMatcher.lean:76 vs `satAdd64` svm:LeanSVM/Verify/TypedMath.lean:47
+  - clock (bodies diffed): `Kernels.getClockSlot` Core/Kernels.lean:89-93 = `InsuranceModule.getClockSlot` InsuranceModule.lean:222-226 = `RewardModule.getSlot` RewardModule.lean:418-422 (identical, exact E34); `PercolatorVault.getClockSlot` PercolatorVault.lean:611-615 differs only in the error returned when `sol_get_clock_sysvar` fails (`rc` instead of `Err.invalidAccountData`); `LeanSVM.getClockSlot` svm:LeanSVM/Input.lean:845-849 differs in that error too (`Err.unsupportedSysvar`) and calls `getClock` — same accept set, different failure code
+  - non-dup (diffed): `requireNonDup` RewardModule.lean:403-404 and InsuranceModule.lean:219-220 are `AccountView.requireNonDup acc PErr.aliasedAccounts`; PercolatorVault.lean:629-630 inlines the same body (`rawLoadU8 acc == ABI.nonDupMarker`, `PErr.aliasedAccounts`) — identical to svm:LeanSVM/Input.lean:92-93 called with that error; Gov / Incentives already call the lean-svm one
+  - saturating add (diffed): `satAdd64` RewardModule.lean:464 (`r < a` test), InsuranceModule.lean:484 (`a > MAX - b`), PercolatorVault.lean:875 and `ammSatAdd64` OracleAmmMatcher.lean:76 (`a <= MAX - b`, identical to each other) vs `satAdd64` svm:LeanSVM/Verify/TypedMath.lean:47 (`sum >= a`): four spellings of the same function (saturating u64 add), so the swap keeps every result
   - zero-fill: `Kernels.zeroWordsLoop` Core/Kernels.lean:96-111 (16) ≅ `LeanSVM.CPI.zeroWords` svm:LeanSVM/CPI.lean:427-441 (fuzzy F172, 12 identical)
   - burn: `RewardModule.tokenBurnSigned` RewardModule.lean:547-565 (19) ≅ `LeanSVM.CPI.tokenBurn` svm:LeanSVM/CPI.lean:165-185 + a signer group (fuzzy F146)
-  - token program: `Kernels.checkTokenProg` Core/Kernels.lean:58, `PercolatorVault.checkSplTokenProg` PercolatorVault.lean:618-619 vs `LeanSVM.CPI.checkTokenProg` svm:LeanSVM/CPI.lean:402
-- **Single home:** lean-svm (`LeanSVM.getClockSlot`, `AccountView.requireNonDup` with an `err` argument, `TypedMath.satAdd64`, `CPI.zeroWords`, a signed `CPI.tokenBurnSigned`, `CPI.checkTokenProg`)
-- **Change:** delete the local copies and call the lean-svm names (Reward `getSlot` → `getClockSlot`); for the burn, add `tokenBurnSigned` next to `tokenMintToSigned` in svm:LeanSVM/CPI.lean (see P-MINTBURN)
+  - token program (diffed): `Kernels.checkTokenProg` Core/Kernels.lean:58-59 = `PercolatorVault.checkSplTokenProg` PercolatorVault.lean:618-619 (both `Token2022.checkTokenOr2022ProgWithErr tokProg PErr.invalidTokenProg`); NOT the same as `LeanSVM.CPI.checkTokenProg` svm:LeanSVM/CPI.lean:402 (classic SPL only: a different accept set)
+- **Single home:** `AccountView.requireNonDup` (lean-svm, called with `PErr.aliasedAccounts`), `TypedMath.satAdd64` (lean-svm), `CPI.zeroWords` (lean-svm), a signed `CPI.tokenBurnSigned` (lean-svm, P-MINTBURN); `getClockSlot` and `checkTokenProg` get ONE Percolator copy in `Percolator/Layout.lean` (Kernels body), because the lean-svm ones differ (error code / classic-only)
+- **Change:** delete the local copies and call the home names (Reward `getSlot` → `Layout.getClockSlot`; Vault picks up `Err.invalidAccountData` on clock failure, a failure-code change only); for the burn, add `tokenBurnSigned` next to `tokenMintToSigned` in svm:LeanSVM/CPI.lean (L-MINTBURN)
 - **Delete:** ≈ 60 program lines across 5 files
 - **Depends on:** lean-svm: `tokenBurnSigned` only (P-MINTBURN); the rest exists at the pin
 
@@ -210,7 +234,7 @@ dependencies and the review row it supersedes.
 
 - **Repo / labels:** aeyakovenko/percolator-lean · dup · ELF: program text changes → new ELF → new program ids at the next redeploy (upgrade rule); land with the next planned Core / companion redeploy, not alone
 - **Copies (script cluster id, pass, copies with file:line and non-blank LOC; `identical` = stripped lines equal to the largest copy):**
-  - `pubkeyIsZero` Core/Kernels.lean:49-54 = `pvPubkeyIsZero` PercolatorVault.lean:570-575 = `ammPubkeyIsZero` OracleAmmMatcher.lean:763-768 (exact E58 + shortname S79)
+  - `pvPubkeyIsZero` PercolatorVault.lean:570-575 = `ammPubkeyIsZero` OracleAmmMatcher.lean:763-768 (exact E58, `w0 == 0 && …`); `Kernels.pubkeyIsZero` Core/Kernels.lean:49-54 computes the same Bool as `(w0 ||| w1 ||| w2 ||| w3) == 0` (diffed by eye)
   - `mulHi64` Core/Kernels.lean:216-222 vs `Matcher.mulHi64` Matcher.lean:244-255 (proved equal by `rfl` at Verify/TypedCompanionFixes.lean:35)
   - `adlDustMargin` Core/Kernels.lean:269-271 = `pvAdlDustMargin` PercolatorVault.lean:638-640 (exact E96)
   - `divU128By64` / `divU128By64Ceil` OracleAdapter.lean:319-334 mirrored as `divU128By64Pure` / `divU128By64CeilPure` Matchers/Impl/Common.lean:305-316
@@ -222,7 +246,7 @@ dependencies and the review row it supersedes.
 
 - **Repo / labels:** aeyakovenko/percolator-lean · dup · ELF: program text changes → new ELF → new program ids at the next redeploy (upgrade rule); land with the next planned Core / companion redeploy, not alone
 - **Copies (script cluster id, pass, copies with file:line and non-blank LOC; `identical` = stripped lines equal to the largest copy):**
-  - `F73` (fuzzy, 31 dup lines): `copyAllowedMarketsLoop` Matcher.lean:142-156 (15 L, largest); `checkMarketAllowedLoop` Matcher.lean:158-172 (15 L, 9 identical); `copyPvMarketsLoop` PercolatorVault.lean:455-469 (15 L, 13 identical); `checkPvMarketAllowedLoop` PercolatorVault.lean:471-485 (15 L, 9 identical)
+  - (clusters F73: every copy already counted in an earlier cluster; each decl is counted once)
   - copy: `copyAllowedMarketsLoop` Matcher.lean:142-156 (15) = `copyPvMarketsLoop` PercolatorVault.lean:455-469 (15) (exact E18)
   - membership: `checkMarketAllowedLoop` Matcher.lean:158-172 (15) ≅ `checkPvMarketAllowedLoop` PercolatorVault.lean:471-485 (15) (alpha A35)
   - subset: `checkSubsetMarketsLoop` PercolatorVault.lean:487-500 (14); OracleAmm `checkNoDupMarketLoop` OracleAmmMatcher.lean:630-640 (fuzzy F73 groups all four)
@@ -298,9 +322,7 @@ dependencies and the review row it supersedes.
   - `E7` (exact, 25 dup lines): `txAccSpecs_dup_dataLen` Vault/Proofs/VaultWitness248.lean:776-800 (25 L, largest); `txAccSpecs_dup_dataLen` Verify/PromiseVaultPayFwd.lean:9106-9130 (25 L, 25 identical)
   - `E12` (exact, 20 dup lines): `localContract_apply_lamports` Vault/Proofs/VaultExitFwd.lean:362-381 (20 L, largest); `localContract_apply_lamports` Vault/Proofs/VaultWitness248.lean:56-75 (20 L, 20 identical)
   - `F19` (fuzzy, 96 dup lines): `payEffects_of_partialSettled` Vault/Proofs/VaultExitFwd.lean:697-805 (109 L, 96 identical); `withdrawPayEffects_of_settled` Vault/Proofs/VaultWitness248.lean:96-210 (115 L, largest)
-  - `F49` (fuzzy, 42 dup lines): `localContract_apply_lamports` Vault/Proofs/VaultExitFwd.lean:362-381 (20 L, largest); `localContract_apply_other` Vault/Proofs/VaultExitFwd.lean:383-400 (18 L, 11 identical); `localContract_apply_lamports` Vault/Proofs/VaultWitness248.lean:56-75 (20 L, 20 identical); `localContract_apply_other` Vault/Proofs/VaultWitness248.lean:77-94 (18 L, 11 identical)
   - `A9` (alpha, 30 dup lines): `foAmmRead` Vault/Proofs/VaultExitFwdNV.lean:551-580 (30 L, largest); `openAmmRead` Vault/Proofs/VaultWitnessOpen.lean:268-297 (30 L, 28 identical)
-  - `F44` (fuzzy, 47 dup lines): `foAmmRead` Vault/Proofs/VaultExitFwdNV.lean:551-580 (30 L, largest); `openAmmRead` Vault/Proofs/VaultWitnessOpen.lean:268-297 (30 L, 28 identical); `open_ammRead` Verify/PromiseVaultPayFwd.lean:9825-9853 (29 L, 19 identical)
   - `A19` (alpha, 21 dup lines): `foPflFields` Vault/Proofs/VaultExitFwdNV.lean:190-210 (21 L, largest); `openPflFields` Vault/Proofs/VaultWitnessOpen.lean:43-63 (21 L, 19 identical)
   - `A20` (alpha, 21 dup lines): `foFeedRead` Vault/Proofs/VaultExitFwdNV.lean:582-602 (21 L, largest); `openFeedRead` Vault/Proofs/VaultWitnessOpen.lean:299-319 (21 L, 19 identical)
   - `F43` (fuzzy, 48 dup lines): `flat_prefix` Vault/Proofs/VaultWitness248.lean:1299-1327 (29 L, largest); `flat_localSetup` Vault/Proofs/VaultWitness248.lean:1555-1583 (29 L, 25 identical); `flat_pref` Verify/PromiseVaultPayFwd.lean:10101-10126 (26 L, 23 identical)
@@ -313,15 +335,15 @@ dependencies and the review row it supersedes.
   - `F97` (fuzzy, 23 dup lines): `agaveTxBounds_of_le` Vault/Proofs/VaultWitness248.lean:802-828 (27 L, 23 identical); `witness_agaveTxBounds` Verify/PromiseVaultPayFwd.lean:9132-9161 (30 L, largest)
   - `F109` (fuzzy, 22 dup lines): `withdrawVault_cpi_checked` Verify/PromiseVaultPayFwd.lean:5986-6014 (29 L, 22 identical); `withdrawVault_full_cpi_checked` Verify/PromiseVaultPayFwd.lean:8795-8826 (32 L, largest)
   - `F118` (fuzzy, 20 dup lines): `withdrawVault_zero_checked` Verify/PromiseVaultPayFwd.lean:7223-7253 (31 L, largest); `withdrawVault_full_zero_checked` Verify/PromiseVaultPayFwd.lean:7593-7622 (30 L, 20 identical)
-  - `F60` (fuzzy, 38 dup lines): `vaultCoreLedger_of_audit` Vault/Proofs/VaultExitFwdNV.lean:61-122 (62 L, 38 identical); `mk_cpi_setup` Vault/Proofs/VaultSettleFwd.lean:307-371 (65 L, largest)
+  - `F60` (fuzzy, 38 dup lines): `vaultCoreLedger_of_audit` Vault/Proofs/VaultExitFwdNV.lean:61-122 (62 L, 38 identical); `mk_cpi_setup` Vault/Proofs/VaultSettleFwd.lean:307-371 (65 L, largest) → `vaultCoreLedger_of_audit` (VaultExitFwdNV.lean:61-122) re-derives `mk_cpi_setup` (VaultSettleFwd.lean:307-371): call it
   - `F105` (fuzzy, 22 dup lines): `byteArrayReadU64_requestWithdrawIx` Vault/Proofs/Vault.lean:146-182 (37 L, 22 identical); `ixReq_withdrawVaultIx` Vault/Proofs/VaultExitFwd.lean:39-76 (38 L, largest)
   - `F104` (fuzzy, 22 dup lines): `WithdrawPayEffects` Vault/Audit/VaultCpi.lean:124-159 (36 L, largest); `WithdrawZeroEffects` Vault/Audit/VaultCpi.lean:166-190 (25 L, 22 identical)
   - `F89` (fuzzy, 25 dup lines): `isWritable_of_metaIsWritable` Vault/Proofs/Vault.lean:97-122 (26 L, largest); `isWritable_of_metaIsWritable` Vault/Proofs/VaultCpiWithdraw.lean:82-107 (26 L, 25 identical)
   - `F91` (fuzzy, 24 dup lines): `readData_u32_sPreCpi` Vault/Proofs/VaultCpiWithdraw.lean:375-401 (27 L, 20 identical); `readData_u64_sPreCpi` Vault/Proofs/VaultCpiWithdraw.lean:403-449 (47 L, largest); `readData_pubkey_sPreCpi` Vault/Proofs/VaultCpiWithdraw.lean:451-476 (26 L, 4 identical)
   - `F45` (fuzzy, 46 dup lines): `requestWithdrawBooksAndAuthNV_proved` Vault/Proofs/Vault.lean:1411-1478 (68 L, largest); `requestWithdrawRejectsUnauthorizedOrInvalidNV_proved` Vault/Proofs/Vault.lean:1480-1545 (65 L, 46 identical)
-  - `F54` (fuzzy, 40 dup lines): `poly_cpi_settled` Vault/Proofs/VaultWitness248.lean:885-906 (22 L, 17 identical); `poly_full_cpi_settled` Vault/Proofs/VaultWitness248.lean:908-931 (24 L, largest); `poly_full_zero_settled` Vault/Proofs/VaultWitness248.lean:933-952 (20 L, 15 identical); `poly_full_zero_step` Vault/Proofs/VaultWitnessOp29.lean:29-45 (17 L, 8 identical)
-  - `F65` (fuzzy, 34 dup lines): `flat_funded` Vault/Proofs/VaultWitness248.lean:1269-1297 (29 L, largest); `open0_funded` Vault/Proofs/VaultWitnessOpen.lean:321-343 (23 L, 12 identical); `open_funded` Verify/PromiseVaultPayFwd.lean:9743-9764 (22 L, 11 identical); `flat_funded` Verify/PromiseVaultPayFwd.lean:10195-10213 (19 L, 11 identical)
-  - `F66` (fuzzy, 34 dup lines): `foFeedRead` Vault/Proofs/VaultExitFwdNV.lean:582-602 (21 L, 17 identical); `openFeedRead` Vault/Proofs/VaultWitnessOpen.lean:299-319 (21 L, 17 identical); `open_feedRead` Verify/PromiseVaultPayFwd.lean:9855-9876 (22 L, largest)
+  - `F54` (fuzzy, 40 dup lines): `poly_cpi_settled` Vault/Proofs/VaultWitness248.lean:885-906 (22 L, 17 identical); `poly_full_cpi_settled` Vault/Proofs/VaultWitness248.lean:908-931 (24 L, largest); `poly_full_zero_settled` Vault/Proofs/VaultWitness248.lean:933-952 (20 L, 15 identical); `poly_full_zero_step` Vault/Proofs/VaultWitnessOp29.lean:29-45 (17 L, 8 identical) → `poly_cpi_settled` / `poly_full_cpi_settled` / `poly_full_zero_settled` / `poly_full_zero_step`: one lemma over (partial | full) x (cpi | zero)
+  - `F65` (fuzzy, 34 dup lines): `flat_funded` Vault/Proofs/VaultWitness248.lean:1269-1297 (29 L, largest); `open0_funded` Vault/Proofs/VaultWitnessOpen.lean:321-343 (23 L, 12 identical); `open_funded` Verify/PromiseVaultPayFwd.lean:9743-9764 (22 L, 11 identical); `flat_funded` Verify/PromiseVaultPayFwd.lean:10195-10213 (19 L, 11 identical) → `flat_funded` / `open0_funded` / `open_funded`: one fixture-funding lemma
+  - (clusters F49, F44, F66: every copy already counted in an earlier cluster; each decl is counted once)
   - `foPflHdrRead` Vault/Proofs/VaultExitFwdNV.lean:316-329 ≅ `openPflHdrRead` Vault/Proofs/VaultWitnessOpen.lean:173-186 (alpha A40); `foAmmFields` / `openAmmFields` (E29), `foFeedFields` / `openFeedFields` (E39); `parseVault5RawLocal` Vault/Proofs/VaultWitnessMatured.lean:71-85 = `parseVault5Raw` Verify/PromiseVaultDelayedExitFwd.lean:743-757 (alpha A38)
   - whole files (raw wc -l): VaultWitness248 1,806; VaultWitnessMatured 1,184; VaultWitnessOpen 1,523; VaultSettleClock 1,218 / SettleFwd 1,400 / SettlePre 1,399 (Op 9) vs VaultExitFwd 1,929 (Op 3)
 - **Single home:** `Vault/Proofs/VaultExitFwd.lean` (Op 3 kit) + `Vault/Audit/VaultCpi.lean` promise; one fixture module for the `fo*` / `open*` field tables
@@ -333,7 +355,6 @@ dependencies and the review row it supersedes.
 
 - **Repo / labels:** aeyakovenko/percolator-lean · dup
 - **Copies (script cluster id, pass, copies with file:line and non-blank LOC; `identical` = stripped lines equal to the largest copy):**
-  - `F22` (fuzzy, 80 dup lines): `marketTransfers_insurance` Verify/AbstractVaultSpecsCollateral.lean:1049-1116 (68 L, 40 identical); `marketTransfers_buffer` Verify/AbstractVaultSpecsCollateral.lean:1118-1185 (68 L, 40 identical); `marketTransfers_reward` Verify/AbstractVaultSpecsCollateral.lean:1187-1258 (72 L, largest)
   - `A1` (alpha, 68 dup lines): `marketTransfers_insurance` Verify/AbstractVaultSpecsCollateral.lean:1049-1116 (68 L, largest); `marketTransfers_buffer` Verify/AbstractVaultSpecsCollateral.lean:1118-1185 (68 L, 45 identical)
   - `F31` (fuzzy, 66 dup lines): `withdraw_read_ok` Verify/AbstractCompanionSuite.lean:949-1053 (105 L, largest); `payout_read_ok` Verify/AbstractCompanionSuite.lean:1076-1179 (104 L, 66 identical)
   - `A4` (alpha, 42 dup lines): `withdrawInsuranceBooksAndAuth_proved` Core/Proofs/BufferAndInsSafety.lean:259-300 (42 L, largest); `withdrawBufferBooksAndAuth_proved` Core/Proofs/BufferAndInsSafety.lean:374-415 (42 L, 32 identical)
@@ -346,14 +367,12 @@ dependencies and the review row it supersedes.
   - `E56` (exact, 6 dup lines): `vaultLive_to_transferFunds` Core/Proofs/BufferAndInsSafety.lean:109-111 (3 L, largest); `cash_vaultLive_to_transferFunds` Core/Proofs/Cash.lean:58-60 (3 L, 2 identical); `vaultLive_to_transferFunds` Core/Proofs/Withdraw.lean:57-59 (3 L, 3 identical)
   - `F23` (fuzzy, 79 dup lines): `draw_dispatch_ok` Core/Proofs/BufferAndIns.lean:186-344 (159 L, largest); `op21_dispatch_ok_of` Core/Proofs/BufferAndIns.lean:608-737 (130 L, 79 identical)
   - `F20` (fuzzy, 86 dup lines): `dep_forward_run` Core/Proofs/Cash.lean:759-908 (150 L, 86 identical); `depCore_dispatch_ok_gen` Insurance/Proofs/InsuranceCpiNVCore.lean:108-318 (211 L, largest)
-  - `F24` (fuzzy, 76 dup lines): `withdrawInsuranceBooksAndAuth_proved` Core/Proofs/BufferAndInsSafety.lean:259-300 (42 L, 19 identical); `depositBufferBooksAndSolvency_proved` Core/Proofs/BufferAndInsSafety.lean:318-358 (41 L, 18 identical); `withdrawBufferBooksAndAuth_proved` Core/Proofs/BufferAndInsSafety.lean:374-415 (42 L, 19 identical); `claimRewardBooksAndAuth_proved` Core/Proofs/BufferAndInsSafety.lean:433-496 (64 L, largest); `depositCollateralBooksAndOwner_proved` Core/Proofs/Cash.lean:436-487 (52 L, 9 identical); `depositInsuranceBooksAndSolvency_proved` Core/Proofs/Cash.lean:511-560 (50 L, 11 identical)
-  - `F58` (fuzzy, 38 dup lines): `mk_wIns_nv` Core/Proofs/BufferAndIns.lean:764-801 (38 L, 19 identical); `mk_wBuf_nv` Core/Proofs/BufferAndIns.lean:880-917 (38 L, 19 identical); `mk_cRew_nv` Core/Proofs/BufferAndIns.lean:938-981 (44 L, largest)
-  - `F93` (fuzzy, 23 dup lines): `op9_pre_facts` Core/Proofs/BufferAndInsSafety.lean:164-183 (20 L, largest); `op25_pre_facts` Core/Proofs/BufferAndInsSafety.lean:185-204 (20 L, 13 identical); `op21_pre_facts` Core/Proofs/BufferAndInsSafety.lean:206-225 (20 L, 10 identical)
-  - `F110` (fuzzy, 21 dup lines): `withdrawInsuranceRejectsUnauthorized_proved` Core/Proofs/BufferAndInsSafety.lean:302-316 (15 L, largest); `withdrawBufferRejectsUnauthorized_proved` Core/Proofs/BufferAndInsSafety.lean:417-431 (15 L, 11 identical); `claimRewardRejectsUnauthorized_proved` Core/Proofs/BufferAndInsSafety.lean:498-512 (15 L, 10 identical)
-  - `F116` (fuzzy, 20 dup lines): `depositCollateralBooksAndOwnerNV_proved` Core/Proofs/Cash.lean:1036-1082 (47 L, largest); `depositInsuranceBooksAndSolvencyNV_proved` Core/Proofs/Cash.lean:1100-1146 (47 L, 20 identical)
-  - `F117` (fuzzy, 20 dup lines): `depositHandler_bounded` Verify/AbstractVaultSpecsCollateral.lean:92-160 (69 L, largest); `payoutHandler_bounded` Verify/AbstractVaultSpecsCollateral.lean:463-504 (42 L, 20 identical)
+  - `F24` (fuzzy, 38 dup lines): `depositBufferBooksAndSolvency_proved` Core/Proofs/BufferAndInsSafety.lean:318-358 (41 L, 18 identical); `claimRewardBooksAndAuth_proved` Core/Proofs/BufferAndInsSafety.lean:433-496 (64 L, largest); `depositCollateralBooksAndOwner_proved` Core/Proofs/Cash.lean:436-487 (52 L, 9 identical); `depositInsuranceBooksAndSolvency_proved` Core/Proofs/Cash.lean:511-560 (50 L, 11 identical) → the 6 `*BooksAnd{Auth,Solvency,Owner}_proved` share the read / transfer skeleton: one bucket-parametric lemma
+  - `F116` (fuzzy, 20 dup lines): `depositCollateralBooksAndOwnerNV_proved` Core/Proofs/Cash.lean:1036-1082 (47 L, largest); `depositInsuranceBooksAndSolvencyNV_proved` Core/Proofs/Cash.lean:1100-1146 (47 L, 20 identical) → `depositCollateralBooksAndOwnerNV_proved` / `depositInsuranceBooksAndSolvencyNV_proved`: one NV over the deposit bucket
+  - `F117` (fuzzy, 20 dup lines): `depositHandler_bounded` Verify/AbstractVaultSpecsCollateral.lean:92-160 (69 L, largest); `payoutHandler_bounded` Verify/AbstractVaultSpecsCollateral.lean:463-504 (42 L, 20 identical) → `depositHandler_bounded` / `payoutHandler_bounded`: one bounded lemma over the shared vault read prefix (REVIEW-9164c2e §7)
+  - (clusters F22, F58, F93, F110: every copy already counted in an earlier cluster; each decl is counted once)
   - `Checks.payout_read_ok` Verify/PromiseCoreDebitFwd.lean:182-283 (102) re-peels the same read as `payout_read_ok` Verify/AbstractCompanionSuite.lean:1076-1179
-  - dead after the 9164c2e port (0 references outside their own specs, grep): `custody_ok` Verify/PromiseCoreDebitFwd.lean:99-115, `vaultKeys` / `signedTail` Verify/AbstractCompanionSuite.lean:900-909
+  - dead after the 9164c2e port (grep -rnw at a3360a7): `vaultKeys` / `signedTail` Verify/AbstractCompanionSuite.lean:900-909 have 1 reference each (the definition); `custody_ok` Verify/PromiseCoreDebitFwd.lean:99-115 has 3, all inside that file
   - `withdrawInsuranceRejectsUnauthorized_proved` / `withdrawBufferRejectsUnauthorized_proved` Core/Proofs/BufferAndInsSafety.lean:302-316 / 417-431 (alpha A36); `depositCollateral…` / `depositInsuranceRejectsUnsignedNV_proved` Core/Proofs/Cash.lean:1084-1098 / 1148-1162 (alpha A37)
 - **Single home:** one bucket-parametric lemma per shape over `payoutHandler (authOff bucketOff dexBucketOff)` / `depositHandler` (the Impl is already parametric: Core/Impl/VaultPayoutsDsl.lean:44, Core/Impl/Cash.lean:67)
 - **Change:** state `marketTransfers`, `*_read_ok`, `*BooksAndAuth_proved`, `*RejectsUnauthorized*`, `dexSolvent_{add,sub}` once over the bucket offset; derive the read peels from `payoutHandler_eval_ok_iff` + `_bounded` (run = eval)
@@ -367,8 +386,8 @@ dependencies and the review row it supersedes.
   - `F53` (fuzzy, 41 dup lines): `writeU64_mem_byte` Verify/ClearDeadLegDslSpec.lean:165-206 (42 L, largest); `writeU64_mem_byte` Verify/InitDexDslSpec.lean:22-63 (42 L, 41 identical)
   - `F101` (fuzzy, 23 dup lines): `readU64_mem_byte` Verify/ClearDeadLegDslSpec.lean:228-251 (24 L, largest); `readU64_mem_byte` Verify/InitDexDslSpec.lean:65-88 (24 L, 23 identical)
   - `F75` (fuzzy, 31 dup lines): `dexSpec_check_ok` Verify/CreateMarketDslSpec.lean:107-153 (47 L, 31 identical); `freshSpec_check_ok` Verify/InitDexDslSpec.lean:245-295 (51 L, largest)
-  - `F88` (fuzzy, 25 dup lines): `mkt_w0_magic` Verify/CreateMarketDslSpec.lean:24-45 (22 L, largest); `mkt_w0_maxFront` Verify/CreateMarketDslSpec.lean:62-78 (17 L, 7 identical); `dex_w0_magic` Verify/InitDexDslSpec.lean:90-111 (22 L, 18 identical)
-  - `F208` (fuzzy, 4 dup lines): `readU64_of_mem_eq` Vault/Proofs/VaultCpiWithdraw.lean:616-631 (16 L, largest); `readU64_congr` Verify/ClearDeadLegDslSpec.lean:253-267 (15 L, 2 identical); `readU64_congr` Verify/InitDexDslSpec.lean:441-455 (15 L, 2 identical)
+  - `F88` (fuzzy, 25 dup lines): `mkt_w0_magic` Verify/CreateMarketDslSpec.lean:24-45 (22 L, largest); `mkt_w0_maxFront` Verify/CreateMarketDslSpec.lean:62-78 (17 L, 7 identical); `dex_w0_magic` Verify/InitDexDslSpec.lean:90-111 (22 L, 18 identical) → `mkt_w0_magic` / `mkt_w0_maxFront` / `dex_w0_magic`: one word-0 readback lemma over (offset, width) via L-BYTES
+  - (clusters F208: every copy already counted in an earlier cluster; each decl is counted once)
   - `readU64_congr` Verify/ClearDeadLegDslSpec.lean:253-267 = Verify/InitDexDslSpec.lean:441-455 (exact E20)
   - `check_run_iff` Verify/ClaimResolvedDslSpec.lean:345-350 ≅ Verify/InitDexDslSpec.lean:230-235; `scalar_bind_ok` Verify/AbstractSimpleSpecs.lean:2216-2225 ≅ Verify/TypedOracleAdapterSpecs.lean:62-71; `cond_eval_ok` :2244-2253 ≅ :87-96; `req_ok` Core/Proofs/AdminAndOracle.lean:32-36 ≅ Verify/ClaimResolvedFwdSpec.lean:20-22
   - `progSpec_check_ok` Verify/ClaimResolvedDslSpec.lean:385-445 (61) — third AccountSpec run lemma next to F75's `freshSpec_check_ok` / `dexSpec_check_ok`
@@ -392,11 +411,10 @@ dependencies and the review row it supersedes.
   - `A15` (alpha, 24 dup lines): `dex_readBytes_eq_read` Core/Proofs/LiquidateDslModes.lean:190-213 (24 L, largest); `pfl_readBytes_eq_read` Core/Proofs/LiquidateDslModes.lean:244-267 (24 L, 11 identical)
   - `E11` (exact, 20 dup lines): `dm_to_mktRulesFrozen` Core/Proofs/LiquidateDslHelpers.lean:616-635 (20 L, largest); `dm_to_mktRulesFrozen` Core/Proofs/TradeAndLiqHelpers.lean:111-130 (20 L, 20 identical)
   - `F74` (fuzzy, 31 dup lines): `dexStep_bucketSum_eq` Core/Proofs/LiquidateDslHelpers.lean:566-605 (40 L, largest); `dexStep_bucketSum_eq` Core/Proofs/TradeAndLiqHelpers.lean:46-81 (36 L, 31 identical)
-  - `F102` (fuzzy, 22 dup lines): `dex_readBytes_eq_read` Core/Proofs/LiquidateDslModes.lean:190-213 (24 L, 11 identical); `mkt_readBytes_eq_read` Core/Proofs/LiquidateDslModes.lean:215-242 (28 L, largest); `pfl_readBytes_eq_read` Core/Proofs/LiquidateDslModes.lean:244-267 (24 L, 11 identical)
-  - `F170` (fuzzy, 12 dup lines): `unpackLiq7Flat_to_unpack7` Core/Proofs/LiquidateDslHelpers.lean:85-100 (16 L, largest); `unpackLiq7Flat_to_unpack` Verify/AbstractTradeAndLiqSpecs.lean:307-322 (16 L, 6 identical); `unpackLiq7Flat_to_unpack_wl` Verify/PromiseCoreWaveHandlersLiq.lean:312-327 (16 L, 6 identical)
+  - (clusters F102, F170: every copy already counted in an earlier cluster; each decl is counted once)
   - `unpackLiq7Flat_to_unpack` Verify/AbstractTradeAndLiqSpecs.lean:307-322 = `unpackLiq7Flat_to_unpack_wl` Verify/PromiseCoreWaveHandlersLiq.lean:312-327 (exact E17)
 - **Single home:** Core/Proofs/LiquidateDslMode1.lean (the non-Aux zeroWordsLoop lemmas) and one stage-1 / stage-2 kit parametric in `mode`
-- **Change:** delete the `_aux` twins (LiquidateDslMode1Aux.lean:28-131 are line-for-line the LiquidateDslMode1.lean:83-187 lemmas); prove `liq{0,1}_stage1_settle` / `liq{0,1}_stage2*_fresh` once over `mode`; `dm_to_mktRulesFrozen` and `dexStep_bucketSum_eq` live in one helpers file
+- **Change:** delete the non-Aux copies: `zeroWordsLoop_readU64_{disj,zero}` Core/Proofs/LiquidateDslMode1.lean:83-187 are 41 of 45 and 55 of 59 lines identical to the `_aux` versions Core/Proofs/LiquidateDslMode1Aux.lean:28-131 (pairjac), and LiquidateDslMode1.lean already imports LiquidateDslMode1Aux (line 1); prove `liq{0,1}_stage1_settle` / `liq{0,1}_stage2*_fresh` once over `mode`; `dm_to_mktRulesFrozen` and `dexStep_bucketSum_eq` live in one helpers file
 - **Supersedes #264 row / review item:** new (not on #264)
 
 ### DUP-24 Core misc proof twins (Proofs ↔ Verify)
@@ -408,7 +426,6 @@ dependencies and the review row it supersedes.
   - `F42` (fuzzy, 50 dup lines): `op5_initPortfolio_fwd` Core/Proofs/AdminAndOracle.lean:646-715 (70 L, 50 identical); `nv_initPortfolio_fwd` Core/Proofs/LedgerNVHelpers.lean:529-604 (76 L, largest)
   - `F16` (fuzzy, 104 dup lines): `initDex_tokProg_and_splAmount` Core/Proofs/AdminAndOracle.lean:190-351 (162 L, 104 identical); `initDex_vault_native_fields` Verify/LedgerTraceInitDexAccounting.lean:153-364 (212 L, largest)
   - `A21` (alpha, 21 dup lines): `readU64_byte1_eq_readU8` Verify/TypedRefreshDslBridge.lean:66-86 (21 L, largest); `readU64_byte4_eq_readU8` Verify/TypedRefreshDslBridge.lean:88-108 (21 L, 14 identical)
-  - `A32` (alpha, 16 dup lines): `checkMatcher_ok_core` Core/Proofs/TradeMatcher.lean:51-58 (8 L, largest); `checkMatcher_auth_step` Verify/AbstractTradeAndLiqSpecs.lean:1049-1056 (8 L, 5 identical); `checkMatcher_ok_step` Verify/PromiseCoreWaveHandlersTradeMatcher.lean:445-452 (8 L, 7 identical)
   - `F57` (fuzzy, 39 dup lines): `core_step_preserves_ledger` Core/Proofs/LedgerC13.lean:156-215 (60 L, largest); `core_step_preserves_ledger_withCpi` Verify/CoreGenesisLedgerTrace.lean:90-148 (59 L, 39 identical)
   - `E8` (exact, 24 dup lines): `scopedTypedWorld` Core/Proofs/LedgerC13.lean:98-121 (24 L, largest); `worldOfScoped` Verify/CoreGenesisLedgerTrace.lean:41-64 (24 L, 23 identical)
   - `F59` (fuzzy, 38 dup lines): `closeAccount_bounded` Core/Proofs/SimpleOpsDsl.lean:215-264 (50 L, 38 identical); `closeAccount_bounded_aux` Verify/AbstractSimpleSpecs.lean:2523-2596 (74 L, largest)
@@ -416,12 +433,11 @@ dependencies and the review row it supersedes.
   - `F81` (fuzzy, 27 dup lines): `dmp_entry_extract` Core/Proofs/WindDown.lean:722-770 (49 L, 27 identical); `dmpEntry_full` Verify/PromiseCoreWaveHandlersTrade.lean:547-596 (50 L, largest)
   - `F86` (fuzzy, 26 dup lines): `openChain_inv` Core/Proofs/WithdrawNV.lean:859-902 (44 L, 26 identical); `globalInv_nonzero_cachedIm_witness` Verify/PromiseCoreCompiledBridge.lean:351-395 (45 L, largest)
   - `F100` (fuzzy, 23 dup lines): `u32_write_self` Verify/AbstractSimpleSpecs.lean:1417-1444 (28 L, largest); `writeU32_readU32_self` Verify/PromiseCoreWindDownFwd.lean:394-421 (28 L, 23 identical)
-  - `A39` (alpha, 14 dup lines): `startWindDown_safe` Core/Proofs/Core.lean:39-45 (7 L, 3 identical); `finalizeProposalHandler_safe` Governance/Proofs/Helpers.lean:47-54 (8 L, largest); `layout` Verify/PromiseWindDown.lean:81-87 (7 L, 3 identical)
-  - `F36` (fuzzy, 56 dup lines): `handleClearDeadLeg_eq` Core/Proofs/WindDown.lean:1363-1400 (38 L, 28 identical); `handleClearDeadLeg` Core/TradeAndLiqOps.lean:191-238 (45 L, largest); `handleClearDeadLeg_eq` Verify/PromiseCoreCranksFwd.lean:386-423 (38 L, 28 identical)
-  - `F76` (fuzzy, 30 dup lines): `initPortfolio_refines_dispatch` Core/Proofs/SimpleOpsDsl.lean:106-128 (23 L, largest); `resolveMarket_refines_dispatch` Core/Proofs/SimpleOpsDsl.lean:190-211 (22 L, 13 identical); `closeAccount_refines_dispatch` Core/Proofs/SimpleOpsDsl.lean:348-370 (23 L, 17 identical)
-  - `F78` (fuzzy, 29 dup lines): `bufIns_vaultLive` Core/Proofs/BufferAndIns.lean:111-126 (16 L, 9 identical); `liq0_vaultLive` Core/Proofs/LiquidateDslNVBase.lean:137-153 (17 L, 11 identical); `liq1_vaultLive` Core/Proofs/LiquidateDslNVBase.lean:155-173 (19 L, largest); `open_vaultLive` Core/Proofs/WithdrawNV.lean:65-81 (17 L, 9 identical)
-  - `F94` (fuzzy, 23 dup lines): `activeLegCount_zero_of_all_inactive` Core/Proofs/LedgerC14.lean:24-41 (18 L, 14 identical); `sumActiveLegField_zero_of_all_inactive` Core/Proofs/LedgerC14.lean:43-62 (20 L, largest); `activeLegCount_congr` Core/Proofs/LedgerNVHelpers.lean:83-101 (19 L, 9 identical)
-  - `F147` (fuzzy, 15 dup lines): `certified_handler_forward_commit` Verify/PromiseCertifiedForward.lean:141-158 (18 L, 9 identical); `certified_handler_forward_canonical_commit` Verify/PromiseCertifiedForward.lean:165-183 (19 L, largest); `certified_handler_forward_direct_commit` Verify/PromiseCertifiedForward.lean:211-225 (15 L, 6 identical)
+  - `F76` (fuzzy, 30 dup lines): `initPortfolio_refines_dispatch` Core/Proofs/SimpleOpsDsl.lean:106-128 (23 L, largest); `resolveMarket_refines_dispatch` Core/Proofs/SimpleOpsDsl.lean:190-211 (22 L, 13 identical); `closeAccount_refines_dispatch` Core/Proofs/SimpleOpsDsl.lean:348-370 (23 L, 17 identical) → `initPortfolio` / `resolveMarket` / `closeAccount_refines_dispatch` Core/Proofs/SimpleOpsDsl.lean: one lemma over the handler (each is `unpackN` + `unroll` + `Refines*`)
+  - `F78` (fuzzy, 29 dup lines): `bufIns_vaultLive` Core/Proofs/BufferAndIns.lean:111-126 (16 L, 9 identical); `liq0_vaultLive` Core/Proofs/LiquidateDslNVBase.lean:137-153 (17 L, 11 identical); `liq1_vaultLive` Core/Proofs/LiquidateDslNVBase.lean:155-173 (19 L, largest); `open_vaultLive` Core/Proofs/WithdrawNV.lean:65-81 (17 L, 9 identical) → `bufIns` / `liq0` / `liq1` / `open_vaultLive`: one `vaultLive_of_fixture` over the fixture record
+  - `F94` (fuzzy, 23 dup lines): `activeLegCount_zero_of_all_inactive` Core/Proofs/LedgerC14.lean:24-41 (18 L, 14 identical); `sumActiveLegField_zero_of_all_inactive` Core/Proofs/LedgerC14.lean:43-62 (20 L, largest); `activeLegCount_congr` Core/Proofs/LedgerNVHelpers.lean:83-101 (19 L, 9 identical) → `activeLegCount_zero_of_all_inactive` / `sumActiveLegField_zero_of_all_inactive` / `activeLegCount_congr`: state the field-sum lemma once and derive the count as the `1`-field instance
+  - `F147` (fuzzy, 15 dup lines): `certified_handler_forward_commit` Verify/PromiseCertifiedForward.lean:141-158 (18 L, 9 identical); `certified_handler_forward_canonical_commit` Verify/PromiseCertifiedForward.lean:165-183 (19 L, largest); `certified_handler_forward_direct_commit` Verify/PromiseCertifiedForward.lean:211-225 (15 L, 6 identical) → `certified_handler_forward_{,canonical_,direct_}commit` Verify/PromiseCertifiedForward.lean:141-225: one lemma over the commit form
+  - (clusters A32, A39, F36: every copy already counted in an earlier cluster; each decl is counted once)
   - `extendedSignerOk_of_not_mem` Core/Proofs/LedgerC13.lean:123-130 = `extSignerOk_of_not_mem` Verify/CoreGenesisLedgerTrace.lean:66-73 (E42); `liveOp_isOutflow_eq_false_of_not` :143-150 = `liveOp_isOutflow_false_of_not` :75-82 (E43); `coreOk_exists_post` Core/Proofs/BufferAndInsSafety.lean:86-96 = `coreOk_exists_post_cash` Core/Proofs/Cash.lean:385-395 (E32)
 - **Single home:** the Core/Proofs copy (Audit-facing); Verify imports it
 - **Change:** Verify/CoreGenesisLedgerTrace.lean, Verify/PromiseCoreCranksFwd.lean, Verify/LedgerTraceInitDexAccounting.lean, Verify/PromiseCoreWaveHandlersTrade.lean import the Core/Proofs lemma instead of re-proving it
@@ -434,9 +450,9 @@ dependencies and the review row it supersedes.
   - `A2` (alpha, 60 dup lines): `startWindDown_strictDataReadSafe` Verify/Simd0460DslSafety.lean:131-140 (10 L, 4 identical); `clearMatcher_strictDataReadSafe` Verify/Simd0460DslSafety.lean:168-177 (10 L, 4 identical); `bindMatcher_strictDataReadSafe` Verify/Simd0460DslSafety.lean:206-215 (10 L, 5 identical); `updateOracle_strictDataReadSafe` Verify/Simd0460DslSafety.lean:266-275 (10 L, 4 identical); `initPortfolio_strictDataReadSafe` Verify/Simd0460DslSafety.lean:303-312 (10 L, 5 identical); `initDexCheck_strictDataReadSafe` Verify/Simd0460DslSafety.lean:344-353 (10 L, 4 identical); `finalizeProposal_strictDataReadSafe` Verify/Simd0460DslSafety.lean:605-616 (12 L, largest)
   - `A12` (alpha, 26 dup lines): `withdrawCollateral_growthReserve_invariant` Verify/Simd0460Safety.lean:258-265 (8 L, 2 identical); `insuranceClose_growthReserve_invariant` Verify/Simd0460Safety.lean:368-376 (9 L, largest); `vaultRequest_growthReserve_invariant` Verify/Simd0460Safety.lean:388-396 (9 L, 3 identical); `vaultCancel_growthReserve_invariant` Verify/Simd0460Safety.lean:398-406 (9 L, 4 identical)
   - `A14` (alpha, 24 dup lines): `resolveMarket_growthReserve_invariant` Verify/Simd0460Safety.lean:231-238 (8 L, largest); `claimPayout_growthReserve_invariant` Verify/Simd0460Safety.lean:240-247 (8 L, 3 identical); `closeAccount_growthReserve_invariant` Verify/Simd0460Safety.lean:249-256 (8 L, 3 identical); `vetoProposal_growthReserve_invariant` Verify/Simd0460Safety.lean:339-346 (8 L, 3 identical)
-  - `A17` (alpha, 22 dup lines): `vault_op3_withdraw_vaultPfl_strictDataReadSafe` Verify/Simd0460Safety.lean:479-489 (11 L, largest); `vault_op9_settleMatured_dex_strictDataReadSafe` Verify/Simd0460Safety.lean:507-517 (11 L, 6 identical); `vault_op9_settleMatured_vaultPfl_strictDataReadSafe` Verify/Simd0460Safety.lean:521-531 (11 L, 10 identical)
   - `F51` (fuzzy, 41 dup lines): `strictSizeEqWord_safe` Verify/Simd0460Safety.lean:83-121 (39 L, 27 identical); `strictSizeGeWord_safe` Verify/Simd0460Safety.lean:130-168 (39 L, 14 identical); `strictSizeEqPubkey_safe` Verify/Simd0460Safety.lean:178-227 (50 L, largest)
-  - `EvReadSafeBundle` Verify/Simd0460DslSafety.lean:34-40 and its 9 restatements (unused: 0 references outside the file, grep)
+  - (clusters A17: every copy already counted in an earlier cluster; each decl is counted once)
+  - `EvReadSafeBundle` Verify/Simd0460DslSafety.lean:34-40: all 9 references are inside that file (grep -rnw at a3360a7), no consumer outside it
 - **Single home:** `growthReserve_poison_invariant` (generic) + one guard-parametric `strictSize_safe`
 - **Change:** drop the 17 L2 wrappers and the 7 `*_strictDataReadSafe` restatements (callers use the generic lemma with the existing `_bounded`); merge `strictSize{Eq,Ge}Word_safe` / `strictSizeEqPubkey_safe` into one lemma over the guard
 - **Depends on:** lean-svm: Query combinators carrying `strictRun` (REVIEW-b909050 Q5) removes the 17 mirror defs
@@ -449,7 +465,6 @@ dependencies and the review row it supersedes.
   - `E1` (exact, 68 dup lines): `ewo_ba_readU64_of_mem` Oracles/Proofs/EwmaPyth.lean:387-454 (68 L, largest); `readU64_byteArray_of_mem` Oracles/Proofs/OracleAdapterCrankFrame.lean:236-303 (68 L, 67 identical)
   - `A54` (alpha, 12 dup lines): `ewo_ba_u64_eq` Oracles/Proofs/EwmaPyth.lean:34-45 (12 L, largest); `byteArrayReadU64_eq_of_bytes` Oracles/Proofs/OracleAdapterCrankFrame.lean:28-39 (12 L, 9 identical)
   - `E27` (exact, 12 dup lines): `ewo_bind_assoc` Oracles/Proofs/EwmaOracleCrank.lean:323-328 (6 L, largest); `solanaM_bind_assoc` Oracles/Proofs/OracleAdapterCrank.lean:245-250 (6 L, 5 identical); `oa_bind_assoc` Oracles/Proofs/OracleAdapterCrankPost.lean:553-558 (6 L, 5 identical)
-  - `A27` (alpha, 18 dup lines): `ewo_bind_assoc` Oracles/Proofs/EwmaOracleCrank.lean:323-328 (6 L, largest); `solanaM_bind_assoc` Oracles/Proofs/EwmaOracleCrankPost.lean:22-27 (6 L, 0 identical); `solanaM_bind_assoc` Oracles/Proofs/OracleAdapterCrank.lean:245-250 (6 L, 5 identical); `oa_bind_assoc` Oracles/Proofs/OracleAdapterCrankPost.lean:553-558 (6 L, 5 identical)
   - `F35` (fuzzy, 59 dup lines): `ewo_postCpi_settling_stores` Oracles/Proofs/EwmaPyth.lean:199-292 (94 L, largest); `ewo_postCpi_live_stores` Oracles/Proofs/EwmaPyth.lean:294-385 (92 L, 59 identical)
   - `F37` (fuzzy, 55 dup lines): `oa_invokeOracleUpdate_bound` Oracles/Proofs/OraclesCpiBound.lean:809-907 (99 L, largest); `ewo_cpiUpdateOracle_bound` Oracles/Proofs/OraclesCpiBound.lean:909-992 (84 L, 55 identical)
   - `F38` (fuzzy, 54 dup lines): `ewo_cpiUpdateOracle_ok_payload` Oracles/Proofs/OraclesCpiHelper.lean:519-589 (71 L, 54 identical); `oa_invokeOracleUpdate_ok_payload` Oracles/Proofs/OraclesCpiHelper.lean:591-662 (72 L, largest)
@@ -457,6 +472,7 @@ dependencies and the review row it supersedes.
   - `F80` (fuzzy, 28 dup lines): `ewmaUnknownOpRejects_proved` Oracles/Proofs/EwmaOracleCrank.lean:76-135 (60 L, largest); `adapterUnknownOpRejects_proved` Oracles/Proofs/OracleAdapterCommon.lean:228-276 (49 L, 28 identical)
   - `F95` (fuzzy, 23 dup lines): `ewo_cpiFree_skipAccounts` Oracles/Proofs/EwmaOracleCrank.lean:345-370 (26 L, 23 identical); `cpiFree_skipAccounts` Oracles/Proofs/OracleAdapterCrank.lean:97-124 (28 L, largest)
   - `F7` (fuzzy, 145 dup lines): `ewmaInitAuthAndBudget_proved` Oracles/Proofs/EwmaOracleInit.lean:928-1130 (203 L, largest); `ewmaTriggerSettleMonotonicAndFrame_proved` Oracles/Proofs/EwmaOracleSettle.lean:925-1087 (163 L, 87 identical); `adapterInitAuthAndPin_proved` Oracles/Proofs/OracleAdapterInit.lean:985-1132 (148 L, 58 identical)
+  - (clusters A27: every copy already counted in an earlier cluster; each decl is counted once)
   - `ewo_ba_{u16,u32,pk}_eq` Oracles/Proofs/EwmaPyth.lean:20-64 ≅ `byteArrayRead{U16,U32,Pubkey}_eq_of_bytes` Oracles/Proofs/OracleAdapterCrankFrame.lean:12-55 (E101 exact + F138); `ewmaImmutableEq_of_bytes` EwmaPyth.lean:66-159 (94) ≅ `adapterImmutableEq_of_bytes` OracleAdapterCrankFrame.lean:57-100 (44)
   - `ewmaCrank_slot0_post_and_frame` Oracles/Proofs/EwmaPyth.lean:456-658 (203) ≅ `adapterCrank_slot0_post_and_frame` Oracles/Proofs/OracleAdapterCrankFrame.lean:305-503 (199)
   - init write lemmas: `storeU8` / `storeU32` / `storeU64` / `pubkeyCopy` / `zeroWords` Oracles/Proofs/EwmaOracleInitHelper.lean:72-149 ≅ Oracles/Proofs/OracleAdapterInit.lean:96-165 (alpha A49-A52, A43); `ewo_wspan_to_inSpanNat` :59-70 = `wspan_to_inSpanNat` :82-94 (E28); `ewo_w16_out` EwmaPyth.lean:161-174 = `writeU16_mem_outside` OracleAdapterCrankPost.lean:453-466 (E23); `ewoInitLive` / `oaInitLive` (A53)
@@ -502,7 +518,7 @@ dependencies and the review row it supersedes.
   - `F98` (fuzzy, 23 dup lines): `closeChk_extra` Incentives/Proofs/IncentivesClose.lean:258-301 (44 L, largest); `op6_meta` Incentives/Proofs/IncentivesEpochInvOp68.lean:284-320 (37 L, 23 identical)
   - `F106` (fuzzy, 22 dup lines): `Op3ClaimEpochForward` Incentives/Audit/Incentives.lean:574-605 (32 L, largest); `Op3ClaimEpochForwardFromLedger` Incentives/Audit/Incentives.lean:609-639 (31 L, 22 identical)
   - `F112` (fuzzy, 21 dup lines): `splV1_mintTo_checks` Incentives/Proofs/IncentivesClaim.lean:822-850 (29 L, largest); `splV1_mintTo_auth_checks` Incentives/Proofs/IncentivesPdaBind.lean:388-413 (26 L, 21 identical)
-  - `F107` (fuzzy, 22 dup lines): `op3_mid_header_mem` Incentives/Proofs/IncentivesClaimOp3.lean:25-91 (67 L, largest); `mid_hdr_eq_of_writes` Incentives/Proofs/IncentivesCpiFwdHelpers.lean:523-571 (49 L, 22 identical)
+  - `F107` (fuzzy, 22 dup lines): `op3_mid_header_mem` Incentives/Proofs/IncentivesClaimOp3.lean:25-91 (67 L, largest); `mid_hdr_eq_of_writes` Incentives/Proofs/IncentivesCpiFwdHelpers.lean:523-571 (49 L, 22 identical) → `op3_mid_header_mem` (IncentivesClaimOp3.lean:25-91) vs `mid_hdr_eq_of_writes` (IncentivesCpiFwdHelpers.lean:523-571): keep the helper, derive the Op 3 instance
   - `arms_live_of_list` Incentives/Proofs/IncentivesAdminArmsNV.lean:18-30 = `live_of_list` Incentives/Proofs/IncentivesLiveCap.lean:190-202 (E24); `dataPtr_toNat_eq` / `keyPtr_toNat_eq` Incentives/Proofs/IncentivesHelpers.lean:169-193 (A56)
 - **Single home:** Incentives/Proofs/IncentivesHelpers.lean for `list_extract{3,4}` / `len_ge_of_parse` / `live_of_list`
 - **Change:** delete the `_op4` / `_op68` suffixed copies (IncentivesEpochInvOp4.lean:21-53, IncentivesEpochInvOp68.lean:22-54) and import; `Op3ClaimEpochForwardFromLedger` Incentives/Audit/Incentives.lean:609-639 restates `Op3ClaimEpochForward` :574-605 with one premise swapped: state it as an implication between the two premises
@@ -516,7 +532,7 @@ dependencies and the review row it supersedes.
   - `F18` (fuzzy, 99 dup lines): `initRealm_step_facts` Governance/Proofs/GovernanceOpsInitCreate.lean:271-496 (226 L, 99 identical); `createProposal_step_facts` Governance/Proofs/GovernanceOpsInitCreate.lean:577-845 (269 L, largest)
   - `A22` (alpha, 21 dup lines): `finalize_outcome` Governance/Proofs/Helpers.lean:453-473 (21 L, largest); `veto_outcome` Governance/Proofs/Helpers.lean:475-495 (21 L, 10 identical)
   - `F46` (fuzzy, 46 dup lines): `unlockPrefix_runs_partial` Governance/Proofs/GovernanceUnlockFwd.lean:100-218 (119 L, largest); `unlockPrefix_runs` Verify/PromiseGovIncRewardFwd.lean:62-165 (104 L, 46 identical)
-  - `F119` (fuzzy, 20 dup lines): `finalize_eval_extra` Governance/Proofs/Governance.lean:68-112 (45 L, 20 identical); `veto_eval_extra` Governance/Proofs/Governance.lean:295-347 (53 L, largest)
+  - `F119` (fuzzy, 20 dup lines): `finalize_eval_extra` Governance/Proofs/Governance.lean:68-112 (45 L, 20 identical); `veto_eval_extra` Governance/Proofs/Governance.lean:295-347 (53 L, largest) → `finalize_eval_extra` / `veto_eval_extra` Governance/Proofs/Governance.lean: same as `finalize_outcome` / `veto_outcome` (A22), one lemma over the flag offset
 - **Single home:** one `escrow_step_facts` over the TransferChecked direction; one `record_init_step_facts`
 - **Change:** prove the shared prefix (parse, realm / escrow checks, PDA) once; `finalize_outcome` / `veto_outcome` Governance/Proofs/Helpers.lean:453-495 become one lemma over the flag offset; `unlockPrefix_runs` Verify/PromiseGovIncRewardFwd.lean:62-165 imports Governance/Proofs/GovernanceUnlockFwd.lean:100-218
 - **Depends on:** P-SPLFWD adoption (#22 pinned) would replace most of the TransferChecked half
@@ -526,7 +542,7 @@ dependencies and the review row it supersedes.
 - **Repo / labels:** aeyakovenko/percolator-lean · dup
 - **Copies (script cluster id, pass, copies with file:line and non-blank LOC; `identical` = stripped lines equal to the largest copy):**
   - `E4` (exact, 33 dup lines): `lean:109` Matchers/Proofs/FootKit.lean:109-141 (33 L, largest); `lean:121` Verify/PromiseCompanionFootprints.lean:121-153 (33 L, 33 identical)
-  - `A5` (alpha, 40 dup lines): `lean:92` Matchers/Proofs/FootKit.lean:92-101 (10 L, largest); `lean:272` Matchers/Proofs/LimitMatcherFillSvm.lean:272-281 (10 L, 6 identical); `lean:127` Matchers/Proofs/OracleAmmMatcherQuoteSvm.lean:127-136 (10 L, 6 identical); `lean:413` Matchers/Proofs/OracleAmmMatcherQuoteSvm.lean:413-422 (10 L, 6 identical); `lean:104` Verify/PromiseCompanionFootprints.lean:104-113 (10 L, 10 identical)
+  - `A5` (alpha, 20 dup lines): `lean:272` Matchers/Proofs/LimitMatcherFillSvm.lean:272-281 (10 L, largest); `lean:127` Matchers/Proofs/OracleAmmMatcherQuoteSvm.lean:127-136 (10 L, 6 identical); `lean:413` Matchers/Proofs/OracleAmmMatcherQuoteSvm.lean:413-422 (10 L, 6 identical)
   - `F12` (fuzzy, 112 dup lines): `matcherInitPinsAuthorityAndFrame_proved` Matchers/Proofs/Matcher.lean:20-274 (255 L, largest); `matcherUpdateAuthAndImmutableAllowlist_proved` Matchers/Proofs/Matcher.lean:276-435 (160 L, 112 identical)
   - `F14` (fuzzy, 106 dup lines): `requestExit_svm` Matchers/Proofs/OracleAmmMatcherSvm.lean:514-733 (220 L, largest); `cancelExit_svm` Matchers/Proofs/OracleAmmMatcherSvm.lean:735-888 (154 L, 106 identical)
   - `F17` (fuzzy, 100 dup lines): `limitCancelAuthClearsAndFrame_proved` Matchers/Proofs/LimitMatcher.lean:20-266 (247 L, largest); `limitPlaceOrderAuthValidationAndFrame_proved` Matchers/Proofs/LimitMatcherCore.lean:342-528 (187 L, 100 identical)
@@ -538,14 +554,13 @@ dependencies and the review row it supersedes.
   - `F90` (fuzzy, 25 dup lines): `slot_dataPtr_noWrap` Matchers/Proofs/LimitMatcherCore.lean:530-564 (35 L, 25 identical); `ammSlot_dataPtr_noWrap` Matchers/Proofs/OracleAmmQuoteTx.lean:17-57 (41 L, largest)
   - `A23` (alpha, 21 dup lines): `amm_pres_u32` Matchers/Proofs/OracleAmmMatcherInitQuote.lean:59-79 (21 L, largest); `amm_pres_u64` Matchers/Proofs/OracleAmmMatcherInitQuote.lean:81-101 (21 L, 13 identical)
   - `A34` (alpha, 16 dup lines): `lFillBNV` Matchers/Proofs/LimitMatcherNV.lean:69-76 (8 L, largest); `aQuoteIncB` Matchers/Proofs/OracleAmmQuoteNV.lean:33-40 (8 L, 5 identical); `aQuoteRedB` Matchers/Proofs/OracleAmmQuoteNV.lean:42-49 (8 L, 5 identical)
-  - `F33` (fuzzy, 59 dup lines): `lean:72` Matchers/Proofs/FootKit.lean:72-89 (18 L, 9 identical); `lean:902` Matchers/Proofs/LimitMatcherFillLoop.lean:902-924 (23 L, 14 identical); `lean:939` Matchers/Proofs/LimitMatcherFillLoop.lean:939-966 (28 L, largest); `lean:253` Matchers/Proofs/LimitMatcherFillSvm.lean:253-269 (17 L, 9 identical); `lean:108` Matchers/Proofs/OracleAmmMatcherQuoteSvm.lean:108-124 (17 L, 9 identical); `lean:394` Matchers/Proofs/OracleAmmMatcherQuoteSvm.lean:394-410 (17 L, 9 identical); `lean:84` Verify/PromiseCompanionFootprints.lean:84-101 (18 L, 9 identical)
-  - `F63` (fuzzy, 36 dup lines): `limitInitPinsOwnerDexProgAndFrameNV_proved` Matchers/Proofs/LimitMatcherNV.lean:23-41 (19 L, largest); `limitPlaceOrderAuthValidationAndFrameNV_proved` Matchers/Proofs/LimitMatcherNV.lean:43-59 (17 L, 8 identical); `limitCrankTrailingMonotoneAndFreshNV_proved` Matchers/Proofs/LimitMatcherNV.lean:146-164 (19 L, 11 identical); `matcherInitPinsAuthorityAndFrameNV_proved` Matchers/Proofs/MatcherNV.lean:23-39 (17 L, 10 identical); `matcherUpdateAuthAndImmutableAllowlistNV_proved` Matchers/Proofs/MatcherNV.lean:41-57 (17 L, 7 identical)
-  - `F84` (fuzzy, 26 dup lines): `mkBundle2` Matchers/Proofs/Common.lean:476-490 (15 L, 11 identical); `mkBundle3` Matchers/Proofs/Common.lean:492-510 (19 L, 15 identical); `mkBundle4` Matchers/Proofs/Common.lean:512-534 (23 L, largest)
-  - `F161` (fuzzy, 13 dup lines): `sPre_readU32_data` Matchers/Proofs/Common.lean:391-417 (27 L, largest); `sPre_readU64_data` Matchers/Proofs/Common.lean:419-433 (15 L, 7 identical); `sPre_readPubkey_data` Matchers/Proofs/Common.lean:435-453 (19 L, 6 identical)
-  - `F183` (fuzzy, 11 dup lines): `limit_dispatch_eq` Matchers/Proofs/LimitMatcherSvm.lean:21-41 (21 L, 5 identical); `matcher_dispatch_eq` Matchers/Proofs/MatcherSvm.lean:24-42 (19 L, 6 identical); `oracleAmm_dispatch_eq` Matchers/Proofs/OracleAmmMatcherSvm.lean:22-43 (22 L, largest)
-  - `F114` (fuzzy, 20 dup lines): `amm_pres_u32` Matchers/Proofs/OracleAmmMatcherInitQuote.lean:59-79 (21 L, 10 identical); `amm_pres_u64` Matchers/Proofs/OracleAmmMatcherInitQuote.lean:81-101 (21 L, 10 identical); `amm_pres_pubkey` Matchers/Proofs/OracleAmmMatcherInitQuote.lean:103-125 (23 L, largest)
+  - `F33` (fuzzy, 41 dup lines): `lean:902` Matchers/Proofs/LimitMatcherFillLoop.lean:902-924 (23 L, 14 identical); `lean:939` Matchers/Proofs/LimitMatcherFillLoop.lean:939-966 (28 L, largest); `lean:253` Matchers/Proofs/LimitMatcherFillSvm.lean:253-269 (17 L, 9 identical); `lean:108` Matchers/Proofs/OracleAmmMatcherQuoteSvm.lean:108-124 (17 L, 9 identical); `lean:394` Matchers/Proofs/OracleAmmMatcherQuoteSvm.lean:394-410 (17 L, 9 identical) → tactic macro copies: keep FootKit.lean, the LimitMatcherFill* / OracleAmmMatcherQuoteSvm copies `open` it
+  - `F84` (fuzzy, 26 dup lines): `mkBundle2` Matchers/Proofs/Common.lean:476-490 (15 L, 11 identical); `mkBundle3` Matchers/Proofs/Common.lean:492-510 (19 L, 15 identical); `mkBundle4` Matchers/Proofs/Common.lean:512-534 (23 L, largest) → one `mkBundle (n)` over a slot list instead of `mkBundle2/3/4` (Matchers/Proofs/Common.lean:476-534)
+  - `F161` (fuzzy, 13 dup lines): `sPre_readU32_data` Matchers/Proofs/Common.lean:391-417 (27 L, largest); `sPre_readU64_data` Matchers/Proofs/Common.lean:419-433 (15 L, 7 identical); `sPre_readPubkey_data` Matchers/Proofs/Common.lean:435-453 (19 L, 6 identical) → one width-parametric `sPre_readData` (u32 / u64 / pubkey) via L-BYTES
+  - `F183` (fuzzy, 11 dup lines): `limit_dispatch_eq` Matchers/Proofs/LimitMatcherSvm.lean:21-41 (21 L, 5 identical); `matcher_dispatch_eq` Matchers/Proofs/MatcherSvm.lean:24-42 (19 L, 6 identical); `oracleAmm_dispatch_eq` Matchers/Proofs/OracleAmmMatcherSvm.lean:22-43 (22 L, largest) → the three `*_dispatch_eq` (Limit / base / OracleAmm `*Svm.lean`) are the `op2_dispatch` prefix lemma named in the change
+  - (clusters F114: every copy already counted in an earlier cluster; each decl is counted once)
   - FootKit tactic macros Matchers/Proofs/FootKit.lean:58-141 = Verify/PromiseCompanionFootprints.lean:51-153 (exact E4 33, E14 18, E31 12, E38 10)
-  - callee contract (e9019d9): `matcher_dispatch_svm_spec` Matchers/Proofs/MatcherCalleeContract.lean:369, `limitMatcher_…` :625, `oracleAmm_…` :784 share one dispatch prefix; MatcherCalleeContract.lean is 943 raw lines with no Core consumer
+  - callee contract (e9019d9): `matcher_dispatch_svm_spec` Matchers/Proofs/MatcherCalleeContract.lean:369, `limitMatcher_…` :625, `oracleAmm_…` :784 share one dispatch prefix; MatcherCalleeContract.lean is 943 raw lines; `cpi_of_dispatch` / `*_dispatch_svm_spec` are referenced only from Matchers/Audit/Common.lean, MatcherCalleeContract.lean and MatchersAll.lean (grep -rlw at a3360a7, after 31dc18b): no Core / Verify consumer
 - **Single home:** Matchers/Proofs/FootKit.lean (Verify imports it); one `op2_dispatch` prefix lemma
 - **Change:** delete the PromiseCompanionFootprints macro copies; prove the 3 `*_dispatch_svm_spec` from one prefix lemma; either give `MatcherDispatchSvmSpec` a `Post` the Core side consumes or delete MatcherCalleeContract
 - **Supersedes #264 row / review item:** #264 e9019d9 row (≈ −888 unused callee contract); REVIEW-e9019d9 §7
@@ -556,25 +571,25 @@ dependencies and the review row it supersedes.
 - **Copies (script cluster id, pass, copies with file:line and non-blank LOC; `identical` = stripped lines equal to the largest copy):**
   - `A0` (alpha, 78 dup lines): `oracleAdapter_op0_coreRely` Verify/Promise6ProgCompanionSteps.lean:226-231 (6 L, largest); `ewmaOracle_op0_coreRely` Verify/Promise6ProgCompanionSteps.lean:264-269 (6 L, 3 identical); `ewmaOracle_op2_coreRely` Verify/Promise6ProgCompanionSteps.lean:272-277 (6 L, 3 identical); `insurance_op5_coreRely` Verify/Promise6ProgCompanionSteps.lean:300-305 (6 L, 3 identical); `insurance_op4_coreRely` Verify/Promise6ProgCompanionSteps.lean:368-373 (6 L, 3 identical); `vault_op6_coreRely` Verify/Promise6ProgCompanionSteps.lean:424-429 (6 L, 3 identical); `reward_op0_coreRely` Verify/Promise6ProgCompanionSteps.lean:450-455 (6 L, 3 identical); `vault_op5_coreRely` Verify/Promise6ProgCompanionSteps.lean:728-733 (6 L, 3 identical); `gov_op5_coreRely` Verify/Promise6ProgGovIncExtra.lean:352-357 (6 L, 3 identical); `gov_op10_coreRely` Verify/Promise6ProgGovIncExtra.lean:422-427 (6 L, 3 identical); `gov_op0_coreRely` Verify/Promise6ProgGovIncSteps.lean:379-384 (6 L, 3 identical); `gov_op3_coreRely` Verify/Promise6ProgGovIncSteps.lean:434-439 (6 L, 3 identical); `gov_op4_coreRely` Verify/Promise6ProgGovIncSteps.lean:514-519 (6 L, 3 identical); `inc_op1_coreRely` Verify/Promise6ProgGovIncSteps.lean:580-585 (6 L, 3 identical)
   - `F13` (fuzzy, 107 dup lines): `oracleAdapter_nonCpi_coreRely` Verify/Promise6ProgCompanionCpi.lean:68-93 (26 L, 13 identical); `ewmaOracle_nonCpi_coreRely` Verify/Promise6ProgCompanionCpi.lean:96-127 (32 L, 14 identical); `insurance_nonCpi_coreRely` Verify/Promise6ProgCompanionCpi.lean:130-167 (38 L, 15 identical); `vault_nonCpi_coreRely` Verify/Promise6ProgCompanionCpi.lean:170-208 (39 L, 24 identical); `reward_nonCpi_coreRely` Verify/Promise6ProgCompanionCpi.lean:211-239 (29 L, 20 identical); `governance_nonCpi_coreRely` Verify/Promise6ProgCompanionCpi.lean:242-299 (58 L, largest); `incentives_nonCpi_coreRely` Verify/Promise6ProgCompanionCpi.lean:302-340 (39 L, 21 identical)
-  - `F41` (fuzzy, 50 dup lines): `verifyEwoPda_act` Verify/Promise6ProgCompanionSteps.lean:48-76 (29 L, largest); `verifyRewAuthPda_act` Verify/Promise6ProgCompanionSteps.lean:77-105 (29 L, 26 identical); `verify_parts` Verify/PromiseCompanionFootprints.lean:466-494 (29 L, 24 identical)
   - `F82` (fuzzy, 27 dup lines): `vault_op6_foot` Verify/Promise6ProgCompanionSteps.lean:376-421 (46 L, 27 identical); `vault_op5_foot` Verify/Promise6ProgCompanionSteps.lean:665-725 (61 L, largest)
   - `A30` (alpha, 16 dup lines): `certified_governanceModule_lock_sound` Verify/TypedCertifiedGovernanceModule.lean:30-34 (5 L, 1 identical); `certified_governanceModule_unlock_sound` Verify/TypedCertifiedGovernanceModule.lean:38-43 (6 L, largest); `certified_governanceModule_castVote_sound` Verify/TypedCertifiedGovernanceModule.lean:47-52 (6 L, 2 identical); `certified_rewardModule_init_sound` Verify/TypedCertifiedRewardModule.lean:29-33 (5 L, 1 identical)
   - `A28` (alpha, 18 dup lines): `certified_limitMatcher_cancel_clears_slot` Verify/TypedCertifiedLimitMatcher.lean:28-36 (9 L, largest); `certified_oracleAdapter_crank_sound` Verify/TypedCertifiedOracleAdapter.lean:24-32 (9 L, 4 identical); `certified_oracleAdapter_init_sound` Verify/TypedCertifiedOracleAdapter.lean:34-42 (9 L, 4 identical)
   - `A10` (alpha, 29 dup lines): `verifyEwoPda_act` Verify/Promise6ProgCompanionSteps.lean:48-76 (29 L, largest); `verifyRewAuthPda_act` Verify/Promise6ProgCompanionSteps.lean:77-105 (29 L, 26 identical)
-  - `F108` (fuzzy, 22 dup lines): `gov_op3_foot` Verify/Promise6ProgGovIncSteps.lean:386-432 (47 L, 22 identical); `inc_op1_foot` Verify/Promise6ProgGovIncSteps.lean:523-578 (56 L, largest)
-  - `F113` (fuzzy, 21 dup lines): `byteArrayReadU64_withdrawIxMin_req` Verify/PromiseCrossProgramAudit.lean:54-88 (35 L, largest); `byteArrayReadU64_withdrawIxMin_min` Verify/PromiseCrossProgramAudit.lean:90-123 (34 L, 21 identical)
+  - `F108` (fuzzy, 22 dup lines): `gov_op3_foot` Verify/Promise6ProgGovIncSteps.lean:386-432 (47 L, 22 identical); `inc_op1_foot` Verify/Promise6ProgGovIncSteps.lean:523-578 (56 L, largest) → `gov_op3_foot` / `inc_op1_foot`: instances of the generic footprint lemma in the change
+  - `F113` (fuzzy, 21 dup lines): `byteArrayReadU64_withdrawIxMin_req` Verify/PromiseCrossProgramAudit.lean:54-88 (35 L, largest); `byteArrayReadU64_withdrawIxMin_min` Verify/PromiseCrossProgramAudit.lean:90-123 (34 L, 21 identical) → `byteArrayReadU64_withdrawIxMin_{req,min}` Verify/PromiseCrossProgramAudit.lean:54-123: one ix-field readback over the offset
+  - (clusters F41: every copy already counted in an earlier cluster; each decl is counted once)
 - **Single home:** one `companion_op_coreRely (p : Prog) (op)` over the program's footprint table
-- **Change:** replace the 14 `*_op*_coreRely` (6 L each) and 7 `*_nonCpi_coreRely` with instances of the generic lemma; the 7 `certified_*` theorems (TypedCertified*) become one macro or lemma
+- **Change:** replace the 14 `*_op*_coreRely` (6 L each) and 7 `*_nonCpi_coreRely` with instances of the generic lemma; the 7 `certified_*` theorems (TypedCertified*) become one macro or lemma; `verifyEwoPda_act` / `verifyRewAuthPda_act` / `verify_parts` become one lemma over a `PdaSpec` (L-PDA `requirePda_eval_ok_iff`)
 - **Supersedes #264 row / review item:** new (31dc18b, Verify)
 
 ### DUP-32 Pyth / feed vocabulary in 4 places (Oracles Audit, Vault CrossAudit, Verify, Matchers Impl) next to lean-svm DslFeeds
 
 - **Repo / labels:** aeyakovenko/percolator-lean · dup
 - **Copies (script cluster id, pass, copies with file:line and non-blank LOC; `identical` = stripped lines equal to the largest copy):**
-  - `A3` (alpha, 44 dup lines): `pythScaleOk` Oracles/Audit/OracleAdapter.lean:125-146 (22 L, largest); `auditPythScaleOk` Vault/CrossAudit.lean:148-169 (22 L, 18 identical); `pythScaleOk` Verify/PromiseVaultPayFwd.lean:1369-1390 (22 L, 19 identical)
   - `F52` (fuzzy, 41 dup lines): `AuditMarketSpotReady` Vault/CrossAudit.lean:195-245 (51 L, 41 identical); `MarketSpotReady` Verify/PromiseVaultPayFwd.lean:1397-1455 (59 L, largest)
   - `E9` (exact, 22 dup lines): `auditPythScaleOk` Vault/CrossAudit.lean:148-169 (22 L, largest); `pythScaleOk` Verify/PromiseVaultPayFwd.lean:1369-1390 (22 L, 21 identical)
   - `F111` (fuzzy, 21 dup lines): `scaleU64ToE6_spec` Matchers/Proofs/OracleAmmFeed.lean:100-129 (30 L, 13 identical); `scaleU64ToE6Ceil_spec` Matchers/Proofs/OracleAmmFeed.lean:131-148 (18 L, 8 identical); `scaleU128ToE6_spec` Matchers/Proofs/OracleAmmFeed.lean:150-181 (32 L, largest)
+  - (clusters A3: every copy already counted in an earlier cluster; each decl is counted once)
   - `readPythV2` Oracles/Audit/OracleAdapter.lean:113-121, `PythV2View` :102-111, `pythFreshOk` :150-154, `pythValidQuote` :157-163 vs lean-svm `DslFeeds.decodePythV2` svm:LeanSVM/Verify/DslFeeds.lean:270-278, `FeedFreshTimeSkew` :108-111, `PythV2Valid` :365-371 (#25, pinned, 0 Percolator uses)
   - Matchers: `FeedFreshOk` Matchers/Impl/Common.lean:265-302 (38), `decodeFeedQuote` :351-402 (52), `divU128By64Pure` / `CeilPure` :305-316 (mirrors of OracleAdapter.lean:319-334)
   - proof side: Matchers/Proofs/OracleAmmFeed.lean (1,186 raw) re-proves the Pyth binding that Oracles/Proofs/OraclesPyth.lean (767 raw) and EwmaPyth.lean prove
@@ -588,7 +603,18 @@ dependencies and the review row it supersedes.
 - **Repo / labels:** aeyakovenko/percolator-lean · dup
 - **Copies (script cluster id, pass, copies with file:line and non-blank LOC; `identical` = stripped lines equal to the largest copy):**
   - `F92` (fuzzy, 24 dup lines): `walkReach` AuditChecker.lean:189-214 (26 L, 24 identical); `walkReach` SVM:LeanSVM/Svm/Checker.lean:320-355 (36 L, largest)
-  - `walkProofReach` Percolator/AuditChecker.lean:340-355 = svm:LeanSVM/Svm/Checker.lean:359-374 (exact E16); `rangeOf` AuditChecker.lean:216-225 = Checker.lean:376-385 (E35); `fmtRatio` :297-304 = :934-941 (E40)
+  - `E16` (exact, 16 dup lines): `walkProofReach` AuditChecker.lean:340-355 (16 L, largest); `walkProofReach` SVM:LeanSVM/Svm/Checker.lean:359-374 (16 L, 16 identical)
+  - `E35` (exact, 10 dup lines): `rangeOf` AuditChecker.lean:216-225 (10 L, largest); `rangeOf` SVM:LeanSVM/Svm/Checker.lean:376-385 (10 L, 10 identical)
+  - `E40` (exact, 8 dup lines): `fmtRatio` AuditChecker.lean:297-304 (8 L, largest); `fmtRatio` SVM:LeanSVM/Svm/Checker.lean:934-941 (8 L, 8 identical)
+  - `E57` (exact, 6 dup lines): `collectAndExprs` AuditChecker.lean:239-244 (6 L, largest); `splitAnd` SVM:LeanSVM/Svm/Checker.lean:393-398 (6 L, 4 identical)
+  - `E71` (exact, 5 dup lines): `stripForalls` AuditChecker.lean:227-231 (5 L, largest); `stripForalls` SVM:LeanSVM/Svm/Checker.lean:387-391 (5 L, 5 identical)
+  - `E72` (exact, 5 dup lines): `hasLeadingForall` AuditChecker.lean:233-237 (5 L, largest); `hasLeadingForall` SVM:LeanSVM/Svm/Checker.lean:873-877 (5 L, 5 identical)
+  - `E81` (exact, 4 dup lines): `nameParts` AuditChecker.lean:34-37 (4 L, largest); `nameParts` SVM:LeanSVM/Svm/Checker.lean:30-33 (4 L, 4 identical)
+  - `E82` (exact, 4 dup lines): `isPrefixParts` AuditChecker.lean:39-42 (4 L, largest); `isPrefixParts` SVM:LeanSVM/Svm/Checker.lean:35-38 (4 L, 4 identical)
+  - `E83` (exact, 4 dup lines): `subDirOf` AuditChecker.lean:44-47 (4 L, largest); `subDirOf` SVM:LeanSVM/Svm/Checker.lean:43-46 (4 L, 4 identical)
+  - `E84` (exact, 4 dup lines): `isCoreMod` AuditChecker.lean:49-52 (4 L, largest); `isCoreMod` SVM:LeanSVM/Svm/Checker.lean:48-51 (4 L, 4 identical)
+  - `E85` (exact, 4 dup lines): `lastSeg` AuditChecker.lean:289-292 (4 L, largest); `lastSeg` SVM:LeanSVM/Svm/Checker.lean:879-882 (4 L, 4 identical)
+  - `E86` (exact, 4 dup lines): `appendNameAfter` AuditChecker.lean:320-323 (4 L, largest); `appendNameAfter` SVM:LeanSVM/Svm/Checker.lean:884-887 (4 L, 4 identical)
 - **Single home:** lean-svm `LeanSVM.Svm.Checker` (already a dependency)
 - **Change:** import and call the lean-svm functions; keep only the Percolator-specific rule list in AuditChecker.lean
 - **Supersedes #264 row / review item:** new
@@ -605,9 +631,221 @@ dependencies and the review row it supersedes.
   - `F32` (fuzzy, 63 dup lines): `tokenTransferCheckedSigned_stackAbove_and_sp` Core/Proofs/LiquidateDslNVMode1FeeAux.lean:12-221 (210 L, largest); `tokenTransferCheckedSigned_general_frame` SVM:LeanSVM/Verify/SplTokenSpecs.lean:1697-1875 (179 L, 63 identical)
   - `F39` (fuzzy, 52 dup lines): `transferInputs_canonical_after` Core/Proofs/Cash.lean:677-745 (69 L, largest); `transferInputs_after` SVM:LeanSVM/Verify/SplExitAuto.lean:68-134 (67 L, 52 identical)
   - `F61` (fuzzy, 37 dup lines): `pv_donation_attack_unprofitable` PercolatorVault.lean:215-299 (82 L, largest); `dead_shares_inflation_bound` SVM:LeanSVM/Verify/SharePoolMath.lean:676-742 (67 L, 37 identical)
-  - `A59` (alpha, 11 dup lines): `roMetas_none_writable'` Verify/PromiseCoreWaveHandlersTradeMatcher.lean:508-513 (6 L, largest); `roMetas_none_signer'` Verify/PromiseCoreWaveHandlersTradeMatcher.lean:515-520 (6 L, 3 identical); `roMetas_none_writable` SVM:LeanSVM/Verify/DslTrailAndMatcher.lean:557-561 (5 L, 3 identical)
+  - (clusters A59: every copy already counted in an earlier cluster; each decl is counted once)
   - `roMetas_none_writable'` / `roMetas_none_signer'` Verify/PromiseCoreWaveHandlersTradeMatcher.lean:508-520 copy `roMetas_none_writable` svm:LeanSVM/Verify/DslTrailAndMatcher.lean:557-561 (alpha A59); `Impl.trade6Roles` Core/Impl/TradeDsl.lean:167-170 = svm DslTrailAndMatcherTest.lean:28-31 (shortname S126)
 - **Single home:** lean-svm SplTokenSpecs / SplExitAuto / DslSplForward* (the SPL facts) and SharePoolMath (dead-shares bound)
 - **Change:** `defaultCpi_spl_auth` (Core/Proofs/Cash.lean:62-147 and Reward/Proofs/RewardBidCore.lean:81-166, 85 of 86 lines identical) moves to one place (Core/Proofs or lean-svm); `tokenTransferChecked*_default_spl` (Reward) and `tokenTransferCheckedSigned_stackAbove_and_sp` (Core/Proofs/LiquidateDslNVMode1FeeAux.lean:12-221) are replaced by the lean-svm `…_general_frame` / #22 forward lemmas; `pv_donation_attack_unprofitable` PercolatorVault.lean:215-299 by `SharePoolMath.dead_shares_inflation_bound`
 - **Depends on:** P-SPLFWD adoption (#22 / #34)
+
+### Appendix: same skeleton, different statements (not filed)
+
+- `F40` (fuzzy): `findLegLoop` Core/Kernels.lean:170-192 (23); `findEmptySlotLoop` Core/Kernels.lean:195-213 (19); `checkAllLegsFreshLoop` Core/Kernels.lean:387-416 (30); `checkAllLegsFlatLoop` Core/Kernels.lean:461-481 (21). Kernels `findLegLoop` / `findEmptySlotLoop` / `checkAllLegsFreshLoop` / `checkAllLegsFlatLoop`: four different leg loops, one skeleton -> L-LEGLOOP (and DUP-03 for the search)
+- `F63` (fuzzy): `limitInitPinsOwnerDexProgAndFrameNV_proved` Matchers/Proofs/LimitMatcherNV.lean:23-41 (19); `limitPlaceOrderAuthValidationAndFrameNV_proved` Matchers/Proofs/LimitMatcherNV.lean:43-59 (17); `limitCrankTrailingMonotoneAndFreshNV_proved` Matchers/Proofs/LimitMatcherNV.lean:146-164 (19); `matcherInitPinsAuthorityAndFrameNV_proved` Matchers/Proofs/MatcherNV.lean:23-39 (17); `matcherUpdateAuthAndImmutableAllowlistNV_proved` Matchers/Proofs/MatcherNV.lean:41-57 (17). LimitMatcher / Matcher NV theorems for different ops: parallel skeleton -> a generic `OkNV` (REVIEW-76156de)
+
+
+## Small-dup drafts (one per program)
+
+### DUP-40 Core: 25 small duplicate clusters (exact / alpha, < 20 lines and < 3 copies, or not otherwise filed)
+
+- **Repo / labels:** aeyakovenko/percolator-lean · dup
+- **Rule:** keep the copy in the lowest layer (lean-svm > program > Audit > Abi > Proofs > Verify; tie → largest, then first path); replace each other copy by a reference to it (import its file) and delete the copy.
+- **Spots (cluster: keep → replace):**
+  - `E47` (exact, 7 L): keep `dispatch_op_eq` Core/Proofs/AdminAndOracle.lean:55-61 → replace `dispatch_route_op` Core/Proofs/BufferAndInsSafety.lean:39-45 (7 L)
+  - `E48` (exact, 7 L): keep `startWindDown_safe` Core/Proofs/Core.lean:39-45 → replace `layout` Verify/PromiseWindDown.lean:81-87 (7 L)
+  - `E60` (exact, 6 L): keep `coreOk_of_dispatch_ok` Core/Proofs/BufferAndInsSafety.lean:79-84 → replace `coreOk_of_ok` Core/Proofs/LedgerNVHelpers.lean:66-71 (6 L)
+  - `E87` (exact, 4 L): keep `mktLedgerInv` Core/Audit/Ledger.lean:54-57 → replace `MktGlobalInv` Verify/TypedChainComposition.lean:185-188 (4 L)
+  - `E88` (exact, 4 L): keep `runAdminEntry` Core/Abi/AdminAndOracle.lean:21-24 → replace `runVaultIx` Core/Abi/BufferAndIns.lean:46-49 (4 L)
+  - `E89` (exact, 4 L): keep `withFrame_empty_eq` Core/Proofs/BufferAndInsSafety.lean:118-121 → replace `withFrame_empty_eq` Core/Proofs/Withdraw.lean:52-55 (4 L)
+  - `E90` (exact, 4 L): keep `u64_ofNat_small` Core/Proofs/Withdraw.lean:414-417 → replace `u64_ofNat_small` Core/Proofs/WithdrawNV.lean:24-27 (4 L)
+  - `E97` (exact, 3 L): keep `oracleFundingCap` Core/Audit/AdminAndOracle.lean:48-50 → replace `fundingLimit` Verify/AbstractSimpleSpecs.lean:2178-2180 (3 L)
+  - `A61` (alpha, 11 L): keep `DepositBufferBooksAndSolvency` Core/Audit/BufferAndIns.lean:49-59 → replace `DepositInsuranceBooksAndSolvency` Core/Audit/Cash.lean:30-40 (11 L)
+  - `A62` (alpha, 11 L): keep `clearMatcher_bounded` Core/Proofs/Core.lean:67-77 → replace `clearMatcher_bounded` Verify/AbstractSimpleSpecs.lean:794-804 (11 L)
+  - `A63` (alpha, 11 L): keep `bindMatcher_bounded` Core/Proofs/Core.lean:79-89 → replace `bindMatcher_bounded` Verify/AbstractSimpleSpecs.lean:806-816 (11 L)
+  - `A69` (alpha, 10 L): keep `WithdrawInsuranceBooksAndAuth` Core/Audit/BufferAndIns.lean:31-40 → replace `WithdrawBufferBooksAndAuth` Core/Audit/BufferAndIns.lean:68-77 (10 L)
+  - `A70` (alpha, 10 L): keep `op9_dispatch_ok` Core/Proofs/BufferAndIns.lean:362-371 → replace `op25_dispatch_ok` Core/Proofs/BufferAndIns.lean:373-382 (10 L)
+  - `A71` (alpha, 10 L): keep `reject_of_no_ok` Core/Proofs/BufferAndInsSafety.lean:98-107 → replace `coreFail_of_no_ok` Core/Proofs/WindDown.lean:58-67 (10 L)
+  - `A72` (alpha, 10 L): keep `coreOk_true_iff` Core/Proofs/TradeAndLiqHelpers.lean:169-179 → replace `coreOk_true_iff_op12` Core/Proofs/LiquidateDslHelpers.lean:63-72 (10 L)
+  - `A73` (alpha, 10 L): keep `legAt_active_eq` Core/Proofs/SimpleOpsDsl.lean:465-474 → replace `legAt_side_eq` Core/Proofs/SimpleOpsDsl.lean:476-485 (10 L)
+  - `A85` (alpha, 9 L): keep `dispatch_op6_eq` Core/Proofs/Cash.lean:38-46 → replace `dispatch_op8_eq` Core/Proofs/Cash.lean:48-56 (9 L)
+  - `A86` (alpha, 9 L): keep `clearMatcher_safe` Core/Proofs/Core.lean:47-55 → replace `bindMatcher_safe` Core/Proofs/Core.lean:57-65 (9 L)
+  - `A111` (alpha, 7 L): keep `dispatch_op24_eq` Core/Proofs/BufferAndInsSafety.lean:55-61 → replace `dispatch_op21_eq` Core/Proofs/BufferAndInsSafety.lean:71-77 (7 L)
+  - `A122` (alpha, 6 L): keep `read_dex_pre` Core/Proofs/LiquidateDslHelpers.lean:154-159 → replace `read_mkt_pre` Core/Proofs/LiquidateDslHelpers.lean:161-166 (6 L)
+  - `A123` (alpha, 6 L): keep `twmCpiInfo_meta` Core/Proofs/TradeMatcherCpiNV.lean:884-889 → replace `twmCpiM_meta` Core/Proofs/TradeMatcherCpiNV.lean:891-896 (6 L)
+  - `A138` (alpha, 5 L): keep `sideCloseCap` Core/Kernels.lean:252-256 → replace `sideEffQty` Core/Kernels.lean:259-263 (5 L)
+  - `A139` (alpha, 5 L): keep `runDepositCollateral` Core/Abi/Core.lean:130-134 → replace `runDepositInsurance` Core/Abi/Core.lean:136-140 (5 L)
+  - `A140` (alpha, 5 L): keep `withdrawInsuranceBooksAndAuthNV_proved` Core/Proofs/BufferAndIns.lean:803-807 → replace `withdrawBufferBooksAndAuthNV_proved` Core/Proofs/BufferAndIns.lean:919-923 (5 L)
+  - `A141` (alpha, 5 L): keep `liq1_sf3_full` Core/Proofs/LiquidateDslNVFix.lean:240-244 → replace `liq1_sf3_part` Core/Proofs/LiquidateDslNVFix.lean:274-278 (5 L)
+
+### DUP-41 Vault: 13 small duplicate clusters (exact / alpha, < 20 lines and < 3 copies, or not otherwise filed)
+
+- **Repo / labels:** aeyakovenko/percolator-lean · dup
+- **Rule:** keep the copy in the lowest layer (lean-svm > program > Audit > Abi > Proofs > Verify; tie → largest, then first path); replace each other copy by a reference to it (import its file) and delete the copy.
+- **Spots (cluster: keep → replace):**
+  - `E13` (exact, 18 L): keep `localContract_apply_other` Vault/Proofs/VaultExitFwd.lean:383-400 → replace `localContract_apply_other` Vault/Proofs/VaultWitness248.lean:77-94 (18 L)
+  - `E51` (exact, 7 L): keep `byteArrayRead_ofFn` Vault/Proofs/VaultWitness248.lean:648-654 → replace `byteArrayRead_ofFn` Verify/PromiseVaultPayFwd.lean:1180-1186 (7 L)
+  - `A46` (alpha, 13 L): keep `openDelayedChain1` Vault/Abi/Vault.lean:475-487 → replace `openDelayedChain2` Vault/Abi/Vault.lean:489-501 (13 L)
+  - `A55` (alpha, 12 L): keep `keyIsSpl_run` Vault/Proofs/VaultCpiWithdraw.lean:483-494 → replace `keyIs2022_run` Vault/Proofs/VaultCpiWithdraw.lean:496-507 (12 L)
+  - `A89` (alpha, 9 L): keep `requestVaultAmmExitGuardAndIsolationNV_proved` Vault/Proofs/Vault.lean:1629-1637 → replace `cancelVaultAmmExitRequiresZeroPendingNV_proved` Vault/Proofs/Vault.lean:1668-1676 (9 L)
+  - `A90` (alpha, 9 L): keep `foVaultRead` Vault/Proofs/VaultExitFwdNV.lean:297-305 → replace `op9VaultRead` Vault/Proofs/VaultExitFwdNV.lean:971-979 (9 L)
+  - `A100` (alpha, 8 L): keep `words_apply_eq_of_at` Vault/Proofs/VaultExitFwd.lean:489-497 → replace `words_apply_eq_at` Vault/Proofs/VaultSettlePre.lean:1311-1318 (8 L)
+  - `A101` (alpha, 8 L): keep `foVaultFields` Vault/Proofs/VaultExitFwdNV.lean:174-181 → replace `op9VaultFields` Vault/Proofs/VaultExitFwdNV.lean:926-933 (8 L)
+  - `A102` (alpha, 8 L): keep `foRecRead` Vault/Proofs/VaultExitFwdNV.lean:307-314 → replace `op9RecRead` Vault/Proofs/VaultExitFwdNV.lean:981-988 (8 L)
+  - `A124` (alpha, 6 L): keep `ixLen_toNat_eq` Vault/Proofs/Vault.lean:124-129 → replace `msLen_toNat_eq` Vault/Proofs/Vault.lean:131-136 (6 L)
+  - `A125` (alpha, 6 L): keep `msLen_toNat_eq` Vault/Proofs/VaultCpiWithdraw.lean:35-40 → replace `ixLen_toNat_eq` Vault/Proofs/VaultCpiWithdraw.lean:42-47 (6 L)
+  - `A126` (alpha, 6 L): keep `foRecFields` Vault/Proofs/VaultExitFwdNV.lean:183-188 → replace `op9RecFields` Vault/Proofs/VaultExitFwdNV.lean:935-940 (6 L)
+  - `A127` (alpha, 6 L): keep `patch_u32_lt` Vault/Proofs/VaultWitnessMatured.lean:51-56 → replace `patch_pubkey_lt` Vault/Proofs/VaultWitnessMatured.lean:64-69 (6 L)
+
+### DUP-42 Insurance: 8 small duplicate clusters (exact / alpha, < 20 lines and < 3 copies, or not otherwise filed)
+
+- **Repo / labels:** aeyakovenko/percolator-lean · dup
+- **Rule:** keep the copy in the lowest layer (lean-svm > program > Audit > Abi > Proofs > Verify; tie → largest, then first path); replace each other copy by a reference to it (import its file) and delete the copy.
+- **Spots (cluster: keep → replace):**
+  - `E26` (exact, 13 L): keep `InsReceiptView` Insurance/Audit/Insurance.lean:59-71 → replace `InsReceipt` Verify/InsuranceContract.lean:12-24 (13 L)
+  - `E75` (exact, 5 L): keep `floorMulDivNat_eq` Insurance/Proofs/Insurance.lean:76-81 → replace `wd_floorMulDiv_eq` Insurance/Proofs/InsuranceWithdraw.lean:85-89 (5 L)
+  - `E92` (exact, 4 L): keep `runEntry` Insurance/Abi/Insurance.lean:139-142 → replace `runEntry` Insurance/Abi/InsuranceCpi.lean:129-132 (4 L)
+  - `E93` (exact, 4 L): keep `sWithCpi_ixLt64` Insurance/Proofs/InsuranceDeposit.lean:37-40 → replace `wd_ixLt64` Insurance/Proofs/InsuranceWithdraw.lean:40-43 (4 L)
+  - `A57` (alpha, 12 L): keep `cpiWithdrawCooldownChain` Insurance/Abi/InsuranceCpi.lean:150-161 → replace `cpiWithdrawDelayChain` Insurance/Abi/InsuranceCpi.lean:164-175 (12 L)
+  - `A78` (alpha, 10 L): keep `wdFixture_pda` Insurance/Proofs/InsuranceExitNV.lean:204-213 → replace `del_pda` Insurance/Proofs/InsuranceExitNV.lean:437-446 (10 L)
+  - `A105` (alpha, 8 L): keep `witnessPoolByte` Verify/InsuranceContract.lean:563-570 → replace `witnessRecByte` Verify/InsuranceContract.lean:572-579 (8 L)
+  - `A128` (alpha, 6 L): keep `wd_patch_u32_disj` Insurance/Proofs/InsuranceWithdraw.lean:173-178 → replace `wd_patch_pk_disj` Insurance/Proofs/InsuranceWithdraw.lean:186-191 (6 L)
+
+### DUP-43 Reward: 3 small duplicate clusters (exact / alpha, < 20 lines and < 3 copies, or not otherwise filed)
+
+- **Repo / labels:** aeyakovenko/percolator-lean · dup
+- **Rule:** keep the copy in the lowest layer (lean-svm > program > Audit > Abi > Proofs > Verify; tie → largest, then first path); replace each other copy by a reference to it (import its file) and delete the copy.
+- **Spots (cluster: keep → replace):**
+  - `E106` (exact, 3 L): keep `initRewardIx` Reward/Audit/RewardInitBid.lean:49-51 → replace `initRewardIxAbi` Reward/Abi/Reward.lean:110-112 (3 L)
+  - `A58` (alpha, 12 L): keep `settleEmpty150_setup` Reward/Proofs/RewardSettle.lean:518-529 → replace `settleEmpty149_setup` Reward/Proofs/RewardSettle.lean:531-542 (12 L)
+  - `A136` (alpha, 6 L): keep `init_bounds_good` Reward/Proofs/RewardInit.lean:648-653 → replace `init_bounds_bad` Reward/Proofs/RewardInit.lean:655-660 (6 L)
+
+### DUP-44 Governance: 4 small duplicate clusters (exact / alpha, < 20 lines and < 3 copies, or not otherwise filed)
+
+- **Repo / labels:** aeyakovenko/percolator-lean · dup
+- **Rule:** keep the copy in the lowest layer (lean-svm > program > Audit > Abi > Proofs > Verify; tie → largest, then first path); replace each other copy by a reference to it (import its file) and delete the copy.
+- **Spots (cluster: keep → replace):**
+  - `E69` (exact, 6 L): keep `except_check_ok_g` Governance/Proofs/Governance.lean:61-66 → replace `except_check_ok` Governance/Proofs/Helpers.lean:523-528 (6 L)
+  - `E77` (exact, 5 L): keep `strictMajority_iff_nat` Governance/Proofs/Helpers.lean:499-503 → replace `strictMajority_iff` Verify/AbstractGovernanceSpecsCore.lean:18-22 (5 L)
+  - `E102` (exact, 3 L): keep `sumN` SVM:LeanSVM/Verify/ChainLegSum.lean:17-19 → replace `sumTo` Verify/AbstractGovernanceSpecsCore.lean:7-9 (3 L)
+  - `A107` (alpha, 8 L): keep `dispatch_eq_op5` Governance/Proofs/Helpers.lean:418-425 → replace `dispatch_eq_op10` Governance/Proofs/Helpers.lean:427-434 (8 L)
+
+### DUP-45 Incentives: 3 small duplicate clusters (exact / alpha, < 20 lines and < 3 copies, or not otherwise filed)
+
+- **Repo / labels:** aeyakovenko/percolator-lean · dup
+- **Rule:** keep the copy in the lowest layer (lean-svm > program > Audit > Abi > Proofs > Verify; tie → largest, then first path); replace each other copy by a reference to it (import its file) and delete the copy.
+- **Spots (cluster: keep → replace):**
+  - `A103` (alpha, 8 L): keep `op8_kind0_nv_proved` Incentives/Proofs/IncentivesAdminArmsNV.lean:165-172 → replace `op8_kind1_nv_proved` Incentives/Proofs/IncentivesAdminArmsNV.lean:222-229 (8 L)
+  - `A104` (alpha, 8 L): keep `slot_readU32_eq` Incentives/Proofs/IncentivesHelpers.lean:290-297 → replace `slot_readU64_eq` Incentives/Proofs/IncentivesHelpers.lean:299-306 (8 L)
+  - `A117` (alpha, 7 L): keep `op4_kind1_nv_proved` Incentives/Proofs/IncentivesAdminArmsNV.lean:108-114 → replace `op4_kind0_nv_proved` Incentives/Proofs/IncentivesLiveCap.lean:204-210 (7 L)
+
+### DUP-46 Oracles: 24 small duplicate clusters (exact / alpha, < 20 lines and < 3 copies, or not otherwise filed)
+
+- **Repo / labels:** aeyakovenko/percolator-lean · dup
+- **Rule:** keep the copy in the lowest layer (lean-svm > program > Audit > Abi > Proofs > Verify; tie → largest, then first path); replace each other copy by a reference to it (import its file) and delete the copy.
+- **Spots (cluster: keep → replace):**
+  - `E49` (exact, 7 L): keep `ewo_step_ok_of_succeeded` Oracles/Proofs/EwmaOracleNV.lean:22-28 → replace `step_ok_of_succeeded` Oracles/Proofs/OracleAdapterNV.lean:18-24 (7 L)
+  - `E50` (exact, 7 L): keep `ewo_ba_u32_eq` Oracles/Proofs/EwmaPyth.lean:26-32 → replace `byteArrayReadU32_eq_of_bytes` Oracles/Proofs/OracleAdapterCrankFrame.lean:20-26 (7 L)
+  - `E62` (exact, 6 L): keep `solanaM_ite_bind` Oracles/Proofs/OracleAdapterCrank.lean:255-260 → replace `oa_ite_bind` Oracles/Proofs/OracleAdapterCrankPost.lean:563-568 (6 L)
+  - `E74` (exact, 5 L): keep `EwoReachFin` Oracles/Proofs/EwmaOracleInitHelper.lean:151-156 → replace `ReachFin` Oracles/Proofs/OracleAdapterInit.lean:167-171 (5 L)
+  - `E91` (exact, 4 L): keep `EwoWritesInSpan` Oracles/Proofs/EwmaOracleInitHelper.lean:24-27 → replace `WritesInSpan` Oracles/Proofs/OracleAdapterInit.lean:17-20 (4 L)
+  - `A44` (alpha, 13 L): keep `ewo_finB1a_reads` Oracles/Proofs/EwmaOracleInitHelper.lean:364-376 → replace `ewo_finB1b_reads` Oracles/Proofs/EwmaOracleInitHelper.lean:378-390 (13 L)
+  - `A45` (alpha, 13 L): keep `ix_readU64` Oracles/Proofs/OracleAdapterCommon.lean:131-143 → replace `ix_readU16` Oracles/Proofs/OracleAdapterCommon.lean:96-108 (13 L)
+  - `A50` (alpha, 12 L): keep `storeU32` Oracles/Proofs/OracleAdapterInit.lean:110-122 → replace `storeU32` Oracles/Proofs/EwmaOracleInitHelper.lean:98-109 (12 L)
+  - `A51` (alpha, 12 L): keep `storeU64` Oracles/Proofs/OracleAdapterInit.lean:124-136 → replace `storeU64` Oracles/Proofs/EwmaOracleInitHelper.lean:111-122 (12 L)
+  - `A74` (alpha, 10 L): keep `ewoCrankLiveBounds` Oracles/Proofs/EwmaOracleNV.lean:89-99 → replace `oaCrankGoodBounds` Oracles/Proofs/OracleAdapterNV.lean:80-89 (10 L)
+  - `A75` (alpha, 10 L): keep `ewmaUnknownOpRejectsNV_proved` Oracles/Proofs/EwmaOracleNV.lean:212-221 → replace `adapterUnknownOpRejectsNV_proved` Oracles/Proofs/OracleAdapterNV.lean:135-144 (10 L)
+  - `A76` (alpha, 10 L): keep `ewoCrankLive_of_chain` Oracles/Proofs/EwmaPythNV.lean:124-133 → replace `oaCrankLive_of_chain` Oracles/Proofs/OraclesPythNV.lean:88-97 (10 L)
+  - `A77` (alpha, 10 L): keep `ewoPythLoaded_exec` Oracles/Proofs/EwmaPythNV.lean:159-168 → replace `ewoAfterHours_exec` Oracles/Proofs/EwmaPythNV.lean:297-306 (10 L)
+  - `A79` (alpha, 10 L): keep `scalar_bind_ok` Verify/AbstractSimpleSpecs.lean:2216-2225 → replace `scalar_bind_ok` Verify/TypedOracleAdapterSpecs.lean:62-71 (10 L)
+  - `A80` (alpha, 10 L): keep `cond_eval_ok` Verify/AbstractSimpleSpecs.lean:2244-2253 → replace `cond_eval_ok` Verify/TypedOracleAdapterSpecs.lean:87-96 (10 L)
+  - `A87` (alpha, 9 L): keep `bind` Oracles/Proofs/EwmaOracleInitHelper.lean:35-43 → replace `bind` Oracles/Proofs/OracleAdapterInit.lean:36-44 (9 L)
+  - `A88` (alpha, 9 L): keep `bind` Oracles/Proofs/EwmaOracleInitHelper.lean:162-170 → replace `bind` Oracles/Proofs/OracleAdapterInit.lean:177-185 (9 L)
+  - `A91` (alpha, 9 L): keep `scalar_mulDiv_ok` Verify/AbstractSimpleSpecs.lean:2234-2242 → replace `scalar_mulDiv_ok` Verify/TypedOracleAdapterSpecs.lean:78-86 (9 L)
+  - `A113` (alpha, 7 L): keep `ite` Oracles/Proofs/EwmaOracleInitHelper.lean:45-51 → replace `ite` Oracles/Proofs/OracleAdapterInit.lean:46-52 (7 L)
+  - `A114` (alpha, 7 L): keep `ite` Oracles/Proofs/EwmaOracleInitHelper.lean:172-178 → replace `ite` Oracles/Proofs/OracleAdapterInit.lean:187-193 (7 L)
+  - `A115` (alpha, 7 L): keep `ewoInitBoundsSigned` Oracles/Proofs/EwmaOracleNV.lean:30-36 → replace `oaInitBoundsSigned` Oracles/Proofs/OracleAdapterNV.lean:26-32 (7 L)
+  - `A129` (alpha, 6 L): keep `scalar_req_ok` Verify/AbstractSimpleSpecs.lean:2227-2232 → replace `scalar_req_ok` Verify/TypedOracleAdapterSpecs.lean:72-77 (6 L)
+  - `A142` (alpha, 5 L): keep `ewo_exec_err_accts` Oracles/Proofs/EwmaOracleCrank.lean:21-25 → replace `exec_err_accts` Oracles/Proofs/OracleAdapterCommon.lean:19-23 (5 L)
+  - `A143` (alpha, 5 L): keep `ewo_cpiFree_parseIxOnly` Oracles/Proofs/EwmaOracleCrank.lean:372-376 → replace `cpiFree_parseIxOnly` Oracles/Proofs/OracleAdapterCrank.lean:126-130 (5 L)
+
+### DUP-47 Matchers: 18 small duplicate clusters (exact / alpha, < 20 lines and < 3 copies, or not otherwise filed)
+
+- **Repo / labels:** aeyakovenko/percolator-lean · dup
+- **Rule:** keep the copy in the lowest layer (lean-svm > program > Audit > Abi > Proofs > Verify; tie → largest, then first path); replace each other copy by a reference to it (import its file) and delete the copy.
+- **Spots (cluster: keep → replace):**
+  - `E53` (exact, 7 L): keep `act_mulDivCeil` Matchers/Proofs/FootKit.lean:47-53 → replace `act_mulDivCeil` Verify/PromiseCompanionFootprints.lean:72-78 (7 L)
+  - `E55` (exact, 7 L): keep `feed_Foot_q` Matchers/Proofs/OracleAmmMatcherQuoteSvm.lean:56-62 → replace `feed_Foot` Matchers/Proofs/OracleAmmMatcherSvm.lean:166-172 (7 L)
+  - `E66` (exact, 6 L): keep `act_mulDiv` Matchers/Proofs/FootKit.lean:40-45 → replace `act_mulDiv` Verify/PromiseCompanionFootprints.lean:65-70 (6 L)
+  - `E67` (exact, 6 L): keep `computeTrig_Foot` Matchers/Proofs/LimitMatcherFillSvm.lean:93-98 → replace `computeTrig_Foot` Verify/PromiseCompanionFootprints.lean:325-330 (6 L)
+  - `E68` (exact, 6 L): keep `infos_mem_keyPtr` SVM:LeanSVM/Verify/DslTrailAndMatcher.lean:562-567 → replace `infos_mem_keyPtr'` Verify/PromiseCoreWaveHandlersTradeMatcher.lean:522-527 (6 L)
+  - `E70` (exact, 6 L): keep `mkLBounds` Matchers/Proofs/LimitMatcherNV.lean:16-21 → replace `mkBounds` Matchers/Proofs/MatcherNV.lean:16-21 (6 L)
+  - `E76` (exact, 5 L): keep `lean:284` Matchers/Proofs/LimitMatcherFillSvm.lean:284-288 → replace `lean:816` Verify/AbstractCompanionSuite.lean:816-820 (5 L)
+  - `E80` (exact, 5 L): keep `roMetas_none_writable` SVM:LeanSVM/Verify/DslTrailAndMatcher.lean:557-561 → replace `roMetas_none_writable'` Verify/PromiseCoreWaveHandlersTradeMatcher.lean:508-513 (6 L)
+  - `E105` (exact, 3 L): keep `lean:104` Matchers/Proofs/FootKit.lean:104-106 → replace `lean:116` Verify/PromiseCompanionFootprints.lean:116-118 (3 L)
+  - `E107` (exact, 3 L): keep `writeU8_mem_other'` Matchers/Proofs/FootKit.lean:157-159 → replace `writeU8_mem_other` Matchers/Proofs/MatcherSvm.lean:253-255 (3 L)
+  - `A68` (alpha, 11 L): keep `limitMatcher_cpi_returns_ok` Matchers/Proofs/MatcherCalleeContract.lean:771-781 → replace `oracleAmm_cpi_returns_ok` Matchers/Proofs/MatcherCalleeContract.lean:931-941 (11 L)
+  - `A96` (alpha, 9 L): keep `LimitRejectsBadAuthOrPausedOrUnknownNV` Matchers/Audit/LimitMatcher.lean:342-350 → replace `MatcherRejectsBadAuthOrPausedOrUnknownNV` Matchers/Audit/Matcher.lean:181-189 (9 L)
+  - `A97` (alpha, 9 L): keep `act_mulDiv_memGe` Matchers/Proofs/LimitMatcherFillLoop.lean:699-707 → replace `act_mulDivCeil_memGe` Matchers/Proofs/LimitMatcherFillLoop.lean:709-717 (9 L)
+  - `A108` (alpha, 8 L): keep `bind_mulDivCeil` Matchers/Proofs/LimitMatcherFillLoop.lean:770-777 → replace `bind_mulDiv` Matchers/Proofs/LimitMatcherFillLoop.lean:968-975 (8 L)
+  - `A119` (alpha, 7 L): keep `quotePropIx1` Matchers/Abi/Matcher.lean:47-53 → replace `quoteAmmIx1` Matchers/Abi/OracleAmmMatcher.lean:145-151 (7 L)
+  - `A120` (alpha, 7 L): keep `ixU16_u64` Matchers/Proofs/Common.lean:619-625 → replace `ixU64_u64` Matchers/Proofs/Common.lean:627-633 (7 L)
+  - `A121` (alpha, 7 L): keep `slotReadback_readU32_u64` Matchers/Proofs/Common.lean:671-677 → replace `slotReadback_readU64_u64` Matchers/Proofs/Common.lean:679-685 (7 L)
+  - `A137` (alpha, 6 L): keep `sPre_readU32_u64` Matchers/Proofs/Common.lean:642-647 → replace `sPre_readU64_u64` Matchers/Proofs/Common.lean:649-654 (6 L)
+
+### DUP-48 Verify (cross-program): 33 small duplicate clusters (exact / alpha, < 20 lines and < 3 copies, or not otherwise filed)
+
+- **Repo / labels:** aeyakovenko/percolator-lean · dup
+- **Rule:** keep the copy in the lowest layer (lean-svm > program > Audit > Abi > Proofs > Verify; tie → largest, then first path); replace each other copy by a reference to it (import its file) and delete the copy.
+- **Spots (cluster: keep → replace):**
+  - `E33` (exact, 11 L): keep `vault_op3_withdraw_vaultPfl_strictDataReadSafe` Verify/Simd0460Safety.lean:479-489 → replace `vault_op9_settleMatured_vaultPfl_strictDataReadSafe` Verify/Simd0460Safety.lean:521-531 (11 L)
+  - `E52` (exact, 7 L): keep `leg_ptr_eq'` Verify/ClaimResolvedDslSpec.lean:211-217 → replace `leg_ptr_eq2` Verify/ClearDeadLegDslSpec.lean:29-35 (7 L)
+  - `E54` (exact, 7 L): keep `pvMargin` Verify/PromiseVaultDelayedExitFwd.lean:291-297 → replace `pvMargin_eq` Verify/PromiseVaultPayFwd.lean:2044-2050 (7 L)
+  - `E64` (exact, 6 L): keep `sub64_run_ok` Verify/ClaimResolvedDslSpec.lean:352-357 → replace `sub64_ok` Verify/ClearDeadLegDslSpec.lean:324-329 (6 L)
+  - `E65` (exact, 6 L): keep `mkProgSpec` Verify/ClaimResolvedDslSpec.lean:378-383 → replace `mkProgSpec` Verify/ClaimResolvedFwdSpec.lean:29-34 (6 L)
+  - `E78` (exact, 5 L): keep `DebitFacts` Verify/AbstractVaultSpecsCollateral.lean:1036-1040 → replace `MarketDebitFacts` Verify/AbstractVaultSpecsFinalize.lean:648-652 (5 L)
+  - `E79` (exact, 5 L): keep `DebitGeneral` Verify/AbstractVaultSpecsCollateral.lean:1042-1047 → replace `MarketDebitGeneral` Verify/AbstractVaultSpecsFinalize.lean:653-657 (5 L)
+  - `E94` (exact, 4 L): keep `bind_eq` Verify/ClaimResolvedFwdSpec.lean:24-27 → replace `bind_eq` Verify/ClearDeadLegFwdSpec.lean:19-22 (4 L)
+  - `E103` (exact, 3 L): keep `query_run_bind` Verify/Promise6ProgCompanionSteps.lean:311-313 → replace `q_run_bind` Verify/Promise6ProgGovIncExtra.lean:141-143 (3 L)
+  - `E104` (exact, 3 L): keep `mktAuth` Verify/PromiseCoreWaveHandlersVault.lean:217-220 → replace `mktKeyAuth` Verify/Promise6ProgCompiledRefinement.lean:42-44 (3 L)
+  - `A42` (alpha, 14 L): keep `certifiedTarget_leaf_size_parity` Verify/TypedCertifiedIndex.lean:148-161 → replace `certifiedTarget_leaf_digest_parity` Verify/TypedCertifiedIndex.lean:164-177 (14 L)
+  - `A48` (alpha, 13 L): keep `elfFile` Verify/TypedCertifiedIndex.lean:101-113 → replace `entry` Verify/TypedCertifiedIndex.lean:51-63 (13 L)
+  - `A64` (alpha, 11 L): keep `closeLong` Verify/PromiseCoreCranksFwd.lean:321-331 → replace `closeShort` Verify/PromiseCoreCranksFwd.lean:332-342 (11 L)
+  - `A65` (alpha, 11 L): keep `depositInsurance_growthReserve_invariant` Verify/Simd0460Safety.lean:279-289 → replace `depositBuffer_growthReserve_invariant` Verify/Simd0460Safety.lean:291-301 (11 L)
+  - `A66` (alpha, 11 L): keep `withdrawInsurance_growthReserve_invariant` Verify/Simd0460Safety.lean:303-313 → replace `withdrawBuffer_growthReserve_invariant` Verify/Simd0460Safety.lean:315-325 (11 L)
+  - `A67` (alpha, 11 L): keep `vault_op4_takeover_feeTok_strictDataReadSafe` Verify/Simd0460Safety.lean:492-502 → replace `reward_op2_submitBid_targetEscrow_strictDataReadSafe` Verify/Simd0460Safety.lean:535-545 (11 L)
+  - `A81` (alpha, 10 L): keep `witnessDex_ok` Verify/LedgerTraceNonNative.lean:561-570 → replace `wDex_ok` Verify/LedgerTraceSplTransferWitness.lean:180-189 (10 L)
+  - `A82` (alpha, 10 L): keep `vault_request_amm_exit_dispatch` Verify/PromiseVaultDelayedExitFwd.lean:1203-1212 → replace `vault_cancel_amm_exit_dispatch` Verify/PromiseVaultDelayedExitFwd.lean:1229-1238 (10 L)
+  - `A83` (alpha, 10 L): keep `flat_restLegs` Verify/PromiseVaultPayFwd.lean:10154-10163 → replace `open_restLegs` Verify/PromiseVaultPayFwd.lean:9344-9353 (10 L)
+  - `A92` (alpha, 9 L): keep `wVault_ok` Verify/LedgerTraceSplTransferWitness.lean:191-199 → replace `wSrc_ok` Verify/LedgerTraceSplTransferWitness.lean:201-209 (9 L)
+  - `A93` (alpha, 9 L): keep `finalizeProposal_wf` Verify/Simd0460DslSafety.lean:555-564 → replace `initPortfolio_wf` Verify/Simd0460DslSafety.lean:277-285 (9 L)
+  - `A94` (alpha, 9 L): keep `insuranceWithdraw_growthReserve_invariant` Verify/Simd0460Safety.lean:348-356 → replace `insuranceRequest_growthReserve_invariant` Verify/Simd0460Safety.lean:358-366 (9 L)
+  - `A95` (alpha, 9 L): keep `requireWritable_ro` Verify/TypedRefreshDslBridge.lean:794-802 → replace `requireSigner_ro` Verify/TypedRefreshDslBridge.lean:804-812 (9 L)
+  - `A106` (alpha, 8 L): keep `initializeAccount3_token2022_syscall_exists` Verify/TypedToken2022Guard.lean:116-123 → replace `transferChecked_token2022_syscall_exists` Verify/TypedToken2022Guard.lean:126-133 (8 L)
+  - `A118` (alpha, 7 L): keep `dex_unchanged_at` Verify/AbstractWorld.lean:202-208 → replace `mkt_unchanged_at` Verify/AbstractWorld.lean:210-216 (7 L)
+  - `A130` (alpha, 6 L): keep `insurance_op3_coreRely` Verify/Promise6ProgCompanionSteps.lean:582-587 → replace `inc_op8_coreRely` Verify/Promise6ProgGovIncExtra.lean:781-786 (6 L)
+  - `A131` (alpha, 6 L): keep `limitMatcher_external` Verify/Promise6ProgRg.lean:117-122 → replace `oracleAmm_external` Verify/Promise6ProgRg.lean:124-129 (6 L)
+  - `A132` (alpha, 6 L): keep `certified_handler_forward` Verify/PromiseCertifiedForward.lean:114-119 → replace `certified_handler_forward_direct` Verify/PromiseCertifiedForward.lean:123-128 (6 L)
+  - `A133` (alpha, 6 L): keep `mulDiv64Sat_foot` Verify/PromiseCoreKernelFootprints.lean:126-131 → replace `mulDiv64CeilSat_foot` Verify/PromiseCoreKernelFootprints.lean:132-137 (6 L)
+  - `A134` (alpha, 6 L): keep `clearDeadLeg_auth_spec` Verify/PromiseCoreWaveHandlersTrade.lean:1545-1550 → replace `refreshLeg_auth_spec` Verify/PromiseCoreWaveHandlersTrade.lean:756-761 (6 L)
+  - `A135` (alpha, 6 L): keep `closeLong_rel` Verify/PromiseCoreWaveHandlersTrade.lean:1315-1320 → replace `closeShort_rel` Verify/PromiseCoreWaveHandlersTrade.lean:1322-1327 (6 L)
+  - `A145` (alpha, 5 L): keep `bind` SVM:Examples/Amm.lean:333-337 → replace `bind` Verify/LedgerTraceInitDexAccounting.lean:56-60 (5 L)
+  - `A146` (alpha, 5 L): keep `limitMatcher_exec_foreign_kept` Verify/PromiseCompanionFootprints.lean:444-448 → replace `oracleAmm_exec_foreign_kept` Verify/PromiseCompanionFootprints.lean:683-687 (5 L)
+
+### DUP-49 cross-program: 13 small duplicate clusters (exact / alpha, < 20 lines and < 3 copies, or not otherwise filed)
+
+- **Repo / labels:** aeyakovenko/percolator-lean · dup
+- **Rule:** keep the copy in the lowest layer (lean-svm > program > Audit > Abi > Proofs > Verify; tie → largest, then first path); replace each other copy by a reference to it (import its file) and delete the copy.
+- **Spots (cluster: keep → replace):**
+  - `E44` (exact, 8 L): keep `checkMatcher_ok_core` Core/Proofs/TradeMatcher.lean:51-58 → replace `checkMatcher_ok_step` Verify/PromiseCoreWaveHandlersTradeMatcher.lean:445-452 (8 L)
+  - `E45` (exact, 8 L): keep `some_of_data_size_pos` Matchers/Proofs/Common.lean:67-74 → replace `some_of_size_pos` Oracles/Proofs/OracleAdapterCommon.lean:166-173 (8 L)
+  - `E61` (exact, 6 L): keep `twm_add_k_le` Core/Proofs/TradeMatcher.lean:44-49 → replace `add_k_le` Verify/PromiseCoreWaveHandlersTradeMatcher.lean:944-949 (6 L)
+  - `E63` (exact, 6 L): keep `u64_or_eq_zero_split` Incentives/Proofs/IncentivesOp5SysCpi.lean:35-40 → replace `u64_or_eq_zero_split` Insurance/Proofs/Insurance.lean:1568-1573 (6 L)
+  - `E95` (exact, 3 L): keep `withdrawCompute` InsuranceModule.lean:759-761 → replace `withdrawCompute` PercolatorVault.lean:1481-1483 (3 L)
+  - `E98` (exact, 3 L): keep `splV1AuthOk` Core/Audit/Withdraw.lean:36-38 → replace `rewSplV1AuthOk` Reward/Audit/RewardInitBid.lean:32-34 (3 L)
+  - `E99` (exact, 3 L): keep `runCore` Vault/CrossAudit.lean:60-62 → replace `runCoreStd` Insurance/Proofs/InsuranceCpiNVCore.lean:342-344 (3 L)
+  - `E100` (exact, 3 L): keep `coreOk` Vault/CrossAudit.lean:65-67 → replace `coreStdOk` Insurance/Proofs/InsuranceCpiNVCore.lean:346-348 (3 L)
+  - `A60` (alpha, 11 L): keep `dispatch` InsuranceModule.lean:1040-1050 → replace `dispatch` LimitMatcher.lean:813-823 (11 L)
+  - `A98` (alpha, 8 L): keep `dispatch` EwmaOracle.lean:581-588 → replace `dispatch` Matcher.lean:394-401 (8 L)
+  - `A112` (alpha, 7 L): keep `runCoreWithCpi_of_ok` Core/Proofs/TradeMatcherNV.lean:1234-1240 → replace `runInsCpi_of_ok` Insurance/Proofs/InsuranceCpiNVDep.lean:45-51 (7 L)
+  - `A116` (alpha, 7 L): keep `ixByte_of_bounds` Matchers/Proofs/Common.lean:115-121 → replace `ix_readU8` Oracles/Proofs/OracleAdapterCommon.lean:88-94 (7 L)
+  - `A144` (alpha, 5 L): keep `insOk_false_of_err` Insurance/Proofs/Insurance.lean:55-59 → replace `exec_err_accts` Vault/Proofs/Vault.lean:61-65 (5 L)
 

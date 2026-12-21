@@ -15,26 +15,32 @@ for p in ('exact', 'alpha', 'fuzzy'):
     for row in rows:
         cl.setdefault(row[0], []).append(row)
     for cid, g in cl.items():
-        dup, n = int(g[0][1]), int(g[0][2])
-        if not (dup >= MIN or n >= 3):
-            continue
         mem = []
         for row in g:
             tree, rest = row[7].split(':', 1)
             f, span = rest.rsplit(':', 1)
             l0 = int(span.split('-')[0])
-            mem.append(by[(tree, f, l0)])
-        keys = set((r['tree'], r['file'], r['l0']) for r in mem)
-        if keys <= seen:
+            r = by[(tree, f, l0)]
+            if (r['tree'], r['file'], r['l0']) not in seen:   # each decl counted in one cluster only
+                mem.append(r)
+        if len(mem) < 2 or not any(r['tree'] == 'perc' for r in mem):
             continue
-        seen |= keys
+        seen |= set((r['tree'], r['file'], r['l0']) for r in mem)
         home = max(mem, key=lambda r: r['loc'])
         hl = [l.strip() for l in home['body'].split('\n') if l.strip()]
+        rows_out, dup = [], 0
         for r in mem:
             rl = [l.strip() for l in r['body'].split('\n') if l.strip()]
             same = sum(m.size for m in difflib.SequenceMatcher(None, hl, rl, autojunk=False).get_matching_blocks())
+            if r is not home:
+                dup += r['loc'] if p in ('exact', 'alpha') else same
             f = ('SVM:' if r['tree'] != 'perc' else '') + r['file'].replace('Percolator/', '')
-            out.append((cid, p, dup, n, r['name'].replace('Percolator.', ''), r['loc'], same, f'{f}:{r["l0"]}-{r["l1"]}', 'HOME' if r is home else ''))
+            rows_out.append([cid, p, 0, len(mem), r['name'].replace('Percolator.', ''), r['loc'], same, f'{f}:{r["l0"]}-{r["l1"]}', 'HOME' if r is home else ''])
+        if not (dup >= MIN or len(mem) >= 3):
+            continue
+        for ro in rows_out:
+            ro[2] = dup
+            out.append(tuple(ro))
 w = csv.writer(sys.stdout, delimiter='\t', lineterminator='\n')
 w.writerow(('cluster', 'pass', 'dup_lines', 'copies', 'decl', 'loc', 'identical_vs_largest', 'where', 'largest'))
 for o in out:

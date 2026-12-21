@@ -61,5 +61,15 @@ close percolator-lean#264 as superseded by the DUP drafts (mapping table in DUPS
 | 51 | DUP-32 | aeyakovenko/percolator-lean | `[dup] Pyth / feed vocabulary in 4 places (Oracles Audit, Vault CrossAudit, Verify, Matchers Impl) next to lean-svm DslFeeds` | `dup`, `depends: lean-svm` |
 | 52 | DUP-33 | aeyakovenko/percolator-lean | `[dup] AuditChecker copies lean-svm Svm/Checker helpers` | `dup` |
 | 53 | DUP-34 | aeyakovenko/percolator-lean | `[dup] Reward / Cash SPL proofs re-prove lean-svm SPL lemmas` | `dup` |
+| 54 | DUP-40 | aeyakovenko/percolator-lean | `[dup] Core: 25 small duplicate clusters (exact / alpha, < 20 lines and < 3 copies, or not otherwise filed)` | `dup` |
+| 55 | DUP-41 | aeyakovenko/percolator-lean | `[dup] Vault: 13 small duplicate clusters (exact / alpha, < 20 lines and < 3 copies, or not otherwise filed)` | `dup` |
+| 56 | DUP-42 | aeyakovenko/percolator-lean | `[dup] Insurance: 8 small duplicate clusters (exact / alpha, < 20 lines and < 3 copies, or not otherwise filed)` | `dup` |
+| 57 | DUP-43 | aeyakovenko/percolator-lean | `[dup] Reward: 3 small duplicate clusters (exact / alpha, < 20 lines and < 3 copies, or not otherwise filed)` | `dup` |
+| 58 | DUP-44 | aeyakovenko/percolator-lean | `[dup] Governance: 4 small duplicate clusters (exact / alpha, < 20 lines and < 3 copies, or not otherwise filed)` | `dup` |
+| 59 | DUP-45 | aeyakovenko/percolator-lean | `[dup] Incentives: 3 small duplicate clusters (exact / alpha, < 20 lines and < 3 copies, or not otherwise filed)` | `dup` |
+| 60 | DUP-46 | aeyakovenko/percolator-lean | `[dup] Oracles: 24 small duplicate clusters (exact / alpha, < 20 lines and < 3 copies, or not otherwise filed)` | `dup` |
+| 61 | DUP-47 | aeyakovenko/percolator-lean | `[dup] Matchers: 18 small duplicate clusters (exact / alpha, < 20 lines and < 3 copies, or not otherwise filed)` | `dup` |
+| 62 | DUP-48 | aeyakovenko/percolator-lean | `[dup] Verify (cross-program): 33 small duplicate clusters (exact / alpha, < 20 lines and < 3 copies, or not otherwise filed)` | `dup` |
+| 63 | DUP-49 | aeyakovenko/percolator-lean | `[dup] cross-program: 13 small duplicate clusters (exact / alpha, < 20 lines and < 3 copies, or not otherwise filed)` | `dup` |
 
-Counts: 15 lean-svm `dsl-primitive`, 9 percolator-lean `not-on-dsl` (8 programs + the pin bump), 29 percolator-lean `dup`; 53 drafts.
+Counts: 15 lean-svm `dsl-primitive`, 9 percolator-lean `not-on-dsl` (8 programs + the pin bump), 39 percolator-lean `dup` (29 families + 10 per-program small-dup drafts); 63 drafts.

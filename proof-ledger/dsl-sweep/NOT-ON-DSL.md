@@ -32,9 +32,11 @@ comments): `pin-unused` = shipped at 8e28b46, 0 Percolator uses (adoption only, 
 `main` = on lean-svm main 73db0c3 / fbb20ea, not pinned (pin bump first; not graded by us yet);
 `open` = partial / open at our last grading (REVIEW-leansvm-882e2da, REVIEW-7cfca10);
 `P-…` = a primitive draft in DSL-PRIMITIVES.md (gap in an existing item, or new);
-**none: portable now** = expressible with constructs at the pin.
+**none: portable now** = expressible with constructs at the pin, by this test: (a) every written account is a declared target within the shape's count (`VerifiedHandlerEv` 1, `VerifiedHandlerNEv k`, `CpiUpdate2` 2 + one CPI); (b) the only CPI is a `SplTransferCall` (user signer, or PDA signer with src ≠ authority); (c) no account create and no close; (d) loops are searches (`findMapList`) or fixed unrolls. Writes at a computed slot offset are allowed (precedent: Core Op 13 `clearDeadLegCloseHandler` writes the leg slot found by `findLegIdx2`, Core/Impl/AdminOpsDsl.lean:208), and so are read-only slots owned by another program (precedent: Insurance Op 4's `quote` reads the Core market, InsuranceModule.lean:982).
 
-Pinned-but-unused #128 constructs (grep over Percolator program + proofs at a3360a7, 0 hits each):
+**Departures from prior work** (`dsl-port.tsv`, REVIEW-b524fb4): Core Op 7 is counted **split**, not full (its freshness walk `Kernels.checkAllLegsFreshLoop` runs as hand-written code through the `clock` argument), so Core full = 12 (was 13 by body); Core Op 17's tail is rated portable now (dsl-port lists #4 / #7): the sweep is the branch-free compute Op 16 already runs on the DSL and the leg free is a `condWrites` (Op 19 precedent), neither is an account create / close; Vault rows supersede the 33d2566 "0/10" row (Ops 3 / 5 / 6 / 7 / 8 moved onto `Query` in a148dd5 / 0991e38 / e37bfd9).
+
+Pinned-but-unused #128 constructs (grep -rnw by identifier over all of Percolator at a3360a7: 0 hits for `ixOptU8` / `ixOptU64` / `ixOptPubkey`, `requirePdaEq`, `putU8` / `putU16`, `ExactAccountSpec` / `requireExactSize`, `pubkeyField` / `keyEqConst`, `decodePythV2`, `invokeBoundSigned` / `BoundCpiSpec`, `requireIxSysvar`, `unpack8`, `VerifiedTailHandler`, `optAccountWhen`, `ReachChain` / `composeLiveness`, `PreservesCpiTraceErr`, `VerifiedCreateHandler`, `SafeDistinct`, `verifiedCpiEffect_spl_iff`; the 2 `argByteAt` hits are the `Query.Decodes` field in Vault/Proofs/VaultCpiWithdraw.lean:753, the 12 `putU32` hits are a private fixture def in Vault/Proofs/VaultWitness248.lean:660 / Verify/PromiseVaultPayFwd.lean:1216, and the `unpack6` / `unpack7` hits are the older `LeanSVM.Verify.TypedAccounts` wrappers, not `DslSpecN`):
 #17 `DslLiveness`, #18 `DslCpiTraceErr`, #19 `DslPdaAndDelta.requirePdaEq`, #20 / #21 `DslSubWordAndSize`,
 #22 / #24 `DslSplForward*`, #23 `DslPubkeyQuery`, #25 `DslFeeds`, #26 `DslCpiBind`, #27 `DslIxSysvar`,
 #28 `DslIxOpt`, #29 `DslSpecN`, #30 `DslPlanRefine`, plus `DslLifecycle.VerifiedCreateHandler` (#7).
@@ -51,7 +53,7 @@ Pinned-but-unused #128 constructs (grep over Percolator program + proofs at a336
 | Incentives | 9 | 0 | 0 | 0 | 0 | 9 | 659 / 0 / 0 (incl. Governance helpers) |
 | Oracles (Adapter 2 + EWMA 3) | 5 | 0 | 0 | 0 | 0 | 5 | Adapter 431, EWMA 486 (feed / u128 helpers counted in both) / 0 / 0 |
 | Matchers (base 3, Limit 6, OracleAmm 4) | 13 | 0 | 0 | 0 | 0 | 13 | base 171, Limit 379, OracleAmm 757 / 0 / 0 |
-| **total** | **80** | **19** | **2** | **9** | **4** | **48** | |
+| **total** | **80** | **17** | **2** | **9** | **4** | **48** | |
 
 `EvilMatcher.lean` (94 L) is a test fixture, not a deployed program; excluded.
 
@@ -175,7 +177,7 @@ Dead: `pvComputeMarginWithFloor` :650-653, `pvQueuedPayout` :928-929.
 | 1 | StartEpoch | hand | :882-917 (34) + `startEpochPullAndTail` :827-866 (37) + `startEpochTail` :783-825 (32) + `cpiClaimReward` :568-601 (34) | `CpiUpdate2` (cfg, epochAcc) whose writes are computed before the CPI (the pulled amount is read from the market before the call) + `BoundCpiSpec` to Core Op 21 under the reward PDA; live-market branch → `DslBranch` | P-BOUNDCPI, #4 (moving the writes before the CPI changes the ELF) |
 | 2 | SubmitBid | hand | :931-1006 (65): bidder-signed `tokenTransferChecked` :993 with pre / post escrow balance :991-995; fresh vs existing receipt :975-985 | `CpiUpdate2` + `SplTransferCall` (user signer, #22 forward iff) + before/after delta read (P-BALDELTA) + `DslBranch` receipt | P-BALDELTA (#12), #4; #22 pin-unused |
 | 3 | SettleEpoch | hand | :1021-1093 (62) + `tokenBurnSigned` :547-565 (19), `nextReserveRateU64` :609-625 | `CpiUpdate2` (epochAcc, cfg) with `after` = PDA-signed Burn (P-MINTBURN) or PDA-signed `SplTransferCall` to the burn sink (#22), chosen by `DslBranch` on `burnMode` | P-MINTBURN, #4 |
-| 4 | ClaimQuote | hand | :1109-1200 (80): PDA-signed `tokenTransferCheckedSigned` :1197 (src quoteVault ≠ authority), dust branches :1161-1193 | `CpiUpdate2` (epochAcc, bidReceipt) + `SplTransferCall .pda` (src ≠ auth, #22 forward iff) + `DslBranch` | none: portable now |
+| 4 | ClaimQuote | hand | :1109-1200 (80): closes `bidReceipt` (zero, `MAGIC_CLOSED`, lamports to bidder :1165-1173), writes epochAcc and cfg (3 accounts), dust branches :1177-1193, PDA-signed `tokenTransferCheckedSigned` :1197 (src quoteVault ≠ authority) | `CpiUpdate2` (epochAcc, cfg) + receipt close as a declared step (P-CLOSE) + `SplTransferCall .pda` (#22 forward iff) + `DslBranch` | P-CLOSE (close-as-step); #2 / #3 (3 written accounts + CPI) |
 
 Shared hand helpers: `requireNonDup` :403-404, `writeRewPdaSeeds` :406-416, `getSlot` :418-422, `checkRewardCfg` :424-427, `checkEpochAcc` :429-433, `satAdd64` :464 (DUP-06 / DUP-07).
 
@@ -184,14 +186,14 @@ Shared hand helpers: `requireNonDup` :403-404, `writeRewPdaSeeds` :406-416, `get
 - **Repo:** aeyakovenko/percolator-lean · **Labels:** `not-on-dsl`, `depends: lean-svm`
 - **Title:** `[not-on-dsl] Reward: 5/5 ops hand-written (Init, StartEpoch, SubmitBid, SettleEpoch, ClaimQuote)`
 - **Body:**
-  - [ ] **Op 4 ClaimQuote** RewardModule.lean:1109-1200 → `CpiUpdate2` + `SplTransferCall .pda` (forward iff #22). *Portable now.*
+  - [ ] **Op 4 ClaimQuote** RewardModule.lean:1109-1200 → `CpiUpdate2` (epochAcc, cfg) + receipt close as a step (P-CLOSE) + `SplTransferCall .pda` (forward iff #22).
   - [ ] **Op 0 InitReward** :647-781 → `VerifiedHandlerEv` + token / mint specs (P-TOKACCT) + `requirePdaEq` (#19, single seed) replacing `verifyRewAuthPda` :525-544.
   - [ ] **Op 2 SubmitBid** :931-1006 → `SplTransferCall` (user signer) + before/after delta (P-BALDELTA).
   - [ ] **Op 3 SettleEpoch** :1021-1093 → PDA-signed Burn (P-MINTBURN) / transfer, delete `tokenBurnSigned` :547-565.
   - [ ] **Op 1 StartEpoch** :782-917 → `CpiUpdate2` + `BoundCpiSpec` to Core Op 21; delete `cpiClaimReward` :568-601.
   - [ ] Shared helpers → lean-svm names (DUP-06), seeds → `PdaSpec` (DUP-07).
 
-  **Depends on (lean-svm):** aeyakovenko/lean-svm#128 #4, #12 (open); #19 / #20 / #22 (pinned, unused); primitive drafts P-TOKACCT, P-BALDELTA, P-MINTBURN, P-BOUNDCPI.
+  **Depends on (lean-svm):** aeyakovenko/lean-svm#128 #2 / #3 / #4 / #12 (open); #19 / #20 / #22 (pinned, unused); primitive drafts P-TOKACCT, P-BALDELTA, P-MINTBURN, P-BOUNDCPI, P-CLOSE.
 
 ---
 
@@ -294,7 +296,7 @@ Dead: `checkForfeit` :449-455.
 | M1 | UpdatePropAmm | hand | :212-230 (19) | `VerifiedHandlerEv` | none: portable now |
 | M2 | PropAmmQuote | hand | :365-392 (25) + `scanBatchNotionals` :272-294, `quoteBatchOffersLoop` :320-360 (38), `checkMarketAllowedLoop` :158-172, `mulHi64` :244-255 | loop over the ix offer records writing the return block into ctx (`DslLoop` over ix records + `Writes`), u128 (P-U128), membership (P-IDTABLE) | #1 open, P-U128, P-IDTABLE |
 | L0 | InitBook | hand | LimitMatcher.lean:621-640 (18) | `VerifiedHandlerEv` | none: portable now |
-| L1 | PlaceOrder | hand | :647-707 (56) + `clearOrderSlot` :384-393 | `VerifiedHandlerEv` writing order slot `ix.slotIdx` of a `SlotTable` (DslLoop) + OCO branch (`DslBranch`) | #1 (slot-indexed writes), #4 |
+| L1 | PlaceOrder | hand | :647-707 (56) + `clearOrderSlot` :384-393 | `VerifiedHandlerEv` writing order slot `ix.slotIdx` (and the OCO partner slot) of the book account at computed offsets + OCO `DslBranch` | none: portable now |
 | L2 | FillOrders | hand | :712-741 (25) + `checkCallerIsPercolatorTradeWithMatcher` :350-380 (30) + `tryFillOrderSlot` :439-573 (107) + `scanAndFillSlotLoop` :576-592 + `fillBatchOffersLoop` :596-614 + `computeTriggerExecPrice` :414-433 | caller check via `DslIxSysvar` (#27); fill = loop over order slots with read-after-write (P-LEGLOOP-style) | #27 pin-unused, #1 open |
 | L3 | CancelOrder | hand | :745-757 (13) | `VerifiedHandlerEv` (clear one slot) | none: portable now |
 | L4 | CancelAll | hand | :761-770 (10) + `clearAllOrdersLoop` :396-409 | `zeroFillWrites` over the order table (#36) | #36 main |
@@ -308,9 +310,8 @@ Dead: `checkForfeit` :449-455.
 - **Repo:** aeyakovenko/percolator-lean · **Labels:** `not-on-dsl`, `depends: lean-svm`
 - **Title:** `[not-on-dsl] Matchers: 13/13 ops hand-written (base 3, Limit 6, OracleAmm 4)`
 - **Body:**
-  - [ ] **Portable now** (`VerifiedHandlerEv`): M1 Matcher.lean:212-230; L0 LimitMatcher.lean:621-640; L3 :745-757; L5 :775-811; A3 / A4 OracleAmmMatcher.lean:1301-1327 (+ `checkAmmExitAuth` :1283-1296 as a `Query`).
+  - [ ] **Portable now** (`VerifiedHandlerEv`, one written account, slot writes at computed offsets, Core accounts as read-only foreign slots): M1 Matcher.lean:212-230; L0 LimitMatcher.lean:621-640; L1 :647-707; L3 :745-757; L5 :775-811; A3 / A4 OracleAmmMatcher.lean:1301-1327 (+ `checkAmmExitAuth` :1283-1296 as a `Query`).
   - [ ] **L4 CancelAll** :761-770 → `zeroFillWrites` (#36, needs N-PIN); delete `clearAllOrdersLoop` :396-409.
-  - [ ] **L1 PlaceOrder** :647-707 → `SlotTable` slot write + OCO `DslBranch`.
   - [ ] **L2 FillOrders** :712-741 → `DslIxSysvar` caller check (#27) replacing `checkCallerIsPercolatorTradeWithMatcher` :350-380; fill loop via P-LEGLOOP.
   - [ ] **M0 / A0 inits** Matcher.lean:179-207, OracleAmmMatcher.lean:791-871 → table ops (P-IDTABLE), `requirePdaEq` (P-PDA).
   - [ ] **M2 / A2 quotes** Matcher.lean:365-392, OracleAmmMatcher.lean:926-1279 → loops over offers / legs, P-FEEDS, P-U128.
