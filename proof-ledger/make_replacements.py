@@ -4655,6 +4655,16 @@ add("TypedInsWithdrawMinPayout.handleWithdrawK_rejects_below_minPayout", _n, _v,
 # same step set (EQUIVALENT); fb14c64 closeAccount_growthReserve_invariant: projection rename (EQUIVALENT); 3 added /
 # 11 removed (dead) theorems. Strict restores: NONE (5 new / changed public theorems in 43453b4..b5b8eea vs 529 WEAKER
 # baselines, 0 hits; control 18 / 18); none is an instance of a #330-#335 generic. Re-pin only.
+# b5b8eea..72de5dd (#306: Vault CrossAudit auditPythScaleOk + Verify pythScaleOk deleted for Oracles/Audit pythScaleOk;
+# Verify MarketSpotReady := CrossAudit.AuditMarketSpotReady ∧ (ACTIVE -> prefix-vs-feed key freshness)). Review:
+# proof-ledger/REVIEW-72de5dd.md. Checker at 72de5dd with the b5b8eea pins: 18 / 0 / 9 missing-unreviewed / 213 / 520.
+# All 12 drifted pins (withdrawVault_{,full_}{cpi_settled,cpi_checked,zero_checked}, delayed_{,full_}settlement_of_ledger,
+# VaultClockReady.of_open / of_idle_flat, withdrawVaultSettles_proved, settleMaturedWithdrawSettles_proved): statement +
+# ctx identical (script); changed reachable defs only pythScaleOk (byte-identical body, same pow10Loop / MAX_PRICE),
+# AuditMarketSpotReady (auditPythScaleOk -> pythScaleOk only), MarketSpotReady (same conjuncts; the ACTIVE-arm key
+# freshness moved to a separate ACTIVE -> conjunct, equivalent since the STATUS_* constants differ) and readVaultDex
+# (= byteArrayReadPubkey b PvOff.dex.toNat, the old inline term). Verdicts kept, fingerprints re-pinned. Strict
+# restores: NONE (0 new / changed public theorems in range).
 
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
