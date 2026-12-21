@@ -1,0 +1,139 @@
+DEVNET SMOKE of percolator-lean ee27982 (Core Op 10 RefreshLeg + Op 11 Trade on the #128 DSL, Impl/TradeDsl.lean): the SECOND
+Core run of the combined smoke, ee27982 vs the 9164c2e core -- 2026-12-21, Helius devnet RPC, DEVNET ONLY.
+CONTROL = the 9164c2e core (72d6df20, frozen-9164c2e; hand-written Op 10 / 11, same Kernels.tradeCore / settleAndRefreshLeg).
+New and control ran off separate fresh devnet funders.
+
+VERDICT: PASS. No trade / refresh error-code change beyond the predicted DSL reorder, and NO new acceptance.
+- Trade / refresh vectors (trade.ts): 78/78 on both cores; 76/78 outcomes identical.
+  The 2 differences are the one predicted single-fault reorder class: a zeroed, OVERSIZE program-owned account in the portfolio
+  slot returns InvalidAccountData on the control and 100 invalidMagic on new (R12 Op 11, F7 Op 10). The DSL runs
+  owner -> minSize -> tag per account and the exact-size check after; both cores reject.
+  Every economic row is identical: fees, OI, raw basis moves, spread, posPnl / entryK / lockedMm after refresh, IM needs.
+- Regression, every outcome identical (115 + 4 + 100 + 89 + 67):
+
+    set                                      new      ctl
+    journey + Op 14 / 22 (smoke.ts)          115/115  115/115
+    Op 14 word-0 (w0.ts)                     4/4      4/4
+    payouts Ops 9 / 21 / 25 (payouts.ts)     100/100  100/100
+    deposits (deposits.ts)                   89/89    89/89
+    Op 7 (withdraw.ts)                       67/67    67/67
+
+  Conservation passed at every checkpoint on both cores.
+- CU: Op 11 is +17 on EVERY mode (0 open / increase, 1 reduce, 2 / 3 hand-off, 4 netted; +0.4-0.5%). Op 10 refresh is +67
+  (+6%), probeBankrupt +94 (+14%). Every tx that embeds a RefreshLeg (withdraws) is +67. All 79 other pairs: delta 0.
+  No log differences.
+
+!! ELF REPRODUCTION FINDING (reported to the lead before the run) !!
+Our strict build of ee27982 is NOT the upstream pin:
+  ours: 117680 B sha256 5aa8bb9c421dd0b1… (32 CERTIFIED + ELF-DONE; refinement "shipped ELF = certified pre-peephole ELF =
+        117680 B")
+  pin:  117776 B 63341efe6ff04d33… (TypedCertifiedCore / TypedCertifiedIndex at ee27982; b8dca50's message also says
+        "certified 117776 B")
+The build ran at ee27982 (reflog checkout 01:31:23; Impl.TradeDsl and Dispatch rebuilt), the working tree was clean, and
+lean-svm is 66fe2cb7 in both the manifest and the log. The ELF-relevant sources are byte-identical from b8dca50 to ee27982:
+TradeDsl.lean 11428e19, Dispatch.lean 961568cf, TradeAndLiqOps.lean e31d1d62. The proofs build passes because the pin is only
+a constant. Every other program matches its pin. This smoke therefore tests OUR certified bytes (5aa8bb9c), per the
+"our strict tree only" rule.
+
+================================================================ 1. BYTES
+/home/ubuntu/build-tree/bc2a0c6 built ee27982 (head). The copied files' sha256 matches elf-ee27982-strict.log. Copies are in
+/home/ubuntu/build-tree/frozen-ee27982.
+  percolator.so 117680 B 5aa8bb9c…  CHANGED vs 9164c2e (72d6df20, 115184 B)
+  the other 7 programs: byte-identical to 9164c2e (elf/SHA256SUMS)
+
+================================================================ 2. SOURCE -> PREDICTION
+- Op 10: withPrefixFlat 3 (dup 109) -> per account (dex, mkt, pfl): writable -> owner -> minSize -> tag -> exact sizes ->
+  dexMismatch x2 -> status ACTIVE|WINDDOWN (101) -> leg lookup (125) -> leg.market (110) -> optFlag 2 (probeBankrupt: 116
+  unless bankrupt; writes only leg word 0 + lastRefreshSlot) | optFlag 0 (settleAndRefreshLeg with allowBankrupt = false;
+  freeLegIfEmpty) | else 103.
+- Op 11: withPrefixWithDup 6 (ownerS dupOf ownerL) -> ix.len >= 10 -> signer L, signer S -> dex, mkt, pflL, pflS specs ->
+  pflL != pflS (109) -> exact sizes -> dexMismatch x3 -> ownerMismatch x2 -> execPrice <= MAX_PRICE (103) -> the unchanged
+  Kernels.tradeCore / tradeNettedCore.
+- The old handlers ran all writables first, then owner / exact size / magic per account. So the only single-fault change is
+  an oversize program-owned wrong-magic account (IAD -> 100); writable-vs-owner precedence changes only on double faults.
+=> predicted: identical except the oversize class. Observed: exactly that (R12, F7).
+
+================================================================ 3. DEPLOYMENT (fresh ids, devnet; both CLOSED at the end)
+new core (ee27982, our build 5aa8bb9c): 7hWuU63yEmmKD58fBD8jVBdJyCoFvZ9DQJjV67sdyxSu
+  deploy 5CdmaoxMGpxk5D9BUY9DMmuYLt7Qk35QBW1e5g2BDJ9jw43WpyESaU8haKotbXbohZsUzpdMC31wT5r4rfrF93Nz
+  funder: the fresh devnet key 43mLgJQZ…
+ctl core (9164c2e 72d6df20): FFmyuMSWHZcKU9PzP54Mh1YP5jzkHLtioKDMfq8i9pdc
+  deploy 4PHPnMWGLMbdApfz1nq3b7pv5QnGnNTPGJs5iVoJK5gh18ewj51mwVRjdjDD12gRKibhwCWke8y4k9Q4UuZ8dLbJ
+  funder: a fresh devnet key 75HQGLfq… (2.5 SOL from the main funder; swept back to 0)
+id.json was not used. Programs closed (logs/99-close-programs.txt).
+
+================================================================ 4. TRADE / REFRESH VECTORS (trade.ts; identical on both cores)
+Market MK: tradeFee 10 bps, maxMove 20, maxStaleness 30, rewardRecipient a wallet key. MKB: maxMove 40, fee 0, buffer $200.
+Op 11 successes:
+  T1 mode 0 open 10 units: OI +10 / +10, LONG / SHORT, fee $1 each (10 bps of $1000), reward pot +$2
+  T2 mode 0 increase
+  T3 execPrice +10 bps (inside the band): the long pays the spread (998.50 -> 998.30 incl. fee); the short nets 0
+  T6 mode 1 reduce
+  T7 mode 2 hand-off LONG alice -> carol: OI unchanged, raw basis moves seller -> buyer, buyer fee charged
+  T8 mode 3 hand-off SHORT bob -> dave: likewise
+  T9 mode 4 netted: eve flat -> long, bob reduces
+IM boundary for BOTH parties (2 units at $100; need = totalIm 10.00 + fee 0.20 = 10.20, measured on a probe pair):
+  long  deposit 10.199999 -> 107; 10.200000 -> OK, and capital + lockedMm == totalIm exactly (5 + 5 = 10)
+  short deposit 10.199999 -> 107; 10.200000 -> OK, and lands exactly at IM
+Op 11 rejects (every one also checked to leave the portfolios / market / Dex bytes unchanged):
+
+    case                                             code
+    execPrice +300 bps (outside IM - MM = 250)       130
+    execPrice > MAX_PRICE                            103
+    pflL == pflS                                     109
+    stranger as ownerL                               111
+    ownerS not signing                               MissingRequiredSignature
+    qty 0                                            103
+    wrong side                                       121
+    mode 1 with no leg                               125
+    mode 5                                           Custom:103 (identical on both)
+    9-byte data                                      InvalidInstructionData
+    read-only dex / mkt / pflL / pflS                InvalidAccountData
+    another Dex's portfolio                          127
+    a Market as portfolio                            InvalidAccountData
+    market == dex                                    109
+    oversize zeroed pfl                              IAD (ctl) / 100 (new): the predicted reorder
+
+Status / oracle:
+  stale oracle on open -> 106; stale-oracle reduce (mode 1) -> OK
+  WINDDOWN: open -> 101; reduce, hand-off long, hand-off short and refresh -> OK
+  RESOLVED: refresh -> 101, trade -> 101
+Op 10:
+  F1 refresh after +10 bps: posPnl 0 -> 1.10, entryK advanced, lockedMm re-cached
+  probeBankrupt on a healthy leg -> 116; optFlag 1 / 3 -> 103
+  no leg -> 125; read-only x3 -> InvalidAccountData; another Dex's portfolio -> 127; market == dex -> 109
+  oversize -> IAD (ctl) / 100 (new): the predicted reorder
+  B: a victim long 2 units at exactly IM on MKB, mark -6% (94.00):
+     probeBankrupt -> OK (bankruptMark stamped, no Dex / market change)
+     RefreshLeg optFlag 0 -> 107 on BOTH. Op 10 calls settleAndRefreshLeg with allowBankrupt = false, so a bankrupt leg is never
+     settled by refresh; its loss goes through Liquidate / ClearDeadLeg. The buffer stayed $200 and nothing moved, so the
+     "bankrupt refresh settlement / buffer" path the lead listed is a reject by design, identical on both.
+V after T, R, IM, B, W: every Dex V == SPL == C+I+R+Rew+B, tokens == minted, Dex.totalCapital == sum(capital + lockedMm) over all
+portfolios: all PASS.
+
+================================================================ 5. CU (cu.mjs -> cu.json, cu-table.txt; 108 successful pairs)
+  Op 11 (core top-level): +17 on every mode
+    open 4176 vs 4159;   increase 4539 vs 4522;   in-band 4649 vs 4632
+    reduce 3115 vs 3098;   hand-off long 3557 vs 3540;   hand-off short 3580 vs 3563
+    netted 4745 vs 4728;   WINDDOWN reduce / hand-offs +17
+  Op 10 refresh: +67 (1191 vs 1124; WINDDOWN 1090 vs 1023)
+  probeBankrupt: +94 (770 vs 676)
+  withdraw txs with RefreshLeg: +67 (= the refresh)
+  everything else (Ops 9 / 21 / 25, 6 / 7 / 8 / 24, 14, 22, clear, resolve, claim, close): 0
+
+================================================================ 6. NOTES / SCRIPT RUNS THAT DO NOT COUNT
+- logs/run1/: 8 expectation misses, identical on both cores. Out-of-band was probed at +30 bps, but the bilateral band is
+  IM - MM = 250 bps, so it was accepted on both. The oracle went stale (30 slots) before the hand-off / netted / wrong-side
+  vectors, giving 106 on both.
+- logs/run2-dup/: an accidental rerun of the unfixed script (the patch step failed, the run did not stop). Identical to run1.
+- The fixed run (oracle refreshed before each block, band probe at +300 bps, bankrupt-refresh expectation 107) is the one
+  reported.
+
+================================================================ 7. DEVNET SOL
+main funder 6.386293216 -> 5.729295526 SOL after the ctl funder was swept back: 0.657 SOL SPENT. That covers 3 trade runs per
+side, 5 regression suites per side and 2 deploys, plus rent left in per-run test accounts (trade.ts alone creates ~20
+portfolios per run). Program rent was reclaimed (2 closes).
+
+Files: REPORT.txt, trade.ts, payouts.ts, smoke.ts, w0.ts, deposits.ts, withdraw.ts, run.sh, cu.mjs, cu.json, cu-table.txt,
+log-diff.txt, sigs.txt, compare-{trade,payouts,journey,w0,deposits,wd}-new-vs-ctl.txt, elf/SHA256SUMS, rows-*.json, bed-*.json,
+logs/ (run1, run2-dup kept).

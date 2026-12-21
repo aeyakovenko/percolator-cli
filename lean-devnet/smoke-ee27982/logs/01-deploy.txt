@@ -1,0 +1,7 @@
+Signature: 32Bvn6ks39n6YE8e7kX1SUGswtjpeit6uT5a5b3TVBRM58Vp1KkyP4Nz15nvQoc4d25kGyWTodLCW4HGg3FgiQvo
+== deploy core-new (ee27982 our build 5aa8bb9c 117680 B)
+Program Id: 7hWuU63yEmmKD58fBD8jVBdJyCoFvZ9DQJjV67sdyxSu
+Signature: 5CdmaoxMGpxk5D9BUY9DMmuYLt7Qk35QBW1e5g2BDJ9jw43WpyESaU8haKotbXbohZsUzpdMC31wT5r4rfrF93Nz
+== deploy core-ctl (9164c2e 72d6df20)
+Program Id: FFmyuMSWHZcKU9PzP54Mh1YP5jzkHLtioKDMfq8i9pdc
+Signature: 4PHPnMWGLMbdApfz1nq3b7pv5QnGnNTPGJs5iVoJK5gh18ewj51mwVRjdjDD12gRKibhwCWke8y4k9Q4UuZ8dLbJ

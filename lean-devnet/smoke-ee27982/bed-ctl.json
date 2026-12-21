@@ -1,0 +1,23 @@
+{
+ "core": "FFmyuMSWHZcKU9PzP54Mh1YP5jzkHLtioKDMfq8i9pdc",
+ "dex": "6zLV7bJpXXWGMrN695VZXGgmQjeXm1CvsTxfc4cdLKwc",
+ "mint": "4Xtna6GzhanNT8Dcs8eqqM2mELwDW5oVW7kxB3tst5fS",
+ "market": "5Xih36LS5EdM8KSZSCeAuA9VB96wrcJjyrGt8bQ4chcC",
+ "oracle": "GyhAVNu4VehdGgd9AAZqXF7JVDuTzAexLWBXD4c8EbJE",
+ "alice": {
+  "owner": "CA66Ns7fch6JiK6u4W1LmNYCeer8xoxyds3Juvfneeqk",
+  "portfolio": "GBHfRT7B7gfPptGmVnRfJtbb2nSqKCiFDBsJYANXyJh6"
+ },
+ "bob": {
+  "owner": "3ASFSrQYP5AZsgDE8sR5SSM1u77YitkAzrWdEvZ8B5h9",
+  "portfolio": "XhGDAGhs4sBNaoNNUBaVow7vSHJNe1SYUdNV881NHpn"
+ },
+ "stranger": "2kYBJTuNDucPAMNKf5GpaC8b7uwrAeXq7U7h1WFb1WJU",
+ "aux": {
+  "BIG_MKT": "CXX1ygp1ixLqq3yqq5SiPPdNWwK4iDNfrBM3yNn6dxGx",
+  "BIG_PFL": "B18ExoRhBrJTohAEEh2iNyMaE5dhfGKNjgYpKHtfo3xV",
+  "ZERO_PFL": "Aojm43Qfm3rKCDjXL78WZSZUp4tbesE773frmxrHhbns",
+  "MEMO_CTX": "GzcGujvYbgEqjj3HpeybTrzCCxddQHB1Er8CFMFQWciy",
+  "MEMO_CTX2": "9fnMzvi6Db2tTkREDQi2DRPnyxR7EKxbhpKK28Cs5vFa"
+ }
+}
