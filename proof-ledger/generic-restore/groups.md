@@ -26,7 +26,7 @@ Duplicate-account premise: {'must-cover': 4, 'n/a': 8, 'neutral': 27, 'neutral (
 |---|---|---|---|---|
 | `B2.helper` | 29 | helper 29 | S12 29 | helper of the old T22 trace proof; closes when B2.t22-step / t22-trace are instantiated (no separate restore) |
 | `B2.nv` | 4 | helper 1, nv-witness 3 | S12 4 | NV witness: Enabled[tok := t22] on the InitDex/thaw fixture, by decide + the B2 instance |
-| `B2.ownerpin` | 26 | backward 23, forward 3 | S12 26 | ExitStepIff[tok] Enabled read-off: tok account owner = tokProg ∧ tokProg ∈ {splToken, splToken2022} (SplChainPreV1 / PayoutDynPre conjunct) for tok := classic or t22 |
+| `B2.ownerpin` | 26 | backward 26 | S12 26 | ExitStepIff[tok] Enabled read-off: tok account owner = tokProg ∧ tokProg ∈ {splToken, splToken2022} (SplChainPreV1 / PayoutDynPre conjunct) for tok := classic or t22 |
 | `B2.t22-step` | 8 | trace 8 | S12 8 | C13 ledger VC at tok := t22 (verifiedCpiEffect_spl2022_preserves_solvency / token2022_cpi_vault_solvency_step) per op, or footprint frame for ops without a vault CPI |
 | `B2.t22-trace` | 1 | trace 1 | S12 1 | CoreBucketVaultLedger[tok := t22] via DslLedger chainTrace_preserves (Genesis = InitDex at a T22 mint) |
 
@@ -43,7 +43,7 @@ Duplicate-account premise: {'must-cover': 11, 'n/a': 30, 'neutral': 14, 'neutral
 | `B3.ins-trace` | 29 | backward 4, forward 4, math 7, nv-witness 1, trace 13 | - 7, S01 8, S02 7, S03 5, S08 1, S10 1 | TwoProgTrace: linked_callee_joint_trace_preserves with JointInv := pool share ledger ∧ pool cash = Core market insurance/buffer (MktInsStepLaw); CoreStep VCs from Core Audit, ModStep from ComposedStep |
 | `B3.ins-wd` | 10 | backward 4, forward 1, helper 5 | S01 9, S02 1 | ComposedStep (caller := Insurance Op 2, callee := Core Op 9 (kind 0) / Op 25 (kind 1) contract = B1 PayoutIff instance): ok ↔ Enabled_ins ∧ Enabled_core(after writes); post = commit_core ∘ commit_ins; share burn, payout = insWithdrawPayout, minPayout gate (`legacy9` = the ix-length arm, #266) |
 | `B3.rw-core` | 4 | chain 1, helper 1, nv-witness 2 | S14 4 | ComposedStep (caller := Reward Start / Claim, callee := Core Op 21 claimReward contract = B1 PayoutIff instance) |
-| `B3.vlt-amm` | 7 | backward 5, math 1, reject 1 | - 1, S03 6 | ComposedStep (caller := Vault Op 7 / 8 AMM exit, callee := OracleAmm matcher Op 3 / 4 exit-control contract (B6)): 5-account isolation guard ↔ Enabled, genuine-shortfall trigger, reduce-only mode read-off |
+| `B3.vlt-amm` | 7 | backward 4, forward 1, math 1, reject 1 | - 1, S03 6 | ComposedStep (caller := Vault Op 7 / 8 AMM exit, callee := OracleAmm matcher Op 3 / 4 exit-control contract (B6)): 5-account isolation guard ↔ Enabled, genuine-shortfall trigger, reduce-only mode read-off |
 | `B3.vlt-chain` | 11 | chain 7, forward 3, trace 1 | - 6, S03 5 | TwoProgLiveness: composeLiveness [Vault Request (B1), slot advance, Core Op 10 crank (B5), ComposedStep Vault Op 3 / 9] |
 | `B3.vlt-dep` | 10 | backward 5, helper 2, nv-witness 1, trace 2 | - 1, S03 9 | ComposedStep (caller := Vault Op 2, callee := Core Op 6 deposit contract): minted ≤ amt·S/NAV (no dilution) read-off; spot-aligned gate = Enabled conjunct |
 | `B3.vlt-takeover` | 4 | backward 1, helper 1, trace 2 | S03 4 | ComposedStep (caller := Vault takeover, callee := Core Op 12 mode 1 contract (B4)): world-inv preservation = TwoProgTrace step |

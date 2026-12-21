@@ -57,7 +57,7 @@ The ops that accept and use a duplicate:
 - **Reward 0:** quote / target mint and token program.
 - **Gov 7 / 8, Incentives 6:** close `dest` = owner / voter.
 
-Of these, Core 19, Gov 7 / 8 and Incentives 6 are **dropped** by today's LTS / GTB promises. Core 11 and Reward 0 are in scope per-op (`AgaveTxBounds`) but dropped by every all-op LTS statement.
+Of these, Core 19, Gov 7 / 8 and Incentives 6 are **dropped** by today's LTS / GTB promises. Core 11 and Reward 0 are in scope per-op (`AgaveTxBounds`). The all-op Core ledgers C13 / C14 (`CoreBucketVaultLedger`, `PflMarginHeaderLedger`) already state their step-preservation arms over `AgaveTxBounds`, so they keep these layouts today. Only their Genesis arms use `LocalTxSetup` (Core/Audit/Ledger.lean:123, :212). On an all-op row, "must-cover" therefore means **the new generic must keep the layout**, not that it is lost today.
 
 **CPI repeats.** The payout CPI of Core 7 / 9 / 12 / 21 / 25 passes `[vault, mint, dst, vault]` (vault = source and PDA authority) by design. Its 230 rows must instantiate through the #34 `*_selfAuth_iff` theorems; the #22 form's `hNodup4` excludes that layout.
 

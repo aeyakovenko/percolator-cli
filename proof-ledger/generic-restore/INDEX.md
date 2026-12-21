@@ -10,6 +10,8 @@
 
 All reads were static (`git show` / `archive`). Nothing was built and nothing was filed.
 
+**Shapes** come from splitting each old statement at its conclusion: forward means it asserts a run or trace that it does not assume. A name tie-break (`_exists`, `_constructive`, `_chain`, …) applies when a run is both assumed and asserted, and 21 hand overrides (`SHAPE_OVERRIDE`, each with a comment) cover the residue.
+
 **Files.** The row map is generated, so re-run `python3 proof-ledger/generic-restore/make_rows.py` after any rule change. It asserts that all 529 rows land in exactly one batch, and it rewrites the `<!-- BEGIN … -->` blocks of `B1.md`–`B6.md`.
 
 | file | what |
@@ -35,10 +37,18 @@ File B1 first: B2 is its `tok` parameter, and B3 uses B1's callee contracts. Fil
 | B6 | aeyakovenko/percolator-lean | `[generic-restore B6] Governance / incentives / matchers / oracles: one ProgramContract (route + per-op Outcome + keyed ledger ⇒ trace, frame, liveness) (32 #200 rows)` | `generic-restore`, `depends: lean-svm` | 32 | 5 (#127 certified ELF) |
 | | | **total** | | **529** | **5** |
 
-Every batch needs lean-svm work, which is why each carries `depends: lean-svm`:
-- **B1, B2, B5, B6:** a pin bump to main for `DslFootprintFrame` / `DslForLegs` / `DslStageCheckKit`. B6 also needs #127.
-- **B3:** #128 #3.
-- **B4:** #128 #37 and #3.
+Every batch needs lean-svm work, which is why each carries `depends: lean-svm`. Row counts come from the `proof_source` column; a row can need several pieces:
+
+| batch | #128 #37 | #128 #3 | pin bump (`DslFootprintFrame`) | hand-written op | also |
+|---|---|---|---|---|---|
+| B1 | 24 | – | 1 | 29 | – |
+| B2 | 25 | – | 9 | 11 | – |
+| B3 | 84 | 114 | – | 114 | – |
+| B4 | 84 | – | – | 0 | Op 23's matcher contract is #3 work |
+| B5 | 91 | – | 26 | 0 | – |
+| B6 | 1 | – | – | 24 | #127 for the 5 exceptions |
+
+lean-svm#128 is **closed**. Item #3 has only lean-svm#138 open, and item #37 has **no open lean-svm issue**, so the owner may need to file one for #37 (staged handlers after a prefix: Core Ops 0 / 2 / 7 / 10 / 11 / 12 / 13 / 17 / 23). `proof_source` follows the #270–#277 inventories (the declared / split / hand-written op lists); it was not re-derived at `ae2be8a`.
 
 ## Regrouping vs the first plan (moves made because of each statement's shape)
 
@@ -89,8 +99,8 @@ Every batch needs lean-svm work, which is why each carries `depends: lean-svm`:
 
 | shape | rows | shape | rows |
 |---|---|---|---|
-| backward | 122 | frame | 25 |
-| forward | 82 | chain | 51 |
+| backward | 124 | frame | 25 |
+| forward | 80 | chain | 51 |
 | trace | 63 | reject | 9 |
 | nv-witness | 61 | step-iff | 1 |
 | helper | 81 | math | 34 |

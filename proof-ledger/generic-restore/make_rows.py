@@ -401,6 +401,10 @@ SHAPE_OVERRIDE = {
     'TypedInsResolvedExitCommitReadback.commitTx_withdraw_spl_settlement': 'helper', # commit readback of an assumed run
     'TypedVaultLpHistory.vault_lp_delta_no_unpinned_matcher_fill': 'backward',       # classifies every Core step's vault-portfolio delta
     'TypedLiqMode1Chain.undercollateralized_portfolio_admits_liquidation': 'forward',
+    'TypedVaultAmmExit.vault_amm_exit_enables_lp_withdraw': 'forward',              # tail ∃ … = .ok: the exit gate passes
+    'TypedTokenOwnerPin.companion_linkedCore_ownerPin': 'backward',                 # owner pins are safety facts of a run
+    'TypedTokenOwnerPin.core_claimReward_ownerPin': 'backward',
+    'TypedTokenOwnerPin.reward_claimQuote_ownerPin': 'backward',
 }
 
 

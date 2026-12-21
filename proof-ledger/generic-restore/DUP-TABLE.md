@@ -19,7 +19,7 @@ This file feeds `OP_DUP` in `make_rows.py` and the section 4 tables of B1–B6. 
 
 | program / op | accepted pair | where | current promise premise | covered today? |
 |---|---|---|---|---|
-| Core 11 trade | (ownerL, ownerS): `ownerS = dupOf 3` | Core/Impl/TradeDsl.lean:166-172 | AGB (`TradeAuthSolvencyAndFrame`, `TradeRejectsUnsignedOrAliased`) | yes per-op (AGB); **no** in every all-op LTS statement |
+| Core 11 trade | (ownerL, ownerS): `ownerS = dupOf 3` | Core/Impl/TradeDsl.lean:166-172 | AGB (`TradeAuthSolvencyAndFrame`, `TradeRejectsUnsignedOrAliased`) | yes per-op (AGB), and in the C13 / C14 step arms (AGB); not in LTS-only statements |
 | Core 19 closeAccount | (authority, dest): `dest dup_of 1`, rent to self | Core/SimpleOps.lean:88-91 | LTS (`CloseAccountAuthAndRentReturn`) | **dropped**; no NV for dest = authority |
 | Reward 0 InitReward | (quoteMint, targetMint), (quoteTokProg, targetTokProg): `dupOf 6` / `dupOf 8` | RewardModule.lean:673-680 | AGB (`InitRewardBindsConfigAndPda`) | yes per-op; no alias arm |
 | Gov 7 CloseVoteEscrow | (owner, dest): `dupOf 1` via `resolveDrainDest` | GovernanceModule.lean:400, :64-71 | all-op GTB only | **dropped** |
@@ -42,7 +42,8 @@ This file feeds `OP_DUP` in `make_rows.py` and the section 4 tables of B1–B6. 
 
 ## Consequences for the restore
 
-1. **Only six ops change a generic's shape:** Core 11, Core 19, Reward 0, Gov 7, Gov 8 and Incentives 6. Their instance takes `DupRole`s, and the aliased layout must be in the iff with an NV witness. Every all-op statement (frames, ledgers, traces) inherits Core 11 / 19, Gov 7 / 8 or Incentives 6, so those must be stated over the aliased layouts as well.
+1. **Only six ops change a generic's shape:** Core 11, Core 19, Reward 0, Gov 7, Gov 8 and Incentives 6. Their instance takes `DupRole`s, and the aliased layout must be in the iff with an NV witness. Every all-op statement (frames, ledgers, traces) must keep the layouts of Core 11 / 19, Gov 7 / 8 or Incentives 6, so those must be stated over the aliased layouts as well.
 2. **Core 7 / 12 / 13 / 23 (trail-skip)** need the premise restated as `StrictInput.Prefix n`, with trailing accounts unconstrained. Behaviour is unchanged, but LTS-based promises silently exclude those txs.
 3. **Every other op is neutral,** but only once the promise states the reject arm. Today reject arms that name a key pair exist only for Core 11 / 12 / 19 / 23, Reward 2 / 4 and Incentives 6 / 7. Every other promise relies on LTS / GTB instead of stating 109.
 4. **Vault ops 0, 1, 4** have no Audit promise at all. **Governance ops 3, 4, 6, 7, 8, 9** are covered only by the all-op GTB promises.
+5. The all-op Core ledgers C13 / C14 (`CoreBucketVaultLedger`, `PflMarginHeaderLedger`) already state their step-preservation arms over `AgaveTxBounds`, so they keep these layouts today. Only their Genesis arms use `LocalTxSetup` (Core/Audit/Ledger.lean:123, :212). On an all-op row, "must-cover" therefore means **the new generic must keep the layout**, not that it is lost today.
