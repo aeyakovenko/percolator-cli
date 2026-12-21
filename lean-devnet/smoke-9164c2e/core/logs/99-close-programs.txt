@@ -1,0 +1,8 @@
+Closed Program Id 6bCdh18fk7c6GoDY6rFaC64QbcMQaPYHsR1TPRv1UbhP, 0.297044275 SOL reclaimed
+Closed Program Id gqPnTQPCQgp73RC85mBgSebmLuK1wnPrcJsh5zXhvnu, 0.296920675 SOL reclaimed
+Signature: 5sXHg3G42q2VVxtU6LeqJE1gUtDXoeJY7Mg8sztbXcnthpXwTsdSLTc88Z3zTgxZQp6KZgqf1QVtePaYaLjf8HDH
+core-funder-ctl 0 SOL
+gov-funder-new 0 SOL
+gov-funder-ctl 0 SOL
+ins-funder 0 SOL
+main 6.386293216 SOL

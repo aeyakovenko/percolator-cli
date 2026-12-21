@@ -1,0 +1,1855 @@
+[
+ {
+  "id": "S0.code",
+  "ok": null,
+  "what": "on-chain code sha256 3fafe1206ad823152c1b6c02e26ac04c38ac6281ef17f78a57b72397faa3fe9b (rest zero true, authority DcK6KWRXaQrNtH5bQTqKmw5nKaPN3TdCGs9UsvVM2xbW)"
+ },
+ {
+  "id": "0.S.g1",
+  "ok": true,
+  "what": "InitGovRealm g1 (votingPeriodSlots 100)",
+  "expect": [
+   "OK"
+  ],
+  "tag": "OK",
+  "ix": null,
+  "sig": "2EJRb3zvhGkznnBGjVaQAZcUccjgHa3q3X6j9Dg2nD1kjsBvACYXUxhkmSn4iSdW4LFFdiwMV1XsNWzFYzVexkyX",
+  "diffs": [],
+  "unchanged": true,
+  "fields": []
+ },
+ {
+  "id": "realm.g1",
+  "ok": null,
+  "what": "realm 67K7veQaf4Z9Jr3GqxvsQ9ewj8a2usGc3SNQajHuJ5Wd mint 94pPJvQjX125U4UG2hkQb1zxcCoLCfhaCoNknuRYk8qv vault 7MY8EWo8smUksoyBgeuxVxpZ41JedEtUU333tU7FFjZc stakes 500/1/1/498 locked"
+ },
+ {
+  "id": "0.S.g2",
+  "ok": true,
+  "what": "InitGovRealm g2 (votingPeriodSlots 100)",
+  "expect": [
+   "OK"
+  ],
+  "tag": "OK",
+  "ix": null,
+  "sig": "5CYzg21K6qo1PgVs74VWQMtfm5Z9cqE9vHo4BzNBUGLS1rFytF8SWigcwotCjHJCFcTTmUzsVhSwGG4RoFPn1Cnz",
+  "diffs": [],
+  "unchanged": true,
+  "fields": []
+ },
+ {
+  "id": "realm.g2",
+  "ok": null,
+  "what": "realm 8dyrGxiuJN2VMCSKSUoczjwcNTt7v39zHbdbzNWUpsLs mint 9QRb5Wtr1WMg3AaUTCqwHsZWiPcJBpJEKBpH5ErV4DeE vault 83f9WJ8gzZhCBSs7Nj4h6yAqqtfcEUbVMdJp3GYmCJeP stakes 500/1/1/498 locked"
+ },
+ {
+  "id": "aux",
+  "ok": null,
+  "what": "SYS144 EvWtfL2rzHSa3NtYHin39usTbuwvk4BHdphxkbwT45pW SYS88 HLBW4DbJKYE6a8BtbpiUJ6XTP3svyY95WS8GwDiYngRD Z143/144/145 FVtQpicrtSe8Lqa24Jz9kcLAv35ZRmTx422hMG3GpHz7/Ees5JQ25m1GNn7cqCfTQsb11Bj5U7BKRVc7JQy2LvEXU/2YjDe5WqcMBD9uJfcerNbdjTvgVSxETBy1q7DDgEafTH Z87/88/89 DjbEV1wapfPdZYps3YWXbRXZVDMz4tTHyGGLrxFNz26W/9GwBMmewMbnTpz37sG8E7nnRHS11YehLnyvf4BYEuVQL/FB9Hd5f45TdUadnaV3LHbGSDBjrBVoENfP1h2pF2pybb M81 9yVbAoKDJswijvNSQZqceY8FBpNbYuTHQTJSgiWe7LH3"
+ },
+ {
+  "id": "prop.P_ok (501)",
+  "ok": null,
+  "what": "P_ok (501) HTaMvH6Lc9VBq5KshHo4ccxMMPvAfSCNhdLSu5Ugh21K kind 2 yes 501/1000 passed 0 end 535333908"
+ },
+ {
+  "id": "prop.P_500 (500 = floor)",
+  "ok": null,
+  "what": "P_500 (500 = floor) YgC6HMNmBXEfYBfcjeZpRSksJHzVNwrzs5p3a3DNHa5 kind 2 yes 500/1000 passed 0 end 535333917"
+ },
+ {
+  "id": "prop.P_v (veto of P_ok, no votes)",
+  "ok": null,
+  "what": "P_v (veto of P_ok, no votes) 6fzTEC2im9Ft4GRC25wAXBMH9w3RDKHwj5yqDVVgQgL5 kind 3 yes 0/1000 passed 0 end 535333927"
+ },
+ {
+  "id": "prop.P_g2 (g2, 998)",
+  "ok": null,
+  "what": "P_g2 (g2, 998) CJP8TVAHmEXnhWfe2ZL7hCw57CQgrn6A4CppY7pDrKBq kind 2 yes 998/1000 passed 0 end 535333933"
+ },
+ {
+  "id": "5.R.two-accounts",
+  "ok": true,
+  "what": "Op 5 with 2 accounts [prop, realm]",
+  "expect": [
+   "NotEnoughAccountKeys"
+  ],
+  "tag": "NotEnoughAccountKeys",
+  "ix": 1,
+  "sig": "3AcANseen2LZXwsg8sVp9Mtgjhvv3gCzPGQhFx1EfwdxwG13Sds8HGdEs1zgP4G52LANiwU17fzrWoEmxtj4oJHW",
+  "diffs": [
+   "none"
+  ],
+  "unchanged": true,
+  "fields": [
+   "passed 0 kind 2 yes 501 snap 1000"
+  ]
+ },
+ {
+  "id": "5.R.mint-is-prop",
+  "ok": true,
+  "what": "Op 5 mint = prop",
+  "expect": [
+   "Custom:700"
+  ],
+  "tag": "Custom:700",
+  "ix": 1,
+  "sig": "31zQanKPEcsxmo39AaSXjSHSeDtuQrGtdraQyyvHAcQvDwkJFUjG18mhnY9bdjH2MjjKx9FXB1GdCRaRfoogGqUW",
+  "diffs": [
+   "none"
+  ],
+  "unchanged": true,
+  "fields": [
+   "passed 0 kind 2 yes 501 snap 1000"
+  ]
+ },
+ {
+  "id": "5.R.prop-ro",
+  "ok": true,
+  "what": "Op 5 prop read-only",
+  "expect": [
+   "InvalidAccountData"
+  ],
+  "tag": "InvalidAccountData",
+  "ix": 1,
+  "sig": "24yry2u2UDpDcH1HY5bRg1htRE1zhaF9N8wim9K1VMFNPiptm1Xp6yKZek5Xr9m88iwRgSAFW17MKzfQ1RyuXszk",
+  "diffs": [
+   "none"
+  ],
+  "unchanged": true,
+  "fields": [
+   "passed 0 kind 2 yes 501 snap 1000"
+  ]
+ },
+ {
+  "id": "5.R.prop-foreign-owner",
+  "ok": true,
+  "what": "Op 5 prop = 144 B system-owned",
+  "expect": [
+   "IllegalOwner"
+  ],
+  "tag": "IllegalOwner",
+  "ix": 1,
+  "sig": "5qK7yGUsS8K643Q6hEchETLDs75A6BuiX5z1HqEuyrZz3a2d4updwb6ncDruHArewJMgCvuW9qhvBgWRV1mXBwxB",
+  "diffs": [
+   "none"
+  ],
+  "unchanged": true,
+  "fields": [
+   "len 144"
+  ]
+ },
+ {
+  "id": "5.R.prop-143",
+  "ok": true,
+  "what": "Op 5 prop = 143 B zeroed pid-owned (undersize)",
+  "expect": [
+   "InvalidAccountData"
+  ],
+  "tag": "InvalidAccountData",
+  "ix": 1,
+  "sig": "2uPT9PnaVj1Nh89RwxyYjCkpbpZDWqEsNSfFVLjPF6xvhtNCk7QHsVsPa5jzC1CkbGP2RW1AEcVMBDtFQwhxfazL",
+  "diffs": [
+   "none"
+  ],
+  "unchanged": true,
+  "fields": [
+   "len 143"
+  ]
+ },
+ {
+  "id": "5.R.prop-magic0",
+  "ok": true,
+  "what": "Op 5 prop = 144 B zeroed pid-owned (DEAD / no magic)",
+  "expect": [
+   "Custom:701"
+  ],
+  "tag": "Custom:701",
+  "ix": 1,
+  "sig": "2xocBjMAAYU6NopowMpPA2JTyV9KLnRcmUQChdPj9WzubnSjMAiwYPWBVV8Pm61psLMJri6Gv1uPxNT8VbY3WJh7",
+  "diffs": [
+   "none"
+  ],
+  "unchanged": true,
+  "fields": [
+   "len 144"
+  ]
+ },
+ {
+  "id": "5.R.prop-is-escrow",
+  "ok": true,
+  "what": "Op 5 prop = a VoteEscrow (88 B, undersize)",
+  "expect": [
+   "InvalidAccountData"
+  ],
+  "tag": "InvalidAccountData",
+  "ix": 1,
+  "sig": "2McxcyA99VPc2HQRDk1zwm6YYPDrFEdvuix441v8VHAmGvffFaXRgyBNwX7RY8j9279bjmGUnE5fkWBgQM1yfEFQ",
+  "diffs": [
+   "none"
+  ],
+  "unchanged": true,
+  "fields": [
+   "len 88"
+  ]
+ },
+ {
+  "id": "5.R.realm-foreign-owner",
+  "ok": true,
+  "what": "Op 5 realm = 88 B system-owned",
+  "expect": [
+   "IllegalOwner"
+  ],
+  "tag": "IllegalOwner",
+  "ix": 1,
+  "sig": "5wYma5cgBSDrQHWmkr6pDNBjLvWQqAruhYsRB68cqQ8RDg8mfU6QS2ve5FEF2E8t8e4UP5FJpGYkJVbBmSnBFvVB",
+  "diffs": [
+   "none"
+  ],
+  "unchanged": true,
+  "fields": [
+   "passed 0 kind 2 yes 501 snap 1000"
+  ]
+ },
+ {
+  "id": "5.R.realm-87",
+  "ok": true,
+  "what": "Op 5 realm = 87 B pid-owned",
+  "expect": [
+   "InvalidAccountData"
+  ],
+  "tag": "InvalidAccountData",
+  "ix": 1,
+  "sig": "4cJpoiGx2zbznjXhxZepHaMKJEBSsDJUrYH1RW32jEJ8ypvPBXEU8whLC5Ai118HWBvhGJPE6V1jERzEFEiz6XjE",
+  "diffs": [
+   "none"
+  ],
+  "unchanged": true,
+  "fields": [
+   "passed 0 kind 2 yes 501 snap 1000"
+  ]
+ },
+ {
+  "id": "5.R.realm-magic0",
+  "ok": true,
+  "what": "Op 5 realm = 88 B zeroed pid-owned",
+  "expect": [
+   "Custom:701"
+  ],
+  "tag": "Custom:701",
+  "ix": 1,
+  "sig": "2sd5gZMz9nxFFNhZU3QkGv9Rmh42bAYj6fwMcekMvxGQ9LYNud7ZPaLnGErhskFJ3rw6qq5j9paeJLR3ptUF1xUq",
+  "diffs": [
+   "none"
+  ],
+  "unchanged": true,
+  "fields": [
+   "passed 0 kind 2 yes 501 snap 1000"
+  ]
+ },
+ {
+  "id": "5.R.mint-81",
+  "ok": true,
+  "what": "Op 5 mint = an 81 B account",
+  "expect": [
+   "Custom:703"
+  ],
+  "tag": "Custom:703",
+  "ix": 1,
+  "sig": "4Ws6fKDAf1dNP7JLG612smjpT7QWSygvFyLamyE9pQjbtB6GnRV6uEnY7BqCZGvhgLcgqntZvjXRZi2iqTSFof7h",
+  "diffs": [
+   "none"
+  ],
+  "unchanged": true,
+  "fields": [
+   "passed 0 kind 2 yes 501 snap 1000"
+  ]
+ },
+ {
+  "id": "5.R.realm-mismatch",
+  "ok": true,
+  "what": "Op 5 prop.realm != realm (g2 realm + g2 mint)",
+  "expect": [
+   "Custom:702"
+  ],
+  "tag": "Custom:702",
+  "ix": 1,
+  "sig": "4Ca6JSCkEeHqH8wYedoszWuQMP2oDvdMQ11TApaqVv4PprWrpscE5inm3jcxjSogHmqM7W911dCEs1k29b67zXJC",
+  "diffs": [
+   "none"
+  ],
+  "unchanged": true,
+  "fields": [
+   "passed 0 kind 2 yes 501 snap 1000"
+  ]
+ },
+ {
+  "id": "5.R.mint-mismatch",
+  "ok": true,
+  "what": "Op 5 realm.mint != mint (g1 realm + g2 mint)",
+  "expect": [
+   "Custom:703"
+  ],
+  "tag": "Custom:703",
+  "ix": 1,
+  "sig": "2J5cS7iphyE2ETxpZ7ctbLvBgnoBvX36wDbXrEFoAyG1596ZNW32tPDjW9UdutTUDFPsoPtT5kotNWfzUtEy8JWQ",
+  "diffs": [
+   "none"
+  ],
+  "unchanged": true,
+  "fields": [
+   "passed 0 kind 2 yes 501 snap 1000"
+  ]
+ },
+ {
+  "id": "5.R.kind3",
+  "ok": true,
+  "what": "Op 5 of a veto proposal (actionKind 3)",
+  "expect": [
+   "Custom:709"
+  ],
+  "tag": "Custom:709",
+  "ix": 1,
+  "sig": "35WwBsQNtFxSgeXhtxUUMHCVSKyzT7mZ8DH3fAwg7nMEJp3obv4uWwQVCCzHfmQUoPjV77aa73x3xyeaXekyLevt",
+  "diffs": [
+   "none"
+  ],
+  "unchanged": true,
+  "fields": [
+   "passed 0 kind 3 yes 0 snap 1000"
+  ]
+ },
+ {
+  "id": "5.R.floor",
+  "ok": true,
+  "what": "Op 5 with yes 500 = floor(1000/2)",
+  "expect": [
+   "Custom:706"
+  ],
+  "tag": "Custom:706",
+  "ix": 1,
+  "sig": "4tcfq2ofhVnP16hN5k8P5PBV6E2VGmwXZJ4RnmX9RHioXLgXUT9F7eU5oHF56nAmjYQAGUsbJfjTiSmijbhqWHts",
+  "diffs": [
+   "none"
+  ],
+  "unchanged": true,
+  "fields": [
+   "passed 0 kind 2 yes 500 snap 1000"
+  ]
+ },
+ {
+  "id": "5.D.prop-145",
+  "ok": true,
+  "what": "Op 5 prop = 145 B zeroed pid-owned (OVERSIZE)",
+  "expect": [
+   "InvalidAccountData",
+   "Custom:701"
+  ],
+  "tag": "InvalidAccountData",
+  "ix": 1,
+  "sig": "5bGXR1cWM8uMJd43htXjwaN5zRUob88jZCCenUW9sJxjHYM1vuygj3bSrJtdym5QcxBoDqzWbQ1wYAcNB67nqG3a",
+  "diffs": [
+   "none"
+  ],
+  "unchanged": true,
+  "fields": [
+   "len 145"
+  ]
+ },
+ {
+  "id": "5.D.realm-is-prop",
+  "ok": true,
+  "what": "Op 5 realm slot = a proposal (144 B, PROP magic)",
+  "expect": [
+   "InvalidAccountData",
+   "Custom:701"
+  ],
+  "tag": "InvalidAccountData",
+  "ix": 1,
+  "sig": "3cXmRu67ocsntftBrtKPDFMYSVf9TKveucTF1CUFy7uwJ4tnHz9XsG5URRntxmC7ndkgs92geVdbRHb3BaFyz59z",
+  "diffs": [
+   "none",
+   "none"
+  ],
+  "unchanged": true,
+  "fields": [
+   "passed 0 kind 2 yes 501 snap 1000",
+   "passed 0 kind 2 yes 500 snap 1000"
+  ]
+ },
+ {
+  "id": "5.D.realm-89",
+  "ok": true,
+  "what": "Op 5 realm = 89 B zeroed pid-owned (OVERSIZE)",
+  "expect": [
+   "InvalidAccountData",
+   "Custom:701"
+  ],
+  "tag": "InvalidAccountData",
+  "ix": 1,
+  "sig": "JC8fnyX5MVr9npjKWYJxCHC1jQcFfSiQPTcs8wiupLn8wz4AZREnKPaokyGNgMpfrkHx4kti2DvBVXQzcbBNXVJ",
+  "diffs": [
+   "none"
+  ],
+  "unchanged": true,
+  "fields": [
+   "passed 0 kind 2 yes 501 snap 1000"
+  ]
+ },
+ {
+  "id": "5.MF.ro-and-foreign",
+  "ok": true,
+  "what": "Op 5 prop read-only AND system-owned",
+  "expect": [
+   "IllegalOwner",
+   "InvalidAccountData"
+  ],
+  "tag": "IllegalOwner",
+  "ix": 1,
+  "sig": "2Vi1FHB6wTTnDGvS4rMomCPxZqCv9UZe7gGpRPWYdJ7bFaUW6CaLrLN6NosocFh3yF91TpHZU51qyQsqX1dvKjCA",
+  "diffs": [
+   "none"
+  ],
+  "unchanged": true,
+  "fields": [
+   "len 144"
+  ]
+ },
+ {
+  "id": "5.MF.foreign-and-dup",
+  "ok": true,
+  "what": "Op 5 prop system-owned AND mint = realm (dup)",
+  "expect": [
+   "IllegalOwner",
+   "Custom:700"
+  ],
+  "tag": "IllegalOwner",
+  "ix": 1,
+  "sig": "3Z7FPoDAtym4ZxgyaTLAipXvWK8P4nKHAuLiSwjD8CMs9hJPj1b6GoXpSht7JxEnoG8SHfpnxVkBbvqZm7n75d2S",
+  "diffs": [
+   "none"
+  ],
+  "unchanged": true,
+  "fields": [
+   "len 144"
+  ]
+ },
+ {
+  "id": "5.MF.mint81-and-realm",
+  "ok": true,
+  "what": "Op 5 mint 81 B AND prop.realm != realm",
+  "expect": [
+   "Custom:702",
+   "Custom:703"
+  ],
+  "tag": "Custom:702",
+  "ix": 1,
+  "sig": "EQfnWoLpErVtmLRfVQkHSj8xhfm7QCXorfMnzVmVa9fR1dHzxZXfkm5A2s16MKr2T4frq6fPMyUsmRFCwBTpdb6",
+  "diffs": [
+   "none"
+  ],
+  "unchanged": true,
+  "fields": [
+   "passed 0 kind 2 yes 501 snap 1000"
+  ]
+ },
+ {
+  "id": "5.S",
+  "ok": true,
+  "what": "Op 5 FinalizeProposal P_ok (501 = floor+1)",
+  "expect": [
+   "OK"
+  ],
+  "tag": "OK",
+  "ix": null,
+  "sig": "61enegJmUb1wpxkttJQ61R9AfXKD2Eg4TTw6QYRVSCwPJBkwCz33k7NCr6wqnqftbRBmf8CgERcKBcL5219WqVrr",
+  "diffs": [
+   "4"
+  ],
+  "unchanged": false,
+  "fields": [
+   "passed 1 kind 2 yes 501 snap 1000"
+  ]
+ },
+ {
+  "id": "5.R.passed1",
+  "ok": true,
+  "what": "Op 5 again on the passed P_ok",
+  "expect": [
+   "Custom:705"
+  ],
+  "tag": "Custom:705",
+  "ix": 1,
+  "sig": "5N7tPVxvs4U3ZrA7Gh22GfVbpxqGCbWVHdB719HmXWXX2oRcgubJArhXcnRij8Tk4wqmKEeUGWzGBNUWeMhKQ1bR",
+  "diffs": [
+   "none"
+  ],
+  "unchanged": true,
+  "fields": [
+   "passed 1 kind 2 yes 501 snap 1000"
+  ]
+ },
+ {
+  "id": "prop.Va veto O1 (501)",
+  "ok": null,
+  "what": "Va veto O1 (501) HLQ7H69UEV1naAmsUqbr7T98HWroR1hCCPptcnYbX1N kind 3 yes 501/1000 passed 0 end 535334052"
+ },
+ {
+  "id": "prop.Vb veto O1 (502)",
+  "ok": null,
+  "what": "Vb veto O1 (502) AQfCrgxjnsCcbkhzrq43QiBZJhgJWqJqRzQxLWjicZaZ kind 3 yes 502/1000 passed 0 end 535334088"
+ },
+ {
+  "id": "prop.VV veto of veto Vb",
+  "ok": null,
+  "what": "VV veto of veto Vb EZmYXLU6irLmTV8GySv7Hu8Pb4tBBXc5TkcdVUaDzXEN kind 3 yes 998/1000 passed 0 end 535334107"
+ },
+ {
+  "id": "prop.V4 veto of not-passed P_500",
+  "ok": null,
+  "what": "V4 veto of not-passed P_500 Bo8n68ezLRRBGctMg3VRXst3yvaCMRMM6iqeP2GWy7xV kind 3 yes 998/1000 passed 0 end 535334117"
+ },
+ {
+  "id": "prop.Vg2 (g2 veto targeting g1 O1)",
+  "ok": null,
+  "what": "Vg2 (g2 veto targeting g1 O1) AjpVUAprVAvzrXdxgogJfaEyt73bCMr4podbeE2M5Ymo kind 3 yes 0/1000 passed 0 end 535334127"
+ },
+ {
+  "id": "10.R.three-accounts",
+  "ok": true,
+  "what": "Op 10 with 3 accounts",
+  "expect": [
+   "NotEnoughAccountKeys"
+  ],
+  "tag": "NotEnoughAccountKeys",
+  "ix": 1,
+  "sig": "55xnVvQyQNrvy7FpQNYuEJpRw6w6b1qiEFRiq2GGvshh7FN6RCwZzuqfszqdBtBz66yTBkUUf4C41zAfp4Q2aMwi",
+  "diffs": [
+   "none",
+   "none"
+  ],
+  "unchanged": true,
+  "fields": [
+   "passed 0 kind 3 yes 502 snap 1000",
+   "passed 1 kind 2 yes 501 snap 1000"
+  ]
+ },
+ {
+  "id": "10.R.vp-is-op",
+  "ok": true,
+  "what": "Op 10 vetoProp = origProp",
+  "expect": [
+   "Custom:700"
+  ],
+  "tag": "Custom:700",
+  "ix": 1,
+  "sig": "4VfknywmYQyRbvzs6BU4xVf12D9Sm2dM9DdgYuvUtZKbqiZV6tHissLJ1gepKFJq2GkKHdAMQ391EUDV47bcf2Vn",
+  "diffs": [
+   "none"
+  ],
+  "unchanged": true,
+  "fields": [
+   "passed 1 kind 2 yes 501 snap 1000"
+  ]
+ },
+ {
+  "id": "10.R.vp-ro",
+  "ok": true,
+  "what": "Op 10 vetoProp read-only",
+  "expect": [
+   "InvalidAccountData"
+  ],
+  "tag": "InvalidAccountData",
+  "ix": 1,
+  "sig": "54YNQ6oJwXp5Qg2WQiNQY2J9KprYMM7R7TJobtUkESZH8SF63XVaCGh5bDX2cR6x7dfGKcv5Vq7BPb236gYGwHu5",
+  "diffs": [
+   "none",
+   "none"
+  ],
+  "unchanged": true,
+  "fields": [
+   "passed 0 kind 3 yes 502 snap 1000",
+   "passed 1 kind 2 yes 501 snap 1000"
+  ]
+ },
+ {
+  "id": "10.R.op-ro",
+  "ok": true,
+  "what": "Op 10 origProp read-only",
+  "expect": [
+   "InvalidAccountData"
+  ],
+  "tag": "InvalidAccountData",
+  "ix": 1,
+  "sig": "3Zd6DJy1XWkAfcfX6pKUsPhex2hBCTXEQL7pJq4vKFRKLb5xaeqFpfmZnsJPfM7nMo6PSiwJ2rNzhrTmtWAKYB2C",
+  "diffs": [
+   "none",
+   "none"
+  ],
+  "unchanged": true,
+  "fields": [
+   "passed 0 kind 3 yes 502 snap 1000",
+   "passed 1 kind 2 yes 501 snap 1000"
+  ]
+ },
+ {
+  "id": "10.R.vp-foreign",
+  "ok": true,
+  "what": "Op 10 vetoProp = 144 B system-owned",
+  "expect": [
+   "IllegalOwner"
+  ],
+  "tag": "IllegalOwner",
+  "ix": 1,
+  "sig": "5tLZSMVhjPXrrYmwVWJvqwWfb67dZwU53b1Fc3RHPJyAJQTRoiiXWzG3rKH4L9EZxe6jaiztw7x19bRQM5sTssZD",
+  "diffs": [
+   "none",
+   "none"
+  ],
+  "unchanged": true,
+  "fields": [
+   "len 144",
+   "passed 1 kind 2 yes 501 snap 1000"
+  ]
+ },
+ {
+  "id": "10.R.op-foreign",
+  "ok": true,
+  "what": "Op 10 origProp = 144 B system-owned",
+  "expect": [
+   "IllegalOwner"
+  ],
+  "tag": "IllegalOwner",
+  "ix": 1,
+  "sig": "2i2mV8FYjnUqyT858x2zaBwGJKQ3RgzBm7TTaVf37cVB6CPvVRUZH2M3pcA79efCiWLuZsuq49fWQW5VmYgDF75v",
+  "diffs": [
+   "none",
+   "none"
+  ],
+  "unchanged": true,
+  "fields": [
+   "passed 0 kind 3 yes 502 snap 1000",
+   "len 144"
+  ]
+ },
+ {
+  "id": "10.R.vp-143",
+  "ok": true,
+  "what": "Op 10 vetoProp = 143 B pid-owned",
+  "expect": [
+   "InvalidAccountData"
+  ],
+  "tag": "InvalidAccountData",
+  "ix": 1,
+  "sig": "49eQe8DVSwA3AttWfi2zBHHyK8QLysCML3xjDcgT4hT3s2A8kND5qVGNSMngovhMz3ju7uNzaxsEehssxcETy58X",
+  "diffs": [
+   "none",
+   "none"
+  ],
+  "unchanged": true,
+  "fields": [
+   "len 143",
+   "passed 1 kind 2 yes 501 snap 1000"
+  ]
+ },
+ {
+  "id": "10.R.op-143",
+  "ok": true,
+  "what": "Op 10 origProp = 143 B pid-owned",
+  "expect": [
+   "InvalidAccountData"
+  ],
+  "tag": "InvalidAccountData",
+  "ix": 1,
+  "sig": "5o8uXYARNgHJsejkerxYdAPLar6xNxpYmGEqY5XPTTMNr6YHrarK71mHR8eyLVvsAwFxt3qHGRRVqnUyCPZPTQQm",
+  "diffs": [
+   "none",
+   "none"
+  ],
+  "unchanged": true,
+  "fields": [
+   "passed 0 kind 3 yes 502 snap 1000",
+   "len 143"
+  ]
+ },
+ {
+  "id": "10.R.vp-magic0",
+  "ok": true,
+  "what": "Op 10 vetoProp = 144 B zeroed pid-owned",
+  "expect": [
+   "Custom:701"
+  ],
+  "tag": "Custom:701",
+  "ix": 1,
+  "sig": "2eb1VVDzx6T1LxovDGdTkbLDtYNXUxWvL6P3SBdyx6fHgzuyzy2m5XcqehLL5nogCvXEEp3xMkZUyU9vEDcQ6n1W",
+  "diffs": [
+   "none",
+   "none"
+  ],
+  "unchanged": true,
+  "fields": [
+   "len 144",
+   "passed 1 kind 2 yes 501 snap 1000"
+  ]
+ },
+ {
+  "id": "10.R.op-magic0",
+  "ok": true,
+  "what": "Op 10 origProp = 144 B zeroed pid-owned",
+  "expect": [
+   "Custom:701"
+  ],
+  "tag": "Custom:701",
+  "ix": 1,
+  "sig": "2A5b821J8Dtn4XPHo72MiUzgtFTYjkAZfPQxz1g8DdjJBVp2ZWeVzXcKZxq5YokzCj8PGjv66rprZhn174VXYQyf",
+  "diffs": [
+   "none",
+   "none"
+  ],
+  "unchanged": true,
+  "fields": [
+   "passed 0 kind 3 yes 502 snap 1000",
+   "len 144"
+  ]
+ },
+ {
+  "id": "10.R.realm-foreign",
+  "ok": true,
+  "what": "Op 10 realm = 88 B system-owned",
+  "expect": [
+   "IllegalOwner"
+  ],
+  "tag": "IllegalOwner",
+  "ix": 1,
+  "sig": "2ATYJXE9TWuUJYNcVfM78ndDiwKFgjBVLY6rKKqPLKD5GJQaPgRuhuv68DRMNaQsiq7vYa8oYU2rGy2jLmnYe8HJ",
+  "diffs": [
+   "none",
+   "none"
+  ],
+  "unchanged": true,
+  "fields": [
+   "passed 0 kind 3 yes 502 snap 1000",
+   "passed 1 kind 2 yes 501 snap 1000"
+  ]
+ },
+ {
+  "id": "10.R.realm-87",
+  "ok": true,
+  "what": "Op 10 realm = 87 B pid-owned",
+  "expect": [
+   "InvalidAccountData"
+  ],
+  "tag": "InvalidAccountData",
+  "ix": 1,
+  "sig": "4iMj2uuF56V91cmmmCVwp4SNzrHno1qnkxH41ujr86mAmU2fSMqm6CnUBdHV9jv69tm9e7PWFSStefZqHQxVG7uh",
+  "diffs": [
+   "none",
+   "none"
+  ],
+  "unchanged": true,
+  "fields": [
+   "passed 0 kind 3 yes 502 snap 1000",
+   "passed 1 kind 2 yes 501 snap 1000"
+  ]
+ },
+ {
+  "id": "10.R.realm-magic0",
+  "ok": true,
+  "what": "Op 10 realm = 88 B zeroed pid-owned",
+  "expect": [
+   "Custom:701"
+  ],
+  "tag": "Custom:701",
+  "ix": 1,
+  "sig": "2jZA5U7CDY81uQ6WdqFuKVdGYHV6UYR7Zw8aRWpp86AsuAY4Q9MaT8koyZEQsucxmR6ChFa4kfcYe5itSPx4cmyX",
+  "diffs": [
+   "none",
+   "none"
+  ],
+  "unchanged": true,
+  "fields": [
+   "passed 0 kind 3 yes 502 snap 1000",
+   "passed 1 kind 2 yes 501 snap 1000"
+  ]
+ },
+ {
+  "id": "10.R.mint-81",
+  "ok": true,
+  "what": "Op 10 mint = 81 B",
+  "expect": [
+   "Custom:703"
+  ],
+  "tag": "Custom:703",
+  "ix": 1,
+  "sig": "4K5BtBG6FLt9rbirSFDETrWQmYhzr1ecxiZuYXAWLmYNeqTfVqaLaJiKJqtStZUJTn8dmkBo5pqQQrdjymbij3iR",
+  "diffs": [
+   "none",
+   "none"
+  ],
+  "unchanged": true,
+  "fields": [
+   "passed 0 kind 3 yes 502 snap 1000",
+   "passed 1 kind 2 yes 501 snap 1000"
+  ]
+ },
+ {
+  "id": "10.R.mint-mismatch",
+  "ok": true,
+  "what": "Op 10 realm.mint != mint",
+  "expect": [
+   "Custom:703"
+  ],
+  "tag": "Custom:703",
+  "ix": 1,
+  "sig": "DYVDDU1bJXG7Ek51SFcWuFnVa99fZhNfeKaiA24Hv9Ree439syDr1mBZWFUCdL8zmep2iFMBNfEmHHX1VvZ4yMC",
+  "diffs": [
+   "none",
+   "none"
+  ],
+  "unchanged": true,
+  "fields": [
+   "passed 0 kind 3 yes 502 snap 1000",
+   "passed 1 kind 2 yes 501 snap 1000"
+  ]
+ },
+ {
+  "id": "10.R.vp-realm",
+  "ok": true,
+  "what": "Op 10 vp.realm != realm (a g2 veto proposal targeting O1)",
+  "expect": [
+   "Custom:702"
+  ],
+  "tag": "Custom:702",
+  "ix": 1,
+  "sig": "2md9nKV9kN5NmNsaENf92i3TswbaeRuZ1ULoz2zns5KQKcQoEPwpSvvni8KS4QdMPbHoePFwWMtWcBZKGhN9efN1",
+  "diffs": [
+   "none",
+   "none"
+  ],
+  "unchanged": true,
+  "fields": [
+   "passed 0 kind 3 yes 0 snap 1000",
+   "passed 1 kind 2 yes 501 snap 1000"
+  ]
+ },
+ {
+  "id": "10.R.op-realm",
+  "ok": true,
+  "what": "Op 10 op.realm != realm (orig = a g2 proposal)",
+  "expect": [
+   "Custom:702"
+  ],
+  "tag": "Custom:702",
+  "ix": 1,
+  "sig": "48ffiF6c1CXTNShwjynXGmy8PtD57tJFJd1uvwQaDD5jCK8Cwnwru145jqv4nbU9GDtfrnjU5DroFyZ2gKfA5gGp",
+  "diffs": [
+   "none",
+   "none"
+  ],
+  "unchanged": true,
+  "fields": [
+   "passed 0 kind 3 yes 502 snap 1000",
+   "passed 0 kind 2 yes 998 snap 1000"
+  ]
+ },
+ {
+  "id": "10.R.target",
+  "ok": true,
+  "what": "Op 10 targetKey != origProp (Vb with P_500)",
+  "expect": [
+   "Custom:709"
+  ],
+  "tag": "Custom:709",
+  "ix": 1,
+  "sig": "62c1CUUjpiVs9f91CVwp45HJuvUWtMCBpqUd6e8inYXC2DFDgixHTf2CX2rYjZd8tJxRWgJ6siyVjWe9nvCZzhXN",
+  "diffs": [
+   "none",
+   "none"
+  ],
+  "unchanged": true,
+  "fields": [
+   "passed 0 kind 3 yes 502 snap 1000",
+   "passed 0 kind 2 yes 500 snap 1000"
+  ]
+ },
+ {
+  "id": "10.R.vp-kind",
+  "ok": true,
+  "what": "Op 10 vp kind != 3 (ordinary P_500 as the veto of O1)",
+  "expect": [
+   "Custom:709"
+  ],
+  "tag": "Custom:709",
+  "ix": 1,
+  "sig": "5gZyLXoRCoyvmYWD4aorSJ3DJgTBRiDicnehkbhc4B46PbXEiWbUxYDBHib3jZ3gX8jQVMpanXaBzf8w6677CQPu",
+  "diffs": [
+   "none",
+   "none"
+  ],
+  "unchanged": true,
+  "fields": [
+   "passed 0 kind 2 yes 500 snap 1000",
+   "passed 1 kind 2 yes 501 snap 1000"
+  ]
+ },
+ {
+  "id": "10.R.op-kind3",
+  "ok": true,
+  "what": "Op 10 op kind = 3 (VV vetoes the veto Vb)",
+  "expect": [
+   "Custom:709"
+  ],
+  "tag": "Custom:709",
+  "ix": 1,
+  "sig": "5iRhA6fKFdv6MBxNvYXnYf7JF43TyvpXK4QdvcTxwaWzedeW9c37cNiUbqzrhaSE4UnMihmsNTEsXbqhmrGXnpXY",
+  "diffs": [
+   "none",
+   "none"
+  ],
+  "unchanged": true,
+  "fields": [
+   "passed 0 kind 3 yes 998 snap 1000",
+   "passed 0 kind 3 yes 502 snap 1000"
+  ]
+ },
+ {
+  "id": "10.R.op-passed0",
+  "ok": true,
+  "what": "Op 10 op passed 0 (V4 vs P_500)",
+  "expect": [
+   "Custom:709"
+  ],
+  "tag": "Custom:709",
+  "ix": 1,
+  "sig": "57JAQvj64Kr6JUXwkrwjjRCDvSzxvPXZ2jQRQip8MsYHrtFDs9vzN4aHpXmfXw3VwBELuctFC9t6bCEdcgq15JST",
+  "diffs": [
+   "none",
+   "none"
+  ],
+  "unchanged": true,
+  "fields": [
+   "passed 0 kind 3 yes 998 snap 1000",
+   "passed 0 kind 2 yes 500 snap 1000"
+  ]
+ },
+ {
+  "id": "10.R.floor",
+  "ok": true,
+  "what": "Op 10 Va yes 501 == floor 501",
+  "expect": [
+   "Custom:706"
+  ],
+  "tag": "Custom:706",
+  "ix": 1,
+  "sig": "ddCrtXuV5PwW3WwNoX2b6PZTnW4rAFdwT9CBEz94neeuBiKfGcntmUf7aaN4PaiJuMhrbDJBu2bZVaLat84oEn2",
+  "diffs": [
+   "none",
+   "none"
+  ],
+  "unchanged": true,
+  "fields": [
+   "passed 0 kind 3 yes 501 snap 1000",
+   "passed 1 kind 2 yes 501 snap 1000"
+  ]
+ },
+ {
+  "id": "10.D.vp-145",
+  "ok": true,
+  "what": "Op 10 vetoProp = 145 B zeroed pid-owned (OVERSIZE)",
+  "expect": [
+   "InvalidAccountData",
+   "Custom:701"
+  ],
+  "tag": "InvalidAccountData",
+  "ix": 1,
+  "sig": "3juSHLcqfN8XXj1xmbmaadMvCNHbFKyPjfHs3pYgTJru7hBys2ikzL7in8SpgE1vZLZhdMguGk1y77Ksmt9uMPSf",
+  "diffs": [
+   "none",
+   "none"
+  ],
+  "unchanged": true,
+  "fields": [
+   "len 145",
+   "passed 1 kind 2 yes 501 snap 1000"
+  ]
+ },
+ {
+  "id": "10.D.op-145",
+  "ok": true,
+  "what": "Op 10 origProp = 145 B zeroed pid-owned (OVERSIZE)",
+  "expect": [
+   "InvalidAccountData",
+   "Custom:701"
+  ],
+  "tag": "InvalidAccountData",
+  "ix": 1,
+  "sig": "5bh9Jc2FytH562ede3s5b4i8y5U2opYvwzRsN5QJsyXVCtTzz7biLYNXMBq3Crxd9ZcSC9L3kjNZmEs4pyefNu2s",
+  "diffs": [
+   "none",
+   "none"
+  ],
+  "unchanged": true,
+  "fields": [
+   "passed 0 kind 3 yes 502 snap 1000",
+   "len 145"
+  ]
+ },
+ {
+  "id": "10.D.realm-is-prop",
+  "ok": true,
+  "what": "Op 10 realm slot = a proposal (P_500)",
+  "expect": [
+   "InvalidAccountData",
+   "Custom:701"
+  ],
+  "tag": "InvalidAccountData",
+  "ix": 1,
+  "sig": "4PW1opaRBVXwvtHEe1VuCNwoiUSkyo91kSEaDgdnYdtbzmaur3aCiq7WBKYb9N2d5xk5ArRcRcuJvoeaTsQReY3J",
+  "diffs": [
+   "none",
+   "none",
+   "none"
+  ],
+  "unchanged": true,
+  "fields": [
+   "passed 0 kind 3 yes 502 snap 1000",
+   "passed 1 kind 2 yes 501 snap 1000",
+   "passed 0 kind 2 yes 500 snap 1000"
+  ]
+ },
+ {
+  "id": "10.D.realm-89",
+  "ok": true,
+  "what": "Op 10 realm = 89 B zeroed pid-owned (OVERSIZE)",
+  "expect": [
+   "InvalidAccountData",
+   "Custom:701"
+  ],
+  "tag": "InvalidAccountData",
+  "ix": 1,
+  "sig": "2VLNCyMnXZB7JDhcSCBT8MLYUi8cExUXTwykwgy6U5DFVyN7vqcyZD8Bgp9CW4h1CDrAtnPVi5VpCX2vpSqkXKBR",
+  "diffs": [
+   "none",
+   "none"
+  ],
+  "unchanged": true,
+  "fields": [
+   "passed 0 kind 3 yes 502 snap 1000",
+   "passed 1 kind 2 yes 501 snap 1000"
+  ]
+ },
+ {
+  "id": "10.S",
+  "ok": true,
+  "what": "Op 10 Vb (502 > 501) lands: vp passed 1, op passed 2",
+  "expect": [
+   "OK"
+  ],
+  "tag": "OK",
+  "ix": null,
+  "sig": "3CbhyxTzJqd2KVpEbmoeQnpiJQfWwJdyv2fRVZena51d6BHh3DK8avdpsN2ARJRcyW4TvTz8QpzmnbTJLZyXG2rM",
+  "diffs": [
+   "4",
+   "4"
+  ],
+  "unchanged": false,
+  "fields": [
+   "passed 1 kind 3 yes 502 snap 1000",
+   "passed 2 kind 2 yes 501 snap 1000"
+  ]
+ },
+ {
+  "id": "10.R.replay",
+  "ok": true,
+  "what": "Op 10 Vb again (vp passed 1)",
+  "expect": [
+   "Custom:705"
+  ],
+  "tag": "Custom:705",
+  "ix": 1,
+  "sig": "2cCMqt9o42WsLeNZpdxZtho6yKjAaAHv8tMLMwivFfWx5qyj9TsT1VNLYDEBpgnMMzGKyk4zVECSEiZYmm86cmWU",
+  "diffs": [
+   "none",
+   "none"
+  ],
+  "unchanged": true,
+  "fields": [
+   "passed 1 kind 3 yes 502 snap 1000",
+   "passed 2 kind 2 yes 501 snap 1000"
+  ]
+ },
+ {
+  "id": "10.R.op-passed2",
+  "ok": true,
+  "what": "Op 10 Va after O1 is vetoed (op passed 2)",
+  "expect": [
+   "Custom:709"
+  ],
+  "tag": "Custom:709",
+  "ix": 1,
+  "sig": "RQwEGiyPjyqwCVXv2xkiXEswRkp4S83p74ZPDkcSZ4Haa7tshVTsLhdnMTBv2xSn93Lnoqgm1Bg8sTMhL1BMvcg",
+  "diffs": [
+   "none",
+   "none"
+  ],
+  "unchanged": true,
+  "fields": [
+   "passed 0 kind 3 yes 501 snap 1000",
+   "passed 2 kind 2 yes 501 snap 1000"
+  ]
+ },
+ {
+  "id": "5.R.passed2",
+  "ok": false,
+  "what": "Op 5 on the vetoed original O1 (passed 2)",
+  "expect": [
+   "Custom:705"
+  ],
+  "tag": "Custom:704",
+  "ix": 1,
+  "sig": "5QMgpGaTK9SJEdqhfjmjr3SFNoLMRGcuQ81GVtS862bY1TDtHhMnT5TxYMyvVKBsZ8rKZu5oiai5sKZmJGrsXgHy",
+  "diffs": [
+   "none"
+  ],
+  "unchanged": true,
+  "fields": [
+   "passed 2 kind 2 yes 501 snap 1000"
+  ]
+ },
+ {
+  "id": "5.R.landed-veto",
+  "ok": false,
+  "what": "Op 5 on the landed veto Vb",
+  "expect": [
+   "Custom:709"
+  ],
+  "tag": "Custom:704",
+  "ix": 1,
+  "sig": "5Lt1BMZra5W5nFGLMoqY5NknEhgzy9diqu5EqJx6Ys5ivYC1nhLhJSgEQrV6vQn3MLYezD61B9woE2qph11mgaVr",
+  "diffs": [
+   "none"
+  ],
+  "unchanged": true,
+  "fields": [
+   "passed 1 kind 3 yes 502 snap 1000"
+  ]
+ },
+ {
+  "id": "prop.O2 unanimous (1000)",
+  "ok": null,
+  "what": "O2 unanimous (1000) CzENTKxVH4yC3P7V1nEmyVMHZMrsEi8vcS91k3MvoRgf kind 2 yes 1000/1000 passed 1 end 535334294"
+ },
+ {
+  "id": "prop.Vd veto O2 (999)",
+  "ok": null,
+  "what": "Vd veto O2 (999) HK7PKW3LiCTuQUr7WKYgvQdYAcPpjagjzyxRGKKjJ9az kind 3 yes 999/1000 passed 0 end 535334304"
+ },
+ {
+  "id": "prop.Ve veto O2 (1000)",
+  "ok": null,
+  "what": "Ve veto O2 (1000) EYnLeShvRY1ZwrKP2adxzvpXpk24xH6J4Tzfms7guUYr kind 3 yes 1000/1000 passed 0 end 535334313"
+ },
+ {
+  "id": "10.R.unanimous-999",
+  "ok": true,
+  "what": "Op 10 Vd 999 == min(origYes 1000, sup-1)",
+  "expect": [
+   "Custom:706"
+  ],
+  "tag": "Custom:706",
+  "ix": 1,
+  "sig": "4RmN2mrBMYWn5JZUrRYUipw93hxyYs7NPaxbxPJyipaoCTg6VJfeXUSRKyArx64PZ3GhBCN9KcJaGbVapFn2A5ki",
+  "diffs": [
+   "none",
+   "none"
+  ],
+  "unchanged": true,
+  "fields": [
+   "passed 0 kind 3 yes 999 snap 1000",
+   "passed 1 kind 2 yes 1000 snap 1000"
+  ]
+ },
+ {
+  "id": "10.S.unanimous-1000",
+  "ok": true,
+  "what": "Op 10 Ve 1000 lands on the unanimous O2",
+  "expect": [
+   "OK"
+  ],
+  "tag": "OK",
+  "ix": null,
+  "sig": "3Uj3urAyGSYhqGH8nrPqMhMQwJPAMzfqK8A5xdVz1HKdBtE75cwCtdejzRxoo72gJkgBAb8538Hswh6KKjZLtxtQ",
+  "diffs": [
+   "4",
+   "4"
+  ],
+  "unchanged": false,
+  "fields": [
+   "passed 1 kind 3 yes 1000 snap 1000",
+   "passed 2 kind 2 yes 1000 snap 1000"
+  ]
+ },
+ {
+  "id": "prop.O3 (501, passed)",
+  "ok": null,
+  "what": "O3 (501, passed) FWpc9xmsWbLPb7ktKxDJxLwZrmLqVqwPyeSqtcKESZpR kind 2 yes 501/1000 passed 1 end 535334332"
+ },
+ {
+  "id": "prop.Vlate veto O3 (998)",
+  "ok": null,
+  "what": "Vlate veto O3 (998) 9E89Kwdzdi9zz1Ae7PgxvyfqmnryApzQhGiCXE9NLiwy kind 3 yes 998/1000 passed 0 end 535334342"
+ },
+ {
+  "id": "prop.P2_live (998 of 1000)",
+  "ok": null,
+  "what": "P2_live (998 of 1000) 8d1XyAd7uK5NnazrpcZFNck9iPuytgfUCRxa4DduvFk6 kind 2 yes 998/1000 passed 0 end 535334352"
+ },
+ {
+  "id": "5.R.live-gt-snapshot",
+  "ok": true,
+  "what": "Op 5 P2_live 998 yes; live supply 2000 > snapshot 1000 -> bar 1000",
+  "expect": [
+   "Custom:706"
+  ],
+  "tag": "Custom:706",
+  "ix": 1,
+  "sig": "56mVpFq48YCM151WoesRV5tr1RsrDSoRMKTn1QhQqx58EqoFMeCoYGytPgSTk3irfPWpQVKjExYYpYiVGu8znjjb",
+  "diffs": [
+   "none"
+  ],
+  "unchanged": true,
+  "fields": [
+   "passed 0 kind 2 yes 998 snap 1000"
+  ]
+ },
+ {
+  "id": "0.R.period0",
+  "ok": true,
+  "what": "InitGovRealm votingPeriodSlots 0",
+  "expect": [
+   "Custom:709"
+  ],
+  "tag": "Custom:709",
+  "ix": 2,
+  "sig": "38qopNhwWYV79xHNGgBFwDdkak6x2tnqf5dmgp3Zsqy5C8spHSu29X47zEWnXUkjwyLrPxXqNrVdjcvsR3NHmrtU",
+  "diffs": [],
+  "unchanged": true,
+  "fields": []
+ },
+ {
+  "id": "0.R.freeze-mint",
+  "ok": true,
+  "what": "InitGovRealm with a mint that has a freeze authority",
+  "expect": [
+   "Custom:703"
+  ],
+  "tag": "Custom:703",
+  "ix": 2,
+  "sig": "63g3ky3JbSVXDdY5SnKCqgWxcn1GnkLTtkm1v7DhuUjT9D6cGD6EJy91UdPji2pEj14zuCCRTsAZFivCpswsshHP",
+  "diffs": [],
+  "unchanged": true,
+  "fields": []
+ },
+ {
+  "id": "1.S.fresh",
+  "ok": true,
+  "what": "LockVoteCoins: the funder locks 5 into a fresh escrow (escrow signs)",
+  "expect": [
+   "OK"
+  ],
+  "tag": "OK",
+  "ix": null,
+  "sig": "32LskRZnx3UtWFe4LDqevSdvvwGsckhB6vLHKRrqtBw17QBCPPmK685GEkTbozBMKyLsQZtVFy9C6vDWUbcVBM14",
+  "diffs": [
+   "64"
+  ],
+  "unchanged": false,
+  "fields": [
+   "len 165"
+  ]
+ },
+ {
+  "id": "1.S.topup",
+  "ok": true,
+  "what": "LockVoteCoins: top-up 3 (escrow does not sign)",
+  "expect": [
+   "OK"
+  ],
+  "tag": "OK",
+  "ix": null,
+  "sig": "5Hehe4VJzDrJ3u3v4BaKk1GtBFF8hDbvdyjGgceTA4ioep82vKUs8hvsfSVmpFYs2JTK6CYhEy6rjnL4jzsvmHU1",
+  "diffs": [
+   "72"
+  ],
+  "unchanged": false,
+  "fields": [
+   "len 88"
+  ]
+ },
+ {
+  "id": "1.R.fresh-unsigned",
+  "ok": false,
+  "what": "LockVoteCoins into a fresh escrow that does not sign",
+  "expect": [
+   "MissingRequiredSignature"
+  ],
+  "tag": "OK",
+  "ix": null,
+  "sig": "3jrKNdRrF19nGkN8sB3fpts1rQCqHcFQctzBbzrSMaCkBioknjBd1ETfwacduPN1TK4Y3b4p7eFQtEEqqV4YgL2z",
+  "diffs": [],
+  "unchanged": true,
+  "fields": []
+ },
+ {
+  "id": "1.R.others-escrow",
+  "ok": true,
+  "what": "LockVoteCoins: the funder locks into v1a's escrow",
+  "expect": [
+   "Custom:711"
+  ],
+  "tag": "Custom:711",
+  "ix": 1,
+  "sig": "Aa5Jm6e3Kx8d43pZvkyBcJJnYTLfZsVtshL5BKCagsEB6i5dL9m6XZsC7tiMMCwB2FXgwXAoXoBjGiyaGSaurze",
+  "diffs": [
+   "none"
+  ],
+  "unchanged": true,
+  "fields": [
+   "len 88"
+  ]
+ },
+ {
+  "id": "1.R.amount0",
+  "ok": true,
+  "what": "LockVoteCoins amount 0",
+  "expect": [
+   "Custom:709"
+  ],
+  "tag": "Custom:709",
+  "ix": 1,
+  "sig": "5CrTXQ2SdC1Gm2LjjDuZ1MEZgptazERoLErJuMFENEP2bJEZ28dhQNsyYFKYJWwdSXcXM9DEEv1t4LGRuSdz7GHJ",
+  "diffs": [
+   "none"
+  ],
+  "unchanged": true,
+  "fields": [
+   "len 88"
+  ]
+ },
+ {
+  "id": "2.S",
+  "ok": true,
+  "what": "UnlockVoteCoins: the funder unlocks 1 (never voted)",
+  "expect": [
+   "OK"
+  ],
+  "tag": "OK",
+  "ix": null,
+  "sig": "5gvSL7xb1sqjAeJTaHEivoAcCQkg9u9aQCNwMRFEiJGQKHWWAWkQzUb6uZc4M8DNfFTrh8XJiTpA2J1w5hfxEcNT",
+  "diffs": [
+   "72"
+  ],
+  "unchanged": false,
+  "fields": [
+   "len 88"
+  ]
+ },
+ {
+  "id": "2.R.unsigned",
+  "ok": true,
+  "what": "UnlockVoteCoins: v1a's own escrow, owner key not signing",
+  "expect": [
+   "MissingRequiredSignature"
+  ],
+  "tag": "MissingRequiredSignature",
+  "ix": 1,
+  "sig": "2Uxyf3toYfFdsGnb3fa1BoamRbQV1zUupndwwGD4z4YH1tcWwjjYH2xyhEcDpVQ8G7uNwd6cqMsTz9h2KrDH3xnH",
+  "diffs": [
+   "none"
+  ],
+  "unchanged": true,
+  "fields": [
+   "len 88"
+  ]
+ },
+ {
+  "id": "2.R.non-owner",
+  "ok": true,
+  "what": "UnlockVoteCoins: v1a signs for the funder's escrow",
+  "expect": [
+   "Custom:711"
+  ],
+  "tag": "Custom:711",
+  "ix": 1,
+  "sig": "5KmgAsQ4qzHPHKjDh5byKpbo1hAZzBGeG3GGVfuSZyMcRFixwNpTTXzUjLLAx28JP8d3yfuCj4U65bPkSUBhhnG9",
+  "diffs": [
+   "none"
+  ],
+  "unchanged": true,
+  "fields": [
+   "len 88"
+  ]
+ },
+ {
+  "id": "2.R.locked",
+  "ok": true,
+  "what": "UnlockVoteCoins: v500 after voting (locked until votingEnd)",
+  "expect": [
+   "Custom:712"
+  ],
+  "tag": "Custom:712",
+  "ix": 1,
+  "sig": "4NRVGiyvWPProFeAgv9P92cohdrToGjW5AZNFcKBS4Fa5jGR5zWBoEZAJM1n2wk614W6xweHNvoWXZ5Sgf9EpzXF",
+  "diffs": [
+   "none"
+  ],
+  "unchanged": true,
+  "fields": [
+   "len 88"
+  ]
+ },
+ {
+  "id": "2.R.overdraw",
+  "ok": true,
+  "what": "UnlockVoteCoins: the funder asks 100 of 7",
+  "expect": [
+   "Custom:713"
+  ],
+  "tag": "Custom:713",
+  "ix": 1,
+  "sig": "57UzMXfG56B6zRJQjGnMSxEMUAiMKmbeAE5c9h1KcYQnqaeK7bQFUaBrDgCf7btApjo47zbpQEMvuaJmmAxyTGfZ",
+  "diffs": [
+   "none"
+  ],
+  "unchanged": true,
+  "fields": [
+   "len 88"
+  ]
+ },
+ {
+  "id": "2.R.tok-is-vault",
+  "ok": true,
+  "what": "UnlockVoteCoins: ownerToken = the escrow vault",
+  "expect": [
+   "Custom:700"
+  ],
+  "tag": "Custom:700",
+  "ix": 1,
+  "sig": "67Cs7GUFm2od7fsujRkZNpUWHvJaRwEtpMtM9GUQZuTvCBDbMZyb2DciJiL7tQ5E6AruKVqPyYTy7kFAyVTqjnuZ",
+  "diffs": [
+   "none"
+  ],
+  "unchanged": true,
+  "fields": [
+   "len 88"
+  ]
+ },
+ {
+  "id": "3.S",
+  "ok": true,
+  "what": "CreateProposal on g2",
+  "expect": [
+   "OK"
+  ],
+  "tag": "OK",
+  "ix": null,
+  "sig": "Xfp9YCWzBtqx6oTJ6Ptm4CtB5QLzxBqfZ7QsfEg8UxY5FC8VxXRT4AMHFemng1QsWhsL5GBq7HEkb3ckGWUN9MC",
+  "diffs": [
+   "48"
+  ],
+  "unchanged": false,
+  "fields": [
+   "len 88"
+  ]
+ },
+ {
+  "id": "3.R.reused",
+  "ok": true,
+  "what": "CreateProposal again on the same proposal account",
+  "expect": [
+   "AccountAlreadyInitialized"
+  ],
+  "tag": "AccountAlreadyInitialized",
+  "ix": 1,
+  "sig": "tLUFu5KmyTarmnYBVTSsUEWZ3ZBg3LC793rXRSPLLKCjJscEK91vDqyHiyeb5krLhb9zr6ZnASaK4UMWoLmk6TV",
+  "diffs": [
+   "none",
+   "none"
+  ],
+  "unchanged": true,
+  "fields": [
+   "passed 0 kind 2 yes 0 snap 2000",
+   "len 88"
+  ]
+ },
+ {
+  "id": "0.S.g0-supply0",
+  "ok": true,
+  "what": "InitGovRealm g0-supply0 (votingPeriodSlots 100)",
+  "expect": [
+   "OK"
+  ],
+  "tag": "OK",
+  "ix": null,
+  "sig": "58Uo3tkumQWvDKX3SfBU1vr9x8jH8LVpWqVETA6KXqm5xynaoz17Ed4fn8QsGoUxgQrr4xmtvFDK7FPMqhcVTnJp",
+  "diffs": [],
+  "unchanged": true,
+  "fields": []
+ },
+ {
+  "id": "realm.g0-supply0",
+  "ok": null,
+  "what": "realm 5NUE7yu3zfu7YvbxFhMHLbRJpWBSoS9aNyWxSPWHea9U mint J2RiABGfgq5CDa29ePjKuBn95JEH9kPFoTG2Y4GXjnPb vault EBfmGtQNqosJNwkEdGE34cpeC787iCsfpzJQyYyUEEbr"
+ },
+ {
+  "id": "3.R.supply0",
+  "ok": true,
+  "what": "CreateProposal on a realm whose mint supply is 0",
+  "expect": [
+   "Custom:709"
+  ],
+  "tag": "Custom:709",
+  "ix": 2,
+  "sig": "5dP5L6Luow8RPSA7yxJYm23GEaXUmdDqEcpzJDPvg4KLikpXpaHU5HTNDxeKAjo6ChZBcQDR4cxEVt9ShUwYCFgD",
+  "diffs": [
+   "none"
+  ],
+  "unchanged": true,
+  "fields": [
+   "len 88"
+  ]
+ },
+ {
+  "id": "6.S",
+  "ok": true,
+  "what": "AllocVoteRecord v1b on p3",
+  "expect": [
+   "OK"
+  ],
+  "tag": "OK",
+  "ix": null,
+  "sig": "3Gv3wWwSQd6Ytxm3DWMM1KL5TXzYSKzbz5EcxiJefZYvFtN2GdrtMGXEuFFsZt98WztQF6qmmG9mR2gHdBLSPmLp",
+  "diffs": [],
+  "unchanged": true,
+  "fields": []
+ },
+ {
+  "id": "6.R.wrong-pda",
+  "ok": true,
+  "what": "AllocVoteRecord with a vote-record key that is not the PDA",
+  "expect": [
+   "Custom:708"
+  ],
+  "tag": "Custom:708",
+  "ix": 1,
+  "sig": "3urXXR8AvEa1yRBgNkBF1fYvzep93qMy46zeAQsSZA4nb5F8TL9Vbf4ehEWF4VnnK8FhMstjLYbPm4V3aixE7WTh",
+  "diffs": [],
+  "unchanged": true,
+  "fields": []
+ },
+ {
+  "id": "4.S",
+  "ok": true,
+  "what": "CastVote v1b on p3",
+  "expect": [
+   "OK"
+  ],
+  "tag": "OK",
+  "ix": null,
+  "sig": "3njpeZuhzeNRAr2St3b2TfBwhLnQXNZvKps1cKzxposfCty6YGXY3Gt91F3YMXEeii4J8qnqupYhCqZtSZYnx3GN",
+  "diffs": [
+   "136",
+   "80..83"
+  ],
+  "unchanged": false,
+  "fields": [
+   "passed 0 kind 2 yes 1 snap 2000",
+   "len 88"
+  ]
+ },
+ {
+  "id": "4.R.double",
+  "ok": true,
+  "what": "CastVote v1b again",
+  "expect": [
+   "Custom:714"
+  ],
+  "tag": "Custom:714",
+  "ix": 1,
+  "sig": "Zc7mVSiccWJtXag9usQDX572rQBs1UinNPhSrZmtx2U4M4tDYCVU2mr1HJ5RexjERua5Rxrq9ov1AR7z1V5G6pR",
+  "diffs": [
+   "none"
+  ],
+  "unchanged": true,
+  "fields": [
+   "passed 0 kind 2 yes 1 snap 2000"
+  ]
+ },
+ {
+  "id": "4.R.wrong-record",
+  "ok": true,
+  "what": "CastVote v1a with v1b's vote record",
+  "expect": [
+   "Custom:708"
+  ],
+  "tag": "Custom:708",
+  "ix": 1,
+  "sig": "3nhPsSFRD4NMjugvjCkCKQaKsFv3UyV8SP3ypWRJNSrPUFF6Pxa4jJ2Ci42SYPi86iJ28gzQFxiPLZQfvpp1WQ8G",
+  "diffs": [
+   "none"
+  ],
+  "unchanged": true,
+  "fields": [
+   "passed 0 kind 2 yes 1 snap 2000"
+  ]
+ },
+ {
+  "id": "2.S.empty",
+  "ok": true,
+  "what": "UnlockVoteCoins: the funder unlocks the rest (6)",
+  "expect": [
+   "OK"
+  ],
+  "tag": "OK",
+  "ix": null,
+  "sig": "crppZ3Kbpw14RhKf9wsJpGbdfd7t1xh7mJ3afm7K2ghwWDg3fKdzCyy8Enb1bY5DmzmVjWup5GLqwtyhR1Dbz9i",
+  "diffs": [
+   "72"
+  ],
+  "unchanged": false,
+  "fields": [
+   "len 88"
+  ]
+ },
+ {
+  "id": "4.R.empty-escrow",
+  "ok": false,
+  "what": "CastVote with an emptied escrow (funder)",
+  "expect": [
+   "Custom:713"
+  ],
+  "tag": "OK",
+  "ix": null,
+  "sig": "3MWHmSDavLHVXGeRbeajXsDvkRF3y4UhcTv3LdN4HXVJSXCqyAEtkhU856wAyWhxyEV2Wr7prQaaFbnT5n6RKbCS",
+  "diffs": [
+   "136"
+  ],
+  "unchanged": false,
+  "fields": [
+   "passed 0 kind 2 yes 2 snap 2000"
+  ]
+ },
+ {
+  "id": "7.R.amount",
+  "ok": true,
+  "what": "CloseVoteEscrow v1a's escrow (amount 1)",
+  "expect": [
+   "Custom:713"
+  ],
+  "tag": "Custom:713",
+  "ix": 1,
+  "sig": "3cU3K6SsMTx1Ag1q38pwmeiKLFgWpRG6gM1tioCo31fGdMp55VDNghqq6MdfzSXafAYCL4vH9TWtY4DdLKFsDhje",
+  "diffs": [
+   "none"
+  ],
+  "unchanged": true,
+  "fields": [
+   "len 88"
+  ]
+ },
+ {
+  "id": "7.R.locked",
+  "ok": true,
+  "what": "CloseVoteEscrow v500's escrow (amount 500, locked by a vote)",
+  "expect": [
+   "Custom:713",
+   "Custom:712"
+  ],
+  "tag": "Custom:713",
+  "ix": 1,
+  "sig": "2cpFkQbQNGw6BkhHuhRiwnrPnmDgrawNQZucTCmY47NySQ1XkkFPC4LQMq7VjDEz2P6tMJFGq4sYdY1t3qFs3qh9",
+  "diffs": [
+   "none"
+  ],
+  "unchanged": true,
+  "fields": [
+   "len 88"
+  ]
+ },
+ {
+  "id": "7.S",
+  "ok": false,
+  "what": "CloseVoteEscrow the funder's emptied escrow",
+  "expect": [
+   "OK"
+  ],
+  "tag": "Custom:713",
+  "ix": 1,
+  "sig": "4gpUsurTbYDy7QPdZWA8Q5yqdekbtvMp4wVMZ7WBJiPB4H3Vx9vVJaZYz5WBZ6pV2hB4hefhUqyiGupCxmqWcw8N",
+  "diffs": [],
+  "unchanged": true,
+  "fields": []
+ },
+ {
+  "id": "8.R.before-end",
+  "ok": true,
+  "what": "CloseVoteRecord v1b on p3 before votingEnd",
+  "expect": [
+   "Custom:709"
+  ],
+  "tag": "Custom:709",
+  "ix": 1,
+  "sig": "4R2rYHXpumiWqwjhaUqi755nVoEQ4W7DEQJ3EFhZ8ZwvyYCtjoyy4nMHuFyxo1QteJmDiSWwZnN4RDrAbBw2k8gh",
+  "diffs": [],
+  "unchanged": true,
+  "fields": []
+ },
+ {
+  "id": "9.R.in-window",
+  "ok": true,
+  "what": "CloseProposal p3 inside its window",
+  "expect": [
+   "Custom:709"
+  ],
+  "tag": "Custom:709",
+  "ix": 1,
+  "sig": "3ABJ6JhAZZ1JfUQt2EMrkcd8C8hFRWQHiqr6qEzhySiKjkfsQeW2bEvhSnMpYHz7wGWZif1LNmAcXoPtM2dBpcdy",
+  "diffs": [
+   "none"
+  ],
+  "unchanged": true,
+  "fields": [
+   "passed 0 kind 2 yes 2 snap 2000"
+  ]
+ },
+ {
+  "id": "9.R.passed",
+  "ok": true,
+  "what": "CloseProposal of the passed ordinary O3",
+  "expect": [
+   "Custom:705"
+  ],
+  "tag": "Custom:705",
+  "ix": 1,
+  "sig": "3Ph5wZvwYhRFhFDwY7LfQdx2iJb43S6967qK8PtP1TnAGyx7NTXUFcDr1v6F72FRh12m47x6HzPT2x1tkNp42AP",
+  "diffs": [
+   "none"
+  ],
+  "unchanged": true,
+  "fields": [
+   "passed 1 kind 2 yes 501 snap 1000"
+  ]
+ },
+ {
+  "id": "11.R.badop",
+  "ok": true,
+  "what": "op 11",
+  "expect": [
+   "Custom:707"
+  ],
+  "tag": "Custom:707",
+  "ix": 1,
+  "sig": "5Hb5WdbBxCz4aFpMxu7ZNgrxvUa17mMKb71kUC7Ke9LugD9EyzMUzehyHAtnfjfMxunWf3pEdnjcfEywLyckL762",
+  "diffs": [],
+  "unchanged": true,
+  "fields": []
+ },
+ {
+  "id": "11.R.empty",
+  "ok": true,
+  "what": "empty instruction data",
+  "expect": [
+   "InvalidInstructionData"
+  ],
+  "tag": "InvalidInstructionData",
+  "ix": 1,
+  "sig": "2cZR4s6MnwoZuA4WUu3mvqeDojs6iBJByUEovsDwo24ra4NqBT7zgfSNPQLjnREYRzzM6DHJRTjeTzYz9kn6HbCD",
+  "diffs": [],
+  "unchanged": true,
+  "fields": []
+ },
+ {
+  "id": "4.R.after-end",
+  "ok": true,
+  "what": "CastVote v1a on p3 after votingEnd",
+  "expect": [
+   "Custom:704"
+  ],
+  "tag": "Custom:704",
+  "ix": 1,
+  "sig": "59Er1fgf8bRJ3aZyHhb4pfiDmEaVAaz1MEh4Ug6QekqbkVvoVMUwC8tUVfEC92JxiP9StHWwxMhv3f5Wy1JTVGdh",
+  "diffs": [
+   "none"
+  ],
+  "unchanged": true,
+  "fields": [
+   "passed 0 kind 2 yes 2 snap 2000"
+  ]
+ },
+ {
+  "id": "8.S",
+  "ok": true,
+  "what": "CloseVoteRecord v1b on p3 after votingEnd",
+  "expect": [
+   "OK"
+  ],
+  "tag": "OK",
+  "ix": null,
+  "sig": "4LdMeQ5LaDeSer5vwzVDyJ3pBLEpLVViBRztscPhWLKzUwbSiAf31ywnG9kScEeMtF3fwZFYD9apjnU6wWDMZPgS",
+  "diffs": [],
+  "unchanged": true,
+  "fields": []
+ },
+ {
+  "id": "5.R.late",
+  "ok": true,
+  "what": "Op 5 P_500 at slot >= end + period",
+  "expect": [
+   "Custom:704"
+  ],
+  "tag": "Custom:704",
+  "ix": 1,
+  "sig": "fjpga1C6E3K8iLunfAZZmRT8ngMPqqJ8NU4LqU7BcaY1oR5gW9911vNDxUwHHbtSvDwdX955AM6NeeZL4CMWxdw",
+  "diffs": [
+   "none"
+  ],
+  "unchanged": true,
+  "fields": [
+   "passed 0 kind 2 yes 500 snap 1000"
+  ]
+ },
+ {
+  "id": "10.R.late",
+  "ok": true,
+  "what": "Op 10 Vlate (998 > 501) at slot >= vetoEnd + period",
+  "expect": [
+   "Custom:704"
+  ],
+  "tag": "Custom:704",
+  "ix": 1,
+  "sig": "5QGFgsMK8NQETdNGeY7f7fvCokEEaz4VtG2asu3mEqUKrd4GtB4RuWQD4AE4gWd2omGifZz4jW9Mst6tS44npf2q",
+  "diffs": [
+   "none",
+   "none"
+  ],
+  "unchanged": true,
+  "fields": [
+   "passed 0 kind 3 yes 998 snap 1000",
+   "passed 1 kind 2 yes 501 snap 1000"
+  ]
+ },
+ {
+  "id": "9.S",
+  "ok": true,
+  "what": "CloseProposal of the failed p3 after its window (rent -> funder)",
+  "expect": [
+   "OK"
+  ],
+  "tag": "OK",
+  "ix": null,
+  "sig": "GWX3jvuDn7FJ9r9EedPQiGWxGV5c2gwj9GYr6hjzAeyJPgGArmuuKpBrYBYvFCFDzYbfe9jbFi7iFcFCahPZEqr",
+  "diffs": [],
+  "unchanged": true,
+  "fields": []
+ }
+]

@@ -1,0 +1,42 @@
+INSURANCE (combined smoke 9164c2e, part 3) -- module B = 9164c2e insurance_module.so 28672 B c4d66534 (the #252 gate),
+control A = 6077f2b insurance_module.so 29352 B d7bb33e1. Both on ONE instance of the NEW core (9164c2e 72d6df20); full
+rerun of the same script with both modules on a control-core instance (91efa2f 7175df5d) as a Core cross-check.
+
+RESULT: PASS. A-vs-B differences = exactly the expected set; nothing else.
+  new core run: 133/133 PASS (ins.ts, rows-ins.json, logs/ins.txt); compare-ins-A-vs-B.txt: 51 identical outcome/state rows,
+  13 listed "different" = 5 expected tag flips + 8 rows that differ only numerically / by slot AFTER D3 (A took the D3 deposit, B refused it):
+    D3  kind 0, 0 < F (2.000000) <= cap (50.750500 at I+F): A OK (minted 9,978,273 at NAV I+F) -> B 119, watched bytes unchanged   EXPECTED
+    D4  F (2.000000) > cap (1.246104 A / 1.245565 B after draining I): A 103 -> B 119                                                EXPECTED
+    D5  F > 0 multi-fault: fresh receipt unsigned A MissingRequiredSignature -> B 119; foreign receipt (stranger) A 111 -> B 119;
+        minShares far above the mint A 510 -> B 119                                                                              EXPECTED
+    post-D3 numeric only: D3.books (A only), D4.drain.0.books / D4.state, D10.repaid, D10 / D9 books, R1.request.cap / R1.cancel.state (unlock / startSlot slots)
+  identical on A and B (same code + same post bytes / same minted / payout):
+    D2 first deposit 1000 -> 103 (bytes unchanged), 1001 -> minted 1, total = donated I (0.5) + 1001 = 501,001
+    D1 F = 0 later deposit $100 -> minted floor(a*S/I) = 100,000,000;  D8 17-byte minShares = predicted -> OK, +1 -> 510
+    FRONT: RefreshLeg of the winner (10 units, mark 100.00 -> 100.20) fronts 2.000000 from I on both (cumFronted 2,000,000)
+    EQ.before-D3: A I 99,501,001 F 2,000,000 S 101,501,001 == B (asserted); EQ.at-D3 (after D5/D6/D7/W1): A == B I 89,600,014 F 2,000,000 S 91,401,001
+    D6 (F > 0, faults before the gate): unsigned owner MissingRequiredSignature; amount 0 -> 103; other market in the pool's slot -> same code;
+       WINDDOWN market (F > 0) -> 101; marketId (market closed + re-created at the same address, new id) -> 110
+    D7 kind 1 with F > 0: first $5 and top-up $1 OK, same minted
+    W1 withdraw with F > 0, delay 0: payout = floor(b*I/S), F unchanged;  W2 full burn then CloseReceipt -> rent to the owner, receipt gone
+    D10 RefreshLeg of the loser repays F (F 0, cumRepaid 2,000,000) -> B's kind-0 deposit reopens (fresh receipt $2 OK); D9 top-up with
+       insFronted 0 and cumFronted > 0 -> OK on both
+    R1 (delay-20 pool, F > 0): RequestWithdraw cap = floor(shares*(I+F)/S) (includes F); second request -> 514; withdraw before unlock -> 513;
+       after unlock min(live, cap); CancelWithdraw zeroes pending / cap and sets startSlot = the cancel slot; withdraw after cancel -> 511
+    W3 cooldown-10 buffer pool: withdraw right after a deposit -> 505; minPayout = payout+1 -> 515; burn > shares and a stranger owner -> same code
+    C1 CloseReceipt with shares > 0 -> 509; unsigned -> MissingRequiredSignature;  U1 op 6 / empty data -> same reject
+    every reject also asserted that pool / market / dex / vault / owner token (+ receipt) bytes stayed unchanged; Dex V == SPL at every checkpoint
+  control-core run (logs/ins-on-control-core.txt, ctlcore/): 132/133; compare-ins-newcore-vs-ctlcore.txt 131/133 identical incl. B's W1 / R1 / D4 drain
+    (module Withdraw -> PDA-signed core Op 9 / 25 on both cores). The 2 differences are ONE timing artifact: W3.cooldown [A] on the control core
+    landed 12 slots after its deposit (cooldown 10; logs/W3-cooldown-slot-gaps.txt: the other three attempts were 5-6 slots) so the withdraw was
+    legitimately allowed, and END.V's buffer total differs by that withdrawal. Not a behaviour difference.
+
+CU (cu-ins.txt; module = the insurance module's own depth-1 invocation incl. its core CPI):
+  kind-0 Deposit -56 CU on B (4585 -> 4529, -1.2%; first deposit -28 / -37); kind-1 Deposit -4 / -16; Withdraw / RequestWithdraw /
+  CancelWithdraw / CloseReceipt 0; the core CPI share identical (1765 deposit / 1778 buffer deposit / 1882 withdraw).
+
+Programs (all CLOSED): core 9164c2e CHhqwtkmFkbPExKX6mgidrJMLz3C9BtUbLE2RMDhhidE (deploy 41T3ePYThPkb8ULm3NBL4W9VerevesVoQD8bGAuGhx5P2n1yEDryLdtXtR5gkuQ2sevaPP4fZ2noTAD91tsEkLfw),
+  A Amejq9RHHdcKvY2mHvuBSeDJKuAEwWSbFpkqUCrqJZiY (5qhV3TzFCJ4QYfdWjcNBG6rm2ESuAyKE69axsgpBVq7yd16yVecnb8x2veaYaU3kg4MBgnTqk4goQ6w6WXESuDt2),
+  B Nda5MamoD2HuhrTM8rTigGtvvjMr8npt4SUeXydEEVY (2jans8wFiBrzqnPU45yTWVCCEc2hkeAo7ZWy5Xg4jfFKeVKGz5HnihE48xRFnUqHrZccepu34bs6dQojSQwEXuQ3),
+  control core 91efa2f 4t9zdRJFb1HUPUpG1ooAawrBvu7Sek2Ep4gw2dnwEVGW (3RaGGCLHyV5yVYn9j8fHXg8PqoLRtzQVQd915sHdmHkqMVjAW97wChs42F6URczq9EXzbBVcHmFMcQJSw3mPtZd5)
+SOL: ins funder 2 -> 1.843361 before the sweep = 0.157 SOL spent (2 full runs); swept back to 43mLgJQZ (logs/99-close-programs.txt).

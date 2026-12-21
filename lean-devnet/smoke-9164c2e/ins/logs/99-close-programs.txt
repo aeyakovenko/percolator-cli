@@ -1,0 +1,8 @@
+before: ins funder 1.0991134 SOL
+Closed Program Id CHhqwtkmFkbPExKX6mgidrJMLz3C9BtUbLE2RMDhhidE, 0.297044275 SOL reclaimed
+Closed Program Id 4t9zdRJFb1HUPUpG1ooAawrBvu7Sek2Ep4gw2dnwEVGW, 0.296920675 SOL reclaimed
+Closed Program Id Amejq9RHHdcKvY2mHvuBSeDJKuAEwWSbFpkqUCrqJZiY, 0.076026875 SOL reclaimed
+Closed Program Id Nda5MamoD2HuhrTM8rTigGtvvjMr8npt4SUeXydEEVY, 0.074275875 SOL reclaimed
+after close: 1.8433611 SOL
+Signature: a2Fme3tyMUF6SkSxUn1nQXaGyP7MsHcgXyUFH5HgaudMf3BSSD6jhcD1h1PAnYvmRjqNvm268u3HLmHTUBDQHVR
+after sweep: ins funder 0 SOL

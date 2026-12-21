@@ -1,0 +1,150 @@
+COMBINED DEVNET SMOKE at percolator-lean 9164c2e (head) -- 2026-12-21, Helius devnet RPC, DEVNET ONLY.
+Three programs changed since the last smokes; each one ran against its own control on identical vectors:
+  1. Core       percolator.so        115184 B 72d6df20  Ops 9 / 21 / 25 on the shared DSL payoutHandler   CONTROL 91efa2f core 7175df5d
+  2. Governance governance_module.so  26704 B 327b50f7  Ops 5 / 10 DSL-compiled (dsl_entry)            CONTROL 461d829 ELF 3fafe120
+  3. Insurance  insurance_module.so   28672 B c4d66534  #252: kind-0 Deposit -> 119 while insFronted > 0 CONTROL 6077f2b ELF d7bb33e1
+
+VERDICT: PASS for all three. Every behaviour difference is one of the EXPECTED ones:
+  - no unexpected single-fault code change;
+  - no new acceptance (Insurance D3 is the intended acceptance -> rejection);
+  - conservation held at every checkpoint.
+  Core       only the 2 predicted Op 21 double-fault reorderings (auth is now checked before custody). Ops 9 / 21 / 25 are -69 CU.
+  Governance only the 7 oversize / proposal-in-realm-slot single faults (InvalidAccountData -> 701) and the 3 multi-fault pairs
+             listed in REVIEW-6077f2b.
+  Insurance  only D3 (OK -> 119), D4 (103 -> 119) and the D5 multi-fault set (-> 119); F = 0 behaves identically.
+
+================================================================ 0. BYTES
+/home/ubuntu/build-tree/bc2a0c6 built 9164c2e. elf-9164c2e-strict.log: 32 CERTIFIED lines, 0 unverified peephole rewrites,
+ELF-DONE. Each copied file's sha256 matches the log (elf-SHA256SUMS). Copies are in /home/ubuntu/build-tree/frozen-9164c2e;
+all three controls are in /home/ubuntu/build-tree/frozen-91efa2f.
+  percolator.so        115184 B 72d6df2097ab6b8b…  CHANGED vs 91efa2f (7175df5d, 115136 B)
+  governance_module.so  26704 B 327b50f73c69a079…  CHANGED (3fafe120, 24912 B; unchanged since 461d829)
+  insurance_module.so   28672 B c4d66534a0303abb…  CHANGED (d7bb33e1, 29352 B; unchanged since 6077f2b)
+  incentives / oracle_adapter / oracle_amm_matcher / percolator_vault / reward_module: byte-identical (elf-sha-table.txt)
+Funding: main fresh devnet funder 43mLgJQZzP7RzEFp6EnabMKkyfdt1JZ9PhWMEkxnio1o plus four fresh per-part funders, one per side:
+core ctl Gz6JEsMj…, gov new GLsrzjPY…, gov ctl DcK6KWRX…, ins AKTz2ogy…. All four were swept back to 0 at the end.
+id.json was not used. ALL 10 deployed programs are CLOSED (verified with `solana program show`: "has been closed").
+
+================================================================ 1. CORE (core/; scripts payouts.ts + the 4 earlier sets)
+new 6bCdh18fk7c6GoDY6rFaC64QbcMQaPYHsR1TPRv1UbhP (deploy 3MrNRLz56FGh9j9bv9yBwdHzjAdGQ3ePm7mbyDesTZT3qYYtZeNZMbBV9qZH69ijkFe7FmHuRN2HD6kTHmraJ51Z)
+ctl gqPnTQPCQgp73RC85mBgSebmLuK1wnPrcJsh5zXhvnu (deploy 5Y5UmyYqvNUYL3V3mQe4TsXxpXvpZih589WuqyFFN1Xk2tfKFTJ9kvJGPVLrtbC8ibw2oT634RNhKYxtFqN8JzN3)
+Results on both cores (separate funders):
+    set                                   new      ctl      outcomes identical
+    payouts (Ops 9 / 25 / 21)             100/100  100/100  98/100
+    journey + Op 14 / 22 (smoke.ts)       115/115  115/115  115/115
+    Op 14 word-0 (w0.ts)                  4/4      4/4      4/4
+    deposits (deposits.ts)                89/89    89/89    89/89
+    Op 7 (withdraw.ts)                    67/67    67/67    67/67
+Ops 9 / 25 / 21: the market's insuranceAuth / bufferAuth / rewardRecipient are wallet keys of the script; tradeFeeBps 10 plus a
+trade fill the reward pot.
+  success, with exact books:
+    partial payout, and payout to a THIRD party's token account: only the market bucket word (insurance @184 / buffer @400 /
+    rewardAccrued @304) and the Dex words (bucket + vaultBalance @88) change, each by exactly the amount; vault -amt, dest +amt
+    Op 21 amount 0 claims the whole pot (9.80)
+    T22 Dex: Op 9 through the T22 program (V == SPL == I)
+  rejects, identical codes on both cores:
+
+    case                                          code
+    auth present but not signing                  MissingRequiredSignature
+    stranger signs                                102
+    zero-auth market (real auth signs)            102
+    amount 0                                      103 (Ops 9 / 25)
+    amount 0 with an empty pot                    103 (Op 21)
+    bucket + 1                                    108 (Ops 9 / 25), 103 (Op 21)
+    short data                                    InvalidInstructionData
+    wrong vault, or another Dex's vault PDA       113
+    wrong mint                                    112
+    dest of another mint                          SPL Custom:3
+    System program, or the T22 id on classic      120
+    classic program on a T22 Dex                  120
+    read-only dex / mkt / dest / vault            InvalidAccountData
+    dest == vault, or mkt == dex                  109
+    another Dex's market                          127
+    a Portfolio as market                         InvalidAccountData
+
+  Every reject also checked: the Dex and market bytes are unchanged, and no NEW-ACCEPTANCE row fired.
+  The 2 DIFFERENCES, both EXPECTED reorderings (predicted from the diff; double faults only):
+    P21.MF.wrongsigner+wrongmint   ctl 112 mintMismatch  -> new 102 unauthorized
+    P21.MF.wrongsigner+wrongvault  ctl 113 vaultMismatch -> new 102 unauthorized
+    (the old Op 21 checked custody before the rewardRecipient; the shared handler checks auth first, as Ops 9 / 25 always did:
+    for Ops 9 / 25 the same double faults give 102 on BOTH cores)
+  status (neither the old nor the new code has a status gate; same on both cores):
+    Ops 9 / 25 pay in WINDDOWN and in RESOLVED. Op 21 in WINDDOWN / RESOLVED returned 103 (0.01 > rewardAccrued) on both
+    cores: the pot was still empty after the CLOSE trade, so Op 21's status path is covered only by the code read.
+Regression sets: Op 14 / 22 / journey, word-0, deposits 6 / 8 / 24 and Op 7: every outcome and book row is identical.
+The only text difference is the S0.code row (it names each side's own sha / funder).
+Event logs: no differences on any of the 76 compared successful pairs (log-diff.txt).
+CU (core/cu-table.txt, 76 successful pairs):
+  Ops 9 / 25 / 21, every success: -69 CU, -3.5% of the core invocation
+    Op 9  1882 vs 1951
+    Op 25 1895 vs 1964
+    Op 21 1894 vs 1963 (1893 vs 1962 for claim-all)
+    T22 Op 9 3364 vs 3432 (-68)
+  All 64 other pairs, unchanged ops (incl. 6 / 7 / 8 / 24, 14, 22, trade, refresh, clear, resolve, claim, close): delta 0.
+
+================================================================ 2. GOVERNANCE (gov/; details in gov/REPORT-gov.txt)
+new CMkJjgZZ6YezfzR8nJU2pbgBuePutGcmr2ADmRbE8Z31, ctl 2ivNt4B187tqKcVFFWqu5G1pM1qkwBw8QL7P1Yokpvu4 (separate fresh funders;
+gov.ts is ported from the gov phase of scripts/_gov-veto-devnet.ts with fresh ids, NOT the shared 8b17ebc keypair).
+Checks: 96/96 on both. 86 outcomes are identical, including frame / post-state; 10 differ, all expected:
+  single fault, oversize pid-owned account or a proposal in the realm slot, InvalidAccountData -> 701 (7 rows):
+    Op 5:  prop slot 145 B zeroed; realm slot = a proposal; realm slot 89 B zeroed
+    Op 10: vp slot 145 B; op slot 145 B; realm slot = a proposal; realm slot 89 B
+  multi-fault pairs from REVIEW-6077f2b §1 (3 rows):
+    prop RO + system-owned          IllegalOwner -> InvalidAccountData
+    prop system-owned + mint=realm  IllegalOwner -> 700
+    mint 81 B + prop.realm != realm 702 -> 703
+Success post-states are identical:
+  Op 5: only byte 4 -> 1
+  Op 10: vp byte 4 -> 1, op byte 4 -> 2
+The full §1 list ran (Op 5, Op 10, Ops 0-4 / 6-9, op 11 -> 707, empty -> InvalidInstructionData). The review's
+"CloseVoteEscrow locked -> 712" is unreachable while amount > 0, so both programs return 713.
+CU (own):
+  Op 5 487 vs 485 (+2); Op 10 681 vs 667 (+14)
+  Unchanged ops are exactly equal. Ops 0 (g0) / 4 / 6 / 8 show +4500 on new, a PDA-bump artifact of the different program ids
+  (bump 251 vs 254 = 3 extra find_program_address tries x 1500 CU; equal where both bumps are 255; gov/cu-gov-pda-bumps.txt),
+  not a code change.
+Script run that does not count: the first run (gov/logs/run1-period100/) had 5 expectation misses, identical on both sides
+(voting period too short, an escrow created in the same tx, an escrow-balance miscount). All were fixed and rerun.
+
+================================================================ 3. INSURANCE (ins/; details in ins/SUMMARY-ins.txt)
+A = 6077f2b module Amejq9RHHdcKvY2mHvuBSeDJKuAEwWSbFpkqUCrqJZiY, B = 9164c2e module Nda5MamoD2HuhrTM8rTigGtvvjMr8npt4SUeXydEEVY.
+Both sit on ONE new core instance CHhqwtkmFkbPExKX6mgidrJMLz3C9BtUbLE2RMDhhidE (72d6df20), one market per module plus a buffer
+pool each, one keypair oracle, the same deterministic sequence. I / F / S were asserted equal on A and B before D3:
+  I 99,501,001, F 2,000,000, S 101,501,001
+  at D3 itself: I 89,600,014, F 2,000,000, S 91,401,001
+F > 0 was produced by fronting a winner's RefreshLeg.
+Checks: 133/133. Every reject was checked to leave the pool / market / Dex / vault / token / receipt bytes unchanged, and
+Dex V == SPL at every checkpoint.
+A vs B differences, all EXPECTED:
+  D3  0 < F (2.0) <= cap (50.75)                     A OK (minted at I+F)       -> B 119, bytes unchanged
+  D4  F (2.0) > cap (~1.25, computed live)           A 103                      -> B 119
+  D5  F > 0 + fresh receipt unsigned / foreign receipt / high minShares
+                                                     A MissingSig / 111 / 510   -> B 119
+The other 8 rows the compare file marks "different" come after D3 and are numeric consequences of D3 landing on A only.
+Identical on A and B: D1, D2 (1000 -> 103; 1001 -> 1 share), D6 (MissingSig / 103 / 101 / 110 with F > 0), D7 (buffer with
+F > 0), D8 (minShares = minted OK, +1 -> 510), D9 / D10 (repayment clears F, B reopens: 119 -> OK), W1 (floor(b*I/S), F
+unchanged), W2, W3 (505 / 515 / over-burn / wrong owner), R1 (exitCap includes F; 514 / 513 / min(live, cap) / cancel / 511),
+C1 (509 / MissingSig), U1.
+Cross-check on the CONTROL core (91efa2f core instance 4t9zdRJFb1HUPUpG1ooAawrBvu7Sek2Ep4gw2dnwEVGW): 131 of 133 rows match the
+new-core run, including B's W1 / R1 PDA-signed withdraws through Core Op 9. The one failed check is a slot-timing artifact:
+W3.cooldown on A landed 12 slots after its deposit (cooldown 10), so the withdraw was legitimately allowed
+(ins/logs/W3-cooldown-slot-gaps.txt).
+CU (module's own invocation including its Core call):
+  kind-0 deposit: B -56 (4585 -> 4529); first deposits -28..-37; kind-1 deposits -4..-16
+  withdraw / request / cancel / close: unchanged
+  the Core CPI share is identical on both
+
+================================================================ 4. DEVNET SOL
+main funder 6.986335996 -> 6.386293216 after every per-part funder was swept back: 0.600 SOL SPENT for the whole combined smoke:
+  core ~0.21: 10 script runs + 2 deploys + per-run test accounts
+  governance ~0.23
+  insurance ~0.16: incl. the control-core cross-check
+All program rent was reclaimed (10 closes).
+
+Files: REPORT.txt, elf-sha-table.txt, elf-SHA256SUMS
+  core/  payouts.ts smoke.ts w0.ts deposits.ts withdraw.ts run.sh cu.mjs cu.json cu-table.txt log-diff.txt sigs.txt
+         compare-*-new-vs-ctl.txt rows-*.json bed-*.json logs/
+  gov/   gov.ts run.sh compare-cu.mjs REPORT-gov.txt compare-gov-new-vs-ctl.txt cu-gov-table.txt cu-gov.json
+         cu-gov-pda-bumps.txt sigs-gov.txt rows-gov-*.json logs/
+  ins/   ins.ts run.sh cu-ins.mjs SUMMARY-ins.txt cu-ins.txt compare-ins-A-vs-B.txt compare-ins-newcore-vs-ctlcore.txt
+         rows-ins.json bed-ins.json sigs-ins.txt ctlcore/ logs/

@@ -1,0 +1,66 @@
+same  D2.first-1000            A Custom:103                 B Custom:103                
+same  D2.first-1001            A OK                         B OK                        
+same  D2.first-1001.books      A (check ok)                 B (check ok)                
+same  D2.total                 A (check ok)                 B (check ok)                
+same  D1.later                 A OK                         B OK                        
+same  D1.later.books           A (check ok)                 B (check ok)                
+same  D8.minShares+1           A Custom:510                 B Custom:510                
+same  D8.minShares=            A OK                         B OK                        
+same  D8.minShares=.books      A (check ok)                 B (check ok)                
+same  Q.first                  A OK                         B OK                        
+same  Q.first.books            A (check ok)                 B (check ok)                
+same  Q.lp                     A OK                         B OK                        
+same  Q.lp.books               A (check ok)                 B (check ok)                
+same  Q.buf                    A OK                         B OK                        
+same  Q.buf.books              A (check ok)                 B (check ok)                
+same  FRONT.M                  A (check ok)                 B (check ok)                
+DIFF  D5.fresh-unsigned        A MissingRequiredSignature   B Custom:119                
+DIFF  D5.foreign-receipt       A Custom:111                 B Custom:119                
+DIFF  D5.minShares-high        A Custom:510                 B Custom:119                
+same  D6.unsigned-owner        A MissingRequiredSignature   B MissingRequiredSignature  
+same  D6.amount-0              A Custom:103                 B Custom:103                
+same  D6.other-market          A Custom:502                 B Custom:502                
+same  D7.buffer-first          A OK                         B OK                        
+same  D7.buffer-first.books    A (check ok)                 B (check ok)                
+same  D7.buffer-more           A OK                         B OK                        
+same  D7.buffer-more.books     A (check ok)                 B (check ok)                
+same  W1.withdraw-F>0          A OK                         B OK                        
+same  W1.withdraw-F>0.books    A (check ok)                 B (check ok)                
+DIFF  D3.deposit-F<=cap        A OK                         B Custom:119                
+DIFF  D3.deposit-F<=cap.books  A (check ok)                 B (check FAIL)                | A: minted 9978273, S 91401001 -> 101379274, I 89600014 -> 99600014, F 2000000 -> 2000000 | B: 
+same  D4.drain.0               A OK                         B OK                        
+DIFF  D4.drain.0.books         A (check ok)                 B (check ok)                  | A: payout 99107805, I 99600014 -> 492209, F 2000000 -> 2000000, S 101379274 -> 501001 | B: payout 89108884, I 89600014 -> 491130, F 2000000 -> 2000000, S 91401001 -> 501001
+DIFF  D4.state                 A (check ok)                 B (check ok)                  | A: I 492209 F 2000000 cap 1246104 S 501001 | B: I 491130 F 2000000 cap 1245565 S 501001
+DIFF  D4.deposit-F>cap         A Custom:103                 B Custom:119                
+same  W2.close                 A OK                         B OK                        
+same  W2.rent                  A (check ok)                 B (check ok)                
+DIFF  D10.repaid               A (check ok)                 B (check ok)                  | A: I 2492209 F 0 cumFronted 2000000 cumRepaid 2000000 | B: I 2491130 F 0 cumFronted 2000000 cumRepaid 2000000
+same  D10.deposit-reopened     A OK                         B OK                        
+DIFF  D10.deposit-reopened.books A (check ok)                 B (check ok)                  | A: minted 402053, S 501001 -> 903054, I 2492209 -> 4492209, F 0 -> 0 | B: minted 402227, S 501001 -> 903228, I 2491130 -> 4491130, F 0 -> 0
+same  D9.topup                 A OK                         B OK                        
+DIFF  D9.topup.books           A (check ok)                 B (check ok)                  | A: minted 201026, S 903054 -> 1104080, I 4492209 -> 5492209, F 0 -> 0 | B: minted 201113, S 903228 -> 1104341, I 4491130 -> 5491130, F 0 -> 0
+same  FRONT.Q                  A (check ok)                 B (check ok)                
+same  R1.request               A OK                         B OK                        
+DIFF  R1.request.cap           A (check ok)                 B (check ok)                  | A: cap 100000000 pending 100000000 unlock 535334187 | B: cap 100000000 pending 100000000 unlock 535334202
+same  R1.request-again         A Custom:514                 B Custom:514                
+same  R1.withdraw-early        A Custom:513                 B Custom:513                
+same  R1.withdraw-matured      A OK                         B OK                        
+same  R1.withdraw-matured.books A (check ok)                 B (check ok)                
+same  R1.cancel                A OK                         B OK                        
+DIFF  R1.cancel.state          A (check ok)                 B (check ok)                  | A: pending 0 cap 0 startSlot 535334217 | B: pending 0 cap 0 startSlot 535334228
+same  R1.withdraw-after-cancel A Custom:511                 B Custom:511                
+same  W3.buf-deposit           A OK                         B OK                        
+same  W3.buf-deposit.books     A (check ok)                 B (check ok)                
+same  W3.cooldown              A Custom:505                 B Custom:505                
+same  W3.minPayout             A Custom:515                 B Custom:515                
+same  W3.burn>shares           A Custom:108                 B Custom:108                
+same  W3.wrong-owner           A Custom:111                 B Custom:111                
+same  C1.close-shares>0        A Custom:509                 B Custom:509                
+same  C1.close-unsigned        A MissingRequiredSignature   B MissingRequiredSignature  
+same  U1.op6                   A Custom:123                 B Custom:123                
+same  U1.empty                 A InvalidInstructionData     B InvalidInstructionData    
+same  D6.winddown              A OK                         B OK                        
+same  D6.status                A Custom:101                 B Custom:101                
+same  D6.marketId              A Custom:110                 B Custom:110                
+
+51 identical, 13 different: D5.fresh-unsigned, D5.foreign-receipt, D5.minShares-high, D3.deposit-F<=cap, D3.deposit-F<=cap.books, D4.drain.0.books, D4.state, D4.deposit-F>cap, D10.repaid, D10.deposit-reopened.books, D9.topup.books, R1.request.cap, R1.cancel.state

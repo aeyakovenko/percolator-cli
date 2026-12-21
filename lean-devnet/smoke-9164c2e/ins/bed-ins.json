@@ -1,0 +1,27 @@
+{
+ "core": "CHhqwtkmFkbPExKX6mgidrJMLz3C9BtUbLE2RMDhhidE",
+ "dex": "5GAGxMmLhbiKKViB1oZytLB38Vxmj1LhTSTVcff4yK5c",
+ "mint": "E1hMMGxbZpYTn1CY2zagqpa76VP3hM33uhJYennFryUn",
+ "oracle": "7UG6MdvUZwkUwhU9RJNrbcenv7roZRNPdqUeigKWRHJd",
+ "stranger": "AHJqCRVkepvfHMXPS5eDNVQkTrgLTr7Ss3zbWFazU6gD",
+ "A": {
+  "module": "Amejq9RHHdcKvY2mHvuBSeDJKuAEwWSbFpkqUCrqJZiY",
+  "owner": "AMG4weNcLWCKVvWNNyYrrD2zwfKcvp8oWo79f4KT42yY",
+  "M": "HABT1BH6bsQqEheQLeoYechscW8NL2okkJ3bhwy4DyzB",
+  "M_insPool": "6tB3k5isiQxjLWkqje5i6YpRDvPLLhpRq1Pef9odbc14",
+  "M_bufPool": "83aKS4kfUWMsCEavGTS6MzjfULMFmMzoy31TgGttmiAy",
+  "Q": "DuDCV2us1PxTpQpsW4iocvLuoa11BYt76b517XSZVAUW",
+  "Q_insPool": "6j3webWMmWhmuAcXPS4t3EcvsAR6Rpk17B9AbgawMUWK",
+  "Q_bufPool": "Ddjd4aUAej8fCkVyara5bChH8yevPxBQHKjh45JikGgG"
+ },
+ "B": {
+  "module": "Nda5MamoD2HuhrTM8rTigGtvvjMr8npt4SUeXydEEVY",
+  "owner": "BUqffrzysmTLJCzAfJbCF42oc3rGgozUz4tGyWneUzrj",
+  "M": "47vFKLyg5j7vBzH1YqMkujYkdqium9hKtBUXnubZ7KCV",
+  "M_insPool": "EyszbhA6zfP7iV27ZHcXWodttWgHRiscAavkGzb9uepS",
+  "M_bufPool": "AGzP92EDKrVdfkfLkS7MVct9F94M7Ued8SpvtYoNoa7Z",
+  "Q": "ArXKSQMKQ27kW7mJbWy2hJ6nBmYct2nSfyU53mQbhTgT",
+  "Q_insPool": "6qDWj2JtWP6fjC8vmMVj9PRfqMsQFBCfY9L38Jkv5yyx",
+  "Q_bufPool": "rnudr6t9FyECS6WnjAFMe19Lft4XjrugL6Jx83nyeRe"
+ }
+}
