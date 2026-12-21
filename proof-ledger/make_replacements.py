@@ -4328,7 +4328,8 @@ for _o, _n, _v, _r in [r for r in _last.values() if r[2] == "WEAKER" and "16 tot
 # ---------------- 4289bb8..b524fb4 (1088277 Core DSL Wave 4 + b524fb4 Core-DSL-Admin: Ops 0 / 2 / 4 / 13 / 17 on the
 # #128 DSL, Audit + RefinesEv for Op 4 only; Core ELF 122,544 b5c0edf9 -> 128,640 23910543) ----------------
 # Review: proof-ledger/REVIEW-b524fb4.md. Checker BEFORE re-pin at b524fb4: 18 same, 5 changed, 35 missing-unreviewed,
-# 182 ok, 520 WEAKER. All 28 stale pinned names compared 4289bb8 vs b524fb4 by script: 26 statement AND section context
+# 182 ok, 520 WEAKER. All 31 stale pinned names (28 by full name + 3 MOVED-resolved old names: op10_refreshLeg_constructive,
+# token2022_step / trace_preserves_globalInv) compared 4289bb8 vs b524fb4 by script: 29 statement AND section context
 # identical (changed reachable defs: handleInitDex / handleCreateMarket / handleUpdateOracle / handleClearDeadLeg /
 # handleClaimResolved -> unroll of the new Impl AdminOpsDsl / InitOpsDsl handlers + their helpers; applySidePay /
 # winnerGainK / oraclePremium / checkFreshAccount / checkFundingCfg / checkSysProg no longer reached; expectedElf*).
@@ -4341,7 +4342,10 @@ _CDL = ("4289bb8..b524fb4 re-review (REVIEW-b524fb4.md): the decomposition handl
         "subtraction) is carried by ClearDeadLegDslSpec.clearDeadLegClose_ctx (handler run + the hand findLegLoop slot -> "
         "L with side := FLAT, rawBasis := 0; activeLegs := activeLegs - 1 with 1 <= activeLegs) and by the unchanged Audit "
         "promise ClearDeadLegSettlesAndClears (pre: leg active, side != FLAT, 0 < rawBasis; post: l1 FLAT / 0, "
-        "clearDeadLegMktStep: 1 <= activeLegs, activeLegs - 1). Equal content, split over 3 theorems. ")
+        "clearDeadLegMktStep: 1 <= activeLegs, activeLegs - 1). Equal content, split over 3 theorems, but with premises the old "
+        "decomposition did not have: clearDeadLegClose_ctx needs Frame / Ctx / StackRoom and the findLegLoop slot fact, the Audit "
+        "promise LocalTxSetup + Live; the tx-level callers discharge them (Core/Proofs/WindDown.lean:1594, "
+        "PromiseCoreWaveHandlersTrade.lean:1479). ")
 for _o, _n, _v, _r in [r for r in {r[0]: r for r in R}.values() if r[0] == V + "TypedTradeAndLiqSpecs.handleClearDeadLeg_spec"]:
     add(_o, ["AbstractTradeAndLiqSpecs.handleClearDeadLeg_spec", "ClearDeadLegDslSpec.clearDeadLegClose_ctx",
              "Percolator.Core.Proofs.clearDeadLegSettlesAndClears_proved"], _v, _CDL + "|| prior: " + _r[:600])
