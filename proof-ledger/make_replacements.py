@@ -4603,6 +4603,46 @@ for _old, _pins, _why in [
 # changed public theorems, 0 hits; control 18 / 18); #34 strengthens no ledger row (no WEAKER reason cites Token-2022 on
 # Ops 9 / 21 / 25; its promises are Core/Audit PayoutSplV1Iff / PayoutSplDyn2022Iff, not ledger pins).
 
+# ---------------- ae2be8a..e7cbed2 (#266: Insurance Op 2 reads minPayout for every ix.len >= 17 and rejects
+# 10..16 B with InvalidInstructionData; InsuranceModule.lean:787-788; insurance ELF 28672 B / c4d66534.. ->
+# 28744 B / f452cbdc..; e7cbed2 restates PromiseCompBackwardSafety.handleWithdrawK_minPayout_enforced) ----------------
+# Review: proof-ledger/REVIEW-e7cbed2.md. Checker BEFORE re-pin at e7cbed2: 18 / 11 changed / 45 missing-unreviewed /
+# 173 / 513. 66 drifted pins: 65 have statement + ctx identical (script) and their only changed reachable defs are
+# InsuranceModule.withdrawQuery (the new length gate + >= 17 branch) and, for the certified rows, the insurance ELF
+# pin (expectedElfSize / expectedSha256Hex); the 9 vault pins also reach PercolatorVault.withdrawQuery, whose hash
+# is unchanged. No pinned statement reaches the changed spec defs withdrawMinPayout / WithdrawEnabled.ixLen /
+# Kit.WithdrawReadFacts.minEq (script). Backward pins: fewer successful runs, same text. Forward pins: identical
+# statements still compile only because their ix is 9 or 17 B. The one genuine statement change is
+# handleWithdrawK_minPayout_enforced (below). Strict restores: NONE (1 changed public theorem vs 529 WEAKER
+# baselines, 0 hits; control 17 / 17).
+# e7cbed2..43453b4 (#321 Reward cleanup, proof / spec refactor, no program or ELF change). Checker at 43453b4 with
+# the e7cbed2 pins: 18 / 0 / 9 missing-unreviewed / 213 / 520. 4 drifted pins (claimQuoteForwardLiveness_proved,
+# rewardLedgerReachable_proved, feeFundedStartEpochViaCoreNV_proved, feeFundedLifecycleViaCoreNV_proved): their
+# `theorem x : NamedProp` text + ctx are identical, and the named Props are restated through definitionally equal
+# helpers. ClaimBudget = the same 5 budget conjuncts, with pay = claimPayU64 = the same batchPayoutNat term. In
+# ClaimQuoteForwardLiveness the totalBids + virtBids < 2^64 premise moved into ClaimBudget (premise conjuncts
+# permuted). runRewardLinked / rewardLinkedOk -> runRewardWithCpi / rewardWithCpiOk with linked =
+# [pubkeyToBytes corePid] (same s0, same commit). rewardCoreLinkedCpi -> Audit.coreLinkedCpiRuntime (same
+# depthCpiFullHandler call with reg / fb let-bound). So the statements are EQUIVALENT, all 9 rows stay WEAKER, and
+# only fingerprints move. Strict restores: NONE (4 changed public theorems in range, 0 hits; control 17 / 17).
+# Build note: the ae2be8a strict build failed in Reward/Proofs/RewardCrossFwd.lean (and Verify/Simd0460Safety.lean,
+# which no pin imports). feeFundedStartEpochViaCoreNV_proved (RewardCrossNV, row wStart_exec) and
+# feeFundedLifecycleViaCoreNV_proved (RewardCrossLifecycleNV, row openRewardDbTrace_full_lifecycle_witness) import
+# RewardCrossFwd, so they are compile-gated on the 43453b4 build. Both rows are WEAKER either way.
+_S5 = "ae2be8a..e7cbed2 re-review (#266, REVIEW-e7cbed2.md): "
+_o, _n, _v, _r = [r for r in R if r[0] == V + "TypedInsWithdrawMinPayout.handleWithdrawK_minPayout_enforced"][-1]
+add("TypedInsWithdrawMinPayout.handleWithdrawK_minPayout_enforced", _n, "STRONGER",
+    _S5 + "the only statement diff is the floor conjunct `(if ix.len == 17 then ix[9..17] else 0) <= payout` -> "
+    "`(if ix.len >= 17 then ix[9..17] else 0) <= payout` (PromiseCompBackwardSafety.lean:67). The two agree at 17 B, "
+    "and above 17 B the new form bounds the payout by the real floor instead of 0, so it implies the old conjunct; all "
+    "other conjuncts and the single premise `run` are unchanged. It still does not conclude the new length gate "
+    "(ix.len = 9 or >= 17); that is stated in Insurance/Audit WithdrawCashOnlyAndBounds. Verdict kept || " + _r[:600])
+_o, _n, _v, _r = [r for r in R if r[0] == V + "TypedInsWithdrawMinPayout.handleWithdrawK_rejects_below_minPayout"][-1]
+add("TypedInsWithdrawMinPayout.handleWithdrawK_rejects_below_minPayout", _n, _v,
+    _S5 + "statement + ctx identical. Through withdrawQuery its 515 now covers every ix.len >= 17 (minPayout = "
+    "ix[9..17]), so the earlier 'when ix.len = 17 else 0' text is superseded. Lengths 10..16 fail inside withdrawQuery "
+    "(InvalidInstructionData), so they never meet the `withdrawQuery eval = ok v` premise. Verdict kept || " + _r[:900])
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
