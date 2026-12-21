@@ -13,7 +13,7 @@
 | `B1.rw-bid` | 1 | backward 1 | S14 1 | ExitStepIff Reward SubmitBid (eff := user-signed SPL in; exact credit read-off) |
 | `B1.rw-claim` | 7 | chain 3, forward 1, helper 1, reject 2 | S14 7 | ExitStepIff Reward ClaimQuote (eff := PDA-signed SPL quoteVault→destTok, amount := pro-rata quote; Enabled := settled ∧ receipt live ∧ bids > 0) + receipt reap; `*_no_post` = the ¬Enabled arm; DB-trace liveness = composeLiveness to a settled epoch |
 | `B1.rw-ledger` | 4 | backward 1, math 2, trace 1 | S14 4 | ledger corollary: DslLedger chainTrace_preserves with L := quoteVault ≥ active + rollover + pending, Σ receipts = totalBids − claimed; per-op VC = the ExitStepIff exact effect |
-| `B1.rw-settle` | 6 | chain 3, forward 2, math 1 | S14 6 | ExitStepIff Reward SettleEpoch (eff := .burn for burnMode 1 (lean-svm#143 reopen, or the hand-written dispatch), .transfer to the sink for burnMode 0) |
+| `B1.rw-settle` | 6 | chain 3, forward 2, math 1 | S14 6 | ExitStepIff Reward SettleEpoch (burnMode 0: eff := .transfer to the sink; burnMode 1 burns: one hand-written-dispatch instance proof, since SplMintBurnCall aeyakovenko/lean-svm#143 is closed under the 12-21 freeze) |
 | `B1.vlt-queue` | 4 | backward 2, forward 2 | S03 3, S16 1 | ExitStepIff Vault Request(5) / Cancel(6) with eff := none (Outcome iff; exact receipt / totalPendingShares read-off) |
 
 Exceptions (0):
@@ -100,13 +100,13 @@ Duplicate-account premise: {'must-cover': 43, 'n/a': 36, 'neutral': 10, 'neutral
 | `B6.match` | 6 | backward 5, trace 1 | S15 6 | ProgramContract Matchers: per-op Outcome read-off (non-CPI quote / fill / order handlers): exact return data and order-slot effect |
 | `B6.oracle` | 7 | backward 6, forward 1 | S15 7 | ProgramContract Oracles (EWMA / adapter): per-op Outcome read-off of the crank / init exact effect and its Core Op 4 CPI builder |
 | `B6.route` | 1 | step-iff 1 | S16 1 | ProgramContract route conjunct: entry(op) = handler(op) for every assigned opcode (lean-svm DslGenericEntry dispatch table), so every per-op instance lifts from handler to entrypoint |
-| `X.cert` | 5 | chain 2, forward 3 | - 1, S03 1, S13 2, S14 1 | EXCEPTION: certified-ELF statement (CertifiedMachineOutcome / entrypoint over the certified machine); needs the lean-svm#127 certificate layer, not a DSL generic |
+| `X.cert` | 5 | chain 2, forward 3 | - 1, S03 1, S13 2, S14 1 | EXCEPTION: certified-ELF statement (CertifiedMachineOutcome / entrypoint over the certified machine); needs the aeyakovenko/lean-svm#127 certificate layer, not a DSL generic |
 
 Exceptions (5):
-- `TypedCertifiedPercolatorVault.certified_percolatorVault_request_delayed_exists` (S03): EXCEPTION: certified-ELF statement (CertifiedMachineOutcome / entrypoint over the certified machine); needs the lean-svm#127 certificate layer, not a DSL generic
-- `TypedCertifiedPercolatorVault.certified_percolatorVault_withdraw_delayed_exists` (-): EXCEPTION: certified-ELF statement (CertifiedMachineOutcome / entrypoint over the certified machine); needs the lean-svm#127 certificate layer, not a DSL generic
-- `TypedCertifiedGovernanceModule.certified_governanceModule_unlock_liveness` (S13): EXCEPTION: certified-ELF statement (CertifiedMachineOutcome / entrypoint over the certified machine); needs the lean-svm#127 certificate layer, not a DSL generic
-- `TypedCertifiedIncentivesModule.certified_incentivesModule_reachable_claim_liveness` (S13): EXCEPTION: certified-ELF statement (CertifiedMachineOutcome / entrypoint over the certified machine); needs the lean-svm#127 certificate layer, not a DSL generic
-- `TypedCertifiedRewardModule.certified_rewardModule_claim_payment_exists` (S14): EXCEPTION: certified-ELF statement (CertifiedMachineOutcome / entrypoint over the certified machine); needs the lean-svm#127 certificate layer, not a DSL generic
+- `TypedCertifiedPercolatorVault.certified_percolatorVault_request_delayed_exists` (S03): EXCEPTION: certified-ELF statement (CertifiedMachineOutcome / entrypoint over the certified machine); needs the aeyakovenko/lean-svm#127 certificate layer, not a DSL generic
+- `TypedCertifiedPercolatorVault.certified_percolatorVault_withdraw_delayed_exists` (-): EXCEPTION: certified-ELF statement (CertifiedMachineOutcome / entrypoint over the certified machine); needs the aeyakovenko/lean-svm#127 certificate layer, not a DSL generic
+- `TypedCertifiedGovernanceModule.certified_governanceModule_unlock_liveness` (S13): EXCEPTION: certified-ELF statement (CertifiedMachineOutcome / entrypoint over the certified machine); needs the aeyakovenko/lean-svm#127 certificate layer, not a DSL generic
+- `TypedCertifiedIncentivesModule.certified_incentivesModule_reachable_claim_liveness` (S13): EXCEPTION: certified-ELF statement (CertifiedMachineOutcome / entrypoint over the certified machine); needs the aeyakovenko/lean-svm#127 certificate layer, not a DSL generic
+- `TypedCertifiedRewardModule.certified_rewardModule_claim_payment_exists` (S14): EXCEPTION: certified-ELF statement (CertifiedMachineOutcome / entrypoint over the certified machine); needs the aeyakovenko/lean-svm#127 certificate layer, not a DSL generic
 
-Duplicate-account premise: {'must-cover': 9, 'n/a': 7, 'neutral': 15, 'neutral (trail-skip)': 1}
+Duplicate-account premise: {'must-cover': 9, 'n/a': 7, 'neutral': 16}

@@ -3,7 +3,7 @@
 
   python3 proof-ledger/generic-restore/make_rows.py
 
-Reads replacements.tsv (verdicts, pinned at 73a8384) and ledger.tsv (old statements). Writes
+Reads replacements.tsv (verdicts, re-pinned at ae2be8a) and ledger.tsv (old statements). Writes
 B{1..6}-rows.tsv next to this script and prints per-batch / per-group / per-shape counts.
 Read-only on the ledger: it never edits replacements.tsv or make_replacements.py.
 
@@ -21,6 +21,7 @@ import sys
 from collections import Counter, defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+BLOB = 'https://github.com/aeyakovenko/percolator-cli/blob/master/proof-ledger/generic-restore/'
 PL = os.path.dirname(HERE)
 
 # ---------------------------------------------------------------- duplicate-account class per op
@@ -51,6 +52,7 @@ OP_DUP = {
     'inc0': 'N', 'inc1': 'N', 'inc2': 'N', 'inc3': 'N', 'inc4': 'N', 'inc5': 'N', 'inc7': 'N', 'inc8': 'N',
     'inc6': 'M:Incentives Op 6 (owner, dest): dest dupOf 2, IncentivesModule.lean:798',
     'match': 'N', 'oracle': 'N',
+    'lim1': 'N', 'lim2': 'N', 'pamm2': 'N', 'amm2': 'N', 'amm3': 'N', 'amm4': 'N', 'ewma0': 'N', 'ewma1': 'N',
 }
 FAMILY = {
     'core*': ['core%d' % i for i in (0, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 19, 21, 22, 23, 24, 25)],
@@ -61,6 +63,10 @@ FAMILY = {
 
 # per-row op overrides (regex on short name -> ops), checked before the group's ops
 ROW_OPS = [
+    (r'TypedCompanionStrengthened\.placeOrder_clears_triggered_flag', ['lim1']),
+    (r'TypedCompanionStrengthened\.matcher_match_binds', ['pamm2']),
+    (r'TypedCompanionStrengthened\.oracleAmm_match_enforces', ['amm2']),
+    (r'TypedCompanionStrengthened\.ewmaOracle_init', ['ewma0']),
     (r'TypedTokenOwnerPin\.core_deposit_ownerPin', ['core6']),
     (r'TypedTokenOwnerPin\.core_depositInsurance', ['core8']),
     (r'TypedTokenOwnerPin\.core_withdrawInsurance', ['core9']),
@@ -87,13 +93,23 @@ ROW_OPS = [
 # ---------------------------------------------------------------- what proves an instance, per op
 # D  = the op is a DSL declaration at the pin 81e160f: the instance proof comes from the declaration
 #      (verify_prefix / Outcome, verify_cpi_state(_distinct), *_selfAuth_iff); no per-op proof.
-# 37 = Core split / header-only op (#270): a per-op handler proof today; free after lean-svm#128 #37.
+# 37 = Core split / header-only op: Core adoption of DslPostStage + DslStageRunKit (aeyakovenko/lean-svm#128 items 37 / 38,
+#      already at the pin 81e160f, lean-svm fbb20ea) under percolator-lean #270; no lean-svm dependency.
 # H  = hand-written companion op (#271-#277): one per-op handler-level instance proof (allowed, per op,
 #      never per row); free only after a port onto the DSL, and a port changes bytes = new program ids.
 OP_SRC = {o: 'D' for o in ('core4', 'core5', 'core6', 'core8', 'core9', 'core14', 'core16', 'core19',
                             'core21', 'core22', 'core24', 'core25', 'gov5', 'gov10', 'vlt6', 'ins3', 'ins5')}
 OP_SRC.update({o: '37' for o in ('core0', 'core2', 'core7', 'core10', 'core11', 'core12', 'core13', 'core17', 'core23')})
-SRC_ISSUE = {'vlt': '#271', 'ins': '#272', 'rw': '#273', 'gov': '#274', 'inc': '#275', 'oracle': '#276', 'match': '#277'}
+SRC_ISSUE = {'vlt': '#271', 'ins': '#272', 'rw': '#273', 'gov': '#274', 'inc': '#275', 'oracle': '#276', 'ewma': '#276',
+             'match': '#277', 'lim': '#277', 'pamm': '#277', 'amm': '#277'}
+
+
+HAND_OPS = set()
+
+
+def op_key(o):
+    m = re.match(r'([a-z]+)(\d*)', o)
+    return (m.group(1), int(m.group(2) or 0))
 
 
 def src_of(ops, gid):
@@ -108,15 +124,53 @@ def src_of(ops, gid):
         if t == 'D':
             continue
         if t == '37':
-            tags.add('needs lean-svm#128 #37 (#270)')
+            tags.add('Core adoption of DslPostStage (#270)')
             continue
         fam = re.match(r'[a-z]+', o).group(0)
+        HAND_OPS.add(o)
         tags.add(f'hand-written op {SRC_ISSUE.get(fam, "?")}')
     if gid.startswith('B3.'):
-        tags.add('needs lean-svm#128 #3')
+        tags.add('needs aeyakovenko/lean-svm#COMPOSED (aeyakovenko/lean-svm#128 item 3)')
     if gid in ('B5.frame-buf', 'B5.frame-oracle', 'B5.ni', 'B1.core7-ni') or gid.startswith('B2.t22'):
-        tags.add('pin bump (DslFootprintFrame #150)')
+        tags.add('pin bump (DslFootprintFrame, aeyakovenko/lean-svm#150)')
     return '; '.join(sorted(tags)) if tags else 'declared at pin'
+
+
+OP_NAME = {
+    'vlt0': 'Vault 0 InitVault', 'vlt1': 'Vault 1 SetVaultMatcher', 'vlt2': 'Vault 2 DepositVault',
+    'vlt3': 'Vault 3 WithdrawVault', 'vlt4': 'Vault 4 TakeoverLiquidate', 'vlt5': 'Vault 5 RequestWithdraw',
+    'vlt7': 'Vault 7 RequestVaultAmmExit', 'vlt8': 'Vault 8 CancelVaultAmmExit', 'vlt9': 'Vault 9 SettleMatured',
+    'ins0': 'Insurance 0 InitPool', 'ins1': 'Insurance 1 Deposit', 'ins2': 'Insurance 2 Withdraw',
+    'ins4': 'Insurance 4 RequestWithdraw',
+    'rw0': 'Reward 0 InitReward', 'rw1': 'Reward 1 StartEpoch', 'rw2': 'Reward 2 SubmitBid',
+    'rw3': 'Reward 3 SettleEpoch', 'rw4': 'Reward 4 ClaimQuote',
+    'gov0': 'Gov 0 InitGovRealm', 'gov1': 'Gov 1 Lock', 'gov2': 'Gov 2 Unlock', 'gov3': 'Gov 3 CreateProposal',
+    'gov4': 'Gov 4 CastVote', 'gov6': 'Gov 6 AllocVoteRecord', 'gov7': 'Gov 7 CloseVoteEscrow',
+    'gov8': 'Gov 8 CloseVoteRecord', 'gov9': 'Gov 9 CloseProposal',
+    'inc0': 'Incentives 0 InitWithGenesisTargets', 'inc1': 'Incentives 1 InitEpochPool', 'inc2': 'Incentives 2 SubmitReceipt',
+    'inc3': 'Incentives 3 ClaimEpoch', 'inc4': 'Incentives 4 ApplyGov', 'inc5': 'Incentives 5 AllocRecord',
+    'inc6': 'Incentives 6 CloseReceiptCheckpoint', 'inc7': 'Incentives 7 CloseAppliedProposal', 'inc8': 'Incentives 8 VetoPending',
+    'lim1': 'LimitMatcher 1 PlaceOrder', 'lim2': 'LimitMatcher 2 FillOrders', 'pamm2': 'PropAMM matcher 2 Quote',
+    'amm2': 'OracleAmm 2 Quote', 'amm3': 'OracleAmm 3 exit control', 'amm4': 'OracleAmm 4 exit control',
+    'ewma0': 'EWMA oracle 0 Init', 'ewma1': 'EWMA oracle 1 Crank',
+}
+GENERIC = {'B1': '`ExitStepIff`', 'B2': '`ExitStepIff` / C13 at `tok := t22`', 'B3': '`ComposedStep` + `twoProg_trace` / `twoProg_liveness`',
+           'B4': '`RiskGatedLegOp`', 'B5': '`OpOutcome` with a field footprint', 'B6': '`ProgramContract`'}
+DEPENDS = {
+    'B1': 'no open lean-svm issue (percolator-lean: #270 Core adoption of `DslPostStage`, the per-op proofs under #271 / #272 / #273, a lean-svm pin bump for `DslFootprintFrame`)',
+    'B2': 'B1; no open lean-svm issue (a lean-svm pin bump for `token2022CpiIsolated`)',
+    'B3': 'aeyakovenko/lean-svm#COMPOSED (aeyakovenko/lean-svm#128 item 3: the composed step + two-program trace / liveness), aeyakovenko/lean-svm#138; B1, B4, B5',
+    'B4': 'aeyakovenko/lean-svm#COMPOSED for Op 23\'s matcher contract; #265 (health notion); #270 Core adoption of `DslPostStage`',
+    'B5': 'no open lean-svm issue (#270 Core adoption of `DslPostStage`, a lean-svm pin bump for `DslFootprintFrame`); B4',
+    'B6': 'aeyakovenko/lean-svm#127 (the 5 certified-ELF exceptions); the per-op proofs under #274 / #275 / #276 / #277',
+}
+
+
+def hand_ops_of(rops):
+    mem = []
+    for o in rops:
+        mem.extend(FAMILY.get(o, [o]))
+    return {o for o in mem if OP_SRC.get(o) is None and o in OP_NAME}
 
 
 ASK0_BND = {  # #200 checklist items read as ≈BND (same content, only the tx-boundary premise added)
@@ -134,7 +188,7 @@ GROUPS = {
     'B1.core7-chain': ('B1', ['core7', 'core10', 'core16', 'core17', 'core23'], 'composeLiveness [stages from B5 (Op 10 / 16 / 17), B4 (Op 11 / 23)] ++ [ExitStepIff Core Op 7]; Genesis stage = InitDex/InitPortfolio/Deposit ExitStepIff (eff := user-signed SPL in)'),
     'B1.core7-ni': ('B1', ['core7', 'core*'], 'ExitStepIff Core Op 7 ∘ B5 footprint frame of every other op (others\' txs keep Enabled): composeLiveness with an external-step stage'),
     'B1.rw-claim': ('B1', ['rw4'], 'ExitStepIff Reward ClaimQuote (eff := PDA-signed SPL quoteVault→destTok, amount := pro-rata quote; Enabled := settled ∧ receipt live ∧ bids > 0) + receipt reap; `*_no_post` = the ¬Enabled arm; DB-trace liveness = composeLiveness to a settled epoch'),
-    'B1.rw-settle': ('B1', ['rw3'], 'ExitStepIff Reward SettleEpoch (eff := .burn for burnMode 1 (lean-svm#143 reopen, or the hand-written dispatch), .transfer to the sink for burnMode 0)'),
+    'B1.rw-settle': ('B1', ['rw3'], 'ExitStepIff Reward SettleEpoch (burnMode 0: eff := .transfer to the sink; burnMode 1 burns: one hand-written-dispatch instance proof, since SplMintBurnCall aeyakovenko/lean-svm#143 is closed under the 12-21 freeze)'),
     'B1.rw-ledger': ('B1', ['rw*'], 'ledger corollary: DslLedger chainTrace_preserves with L := quoteVault ≥ active + rollover + pending, Σ receipts = totalBids − claimed; per-op VC = the ExitStepIff exact effect'),
     'B1.rw-bid': ('B1', ['rw2'], 'ExitStepIff Reward SubmitBid (eff := user-signed SPL in; exact credit read-off)'),
     'B1.ins-queue': ('B1', ['ins0', 'ins3', 'ins4', 'ins5'], 'ExitStepIff Insurance Request(4) / Cancel(5) / Close(3) with eff := none (non-CPI Outcome), InitPool(0) binding read-off; receipt NI = key frame'),
@@ -155,7 +209,7 @@ GROUPS = {
     'B3.vlt-wd': ('B3', ['vlt3', 'vlt9', 'core7'], 'ComposedStep (caller := Vault Op 3 / Op 9, callee := Core Op 7 contract = B1 ExitStepIff Core 7): pay = exitCapPayout / pro-rata, ≤ ⌊burn·equity/S⌋ read-off'),
     'B3.vlt-dep': ('B3', ['vlt2', 'core6'], 'ComposedStep (caller := Vault Op 2, callee := Core Op 6 deposit contract): minted ≤ amt·S/NAV (no dilution) read-off; spot-aligned gate = Enabled conjunct'),
     'B3.vlt-chain': ('B3', ['vlt5', 'vlt3', 'vlt9', 'core7', 'core10'], 'TwoProgLiveness: composeLiveness [Vault Request (B1), slot advance, Core Op 10 crank (B5), ComposedStep Vault Op 3 / 9]'),
-    'B3.vlt-amm': ('B3', ['vlt7', 'vlt8', 'match'], 'ComposedStep (caller := Vault Op 7 / 8 AMM exit, callee := OracleAmm matcher Op 3 / 4 exit-control contract (B6)): 5-account isolation guard ↔ Enabled, genuine-shortfall trigger, reduce-only mode read-off'),
+    'B3.vlt-amm': ('B3', ['vlt7', 'vlt8', 'amm3', 'amm4'], 'ComposedStep (caller := Vault Op 7 / 8 AMM exit, callee := OracleAmm matcher Op 3 / 4 exit-control contract (B6)): 5-account isolation guard ↔ Enabled, genuine-shortfall trigger, reduce-only mode read-off'),
     'B3.vlt-takeover': ('B3', ['vlt4', 'core12', 'core6'], 'ComposedStep (caller := Vault takeover, callee := Core Op 12 mode 1 contract (B4)): world-inv preservation = TwoProgTrace step'),
     'B3.vlt-trace': ('B3', ['vlt*', 'core*'], 'TwoProgTrace: joint vault ledger (Σ receipts = totalShares, pending sums) ∧ others\' receipts framed (NI) over Vault ∪ Core ∪ external steps'),
     'B3.rw-core': ('B3', ['rw1', 'rw4', 'core21'], 'ComposedStep (caller := Reward Start / Claim, callee := Core Op 21 claimReward contract = B1 PayoutIff instance)'),
@@ -183,11 +237,11 @@ GROUPS = {
     # B6: governance / incentives / matchers / oracles / certified layer
     'B6.gov': ('B6', ['gov*'], 'ProgramContract Governance: per-op Outcome + KeyedLedger (escrow ≤ SPL vault) ⇒ chainTrace_preserves / owner-only frame / composeLiveness [Lock, Vote, wait, Unlock]'),
     'B6.inc': ('B6', ['inc*'], 'ProgramContract Incentives: per-op Outcome + mint-supply ledger ⇒ cap trace, cross-user frame, composeLiveness [Submit, Claim]'),
-    'B6.match': ('B6', ['match'], 'ProgramContract Matchers: per-op Outcome read-off (non-CPI quote / fill / order handlers): exact return data and order-slot effect'),
+    'B6.match': ('B6', ['lim2'], 'ProgramContract Matchers: per-op Outcome read-off (non-CPI quote / fill / order handlers): exact return data and order-slot effect'),
     'B6.route': ('B6', [], 'ProgramContract route conjunct: entry(op) = handler(op) for every assigned opcode (lean-svm DslGenericEntry dispatch table), so every per-op instance lifts from handler to entrypoint'),
-    'B6.oracle': ('B6', ['oracle'], 'ProgramContract Oracles (EWMA / adapter): per-op Outcome read-off of the crank / init exact effect and its Core Op 4 CPI builder'),
+    'B6.oracle': ('B6', ['ewma1'], 'ProgramContract Oracles (EWMA / adapter): per-op Outcome read-off of the crank / init exact effect and its Core Op 4 CPI builder'),
     # exceptions (kept in their batch file, exception column set)
-    'X.cert': (None, [], 'EXCEPTION: certified-ELF statement (CertifiedMachineOutcome / entrypoint over the certified machine); needs the lean-svm#127 certificate layer, not a DSL generic'),
+    'X.cert': (None, [], 'EXCEPTION: certified-ELF statement (CertifiedMachineOutcome / entrypoint over the certified machine); needs the aeyakovenko/lean-svm#127 certificate layer, not a DSL generic'),
 }
 
 # ---------------------------------------------------------------- rules: (regex on short name, gid)
@@ -486,6 +540,9 @@ def dup_of(ops):
     return 'neutral'
 
 
+BATCH_HAND = defaultdict(set)
+
+
 def main():
     rows = load()
     assert len(rows) == 529, len(rows)
@@ -524,16 +581,18 @@ def main():
         for o in rops:
             mem.update(FAMILY.get(o, [o]))
         if dup != '-' and mem & VAULT2:
-            notes.append('CPI [vault, mint, dst, vault] (vault as source and PDA authority): covered by the #34 *_selfAuth_iff arm, not by the #22 form (its hNodup4 excludes this layout)')
+            notes.append('CPI [vault, mint, dst, vault] (vault as source and PDA authority): covered by the item 34 *_selfAuth_iff arm, not by the item 22 form (its hNodup4 excludes this layout)')
         if shp == 'helper':
             notes.append('propose re-verdict SUBSUMED-HELPER')
+        if shp not in ('math', 'helper') and not exc:
+            BATCH_HAND[batch].update(hand_ops_of(rops))
         out[batch].append((full, story, gid, shp, COROLLARY[shp], inst if not exc else '-', dup, src, exc, '; '.join(notes)))
     total = sum(len(v) for v in out.values())
     assert total == 529, total
     hdr = ['old_name', 'story', 'group', 'shape', 'corollary', 'instance', 'dup', 'proof_source', 'exception', 'notes']
     for b in sorted(out):
         with open(os.path.join(HERE, f'{b}-rows.tsv'), 'w') as fh:
-            fh.write(f'# {b} generic-restore row map: {len(out[b])} WEAKER rows (replacements.tsv @ 73a8384); built by make_rows.py\n')
+            fh.write(f'# {b} generic-restore row map: {len(out[b])} WEAKER rows (replacements.tsv @ ae2be8a); built by make_rows.py\n')
             fh.write('\t'.join(hdr) + '\n')
             for r in sorted(out[b], key=lambda r: (r[2], r[3], r[0])):
                 fh.write('\t'.join(r) + '\n')
@@ -607,10 +666,23 @@ def main():
         v2 = sum(1 for r in rs if 'vault, mint, dst, vault' in r[9])
         if v2:
             d.append('')
-            d.append(f'**CPI with a repeated account ({v2} rows).** The payout CPI of Core 7 / 9 / 12 / 21 / 25 (and of their Insurance / Vault / Reward callers) passes `[vault, mint, dst, vault]`: the vault is both the source and the PDA authority. This repeat is by design. The instance must use the #34 `*_selfAuth_iff` theorems, which model this layout; the #22 `verifiedCpiEffect_spl_iff` form assumes `hNodup4` on `[src, mint, dst, auth]` and excludes it.')
+            d.append(f'**CPI with a repeated account ({v2} rows).** The payout CPI of Core 7 / 9 / 12 / 21 / 25 (and of their Insurance / Vault / Reward callers) passes `[vault, mint, dst, vault]`: the vault is both the source and the PDA authority. This repeat is by design. The instance must use the item 34 `*_selfAuth_iff` theorems, which model this layout; the item 22 `verifiedCpiEffect_spl_iff` form assumes `hNodup4` on `[src, mint, dst, auth]` and excludes it.')
         d.append('')
-        d.append(f'Per-row class: the `dup` column of `{b}-rows.tsv` (the `notes` column flags ≈BND and the CPI repeat). Per-op parsers: `DUP-TABLE.md`.')
-        blocks = {'groups': '\n'.join(g), 'dup': '\n'.join(d), 'accept': accept}
+        d.append(f'Per-row class: the `dup` column of [`{b}-rows.tsv`]({BLOB}{b}-rows.tsv) (the `notes` column flags ≈BND and the CPI repeat). Per-op parsers: [`DUP-TABLE.md`]({BLOB}DUP-TABLE.md).')
+        allhand = set().union(*BATCH_HAND.values())
+        allr = [r for bb in out for r in out[bb]]
+        nh = sum(1 for r in allr if r[3] == 'helper')
+        nm = sum(1 for r in allr if r[3] == 'math')
+        nx = sum(1 for r in allr if r[8])
+        bh, bm, bx = (sum(1 for r in rs if r[3] == 'helper'), sum(1 for r in rs if r[3] == 'math'), sum(1 for r in rs if r[8]))
+        ops = sorted(BATCH_HAND[b], key=op_key)
+        h = [f'**Headline (whole #200 plan):** 6 generic statements, plus {len(allhand)} per-op handler proofs (one per hand-written op), {nm} formula lemmas, Core adoption of `DslPostStage` for the 9 split / header-only Core ops (0, 2, 7, 10, 11, 12, 13, 17, 23; #270), {nx} certified-ELF rows (aeyakovenko/lean-svm#127) and {nh} helper rows. Whether the helper rows are re-verdicted `SUBSUMED-HELPER` is an owner decision; this issue does not change the ledger.',
+             '',
+             f'**This batch ({len(rs)} rows):** the generic {GENERIC[b]}, plus {len(ops)} per-op handler proofs, {bm} formula lemmas, {bx} certified-ELF exception rows and {bh} helper rows.'
+             + (f' The hand-written ops are: ' + ', '.join(OP_NAME[o] for o in ops) + '.' if ops else ' No hand-written op is involved.'),
+             '',
+             f'**Depends on:** {DEPENDS[b]}.']
+        blocks = {'groups': '\n'.join(g), 'dup': '\n'.join(d), 'accept': accept, 'headline': '\n'.join(h)}
         path = os.path.join(HERE, f'{b}.md')
         if os.path.exists(path):
             body = open(path).read()
@@ -649,6 +721,10 @@ def main():
         print('   exceptions', sum(1 for r in rs if r[8]), ' dup', dict(Counter('n/a' if r[6] == '-' else 'must' if r[6].startswith('must') else 'trail' if 'trail' in r[6] else 'neutral' for r in rs)))
         print('   must-cover pairs', dict(Counter(r[6] for r in rs if r[6].startswith('must'))))
     allr = [r for b in out for r in out[b]]
+    allhand = set().union(*BATCH_HAND.values())
+    print('K', len(allhand), 'hand-written ops:', '; '.join(OP_NAME[o] for o in sorted(allhand, key=op_key)))
+    for bb in sorted(BATCH_HAND):
+        print('  ', bb, len(BATCH_HAND[bb]))
     print('total', total)
     print('global shapes', dict(Counter(r[3] for r in allr)))
     print('global dup', dict(Counter('n/a' if r[6] == '-' else 'must' if r[6].startswith('must') else 'trail' if 'trail' in r[6] else 'neutral' for r in allr)))
