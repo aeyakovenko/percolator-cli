@@ -4693,6 +4693,18 @@ add("TypedLiqNoLoop.handleLiquidate_partial_second_errors_of_post", _n, "WEAKER"
     "lockedMm), StackRoom 48 -> 592. The no-loop refusal now covers only fully locked portfolios: WEAKER (was "
     "WEAKER) || prior: " + _r[:600])
 
+# ---------------- 97abf93..d62c15b (5f0ac1f / f9da7b2 / d62c15b #330 [generic-restore B1] ZTS Half 1): new
+# Percolator/Audit/ExitStep{,Proofs,Instances}.lean (ExitStepIff schema, exitStep_iff{,_nonCpi,_spl_selfAuth,
+# _splDyn_selfAuth,_splClockDyn_selfAuth}, .toStage / .ledgerVC / .solventVC; Core Ops 9 / 21 / 25 instances);
+# VaultPayoutsFwd payout_spl*_selfAuth_iff -> payout_spl*_prefix_iff over StrictInput.Prefix 7 (+ LocalTxSetup
+# wrappers kept). Review: proof-ledger/REVIEW-d62c15b.md. No program, ELF or lean-svm pin (81e160f) change. Checker at
+# d62c15b with the 97abf93 pins: 18 / 0 / 0 / 212 / 530 (no pinned fingerprint drifted). B1 restores: 0 / 61. No B1
+# group's op (Core 7, Insurance 0/3/4/5, Reward 0-4, Vault queue ops) has an ExitStepIff instance; Core Ops 9 / 21 / 25
+# are B2.ownerpin / B3.ins-wd / B3.rw-core callee contracts, not B1 rows (claimReward_exitStep_* is Core Op 21, not
+# Reward ClaimQuote). The Op 9 / 21 / 25 instances are ExitStepIff schema instances but are NOT derived from
+# exitStep_iff (proved from payout_spl*_prefix_iff via a VaultSlot -> Fin 7 transport; exitStep_iff* have 0 consumers).
+# Strict scan: 45 new / changed public theorems vs 530 WEAKER baselines, 0 hits; control 18 / 18. Re-pin only.
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
