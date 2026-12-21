@@ -1,0 +1,656 @@
+[
+ {
+  "id": "A1.classic-frz-af1",
+  "ok": true,
+  "what": "classic 82 B mint with freeze authority, allowFreeze 1",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "3d626NUPGBgfjpVdXU8EmejxX7BSnGn8vgoyNzLmxXj12ppz9CUJ5uAyriE5ntJrTrfXaDFXQJmFEPZ8Qfj6FZ4P",
+  "tag": "OK",
+  "cu": 5342
+ },
+ {
+  "id": "A1.classic-frz-af1.norm",
+  "ok": null,
+  "what": "dex sha a4d7b88f46dafec5 (bump / mint / vault masked); vault Tokenkeg 165 B state 1",
+  "actual": "dex sha a4d7b88f46dafec5 (bump / mint / vault masked); vault Tokenkeg 165 B state 1",
+  "sig": null
+ },
+ {
+  "id": "A2.classic-frz-af0",
+  "ok": true,
+  "what": "classic 82 B mint with freeze authority, allowFreeze 0",
+  "expect": "Custom:103 invalidParams",
+  "actual": "Custom:103 invalidParams (ix#1)",
+  "sig": "4pDkKQnEyqTwhiwooLsPYqhdnXCnu8cXaKKPYndPXzPYovVeoqvikoRGrRWEivFteh9j3eFFjipnyfabe3McrXRE",
+  "tag": "Custom:103",
+  "cu": 366
+ },
+ {
+  "id": "A3.classic-af0",
+  "ok": true,
+  "what": "classic 82 B mint, no freeze authority, allowFreeze 0",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "5kGSHywTH5WKK43T5bhSPQsr96fVbDhf3qfrUxn7nPj1rHaA9oKHfnnfdtBoiMxnc6seo85cE3hwHnWATB4X137b",
+  "tag": "OK",
+  "cu": 5344
+ },
+ {
+  "id": "A3.classic-af0.norm",
+  "ok": null,
+  "what": "dex sha 7c3a6f81ff96909b (bump / mint / vault masked); vault Tokenkeg 165 B state 1",
+  "actual": "dex sha 7c3a6f81ff96909b (bump / mint / vault masked); vault Tokenkeg 165 B state 1",
+  "sig": null
+ },
+ {
+  "id": "A4.classic-af1",
+  "ok": true,
+  "what": "classic 82 B mint, no freeze authority, allowFreeze 1",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "5H8GuQBxD5MrfYaSjUgsNTWA1y1bGporXNHgV4MRRTJf4vPnJQQ2NGbh65qonxdNa5LVztZdCnwzaeM7cvvP3yRd",
+  "tag": "OK",
+  "cu": 5342
+ },
+ {
+  "id": "A4.classic-af1.norm",
+  "ok": null,
+  "what": "dex sha a4d7b88f46dafec5 (bump / mint / vault masked); vault Tokenkeg 165 B state 1",
+  "actual": "dex sha a4d7b88f46dafec5 (bump / mint / vault masked); vault Tokenkeg 165 B state 1",
+  "sig": null
+ },
+ {
+  "id": "B0.mint",
+  "ok": null,
+  "what": "Token-2022 mint [base] dec 6 freezeAuth none init true: 82 B, byte45 1, (base 82 B)",
+  "actual": "Token-2022 mint [base] dec 6 freezeAuth none init true: 82 B, byte45 1, (base 82 B)",
+  "sig": null
+ },
+ {
+  "id": "B1.t22base-af1",
+  "ok": true,
+  "what": "Token-2022 82 B base mint, allowFreeze 1",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "4pqnhFiywtQCoxiUQSgqQXybiWtWYgEqvhMcgUtUEKbgiP1mLCkaAE77rTJzHomnbthcC6M4Zj3pWYCxu4pEEU2E",
+  "tag": "OK",
+  "cu": 6634
+ },
+ {
+  "id": "B1.t22base-af1.norm",
+  "ok": null,
+  "what": "dex sha a4d7b88f46dafec5 (bump / mint / vault masked); vault TokenzQd 165 B state 1",
+  "actual": "dex sha a4d7b88f46dafec5 (bump / mint / vault masked); vault TokenzQd 165 B state 1",
+  "sig": null
+ },
+ {
+  "id": "B2.t22base-af0",
+  "ok": true,
+  "what": "Token-2022 82 B base mint, allowFreeze 0",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "5Rg3q2DEiDh2pacUntFGpCiXfBYtTmxtisrUXAgcgkv214opCUQGrbhnJawm5wAXUokkPJVcZSCQHhWmn7zL7QY9",
+  "tag": "OK",
+  "cu": 6636
+ },
+ {
+  "id": "B2.t22base-af0.norm",
+  "ok": null,
+  "what": "dex sha 7c3a6f81ff96909b (bump / mint / vault masked); vault TokenzQd 165 B state 1",
+  "actual": "dex sha 7c3a6f81ff96909b (bump / mint / vault masked); vault TokenzQd 165 B state 1",
+  "sig": null
+ },
+ {
+  "id": "C0.mint",
+  "ok": null,
+  "what": "Token-2022 mint [PD] dec 6 freezeAuth none init true: 202 B, byte45 1, type 1 tlv [12:32]",
+  "actual": "Token-2022 mint [PD] dec 6 freezeAuth none init true: 202 B, byte45 1, type 1 tlv [12:32]",
+  "sig": null
+ },
+ {
+  "id": "C1.pd-af1",
+  "ok": true,
+  "what": "FLIP: Token-2022 PermanentDelegate only (no freeze authority), allowFreeze 1",
+  "expect": "InvalidAccountData (new-specific)",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "iTTZ8QDiLBKUcH2RApMdSUQitBJHLUxPuoDD3VewH9HqBwJuZFR1J3dQ91qH8BPciXTvjkc76c2KXhzPrzSwYu7",
+  "tag": "InvalidAccountData",
+  "cu": 437
+ },
+ {
+  "id": "C2.pd-af0",
+  "ok": true,
+  "what": "Token-2022 PermanentDelegate only, allowFreeze 0",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "5FUC1mCrrWd63g1oJgViRfqM6aD9GP6Wn2Y6huEdj2L1T7UTahZ3Mhmx1VNcPKmgX27i3g54xiiZoiyG7PhntH3D",
+  "tag": "InvalidAccountData",
+  "cu": 437
+ },
+ {
+  "id": "C3.mint",
+  "ok": null,
+  "what": "Token-2022 mint [PD] dec 6 freezeAuth set init true: 202 B, byte45 1, type 1 tlv [12:32]",
+  "actual": "Token-2022 mint [PD] dec 6 freezeAuth set init true: 202 B, byte45 1, type 1 tlv [12:32]",
+  "sig": null
+ },
+ {
+  "id": "C3.pd-frz-af1",
+  "ok": true,
+  "what": "FLIP: Token-2022 PermanentDelegate + freeze authority, allowFreeze 1",
+  "expect": "InvalidAccountData (new-specific)",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "4qvX4GHpsVZqH8fkmhinsvYvv3uATTd6APhsZ6BxnQWqcHKFQQcz2Y7SM3776whGMzZABK2N2yiHw1G9BhEfgEf2",
+  "tag": "InvalidAccountData",
+  "cu": 437
+ },
+ {
+  "id": "C4.mint",
+  "ok": null,
+  "what": "Token-2022 mint [PD+DASF+MP] dec 6 freezeAuth set init true: 275 B, byte45 1, type 1 tlv [12:32,6:1,18:64]",
+  "actual": "Token-2022 mint [PD+DASF+MP] dec 6 freezeAuth set init true: 275 B, byte45 1, type 1 tlv [12:32,6:1,18:64]",
+  "sig": null
+ },
+ {
+  "id": "C4.pd275-af1",
+  "ok": true,
+  "what": "FLIP: 275 B PermanentDelegate + DefaultAccountState(Frozen) + MetadataPointer, allowFreeze 1",
+  "expect": "InvalidAccountData (new-specific)",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "5YsFUgZUKFxjhei3AguLQGqZEvUgxZCkaaas2PwP46FA1R64tymHxwyncLpLJh293Xoy1gn4hy46ATFHcyFiejee",
+  "tag": "InvalidAccountData",
+  "cu": 437
+ },
+ {
+  "id": "C5.pd275-af0",
+  "ok": true,
+  "what": "275 B PD + DAS(Frozen) + MP, allowFreeze 0",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "3FKwmwDT9KckT3WNqaj1WDGQwL7XmGRi4omEKPdxyUreAqd4twdaBXToJC27crHXfDXehez1YNXAKezJAJXNm68F",
+  "tag": "InvalidAccountData",
+  "cu": 437
+ },
+ {
+  "id": "C6.mint",
+  "ok": null,
+  "what": "Token-2022 mint [MP+DASI+PD] dec 6 freezeAuth set init true: 275 B, byte45 1, type 1 tlv [18:64,6:1,12:32]",
+  "actual": "Token-2022 mint [MP+DASI+PD] dec 6 freezeAuth set init true: 275 B, byte45 1, type 1 tlv [18:64,6:1,12:32]",
+  "sig": null
+ },
+ {
+  "id": "C6.pdlast-af1",
+  "ok": true,
+  "what": "FLIP: PermanentDelegate as the LAST TLV after MetadataPointer + DAS(Init), allowFreeze 1",
+  "expect": "InvalidAccountData (new-specific)",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "4jYNEjbjDLa2zj5TTCDR43RBUEYsspxEBkGpjUwThHTFmo7CBrLdZNsMERJQVE93v8faoV4hMUdYMGx72TuJ8ERQ",
+  "tag": "InvalidAccountData",
+  "cu": 515
+ },
+ {
+  "id": "C7.pdlast-af0",
+  "ok": true,
+  "what": "PermanentDelegate LAST after MP + DAS(Init), allowFreeze 0",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "5UeKrZ5vk2DdkGTPvBw5geaobuxTfX4QDbLpMQfHvXdNjvk2BSVapBJep7QbukvUhCc5Znmv8x39HxJj3VtcwKgk",
+  "tag": "InvalidAccountData",
+  "cu": 485
+ },
+ {
+  "id": "D0.mint",
+  "ok": null,
+  "what": "Token-2022 mint [DASI+MP] dec 6 freezeAuth set init true: 239 B, byte45 1, type 1 tlv [6:1,18:64]",
+  "actual": "Token-2022 mint [DASI+MP] dec 6 freezeAuth set init true: 239 B, byte45 1, type 1 tlv [6:1,18:64]",
+  "sig": null
+ },
+ {
+  "id": "D1.safe239-af1",
+  "ok": true,
+  "what": "safe 239 B KYC mint DAS(Init) + MetadataPointer (freeze authority), allowFreeze 1",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "5w9UWSVkF6Z29kLWUhThjsw7D41cYMNyc6X4CvuaLKBAXdQzQm3JycoTsmr6GPoU4m1UWMsXqCQNUyee1ise7hS2",
+  "tag": "OK",
+  "cu": 8273
+ },
+ {
+  "id": "D1.safe239-af1.norm",
+  "ok": null,
+  "what": "dex sha a4d7b88f46dafec5 (bump / mint / vault masked); vault TokenzQd 165 B state 1",
+  "actual": "dex sha a4d7b88f46dafec5 (bump / mint / vault masked); vault TokenzQd 165 B state 1",
+  "sig": null
+ },
+ {
+  "id": "D2.safe239-af0",
+  "ok": true,
+  "what": "safe 239 B KYC mint, allowFreeze 0",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "4C7tRBPBd8uT59cMcw2qaXamPGuGENuTLsCkbmhJcfzNZK2uT9yGfMjJRyAggCLRoVhYN9HCY9DbvK4wAGa31oeh",
+  "tag": "InvalidAccountData",
+  "cu": 445
+ },
+ {
+  "id": "D3.mint",
+  "ok": null,
+  "what": "Token-2022 mint [DASF+MP] dec 6 freezeAuth set init true: 239 B, byte45 1, type 1 tlv [6:1,18:64]",
+  "actual": "Token-2022 mint [DASF+MP] dec 6 freezeAuth set init true: 239 B, byte45 1, type 1 tlv [6:1,18:64]",
+  "sig": null
+ },
+ {
+  "id": "D3.safeFrozen-af1",
+  "ok": true,
+  "what": "DAS(Frozen) + MetadataPointer, allowFreeze 1",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "4uHhSx1fY3iC7kskGQdjaXedJYzSaBfiVnvCR7woTZs6gFYDQ3uARHNMtpLryfGj7666UBGHCzABR4Yfvrv4AB1j",
+  "tag": "OK",
+  "cu": 8273
+ },
+ {
+  "id": "D3.safeFrozen-af1.norm",
+  "ok": null,
+  "what": "dex sha a4d7b88f46dafec5 (bump / mint / vault masked); vault TokenzQd 165 B state 2",
+  "actual": "dex sha a4d7b88f46dafec5 (bump / mint / vault masked); vault TokenzQd 165 B state 2",
+  "sig": null
+ },
+ {
+  "id": "D4.mint",
+  "ok": null,
+  "what": "Token-2022 mint [MP] dec 6 freezeAuth none init true: 234 B, byte45 1, type 1 tlv [18:64]",
+  "actual": "Token-2022 mint [MP] dec 6 freezeAuth none init true: 234 B, byte45 1, type 1 tlv [18:64]",
+  "sig": null
+ },
+ {
+  "id": "D4.mp-af1",
+  "ok": true,
+  "what": "MetadataPointer only, no freeze authority, allowFreeze 1",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "3M8qtLyf3GSU6zn7RU38uF9vstztmVyzSQrYC2FERFMkPLcTyDbHSwjzJka1yz4AJb5TYBWWxCrPJE2zEPTfAsNs",
+  "tag": "OK",
+  "cu": 8019
+ },
+ {
+  "id": "D4.mp-af1.norm",
+  "ok": null,
+  "what": "dex sha a4d7b88f46dafec5 (bump / mint / vault masked); vault TokenzQd 165 B state 1",
+  "actual": "dex sha a4d7b88f46dafec5 (bump / mint / vault masked); vault TokenzQd 165 B state 1",
+  "sig": null
+ },
+ {
+  "id": "D5.mp-af0",
+  "ok": true,
+  "what": "MetadataPointer only, no freeze authority, allowFreeze 0",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "4eJ7RuSXc93zJUh4AWrP79scsEbiKfYvLg9bFfhomivtQWkzJFP4z9mYHaYLo5GLWnPNAMDWXRipgZ36AKxHqkYL",
+  "tag": "OK",
+  "cu": 8023
+ },
+ {
+  "id": "D5.mp-af0.norm",
+  "ok": null,
+  "what": "dex sha 7c3a6f81ff96909b (bump / mint / vault masked); vault TokenzQd 165 B state 1",
+  "actual": "dex sha 7c3a6f81ff96909b (bump / mint / vault masked); vault TokenzQd 165 B state 1",
+  "sig": null
+ },
+ {
+  "id": "E1.mint",
+  "ok": null,
+  "what": "Token-2022 mint [TF] dec 6 freezeAuth none init true: 278 B, byte45 1, type 1 tlv [1:108]",
+  "actual": "Token-2022 mint [TF] dec 6 freezeAuth none init true: 278 B, byte45 1, type 1 tlv [1:108]",
+  "sig": null
+ },
+ {
+  "id": "E1.tf-af1",
+  "ok": true,
+  "what": "Token-2022 TransferFeeConfig (1), allowFreeze 1",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "3e9deJLnvX47aoBzWbAxRg1a1ZuBdMhQnWQgbTSc2QgFFcFvNrq3qchhFH6AWBxm6izn21S1kiYSHkogEJk8znMn",
+  "tag": "InvalidAccountData",
+  "cu": 436
+ },
+ {
+  "id": "E2.mint",
+  "ok": null,
+  "what": "Token-2022 mint [MCA] dec 6 freezeAuth none init true: 202 B, byte45 1, type 1 tlv [3:32]",
+  "actual": "Token-2022 mint [MCA] dec 6 freezeAuth none init true: 202 B, byte45 1, type 1 tlv [3:32]",
+  "sig": null
+ },
+ {
+  "id": "E2.mca-af1",
+  "ok": true,
+  "what": "Token-2022 MintCloseAuthority (3), allowFreeze 1",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "fgSy7oKna7N4g5FW5ya51HE5vSVSMjowg3HmevnVrUo5NdS95c4x87SUEJkqrLZzt3aALApnmCoNGobZTh9pLgf",
+  "tag": "InvalidAccountData",
+  "cu": 445
+ },
+ {
+  "id": "E3.mint",
+  "ok": null,
+  "what": "Token-2022 mint [NT] dec 6 freezeAuth none init true: 170 B, byte45 1, type 1 tlv [9:0]",
+  "actual": "Token-2022 mint [NT] dec 6 freezeAuth none init true: 170 B, byte45 1, type 1 tlv [9:0]",
+  "sig": null
+ },
+ {
+  "id": "E3.nt-af1",
+  "ok": true,
+  "what": "Token-2022 NonTransferable (9), allowFreeze 1",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "9QSym156VJXFuFXyp62s1Ah5QkUBcMa1egq4BihL8r1HREFBkamqKYNz4jGhjbgh92bX6vHxsTk5jQvZygirLWz",
+  "tag": "InvalidAccountData",
+  "cu": 439
+ },
+ {
+  "id": "E4.mint",
+  "ok": null,
+  "what": "Token-2022 mint [IB] dec 6 freezeAuth none init true: 222 B, byte45 1, type 1 tlv [10:52]",
+  "actual": "Token-2022 mint [IB] dec 6 freezeAuth none init true: 222 B, byte45 1, type 1 tlv [10:52]",
+  "sig": null
+ },
+ {
+  "id": "E4.ib-af1",
+  "ok": true,
+  "what": "Token-2022 InterestBearingConfig (10), allowFreeze 1",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "32TdxYehqnPMbgH7vBM6WPqDXA2pWFgZ9Wwg8G8YanKMpvw61nxC2GhJwpLv24dd7rVN1Wcp5VBsxjk4q37jiJBH",
+  "tag": "InvalidAccountData",
+  "cu": 440
+ },
+ {
+  "id": "E5.mint",
+  "ok": null,
+  "what": "Token-2022 mint [TH] dec 6 freezeAuth none init true: 234 B, byte45 1, type 1 tlv [14:64]",
+  "actual": "Token-2022 mint [TH] dec 6 freezeAuth none init true: 234 B, byte45 1, type 1 tlv [14:64]",
+  "sig": null
+ },
+ {
+  "id": "E5.th-af1",
+  "ok": true,
+  "what": "Token-2022 TransferHook (14), allowFreeze 1",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "qiFHoHhkLuMuTFrmYaCP4aFbayFVLJRVixJPrAXCTgPqY4soaLNoCyhnQL5v71bTdcgD2nj9oNh7b74gfxaw8ms",
+  "tag": "InvalidAccountData",
+  "cu": 438
+ },
+ {
+  "id": "E6.mint",
+  "ok": null,
+  "what": "Token-2022 mint [PAUSE] dec 6 freezeAuth none init true: 203 B, byte45 1, type 1 tlv [26:33]",
+  "actual": "Token-2022 mint [PAUSE] dec 6 freezeAuth none init true: 203 B, byte45 1, type 1 tlv [26:33]",
+  "sig": null
+ },
+ {
+  "id": "E6.pause-af1",
+  "ok": true,
+  "what": "Token-2022 Pausable (26), allowFreeze 1",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "2g7z9QrevH6dbXcgjSCS8eKvgQafDgpSoSWaoejFznYkqqunvdzNH1AMXqWYVK5wXhUJ1F9gYUuJY2ybDE814d4p",
+  "tag": "InvalidAccountData",
+  "cu": 441
+ },
+ {
+  "id": "F1.mint",
+  "ok": null,
+  "what": "Token-2022 mint [PD] dec 9 freezeAuth none init true: 202 B, byte45 1, type 1 tlv [12:32]",
+  "actual": "Token-2022 mint [PD] dec 9 freezeAuth none init true: 202 B, byte45 1, type 1 tlv [12:32]",
+  "sig": null
+ },
+ {
+  "id": "F1.pd-dec9-ix6",
+  "ok": true,
+  "what": "MULTI-FAULT FLIP: PermanentDelegate mint with decimals 9, ix decimals 6, allowFreeze 1",
+  "expect": "InvalidAccountData (new-specific)",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "jVjJzsRYXCS4Q7SHmjeFDWk7NmgMwAXx5YQ8WL1WQBP9wYbWTvSJXAsXR6bpugwEekPGayiCxYv7gsS96e3DXeN",
+  "tag": "InvalidAccountData",
+  "cu": 437
+ },
+ {
+  "id": "F2.pd-ix7",
+  "ok": true,
+  "what": "MULTI-FAULT: PermanentDelegate mint decimals 6, ix decimals 7, allowFreeze 1",
+  "expect": "(any; compared new vs ctl)",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "2eJv73fh94uwMmwGo5M6dqe55xSwybNgqgdqpkHZr14ooQT9o5LZut9zx7rnQDsqbxW1f9m1ca5pbdcHP9S2Qpvb",
+  "tag": "InvalidAccountData",
+  "cu": 437
+ },
+ {
+  "id": "F3.mint",
+  "ok": null,
+  "what": "Token-2022 mint [DASI+MP] dec 9 freezeAuth set init true: 239 B, byte45 1, type 1 tlv [6:1,18:64]",
+  "actual": "Token-2022 mint [DASI+MP] dec 9 freezeAuth set init true: 239 B, byte45 1, type 1 tlv [6:1,18:64]",
+  "sig": null
+ },
+ {
+  "id": "F3.safe-dec9-ix6",
+  "ok": true,
+  "what": "control shape: safe mint decimals 9, ix decimals 6, allowFreeze 1",
+  "expect": "Custom:103 invalidParams",
+  "actual": "Custom:103 invalidParams (ix#1)",
+  "sig": "yV7ACnXE7nJVf7T6Vys7W5tk5PKStR4fwpULErUBB8aSE7HzpowvtG26q96y1jKZqVGVygQd61JzA3354vQj5W1",
+  "tag": "Custom:103",
+  "cu": 502
+ },
+ {
+  "id": "F4.mint",
+  "ok": null,
+  "what": "Token-2022 mint [PD] dec 6 freezeAuth none init false: 202 B, byte45 0, type 0 tlv [12:32]",
+  "actual": "Token-2022 mint [PD] dec 6 freezeAuth none init false: 202 B, byte45 0, type 0 tlv [12:32]",
+  "sig": null
+ },
+ {
+  "id": "F4.pd-uninit",
+  "ok": true,
+  "what": "PermanentDelegate mint without InitializeMint: Token-2022 left type byte 0 (not 1), so both stop at lenErr",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "5oTZiTkmuxoYy3d1dpf5ZFxh3PRGYavjXnX8UQgbv54CV9AK3U1c2B136Lwusycw3RTehnKC2vTNSqSuM1a3ayvz",
+  "tag": "InvalidAccountData",
+  "cu": 394
+ },
+ {
+  "id": "F4.flip",
+  "ok": null,
+  "notRun": true,
+  "what": "PD + uninitialized flip needs type byte 1 with byte 45 = 0; Token-2022 does not produce it on devnet (LiteSVM only)",
+  "actual": "NOT RUN: PD + uninitialized flip needs type byte 1 with byte 45 = 0; Token-2022 does not produce it on devnet (LiteSVM only)"
+ },
+ {
+  "id": "G1.acct",
+  "ok": null,
+  "what": "the 'mint' is a Token-2022 token account of 165 B",
+  "actual": "the 'mint' is a Token-2022 token account of 165 B",
+  "sig": null
+ },
+ {
+  "id": "G1.t22-tokacct",
+  "ok": true,
+  "what": "a 165 B Token-2022 token account as the mint, allowFreeze 1",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "3AM7yS1zkoyDBD7x6CRzvBJE2rsLxcim6EFVQ24SrCHnfiwQUNoLRVkpDzuRkjJpWBnGyc8NANipqs1vDaftuSdA",
+  "tag": "InvalidAccountData",
+  "cu": 390
+ },
+ {
+  "id": "G2.acct",
+  "ok": null,
+  "what": "the 'mint' is a Token-2022 multisig of 355 B",
+  "actual": "the 'mint' is a Token-2022 multisig of 355 B",
+  "sig": null
+ },
+ {
+  "id": "G2.t22-multisig355",
+  "ok": true,
+  "what": "a 355 B Token-2022 multisig as the mint, allowFreeze 1",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "46kzQHVNAKoTMpu9gsXGtqRVnvsGgDiNMEqxDoH3QpYrxZS1pTHTn6RWXBi1WTG3pD4jAbofUz8fqNnEy8pvnr3r",
+  "tag": "InvalidAccountData",
+  "cu": 392
+ },
+ {
+  "id": "G3.t22mint-classicprog",
+  "ok": true,
+  "what": "safe Token-2022 mint with the classic Token program, allowFreeze 1",
+  "expect": "IllegalOwner",
+  "actual": "IllegalOwner (ix#1)",
+  "sig": "56fLSZDSVGrvM6KTJqxCy8nywk1cqMmrdboVwrgCJMpfDTrhvz6Fis4XtDuBefzi783G98sa1vjkZiacxapt1hYJ",
+  "tag": "IllegalOwner",
+  "cu": 342
+ },
+ {
+  "id": "G4.pdmint-classicprog",
+  "ok": true,
+  "what": "PermanentDelegate mint with the classic Token program, allowFreeze 1",
+  "expect": "IllegalOwner",
+  "actual": "IllegalOwner (ix#1)",
+  "sig": "cyfnKtYHMYXZ4bg1czhmMUhvNSxjJJkvK6BM3mCzaNSWo9Kxo15Da3xjJApAANJvNqyuvuWg6DKUpPWLj1mxHo8",
+  "tag": "IllegalOwner",
+  "cu": 342
+ },
+ {
+  "id": "G5.classic-t22prog",
+  "ok": true,
+  "what": "classic mint with the Token-2022 program, allowFreeze 1",
+  "expect": "IllegalOwner",
+  "actual": "IllegalOwner (ix#1)",
+  "sig": "3iRQ8AK1WA16vEy32PbYDt67LrN6F34QqyP1cvpyE75YmS6mF79V5UZDfGwXZsn28kiSdphSxbPTtXM3HXoWgaKd",
+  "tag": "IllegalOwner",
+  "cu": 344
+ },
+ {
+  "id": "V0.ata",
+  "ok": true,
+  "what": "user ATA is a 170 B Token-2022 account with ImmutableOwner, Initialized",
+  "expect": "170 B, tlv 7:0, state 1",
+  "actual": "170 B type 2 tlv [7:0] state 1",
+  "sig": null
+ },
+ {
+  "id": "V1.dep-ata170",
+  "ok": true,
+  "what": "Op 6 deposit 100 from the 170 B ATA (owner signs)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "2snkYyBs1ZvLHQBpEj9szAiGPz3Bj5ga7irn5E3m6a4yezbkRRt2YmiVBAPpHFV4DhDTKxLq95k8dtweLq2H8TEv",
+  "tag": "OK",
+  "cu": 4509
+ },
+ {
+  "id": "V1.fx",
+  "ok": true,
+  "what": "ATA -100, vault +100, capital +100",
+  "expect": "-100 / +100 / +100",
+  "actual": "-100000000 / 100000000 / 100000000",
+  "sig": null
+ },
+ {
+  "id": "V1.V",
+  "ok": true,
+  "what": "conservation V == SPL == C+I+R+Rew+B",
+  "expect": "ok",
+  "actual": "V=$100.000000 SPL=$100.000000 C=$100.000000 I=$0.000000 R=$0.000000 Rew=$0.000000 B=$0.000000",
+  "sig": null
+ },
+ {
+  "id": "V2.wd-ata170",
+  "ok": true,
+  "what": "Op 7 withdraw 40 to the user's own 170 B ATA",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "39qZ5d217szf2HXX1jJQrmVqVU1FhzTAQdouNuQQRiBeNrh8euuNhh9i4b3ixPopLDcjUh4yPeLXzhXuMZMZGUsH",
+  "tag": "OK",
+  "cu": 4781
+ },
+ {
+  "id": "V2.fx",
+  "ok": true,
+  "what": "ATA +40, vault -40, capital -40",
+  "expect": "+40 / -40 / -40",
+  "actual": "40000000 / -40000000 / -40000000",
+  "sig": null
+ },
+ {
+  "id": "V3.wd-ata170-3p",
+  "ok": true,
+  "what": "Op 7 withdraw 10 to a third party's 170 B ATA",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "4kNWwkQ1G8ADNm8o2WUqi1DVEFbDWXXF8qViSYGjaXy711zEuF6EpLaNbP3FY289p6nBar8x4aJWrgRe3v7fJMdG",
+  "tag": "OK",
+  "cu": 4781
+ },
+ {
+  "id": "V3.fx",
+  "ok": true,
+  "what": "ATA2 +10, vault -10, capital -10",
+  "expect": "+10 / -10 / -10",
+  "actual": "10000000 / -10000000 / -10000000",
+  "sig": null
+ },
+ {
+  "id": "V3.V",
+  "ok": true,
+  "what": "conservation V == SPL == C+I+R+Rew+B",
+  "expect": "ok",
+  "actual": "V=$50.000000 SPL=$50.000000 C=$50.000000 I=$0.000000 R=$0.000000 Rew=$0.000000 B=$0.000000",
+  "sig": null
+ },
+ {
+  "id": "V4.accts",
+  "ok": null,
+  "what": "CpiGuard acct 171 B type 2 tlv [11:1]; MemoTransfer acct 171 B type 2 tlv [8:1]",
+  "actual": "CpiGuard acct 171 B type 2 tlv [11:1]; MemoTransfer acct 171 B type 2 tlv [8:1]",
+  "sig": null
+ },
+ {
+  "id": "V4.dep-cpiguard",
+  "ok": true,
+  "what": "Op 6 deposit 5 from a CpiGuard-enabled source (owner signs)",
+  "expect": "(any failure)",
+  "actual": "Custom:42 custom:42 (ix#1)",
+  "sig": "4oW3q6f7nucnbSiL4ijU98JiWavkskekYqTVwGSvKmTHTQCVfXUo2PqyYNZEoQoHxTaBz9jdJeP2RJ7xHLzQXgv4",
+  "tag": "Custom:42",
+  "cu": 4543
+ },
+ {
+  "id": "V5.wd-memo",
+  "ok": true,
+  "what": "Op 7 withdraw 5 to a MemoTransfer-required destination",
+  "expect": "(any failure)",
+  "actual": "Custom:36 custom:36 (ix#1)",
+  "sig": "5y4HgwZVqKSaaYKoFLXRQREjAeqKmhT4T52WzhZ1d4M5izwQTMzvf6zeR9ia2rq4Dx1sP2u75B1GCRaKAoVGkpnH",
+  "tag": "Custom:36",
+  "cu": 4935
+ },
+ {
+  "id": "V5.frame",
+  "ok": true,
+  "what": "vault and capital unchanged by the two reverts",
+  "expect": "unchanged",
+  "actual": "vault 0 cap 0",
+  "sig": null
+ },
+ {
+  "id": "V5.V",
+  "ok": true,
+  "what": "conservation V == SPL == C+I+R+Rew+B",
+  "expect": "ok",
+  "actual": "V=$50.000000 SPL=$50.000000 C=$50.000000 I=$0.000000 R=$0.000000 Rew=$0.000000 B=$0.000000",
+  "sig": null
+ }
+]

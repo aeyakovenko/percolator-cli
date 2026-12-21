@@ -1,0 +1,58 @@
+== rows-t22-new.json vs rows-t22-ctl.json
+DIFF C1.pd-af1: new true:InvalidAccountData | ctl true:OK | FLIP: Token-2022 PermanentDelegate only (no freeze authority), allowFreeze 1
+DIFF C3.pd-frz-af1: new true:InvalidAccountData | ctl true:OK | FLIP: Token-2022 PermanentDelegate + freeze authority, allowFreeze 1
+DIFF C4.pd275-af1: new true:InvalidAccountData | ctl true:OK | FLIP: 275 B PermanentDelegate + DefaultAccountState(Frozen) + MetadataPointer, allowFreeze 1
+DIFF C6.pdlast-af1: new true:InvalidAccountData | ctl true:OK | FLIP: PermanentDelegate as the LAST TLV after MetadataPointer + DAS(Init), allowFreeze 1
+DIFF F1.pd-dec9-ix6: new true:InvalidAccountData | ctl true:Custom:103 | MULTI-FAULT FLIP: PermanentDelegate mint with decimals 9, ix decimals 6, allowFreeze 1
+DIFF F2.pd-ix7: new true:InvalidAccountData | ctl true:Custom:103 | MULTI-FAULT: PermanentDelegate mint decimals 6, ix decimals 7, allowFreeze 1
+ONLY-CTL C1.pd-af1.norm
+ONLY-CTL C3.pd-frz-af1.norm
+ONLY-CTL C4.pd275-af1.norm
+ONLY-CTL C6.pdlast-af1.norm
+rows 76/80: 40 identical, 10 different outcome, 0 info rows differ; new pass 46 fail 0; ctl pass 46 fail 0
+== rows-rew-new.json vs rows-rew-ctl.json
+DIFF R0.code: new true:166d9b2db200f8ef restZero=true | ctl true:db6e906df5170f7b restZero=true | on-chain reward code sha256 == the local ELF, rest zero
+DIFF R1.pd: new true:InvalidAccountData | ctl true:OK | FLIP: InitReward on a ctl-core dex whose quote mint carries PermanentDelegate (af 1)
+DIFF R6.pd-badrecip: new true:InvalidAccountData | ctl true:Custom:407 | MULTI-FAULT: PD quote dex + market rewardRecipient != rewm PDA
+ONLY-CTL R1.pd.norm
+rows 25/26: 14 identical, 4 different outcome, 0 info rows differ; new pass 17 fail 0; ctl pass 17 fail 0
+== rows-kpath-new.json vs rows-kpath-ctl.json
+INFO-DIFF bed.pyth
+  new: Hermes BTC/USD 45085.94 conf 25056008 publish 1797867953; price-feed account GJ2bfPSgXcEBWMfuFXicboWqWf75Xy4dESX36ojBciNV (shard 7)
+  ctl: Hermes BTC/USD 45100.12 conf 25017371 publish 1797867963; price-feed account GJ2bfPSgXcEBWMfuFXicboWqWf75Xy4dESX36ojBciNV (shard 7)
+INFO-DIFF bed.mp
+  new: MP mark 45536.80 oi 3000/3000 maxMove 40 fundingCfg cap 1000 kL 4611686018427387904 kS 4611686018427387904
+  ctl: MP mark 45551.12 oi 3000/3000 maxMove 40 fundingCfg cap 1000 kL 4611686018427387904 kS 4611686018427387904
+INFO-DIFF K1.cu
+  new: crank tx CU 50164 of limit 295585 (headroom 245421); adapter 2946; core Op 4 827@d2; post txs [84595]
+  ctl: crank tx CU 50167 of limit 295968 (headroom 245801); adapter 2946; core Op 4 827@d2; post txs [84595]
+INFO-DIFF K2.cu
+  new: crank tx CU 3096 of limit 40586 (headroom 37490); adapter 2946; core Op 4 827@d2; post txs []
+  ctl: crank tx CU 14939 of limit 295970 (headroom 281031); adapter 2946; core Op 4 827@d2; post txs [84595]
+INFO-DIFF K3.cu
+  new: crank tx CU 3365 of limit 40587 (headroom 37222); adapter 3215; core Op 4 920@d2; post txs []
+  ctl: crank tx CU 3365 of limit 40971 (headroom 37606); adapter 3215; core Op 4 920@d2; post txs []
+INFO-DIFF K4.cu
+  new: crank tx CU 3015 of limit 40588 (headroom 37573); adapter 2865; core Op 4 753@d2; post txs []
+  ctl: crank tx CU 3015 of limit 40972 (headroom 37957); adapter 2865; core Op 4 753@d2; post txs []
+INFO-DIFF E1.cu
+  new: crank tx CU 2661 of limit 40209 (headroom 37548); adapter 2511; core Op 4 491@d2; post txs []
+  ctl: crank tx CU 2661 of limit 40651 (headroom 37990); adapter 2511; core Op 4 491@d2; post txs []
+INFO-DIFF E2.cu
+  new: crank tx CU 49726 of limit 295211 (headroom 245485); adapter 2511; core Op 4 491@d2; post txs [84595]
+  ctl: crank tx CU 2634 of limit 40652 (headroom 38018); adapter 2484; core Op 4 464@d2; post txs []
+rows 16/16: 8 identical, 0 different outcome, 8 info rows differ; new pass 8 fail 0; ctl pass 8 fail 0
+== rows-liq-new.json vs rows-liq-ctl.json
+rows 63/63: 54 identical, 0 different outcome, 0 info rows differ; new pass 54 fail 0; ctl pass 54 fail 0
+== rows-pay-new.json vs rows-pay-ctl.json
+rows 102/102: 100 identical, 0 different outcome, 0 info rows differ; new pass 100 fail 0; ctl pass 100 fail 0
+== rows-wd-new.json vs rows-wd-ctl.json
+rows 68/68: 67 identical, 0 different outcome, 0 info rows differ; new pass 67 fail 0; ctl pass 67 fail 0
+== rows-dep-new.json vs rows-dep-ctl.json
+rows 89/89: 89 identical, 0 different outcome, 0 info rows differ; new pass 89 fail 0; ctl pass 89 fail 0
+== rows-new.json vs rows-ctl.json
+DIFF S0.code: new true:d43c661b8439349c restZero=true auth=<key> | ctl true:2391054305024760 restZero=true auth=<key> | on-chain code sha256 == the local ELF, rest zero, upgrade authority = the smoke funder
+DIFF M1.bind.frame: new true:diff 112..122,124..143; matcherCtx <key> | ctl true:diff 112..126,128..143; matcherCtx <key> | matcherCtx (bytes 112..143) == GkRQkyBt…, every other byte unchanged
+DIFF M16.extra-trailing.frame: new true:diff 112..122,124..143; matcherCtx <key> | ctl true:diff 112..126,128..143; matcherCtx <key> | matcherCtx (bytes 112..143) == GkRQkyBt…, every other byte unchanged
+DIFF M16b.clear.frame: new true:diff 112..122,124..143; matcherCtx <key> | ctl true:diff 112..126,128..143; matcherCtx <key> | matcherCtx (bytes 112..143) == 11111111…, every other byte unchanged
+rows 126/126: 111 identical, 4 different outcome, 0 info rows differ; new pass 115 fail 0; ctl pass 115 fail 0

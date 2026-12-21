@@ -1,0 +1,36 @@
+== 2026-12-21T15:47:07Z close programs (devnet)
+main funder before: 6.398367071 SOL
+ctl funder before: 3.953757375 SOL
+-- close core-new C3AamZypx1ebA56vEU7JTCBjHhBoAp3TL7TxVj5Ythyi
+
+Closed Program Id C3AamZypx1ebA56vEU7JTCBjHhBoAp3TL7TxVj5Ythyi, 0.331817075 SOL reclaimed
+
+-- close rew-new B9pHkDpuDyvKhSdPCR8r3cLaVLohr1mxV5xtZjWVUXxC
+
+Closed Program Id B9pHkDpuDyvKhSdPCR8r3cLaVLohr1mxV5xtZjWVUXxC, 0.100273075 SOL reclaimed
+
+-- close adapter HDdX1GNMdpZajDbSmUqKrQ3TJ9uBz1NntYCFKPUJwhEQ
+
+Closed Program Id HDdX1GNMdpZajDbSmUqKrQ3TJ9uBz1NntYCFKPUJwhEQ, 0.065005875 SOL reclaimed
+
+-- close core-ctl 6Um9Qyu6eCS1o5XajfvpWHww2iJdGx3hUkYJBu6Y97eH
+
+Closed Program Id 6Um9Qyu6eCS1o5XajfvpWHww2iJdGx3hUkYJBu6Y97eH, 0.331693475 SOL reclaimed
+
+-- close rew-ctl CWkjtF9SGe8zAThmeFkYKf7ebxBYP2NUirMKuSUxvLx2
+
+Closed Program Id CWkjtF9SGe8zAThmeFkYKf7ebxBYP2NUirMKuSUxvLx2, 0.100149475 SOL reclaimed
+
+== verify
+C3AamZypx1ebA56vEU7JTCBjHhBoAp3TL7TxVj5Ythyi: Error: Program C3AamZypx1ebA56vEU7JTCBjHhBoAp3TL7TxVj5Ythyi has been closed
+B9pHkDpuDyvKhSdPCR8r3cLaVLohr1mxV5xtZjWVUXxC: Error: Program B9pHkDpuDyvKhSdPCR8r3cLaVLohr1mxV5xtZjWVUXxC has been closed
+HDdX1GNMdpZajDbSmUqKrQ3TJ9uBz1NntYCFKPUJwhEQ: Error: Program HDdX1GNMdpZajDbSmUqKrQ3TJ9uBz1NntYCFKPUJwhEQ has been closed
+6Um9Qyu6eCS1o5XajfvpWHww2iJdGx3hUkYJBu6Y97eH: Error: Program 6Um9Qyu6eCS1o5XajfvpWHww2iJdGx3hUkYJBu6Y97eH has been closed
+CWkjtF9SGe8zAThmeFkYKf7ebxBYP2NUirMKuSUxvLx2: Error: Program CWkjtF9SGe8zAThmeFkYKf7ebxBYP2NUirMKuSUxvLx2 has been closed
+== buffers
+43mLgJQZzP7RzEFp6EnabMKkyfdt1JZ9PhWMEkxnio1o:  Buffer Address                               | Authority                                    | Balance  
+F35dWupHq8xdC133TfUFfTJR2YNY1nMUKyCFVtJekhFo:  Buffer Address                               | Authority                                    | Balance  
+== sweep ctl funder -> main
+Signature: 4iY4Xf7Ld96hPEFnSZRXKLxDMmsDtSe645GtuJL7knTtCnnpV8M69RFKUvYsj2weJxXio5fTy6ssa8aGiYFUKkx9
+ctl funder after: 0 SOL
+main funder after: 11.281033421 SOL

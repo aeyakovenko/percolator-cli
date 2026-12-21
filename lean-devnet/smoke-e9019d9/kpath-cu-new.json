@@ -1,0 +1,92 @@
+[
+ {
+  "id": "K1",
+  "arm": "clamped",
+  "posted": true,
+  "crankTx": 50164,
+  "limit": 295585,
+  "headroom": 245421,
+  "adapter": 2946,
+  "coreOp4": "827@d2",
+  "postTxs": [
+   84595
+  ],
+  "sigs": [
+   "ExjxQmjo7mnDzDRU3v17AV6VvCMWRM4z2ZzeWhBdoYp2oQkyUQSDYXmLUkBC3GZbd1K8KRW8wQ7TjGqmUsTVWqG",
+   "DbDEzkXz5M8dWDPqnfeLcYTLUgAnTDy91ntVp8XQHYTHuTsSq5nUyejfBhNFWRXFNopR1pmvy8CecKDgzuzchvU"
+  ]
+ },
+ {
+  "id": "K2",
+  "arm": "clamped",
+  "posted": false,
+  "crankTx": 3096,
+  "limit": 40586,
+  "headroom": 37490,
+  "adapter": 2946,
+  "coreOp4": "827@d2",
+  "postTxs": [],
+  "sigs": [
+   "2yFDyECHiBMQeb1sYo5XLcsKSa3GbKBAVyZE1WJEeVSs9NvfekJPGGemk4SWEjxGcC5Ahz4wcD3fYFN6N4hELp2i"
+  ]
+ },
+ {
+  "id": "K3",
+  "arm": "in-band+funding",
+  "posted": false,
+  "crankTx": 3365,
+  "limit": 40587,
+  "headroom": 37222,
+  "adapter": 3215,
+  "coreOp4": "920@d2",
+  "postTxs": [],
+  "sigs": [
+   "5g1ifsvsvGZRG1SGPih9j8GQ92Ct2kpx5Ra4Wr6x9fwCgmZUcTxw8xUAUPGrdSEqwhwFeuADQ1zcxV94ZbbKmjBM"
+  ]
+ },
+ {
+  "id": "K4",
+  "arm": "in-band",
+  "posted": false,
+  "crankTx": 3015,
+  "limit": 40588,
+  "headroom": 37573,
+  "adapter": 2865,
+  "coreOp4": "753@d2",
+  "postTxs": [],
+  "sigs": [
+   "568etzZTsub7swGwC8vD91EcjVtt3GBWcHPfa5U4Dinc2UiMksjQCycAyssQ3pHSxbADnKjRnzFd18sgz2TB9Zjh"
+  ]
+ },
+ {
+  "id": "E1",
+  "arm": "empty-snap",
+  "posted": false,
+  "crankTx": 2661,
+  "limit": 40209,
+  "headroom": 37548,
+  "adapter": 2511,
+  "coreOp4": "491@d2",
+  "postTxs": [],
+  "sigs": [
+   "26uKM1FnYESTN7k3JgURVMaUg5Z5Pp6X6zbCexCMcCstP1jWCcW3W78QkoaQfHMh4mmjVYCmf3X7WBwqr1YCpfSb"
+  ]
+ },
+ {
+  "id": "E2",
+  "arm": "empty-snap",
+  "posted": true,
+  "crankTx": 49726,
+  "limit": 295211,
+  "headroom": 245485,
+  "adapter": 2511,
+  "coreOp4": "491@d2",
+  "postTxs": [
+   84595
+  ],
+  "sigs": [
+   "4ZGBanhU9sCUmSaREZnmtQGMMFKfX3k7XSq5DLYckMW2vTLFLF8oVoqDMopRgqUwgTdujoavdKRfBjZWcT4wiwWo",
+   "4CyiLqMbdhc5BrmFLZ39UdBNwpvc8oG3mQdnfCYv947NVTQ5QUtLndphgyM7pKscbdSwxJXZEYCerEaj98SraSXe"
+  ]
+ }
+]

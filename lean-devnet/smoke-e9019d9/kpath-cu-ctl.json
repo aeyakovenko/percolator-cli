@@ -1,0 +1,92 @@
+[
+ {
+  "id": "K1",
+  "arm": "clamped",
+  "posted": true,
+  "crankTx": 50167,
+  "limit": 295968,
+  "headroom": 245801,
+  "adapter": 2946,
+  "coreOp4": "827@d2",
+  "postTxs": [
+   84595
+  ],
+  "sigs": [
+   "21EM7PrBTDX6g6ZWDVRMBEmgG5JQcptcQfdKcgYcmj4etErndhtWPhzvnH2axntRZE8tUMbisAmyrZomp47reK8M",
+   "5t9NA6vbf8CkUD7WFfVKw3C7mLKTicN5nDmUmBkGL8FAiQthQN7nHVYkwaBeRWNXyFeiJN6vVg4xWCXpTAEiej2g"
+  ]
+ },
+ {
+  "id": "K2",
+  "arm": "clamped",
+  "posted": true,
+  "crankTx": 14939,
+  "limit": 295970,
+  "headroom": 281031,
+  "adapter": 2946,
+  "coreOp4": "827@d2",
+  "postTxs": [
+   84595
+  ],
+  "sigs": [
+   "2TuUaEucueSfkGJDpjfLXQD8YbXRNbLY3GTX8hYNhcFSFBMNLksGpxuDwnSkXtKdPEDaXckPfnW3Yi748XrEMcRT",
+   "4iLC9P7Byuvd3segFvQQ92k6xEjFcvzaNAnEuMkxAu967anbPkfEB5NHkzNKXuKRL1E4W7RiAAyARre3MzGQJh8L"
+  ]
+ },
+ {
+  "id": "K3",
+  "arm": "in-band+funding",
+  "posted": false,
+  "crankTx": 3365,
+  "limit": 40971,
+  "headroom": 37606,
+  "adapter": 3215,
+  "coreOp4": "920@d2",
+  "postTxs": [],
+  "sigs": [
+   "64BVG5Tuzu9ca4f3jRoapVJuPp2KTUky9hxz8XUXdApL1mUpapGRQJg4cunyuuBMzoqZjovbwVDvGQyKXPXEeaVo"
+  ]
+ },
+ {
+  "id": "K4",
+  "arm": "in-band",
+  "posted": false,
+  "crankTx": 3015,
+  "limit": 40972,
+  "headroom": 37957,
+  "adapter": 2865,
+  "coreOp4": "753@d2",
+  "postTxs": [],
+  "sigs": [
+   "2cfYn2u1ZLjRirNRMUGP8imwZ2t6dy2QhgJ1SWjqgCNniBDg7tpaxkEMSumVf9frWAJjtAV2qy9WU3XxvSAu8fuq"
+  ]
+ },
+ {
+  "id": "E1",
+  "arm": "empty-snap",
+  "posted": false,
+  "crankTx": 2661,
+  "limit": 40651,
+  "headroom": 37990,
+  "adapter": 2511,
+  "coreOp4": "491@d2",
+  "postTxs": [],
+  "sigs": [
+   "4EgGQ6oVsJUwtyasRwSwLN5GZnr4WZ8bVSQgj9Bgpk3eedEFnbnaozvdpiXwXhU2dEWowXZeS2boxLBZXJNjKbwt"
+  ]
+ },
+ {
+  "id": "E2",
+  "arm": "empty-snap",
+  "posted": false,
+  "crankTx": 2634,
+  "limit": 40652,
+  "headroom": 38018,
+  "adapter": 2484,
+  "coreOp4": "464@d2",
+  "postTxs": [],
+  "sigs": [
+   "55MmL63eZhJYWZSrd39J6j3ToYG9jGzN6JhHMhFGJc9ynf7kuKXyBNKU6NzebnxB6D5SrBrmJGK9sUc1WJhCSuQm"
+  ]
+ }
+]
