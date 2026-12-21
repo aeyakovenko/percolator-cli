@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# DEVNET ONLY. run.sh new|ctl <suite> -> logs/<suite>-<label>.txt (masked).
+# DEVNET ONLY. run.sh new|ctl|new2|ctl2 <suite> -> logs/<suite>-<label>.txt (masked).
 # new = b524fb4 core (23910543, 128,640 B), ctl = a989425 core (8f8b9266, 118,432 B). Helius devnet RPC from ~/.helius.
 # new and ctl run off SEPARATE devnet funders so balance / rent checks never mix. amm / hdr / keeper / w4 / kpath read aux.json.
 set -uo pipefail
@@ -7,7 +7,9 @@ D=$(cd "$(dirname "$0")" && pwd); K="$HOME/.config/solana/lean-b524fb4-smoke-dev
 case "$1" in
   new) CORE=Bbt2rg4B4PigLVkfyNxx3pfXyzJE4oLFtRF9rKA5fxph; SHA=$(sha256sum /home/ubuntu/build-tree/frozen-b524fb4/percolator.so | cut -d' ' -f1); LEN=128640; F="$HOME/.config/solana/lean-61e4f58-smoke-devnet/funder.json" ;;
   ctl) CORE=BhVinFevjyrrfF7zwtBuVDtgf5c4DQaZTuBh9sxSWG3x; SHA=$(sha256sum /home/ubuntu/build-tree/frozen-a989425/percolator.so | cut -d' ' -f1); LEN=118432; F="$K/funder-ctl.json" ;;
-  *) echo "usage: run.sh new|ctl <suite>" >&2; exit 64 ;;
+  new2) CORE=4D38r2XXo1MrTsJfSMSfA7SndLKR3VSXjjHexsfLWzTZ; SHA=$(sha256sum /home/ubuntu/build-tree/frozen-b524fb4/percolator.so | cut -d' ' -f1); LEN=128640; F="$HOME/.config/solana/lean-61e4f58-smoke-devnet/funder.json" ;;   # delta run, fresh ids
+  ctl2) CORE=3Nhrg2nGeVnVCfkN4aFKXqZMq49mH4PEVN9Qvybhdnpq; SHA=$(sha256sum /home/ubuntu/build-tree/frozen-a989425/percolator.so | cut -d' ' -f1); LEN=118432; F="$K/funder-ctl.json" ;;
+  *) echo "usage: run.sh new|ctl|new2|ctl2 <suite>" >&2; exit 64 ;;
 esac
 RPC="https://devnet.helius-rpc.com/?api-key=$(tr -d '[:space:]' < "$HOME/.helius")"
 [ "$(curl -s -X POST -H 'Content-Type: application/json' -d '{"jsonrpc":"2.0","id":1,"method":"getGenesisHash"}' "$RPC" | sed -E 's/.*"result":"([^"]+)".*/\1/')" = EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG ] || { echo "RPC is not devnet" >&2; exit 2; }

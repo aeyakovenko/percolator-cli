@@ -1,0 +1,20 @@
+== 2026-12-21T15:23:35Z DELTA RUN: fund ctl funder 0.5 SOL from main
+== 2026-12-21T15:23:35Z deploy core-new2 (percolator.so 128640 B sha256 2391054305024760) id 4D38r2XXo1MrTsJfSMSfA7SndLKR3VSXjjHexsfLWzTZ payer 43mLgJQZzP7RzEFp6EnabMKkyfdt1JZ9PhWMEkxnio1o
+Program Id: 4D38r2XXo1MrTsJfSMSfA7SndLKR3VSXjjHexsfLWzTZ
+
+Signature: 57jD8YyE3w4ZF6p2GcoaNMLyvzX3L4YTydvDukPjos3sRstWwC4dhP7URJX43X8zrgkJVC3quqZuozo7mVaNiqz6
+
+== 2026-12-21T15:23:44Z deploy core-ctl2 (percolator.so 118432 B sha256 8f8b9266e78515d8) id 3Nhrg2nGeVnVCfkN4aFKXqZMq49mH4PEVN9Qvybhdnpq payer 2M5DkkdXsiVFGNXc3kjdBsvDVeRcaCDHKtDwxYNqvucT
+Error: Account 2M5DkkdXsiVFGNXc3kjdBsvDVeRcaCDHKtDwxYNqvucT has insufficient funds for spend (0.305407875 SOL) + fee (0.00061 SOL)
+dump 4D38r2XXo1MrTsJfSMSfA7SndLKR3VSXjjHexsfLWzTZ 2391054305024760 128640 B
+sha256sum: /tmp/claude-1000/-home-ubuntu-percolator-cli/86a7f330-0131-4870-b7ed-781044ceeb98/scratchpad/dump-b524/3Nhrg2nGeVnVCfkN4aFKXqZMq49mH4PEVN9Qvybhdnpq.so: No such file or directory
+stat: cannot statx '/tmp/claude-1000/-home-ubuntu-percolator-cli/86a7f330-0131-4870-b7ed-781044ceeb98/scratchpad/dump-b524/3Nhrg2nGeVnVCfkN4aFKXqZMq49mH4PEVN9Qvybhdnpq.so': No such file or directory
+dump 3Nhrg2nGeVnVCfkN4aFKXqZMq49mH4PEVN9Qvybhdnpq   B
+== 2026-12-21T15:23:51Z (the first transfer was refused: the swept ctl funder needs --allow-unfunded-recipient) fund ctl funder 0.5 SOL from main
+Signature: 2aEpb226NQjf3Kdewm42YuYLt3RjBb1zgt84oM96hD6HmbZJduJE4S8SpDfACatzdKjYWqzDrQuPHA6zWTwBTq4b
+== 2026-12-21T15:23:53Z deploy core-ctl2 (percolator.so 118432 B sha256 8f8b9266e78515d8) id 3Nhrg2nGeVnVCfkN4aFKXqZMq49mH4PEVN9Qvybhdnpq payer 2M5DkkdXsiVFGNXc3kjdBsvDVeRcaCDHKtDwxYNqvucT
+Program Id: 3Nhrg2nGeVnVCfkN4aFKXqZMq49mH4PEVN9Qvybhdnpq
+
+Signature: jbV7VGsuU8a3anp5uL32cnad1AHiddUQZEjxcJxsLNpZHX6u9fMt9fxdbyTNxwqeLBGdDt4rdYZpigFrmMYsKHa
+
+dump 3Nhrg2nGeVnVCfkN4aFKXqZMq49mH4PEVN9Qvybhdnpq 8f8b9266e78515d8 118432 B

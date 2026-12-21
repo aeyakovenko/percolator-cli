@@ -133,3 +133,11 @@ DIFF M18.bind-memo-ctx.frame: new true:diff 112..143; matcherCtx <key> | ctl tru
 DIFF M20.cpi: new true:reachedMatcher=true; InvalidInstructionData; tail ["Program <key> consumed 759 of 597778 compute units","Program <key> failed: invalid instruction data","Program <key> consumed 2831 of 599850 compute units","Program <key> failed: invalid instruction data"] | ctl true:reachedMatcher=true; InvalidInstructionData; tail ["Program <key> consumed 791 of 597778 compute units","Program <key> failed: invalid instruction data","Program <key> consumed 2863 of 599850 compute units","Program <key> failed: invalid instruction data"] | the matcher program IS invoked (core read the bound key)
 DIFF M21.clear.frame: new true:diff 112..143; matcherCtx <key> | ctl true:diff 112..141,143; matcherCtx <key> | matcherCtx (bytes 112..143) == 11111111…, every other byte unchanged
 rows 126/126: 111 identical, 4 different outcome, 0 info rows differ; new pass 115 fail 0; ctl pass 115 fail 0
+== rows-delta-new2.json vs rows-delta-ctl2.json (delta run, fresh ids)
+INFO-DIFF H.exact.norm
+  new: market bytes after the dt-1 update (keys / slot masked) sha 35efbea100d4764f
+  ctl: market bytes after the dt-1 update (keys / slot masked) sha aebdf2d379a965a1
+INFO-DIFF H.tally
+  new: landed outcomes by dt: exact {"dt2+:OK":5,"dt1:OK":1}; plus1 {"dt2+:OK":2,"dt1:Custom:104":1}
+  ctl: landed outcomes by dt: exact {"dt1:OK":1}; plus1 {"dt-7:OK":1,"dt2+:OK":2,"dt1:Custom:104":1}
+rows 13/13: 10 identical, 0 different outcome, 2 info rows differ; new pass 10 fail 0; ctl pass 10 fail 0

@@ -1,24 +1,29 @@
 DEVNET A/B SMOKE of the last two Core DSL waves, run as smoke-b524fb4. NEW = b524fb4 (percolator.so 23910543..., 128,640 B, the upstream
 pin; our strict build reproduces it; frozen-b524fb4). CONTROL = the a989425 core (8f8b9266, 118,432 B, frozen-a989425). Waves under test:
 4289bb8 (Ops 5 / 16 / 19 body-on-DSL, REVIEW-4289bb8.md) and b524fb4 (Ops 0 / 2 / 4 / 13 / 17, REVIEW-b524fb4.md). Both waves' expected
-flips land at once, because the control predates both. 2026-12-21 14:12Z..15:18Z, Helius devnet RPC, DEVNET ONLY.
+flips land at once, because the control predates both. 2026-12-21 14:12Z..15:25Z, Helius devnet RPC, DEVNET ONLY.
+A delta run on fresh ids (new2 / ctl2, section 3b) covers two vectors the main run did not reach: Op 0 token / system program, and
+Op 4 at dt = 1.
 
 VERDICT: PASS. No new acceptance. No unexpected outcome difference. Our keeper's Op 4 path: identical outcomes, Op 4 +23..+40 CU under
 a 40k limit (~37k headroom). No red flag.
-- Every outcome difference across 1,183 compared rows per core (14 suites) is one of the review-listed classes:
+- Every outcome difference across 1,196 compared rows per core (14 suites + the delta run) is one of the review-listed classes:
   (a) a LARGER program-owned account of the WRONG KIND:
       new 100: Ops 5 / 16 / 2 / 17 dex slot, Ops 16 / 4 / 17 mkt slot (P10 P11 R9 R10 R11 M49 M50 O27 Q11 Q12 Q13). Control: IAD.
       new AccountAlreadyInitialized: Op 0 dex slot and Op 2 mkt slot (Z23 Z24 M45). Control: IAD.
       Undersize wrong-kind stays IAD on both (P13 R12 O28 Q14 M47 C11).
-  (b) multi-fault order only:
+  (b) multi-fault order only (REVIEW-4289bb8 (13) and REVIEW-b524fb4 vector 20):
       Op 5: signer after dex / pfl (P15, P16).
       Op 19: owner / size before dest-writable (C13).
       Op 4: signer after mkt (O29).
       Op 17: writables interleaved per slot (Q18, Q19).
   (c) every successful Op 19 logs `Program log: 0x0, 0x0, 0x0, 0x0, 0x0` on new only. 8 / 8 closes, the only whitelisted log line
       (log-diff.txt).
-- Every other outcome, post-state and event is identical. That covers all accept paths of the 8 ported ops and the full kit
-  regression. The remaining compare noise is not an outcome difference:
+- Every other outcome and event is identical. That covers all accept paths of the 8 ported ops and the full kit regression.
+  Post-states were compared as follows:
+  - Ops 0 / 2 / 5: whole-account bytes (normalized sha, keys / bump / slot masked), equal on both.
+  - Ops 4 / 13 / 16 / 17 / 19: the parsed fields and buckets (mark, k deltas, premium, oi / raw / legs, R / I / B / Rew / num / den,
+    Dex totals, payouts, lamports), plus the byte-diff ranges where recorded. These are not whole-account hashes. The remaining compare noise is not an outcome difference:
   - key / slot / timing bytes in info rows: dt, Pyth prices, the frozen-dex PDA bump byte (Z3.norm, byte 5 0xfe vs 0xff; z3diff.mjs);
   - V-row ids that embed a dex key prefix;
   - journey: S0.code is the sha, as expected. M18 / M21 frames: a zero key byte by chance. M20 is the Memo CU of a different key,
@@ -42,7 +47,8 @@ Every push asserts on chain: mark == the pusher's prediction (adapterCrankStep) 
   E2 empty, again                      OK / OK  464 / 430  (+34)                 2,634 / 2,600
 - The verify tx (tx 1 of a post) is 84,595 CU on both.
 - Headroom on a crank-only tx is about 37,000 CU of the 40k the keeper requests. No new reject; conservation OK.
-- Pre-set red-flag threshold: any reject, or Op 4 +>500 CU on this path. Observed: +23..+40. One push on each side posted, the rest were
+- Judgement (made after seeing the numbers, no threshold was fixed beforehand): no reject, and Op 4 +23..+40 CU on 430..920 CU with
+  ~37k headroom is not a CU jump. One push on each side posted, the rest were
   crank-only; the pusher decides that from the live feed.
 - Adapter on a Custom feed (w4 O30..O32): crank at the 40k limit OK; 2 cranks in 1 tx -> 126 at ix#2; WINDDOWN -> 101. Same on both.
 - run0 (logs/kpath-new-run0.txt) had a bad assertion of mine ("k moves iff funding"; k moves with every price move). It was fixed and
@@ -83,7 +89,7 @@ w4: 205/205 on both, 4 NOT RUN on both. prem: 8/8 on both.
 Op 4, direct with a keypair authority, every row identical:
 - (1) Empty snap to any price.
 - (2) Clamp: exact OK, +1 -> 104, -clamp OK.
-  dt = 1 was attempted opportunistically: it landed at dt 5 (new) and dt 3 (ctl), both OK, consistent with their dt.
+  w4 O6 (dt = 1) landed at dt 5 / dt 3, so it did NOT test the half clamp. That is covered by the delta run (3b).
 - (3) Funding cap = remaining budget: OK; +1 -> 104; sign 2 -> 104; cfg 0 with funding -> 104; rate cap OK.
 - (4) up / down / equal + funding, both net sides (side flip). The dkL / dkS deltas are IDENTICAL on both.
 - (5) premium decay (prem.ts):
@@ -98,7 +104,8 @@ Op 0:
   authority), freeze 1: OK. KYC mint with freeze 0 -> IAD on both.
 - (8) Rejects, identical:
   11 B -> IID | unsigned -> MissingRequiredSignature | read-only vault -> IAD | wrong vault / bump -> PrivilegeEscalation |
-  System / Token program swapped -> 109 | freeze 2 -> 103 | rent - 1 -> 103 | freeze-authority mint + freeze 0 -> 103 |
+  System / Token program swapped -> 109 (Z9 / Z10: the same key in slots 4 and 5, so the dup check fires; the 120 / 129 single faults
+  are in the delta run, 3b) | freeze 2 -> 103 | rent - 1 -> 103 | freeze-authority mint + freeze 0 -> 103 |
   decimals mismatch -> 103 | mint not a token account -> IllegalOwner | initialized -> AccountAlreadyInitialized | 135 / 137 B -> IAD |
   foreign dex -> IllegalOwner
 - The same fresh dex then accepts (Z18).
@@ -127,12 +134,28 @@ Op 17:
   reached.
 - (18) Rejects: ACTIVE -> 101 | WINDDOWN open leg -> 101 | no leg -> 125 | foreign dex -> 127 | dup x2 -> 109 |
   read-only dex / pfl -> IAD | Market as pfl -> IAD
-NOT RUN on devnet (both cores):
+NOT RUN / NOT REACHED on devnet (both cores):
 - a signing vault (a PDA);
+- vector 11, ACTIVE cap = 0 dust leg: needs a partial ADL (oi < rawSide);
+- vector 17, posPnl 0 with lockedMm > 0 and the leg kept: every posPnl-0 leg had already been freed by its WINDDOWN clear (claim -> 125);
 - notional > MAX_MKT_NOTIONAL (114);
 - Op 17 nonzeroOi (no open leg can exist on a RESOLVED market);
 - the Op 13 ACTIVE dead leg with a shortfall and buffer 0 (the WINDDOWN flip): it needs a bankrupt one-sided book. The ACTIVE
   dead-leg close itself runs in the keeper replay (phase 3), identical.
+
+================================================================ 3b. DELTA RUN (delta.ts; fresh ids new2 / ctl2; logs/03-deploy-delta.txt)
+new2 (b524fb4 23910543) 4D38r2XXo1MrTsJfSMSfA7SndLKR3VSXjjHexsfLWzTZ | ctl2 (a989425 8f8b9266) 3Nhrg2nGeVnVCfkN4aFKXqZMq49mH4PEVN9Qvybhdnpq.
+Both were dumped after deploy and match; both are closed (logs/99-close-programs.txt). Result: 10/10 on both, 13 rows, 0 outcome DIFF.
+- Op 0 token / system program, one fault each, identical on both:
+    token program = Memo -> 120 | = a non-executable key -> 120 | = Token-2022 with a classic mint -> IllegalOwner (the mint owner
+    check comes first) | system program = Memo / Token-2022 / a non-executable key -> 129 | both wrong -> 120.
+  The same dex then accepts, with an equal normalized byte sha.
+- Op 4 at dt = 1, HIT on both. Baseline update, then a second update sent ~0.33-0.45 s later without waiting; each attempt was
+  classified by the slot it landed in:
+    mark + half clamp + 1 landed at dt 1 -> 104 (new round 5, ctl round 4);
+    mark + exact half clamp landed at dt 1 -> OK (new round 8, ctl round 0).
+  The other landings (dt >= 2 OK; one out-of-order landing on ctl) are tallied in H.tally. The post-update market sha differs only
+  because the pre-state mark differs: each side took a different number of rounds.
 
 ================================================================ 4. FULL REGRESSION (kit, unchanged except the amm V16 expectation)
 Every outcome is identical on both cores:
@@ -174,18 +197,19 @@ elf/SHA256SUMS (+ -aux: mock_feed d046334c, hostile_matcher b1d19381 with ECHO).
   hostile2 = the same id; b1d19381 is a superset of 196b9007.
 deploy.sh: agave 4.4.1, explicit --program-id / --buffer keypair files (no seed phrase possible), output masked. Keys are in
 ~/.config/solana/lean-b524fb4-smoke-devnet/ (0600, generated in node, never printed).
-logs/99-close-programs.txt: all 6 programs "has been closed" (verified); no buffers for either funder; ctl funder swept to 0.
+logs/99-close-programs.txt: all 8 programs (6 + new2 / ctl2) "has been closed" (verified); no buffers for either funder; ctl
+funder swept to 0.
 
 ================================================================ 7. DEVNET SOL
 main funder 43mLgJQZ... 2.840 SOL at the start.
 - After the deploys it fell to 1.205 (< 2), so it was topped up +2 SOL from ~/.config/solana/id.json ON DEVNET (owner rule).
 - A second top-up of +2 SOL followed before the new-side regression (logs/00-funding.txt).
-- The ctl funder was funded 1.0 + 0.8 from main and swept back to 0 at the end.
-End: main 4.569 SOL.
-SPENT 2.271 SOL (2.840 + 4.000 - 4.569). Almost all of it is rent left in test accounts owned by the now-closed programs, plus the debug
-reruns (w4 x3, simple x2, kpath x3, deposits x2). Program rent was reclaimed (6 closes, 0.936 SOL).
+- The ctl funder was funded 1.0 + 0.8 (+ 0.5 for the delta run) from main and swept back to 0 at the end.
+End: main 4.508 SOL. It now holds more than the 2.840 it started with, because the 4.000 SOL from id.json was not returned.
+SPENT 2.332 SOL (2.840 + 4.000 - 4.508). Almost all of it is rent left in test accounts owned by the now-closed programs, plus the debug
+reruns (w4 x3, simple x2, kpath x3, deposits x2). Program rent was reclaimed (8 closes, 1.573 SOL).
 
-Files: REPORT.txt; written for this run: _h.ts, kpath.ts, simple.ts, w4.ts, prem.ts, regress.sh, cmpall.sh, close.sh, z3diff.mjs,
+Files: REPORT.txt; written for this run: _h.ts, kpath.ts, simple.ts, w4.ts, prem.ts, delta.ts, regress.sh, cmpall.sh, close.sh, z3diff.mjs,
 pyprobe.ts (devnet Pyth probe); cu.mjs (+ depth-2 core column, per-op attribution, Op 19 log whitelist); run.sh (new ids); amm.ts
 (V16 now a989425 on both); kit copies (smoke, w0, trade, payouts, withdraw, deposits, liq, keeper, hdr, hostile-matcher/, deploy.sh,
-cmp.mjs); rows-*.json, bed-*.json, kpath-cu-*.json, cu.json, cu-table.txt, log-diff.txt, compare-all.txt, logs/ (dbg/ = uncounted runs).
+cmp.mjs); run.sh (+ new2 / ctl2); rows-*.json, bed-*.json, kpath-cu-*.json, cu.json, cu-table.txt, log-diff.txt, compare-all.txt, logs/ (dbg/ = uncounted runs).
