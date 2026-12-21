@@ -4220,6 +4220,25 @@ add("TypedGovernanceSpecs.gov_participation_risk_free", ["AbstractGovernanceSpec
 # missing-unreviewed, 213 ok, 529 WEAKER (= ee27982). No PROGRAM SOURCE change outside Op 12 (Core ELF 118,344 a505c801,
 # our strict build of de9dd95 = pin).
 
+# ---------------- 76156de..7209c37 (#231 refactor 8c8b9dc..ebce591 + 0849e22 README + Core-Ledger 9c54f5f..7209c37: C13
+# CoreBucketVaultLedger, C14 PflMarginHeaderLedger + NVs, Op 22 frame re-stated) ----------------
+# Review: proof-ledger/REVIEW-7209c37.md. Checker at 7209c37 BEFORE re-pin: 18 same, 0 changed, 0 missing-unreviewed,
+# 213 ok, 529 WEAKER (nothing stale). Re-pinned at 7209c37: every row's fingerprint columns are byte-identical to the
+# 76156de pins (cmp of cols 1-4), only reviewed_at moves. #231 is proof-only (Verify premise re-bundling into CoreTxCtx /
+# Tok22Ctx = the same AgaveTxBounds + w.Inv + ExistingFunded / nd + funded + slots + tok22 + ne22 premises; 0 public decls
+# gone; scripts/DispatchStatements adds a folded-pin check); no program source, ELF pin or lean-svm pin change in range.
+# Strict restores: NONE. Scripted name-stripped match of all 529 WEAKER baseline statements vs the 46 public theorems in
+# Core/Proofs/{Ledger*,Core,WithdrawNV}: 0 hits. Refused by reading (the S07 / S10 trace-solvency candidates):
+#   TypedMarketSumsTrace.programAgaveTrace_preserves_fullInv: baseline = AgaveTrace (foreign-program steps + any
+#     CpiPolicyAgave handler) and TypedChainFullInvAt (market sums); C13 = single runCore step (defaultCpiHandler, so a
+#     successful Op 23 is only a local projection that does not re-establish coreChainLedgerInv) over CustodyInv.
+#   TypedMultiDexUnscopedExit.multiDex_portfolio_le_vault_from_genesis: per-portfolio capital + lockedMm <= SPL over a
+#     multi-DEX history; C13 bounds the bucket total of one DEX, has no per-portfolio clause and no multi-DEX history.
+#   TypedGenesisNonFlatExits.op7_withdraw_open_multiLeg_from_genesis: forward existence; nothing in range proves it.
+#   TypedPnlSolvent.typed{,_chain}_bounty_not_claimable_maxFront5000: PnL / insurance-NAV bounds, not a ledger claim.
+# C14 does not restore the withdraw-IM rows: Audit/Withdraw.lean is unchanged and its P6 still assumes
+# sumOpenCachedIm <= totalIm (no Audit bridge from pflTotalsExact).
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
