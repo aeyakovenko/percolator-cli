@@ -1,0 +1,219 @@
+[
+ {
+  "id": "A.ins",
+  "ok": true,
+  "what": "ins ATA is a 170 B Token-2022 account (type byte 2 = Account, state 1)",
+  "expect": "170 B",
+  "actual": "170 B type 2 state 1",
+  "sig": null
+ },
+ {
+  "id": "A.buf",
+  "ok": true,
+  "what": "buf ATA is a 170 B Token-2022 account (type byte 2 = Account, state 1)",
+  "expect": "170 B",
+  "actual": "170 B type 2 state 1",
+  "sig": null
+ },
+ {
+  "id": "A.rew",
+  "ok": true,
+  "what": "rew ATA is a 170 B Token-2022 account (type byte 2 = Account, state 1)",
+  "expect": "170 B",
+  "actual": "170 B type 2 state 1",
+  "sig": null
+ },
+ {
+  "id": "A.third",
+  "ok": true,
+  "what": "third ATA is a 170 B Token-2022 account (type byte 2 = Account, state 1)",
+  "expect": "170 B",
+  "actual": "170 B type 2 state 1",
+  "sig": null
+ },
+ {
+  "id": "A.otherMint",
+  "ok": true,
+  "what": "otherMint ATA is a 170 B Token-2022 account (type byte 2 = Account, state 1)",
+  "expect": "170 B",
+  "actual": "170 B type 2 state 1",
+  "sig": null
+ },
+ {
+  "id": "S.trade",
+  "ok": true,
+  "what": "Trade OPEN 50 units alice long / bob short at $100 on the T22 Dex (fee 10 bps -> reward pot)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "no4tL68rpAqLc846mQZRZzjcemuq2BrSodGQuzafFULDt5GPy7ahMnKoff2EvtLjzmHaTY9FAR5bkpW8fAsEK8V",
+  "tag": "OK"
+ },
+ {
+  "id": "S.market",
+  "ok": null,
+  "what": "insurance 20.000000 buffer 20.000000 rewardAccrued 10.000000",
+  "actual": "insurance 20.000000 buffer 20.000000 rewardAccrued 10.000000",
+  "sig": null
+ },
+ {
+  "id": "T9.own-ata170",
+  "ok": true,
+  "what": "WithdrawInsurance 2.000000 to its own 170 B T22 ATA",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "4DXpbec5v1UjP3jWpJSZacHAVbEWzd5X4pepbaowaH2MYv3LuQ7QSZQnFoATBPvpRcTERzTeLRtyv4FDcyHSrJc3",
+  "tag": "OK"
+ },
+ {
+  "id": "T9.own.books",
+  "ok": true,
+  "what": "exact books: market bucket @184, Dex bucket @104 + vaultBalance -2.000000, no other word; vault -amt, dest +amt",
+  "expect": "-2.000000",
+  "actual": "dex words [88,104] mkt words [184]; vault -2.000000 dest +2.000000",
+  "sig": null
+ },
+ {
+  "id": "T9.third-ata170",
+  "ok": true,
+  "what": "WithdrawInsurance 2.000000 to a third party's 170 B T22 ATA",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "4J9YWXoZyn5NRUKUcZyCJugR3s9JGqo1sm7id6Xci98Dm5wwmcpMD1CoFuHfgLCMcgZTqwgZb7i3SAsK9fqu7VVN",
+  "tag": "OK"
+ },
+ {
+  "id": "T9.third.books",
+  "ok": true,
+  "what": "exact books: market bucket @184, Dex bucket @104 + vaultBalance -2.000000, no other word; vault -amt, dest +amt",
+  "expect": "-2.000000",
+  "actual": "dex words [88,104] mkt words [184]; vault -2.000000 dest +2.000000",
+  "sig": null
+ },
+ {
+  "id": "T9.other-mint-ata",
+  "ok": true,
+  "what": "WithdrawInsurance to a 170 B ATA of ANOTHER Token-2022 mint",
+  "expect": "(any failure)",
+  "actual": "Custom:3 custom:3 (ix#1)",
+  "sig": "2pHNc46LbDzTDVdYjGWPDwo6Ln7qaXzPEs7zAZkKr6PDHvefg4QcY483Yd6bAzeGhTcnDdSWzr5PLDpc9zrBEcM7",
+  "tag": "Custom:3"
+ },
+ {
+  "id": "T9.other-mint.frame",
+  "ok": true,
+  "what": "rejected, Dex / market bytes unchanged",
+  "expect": "unchanged",
+  "actual": "unchanged",
+  "sig": null
+ },
+ {
+  "id": "T25.own-ata170",
+  "ok": true,
+  "what": "WithdrawBuffer 2.000000 to its own 170 B T22 ATA",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "47GBnipstEdibtKCowrckBFJNAoG8RgB6QjbfehKLLt26adctdcKKa487yiw1SyZ2uWVgeDpSac3ZbjiDhT8ATdR",
+  "tag": "OK"
+ },
+ {
+  "id": "T25.own.books",
+  "ok": true,
+  "what": "exact books: market bucket @400, Dex bucket @128 + vaultBalance -2.000000, no other word; vault -amt, dest +amt",
+  "expect": "-2.000000",
+  "actual": "dex words [88,128] mkt words [400]; vault -2.000000 dest +2.000000",
+  "sig": null
+ },
+ {
+  "id": "T25.third-ata170",
+  "ok": true,
+  "what": "WithdrawBuffer 2.000000 to a third party's 170 B T22 ATA",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "3UnCZgZYaEzbgQXzYfzvQxrmCSb9Mnu9aBJfJA5AnejPT1VYkktKxGWMg6fcBvBoU54B1uxC7FFUwKjLraFpDnLQ",
+  "tag": "OK"
+ },
+ {
+  "id": "T25.third.books",
+  "ok": true,
+  "what": "exact books: market bucket @400, Dex bucket @128 + vaultBalance -2.000000, no other word; vault -amt, dest +amt",
+  "expect": "-2.000000",
+  "actual": "dex words [88,128] mkt words [400]; vault -2.000000 dest +2.000000",
+  "sig": null
+ },
+ {
+  "id": "T25.other-mint-ata",
+  "ok": true,
+  "what": "WithdrawBuffer to a 170 B ATA of ANOTHER Token-2022 mint",
+  "expect": "(any failure)",
+  "actual": "Custom:3 custom:3 (ix#1)",
+  "sig": "P2ixRghvogATq4W95UbLreCiKsc65RDKBWXJr5SjbTbPLmqHotwYNfaew2iDQBLUrr5yYFjdYQNqV4UzyCtPiYz",
+  "tag": "Custom:3"
+ },
+ {
+  "id": "T25.other-mint.frame",
+  "ok": true,
+  "what": "rejected, Dex / market bytes unchanged",
+  "expect": "unchanged",
+  "actual": "unchanged",
+  "sig": null
+ },
+ {
+  "id": "T21.own-ata170",
+  "ok": true,
+  "what": "ClaimReward 2.500000 to its own 170 B T22 ATA",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "3jD549MQAxyqxwuV3zUNofRG12BUw6bwwYHveR4eDkp3WzVW6rH2v3kHWqp9ebgTUAGTirdu4vSZdQpJoVgM8SyP",
+  "tag": "OK"
+ },
+ {
+  "id": "T21.own.books",
+  "ok": true,
+  "what": "exact books: market bucket @304, Dex bucket @120 + vaultBalance -2.500000, no other word; vault -amt, dest +amt",
+  "expect": "-2.500000",
+  "actual": "dex words [88,120] mkt words [304]; vault -2.500000 dest +2.500000",
+  "sig": null
+ },
+ {
+  "id": "T21.third-ata170",
+  "ok": true,
+  "what": "ClaimReward 2.500000 to a third party's 170 B T22 ATA",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "5HGKjVywPmSoj3qqMTa35YQjVoCqGrQwirGmmkdVhveinipcs4SxrEr6vVEeA9F3fnEwYhtQQq8Lt8QYXJPiu7sh",
+  "tag": "OK"
+ },
+ {
+  "id": "T21.third.books",
+  "ok": true,
+  "what": "exact books: market bucket @304, Dex bucket @120 + vaultBalance -2.500000, no other word; vault -amt, dest +amt",
+  "expect": "-2.500000",
+  "actual": "dex words [88,120] mkt words [304]; vault -2.500000 dest +2.500000",
+  "sig": null
+ },
+ {
+  "id": "T21.other-mint-ata",
+  "ok": true,
+  "what": "ClaimReward to a 170 B ATA of ANOTHER Token-2022 mint",
+  "expect": "(any failure)",
+  "actual": "Custom:3 custom:3 (ix#1)",
+  "sig": "3gecvJr4DtctZG4QuGggiw54kxXBR94C1qWJYAhg8nbQuHgPYGWsMN1m3eN5uHj3wuZ5BMFGALrCTGRLtbjdsej2",
+  "tag": "Custom:3"
+ },
+ {
+  "id": "T21.other-mint.frame",
+  "ok": true,
+  "what": "rejected, Dex / market bytes unchanged",
+  "expect": "unchanged",
+  "actual": "unchanged",
+  "sig": null
+ },
+ {
+  "id": "T.V",
+  "ok": true,
+  "what": "T22 Dex V == SPL == C+I+R+Rew+B",
+  "expect": "equal",
+  "actual": "V=$627.000000 SPL=$627.000000 C=$590.000000 I=$16.000000 R=$0.000000 Rew=$5.000000 B=$16.000000",
+  "sig": null
+ }
+]

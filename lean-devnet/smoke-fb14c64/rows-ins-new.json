@@ -1,0 +1,358 @@
+[
+ {
+  "id": "I0.code",
+  "ok": true,
+  "what": "on-chain insurance programdata == the local ELF",
+  "expect": "f452cbdca1896fd0",
+  "actual": "f452cbdca1896fd0",
+  "sig": null
+ },
+ {
+  "id": "B.pool",
+  "ok": null,
+  "what": "init pool HLP22W4Nes3qzZKUR5AyN38kET7KHNFZjFutGaMiw4w1: 2AHyzoiBkgPUUGy5s6AxtvQJesiorX11ao11pTjKkmnwhPQVdeTwcQJMFYZ4mdLojDQJ4ZXNfDbZuP7b3d8GQyUW",
+  "actual": "init pool HLP22W4Nes3qzZKUR5AyN38kET7KHNFZjFutGaMiw4w1: 2AHyzoiBkgPUUGy5s6AxtvQJesiorX11ao11pTjKkmnwhPQVdeTwcQJMFYZ4mdLojDQJ4ZXNfDbZuP7b3d8GQyUW",
+  "sig": null
+ },
+ {
+  "id": "B.deposit",
+  "ok": null,
+  "what": "alice deposits $10: U66DpA8vXuGndvdzmpDoA2qSCxn35erZqkYbwdjJkvg7p6MkyfMv2f9TxUiavvPNpdxVSg1ryefHFtG2PzzTbur",
+  "actual": "alice deposits $10: U66DpA8vXuGndvdzmpDoA2qSCxn35erZqkYbwdjJkvg7p6MkyfMv2f9TxUiavvPNpdxVSg1ryefHFtG2PzzTbur",
+  "sig": null
+ },
+ {
+  "id": "B.shares",
+  "ok": null,
+  "what": "receipt shares 9999000; fixed burn per vector 499950",
+  "actual": "receipt shares 9999000; fixed burn per vector 499950",
+  "sig": null
+ },
+ {
+  "id": "L8",
+  "ok": true,
+  "what": "8 B: [2] + 7 bytes of burn (truncated) [payout now 499950]",
+  "expect": "InvalidInstructionData (new-specific)",
+  "actual": "InvalidInstructionData (ix#1)",
+  "sig": "67Qsz4uki59GXUbpDnmPmDpSLdH7GEGAiKSZM1AdREox5Uzq2duz5wAzcJa6MSkxKyvad6ncXveqAxgDS5frH1rX",
+  "tag": "InvalidInstructionData"
+ },
+ {
+  "id": "L8.frame",
+  "ok": true,
+  "what": "rejected: no write (pool / receipt / market / dex bytes, vault, alice)",
+  "expect": "nothing moved",
+  "actual": "pool none rec none mkt none dex none vault 0 alice 0",
+  "sig": null
+ },
+ {
+  "id": "L9",
+  "ok": true,
+  "what": "9 B: [2, burn] (no minPayout) [payout now 499950]",
+  "expect": "OK (new-specific)",
+  "actual": "OK",
+  "sig": "4bWvj8UCTxsgtwFbJSszaoiV9K8zeQJdz9PCoQooTHYrXVDMq6xdhKQqh8VbG4cmkX4p9ox2pGZC1CcM8DTMFGyK",
+  "tag": "OK"
+ },
+ {
+  "id": "L9.paid",
+  "ok": true,
+  "what": "paid exactly the prediction; minPayout field (none) ",
+  "expect": "alice +499950, shares -499950",
+  "actual": "pool 16..18 rec 8..10,128..130 mkt 184..186 dex 88..90,104..106 vault -499950 alice 499950",
+  "sig": null,
+  "paid": "499950",
+  "floorIgnored": false
+ },
+ {
+  "id": "L10.00",
+  "ok": true,
+  "what": "10 B: burn + 1 byte 00 [payout now 499950]",
+  "expect": "InvalidInstructionData (new-specific)",
+  "actual": "InvalidInstructionData (ix#1)",
+  "sig": "4Rrqh3TF5qkG5fPEzgw5Cvs9N5rhW4vGKjUbjhzhe2UKjq9Q5zAY3MHyK5sVp69E3GKXp4LWADUR4Sc6YBp9Jozd",
+  "tag": "InvalidInstructionData"
+ },
+ {
+  "id": "L10.00.frame",
+  "ok": true,
+  "what": "rejected: no write (pool / receipt / market / dex bytes, vault, alice)",
+  "expect": "nothing moved",
+  "actual": "pool none rec none mkt none dex none vault 0 alice 0",
+  "sig": null
+ },
+ {
+  "id": "L16.00",
+  "ok": true,
+  "what": "16 B: burn + 7 bytes 00 [payout now 499950]",
+  "expect": "InvalidInstructionData (new-specific)",
+  "actual": "InvalidInstructionData (ix#1)",
+  "sig": "E5WfUnJXSuqytwEPaTjbVVot2GrMi3xzjyxY2LLBRNaNkgJUcb85oz9CwCfgGp6FkWc1DFqKi7TH3ZWdznRZiZi",
+  "tag": "InvalidInstructionData"
+ },
+ {
+  "id": "L16.00.frame",
+  "ok": true,
+  "what": "rejected: no write (pool / receipt / market / dex bytes, vault, alice)",
+  "expect": "nothing moved",
+  "actual": "pool none rec none mkt none dex none vault 0 alice 0",
+  "sig": null
+ },
+ {
+  "id": "L16.FF",
+  "ok": true,
+  "what": "16 B: burn + 7 bytes FF [payout now 499950]",
+  "expect": "InvalidInstructionData (new-specific)",
+  "actual": "InvalidInstructionData (ix#1)",
+  "sig": "Rz2dBZPV2YkmwyYpFrvxkYiKEa15XrCa66nWyG9Dhg2xFFPDMbNkTqMpoo3ZTxUckWJGpS1M2UETv1crxaj32Jv",
+  "tag": "InvalidInstructionData"
+ },
+ {
+  "id": "L16.FF.frame",
+  "ok": true,
+  "what": "rejected: no write (pool / receipt / market / dex bytes, vault, alice)",
+  "expect": "nothing moved",
+  "actual": "pool none rec none mkt none dex none vault 0 alice 0",
+  "sig": null
+ },
+ {
+  "id": "L17.min2^63",
+  "ok": true,
+  "what": "17 B: burn + minPayout 2^63 [payout now 499950]",
+  "expect": "Custom:515 ins.minPayoutNotMet (new-specific)",
+  "actual": "Custom:515 ins.minPayoutNotMet (ix#1)",
+  "sig": "2YwGccfuc6hpxHdNCqpDvkNCtnPhcrHcSFZrMWvMEM7Jgo43yAt1CcWfzD17XUzUXujY9pqbR2mcnoViWcA2a2fj",
+  "tag": "Custom:515"
+ },
+ {
+  "id": "L17.min2^63.frame",
+  "ok": true,
+  "what": "rejected: no write (pool / receipt / market / dex bytes, vault, alice)",
+  "expect": "nothing moved",
+  "actual": "pool none rec none mkt none dex none vault 0 alice 0",
+  "sig": null
+ },
+ {
+  "id": "L17.minPay+1",
+  "ok": true,
+  "what": "17 B: burn + minPayout payout + 1 (not met) [payout now 499950]",
+  "expect": "Custom:515 ins.minPayoutNotMet (new-specific)",
+  "actual": "Custom:515 ins.minPayoutNotMet (ix#1)",
+  "sig": "t3U5zZtGXccKPXmyiZZRyqDzsFa7GVC3yeBkrGqQXSSAULPUndghSw8XdLbmpUR5HFzqouaZX3MBuMg6cSGuTLg",
+  "tag": "Custom:515"
+ },
+ {
+  "id": "L17.minPay+1.frame",
+  "ok": true,
+  "what": "rejected: no write (pool / receipt / market / dex bytes, vault, alice)",
+  "expect": "nothing moved",
+  "actual": "pool none rec none mkt none dex none vault 0 alice 0",
+  "sig": null
+ },
+ {
+  "id": "L17.minPay",
+  "ok": true,
+  "what": "17 B: burn + minPayout = payout (met) [payout now 499950]",
+  "expect": "OK (new-specific)",
+  "actual": "OK",
+  "sig": "5hxSPbePYrQcsaiv5wdLSCsMRk52VduYKQRcLn7Vv26NVa1EaWwDtXqhChFLRXukeuPYA4sSf2GwUcCFSWbGqTDz",
+  "tag": "OK"
+ },
+ {
+  "id": "L17.minPay.paid",
+  "ok": true,
+  "what": "paid exactly the prediction; minPayout field 499950 ",
+  "expect": "alice +499950, shares -499950",
+  "actual": "pool 16..18 rec 8..10,128..130 mkt 184..186 dex 88..90,104..106 vault -499950 alice 499950",
+  "sig": null,
+  "paid": "499950",
+  "floorIgnored": false
+ },
+ {
+  "id": "L18.min2^63",
+  "ok": true,
+  "what": "18 B: burn + minPayout 2^63 + 1 tail bytes 00 [payout now 499950]",
+  "expect": "Custom:515 ins.minPayoutNotMet (new-specific)",
+  "actual": "Custom:515 ins.minPayoutNotMet (ix#1)",
+  "sig": "26kfZ1j6mMyhTHbJX78EHYEU6RBkswS3N9XvN76RGDcYCNwrQ7WLFzQmFTT2gHSk4E8pVk149JpCG2VcQMASgY4x",
+  "tag": "Custom:515"
+ },
+ {
+  "id": "L18.min2^63.frame",
+  "ok": true,
+  "what": "rejected: no write (pool / receipt / market / dex bytes, vault, alice)",
+  "expect": "nothing moved",
+  "actual": "pool none rec none mkt none dex none vault 0 alice 0",
+  "sig": null
+ },
+ {
+  "id": "L18.minPay+1",
+  "ok": true,
+  "what": "18 B: burn + minPayout payout + 1 (not met) + 1 tail bytes 00 [payout now 499950]",
+  "expect": "Custom:515 ins.minPayoutNotMet (new-specific)",
+  "actual": "Custom:515 ins.minPayoutNotMet (ix#1)",
+  "sig": "3CMEw5hMAmhL94K2zF2Ekqbj61RhWooXPYKYqdKAbzsKL1SuBpAmXHB9TdPPWpqx1eAGv2btWpMdFNPvX4e8Q4S5",
+  "tag": "Custom:515"
+ },
+ {
+  "id": "L18.minPay+1.frame",
+  "ok": true,
+  "what": "rejected: no write (pool / receipt / market / dex bytes, vault, alice)",
+  "expect": "nothing moved",
+  "actual": "pool none rec none mkt none dex none vault 0 alice 0",
+  "sig": null
+ },
+ {
+  "id": "L18.minPay",
+  "ok": true,
+  "what": "18 B: burn + minPayout = payout (met) + 1 tail bytes 00 [payout now 499950]",
+  "expect": "OK (new-specific)",
+  "actual": "OK",
+  "sig": "3p1FMuT8giGgTJMKuD5BYLJopnr689msB8zVQJjR3N29G8fBBwMLuBvBSUaf9r9dTGCGaxTPg4KKwLTWGqhjVNRj",
+  "tag": "OK"
+ },
+ {
+  "id": "L18.minPay.paid",
+  "ok": true,
+  "what": "paid exactly the prediction; minPayout field 499950 ",
+  "expect": "alice +499950, shares -499950",
+  "actual": "pool 16..18 rec 8..10,128..130 mkt 184..186 dex 88..90,104..106 vault -499950 alice 499950",
+  "sig": null,
+  "paid": "499950",
+  "floorIgnored": false
+ },
+ {
+  "id": "L25.min2^63",
+  "ok": true,
+  "what": "25 B: burn + minPayout 2^63 + 8 tail bytes AB [payout now 499950]",
+  "expect": "Custom:515 ins.minPayoutNotMet (new-specific)",
+  "actual": "Custom:515 ins.minPayoutNotMet (ix#1)",
+  "sig": "2Z3tjDVgny2ip2Z7z16SBXWBsFjqg6yU6LC5fYKoGUniy1fksqem5GVZRE4uxNCn1jcKxGMnKxtVgh9QzfPzcou7",
+  "tag": "Custom:515"
+ },
+ {
+  "id": "L25.min2^63.frame",
+  "ok": true,
+  "what": "rejected: no write (pool / receipt / market / dex bytes, vault, alice)",
+  "expect": "nothing moved",
+  "actual": "pool none rec none mkt none dex none vault 0 alice 0",
+  "sig": null
+ },
+ {
+  "id": "L25.minPay+1",
+  "ok": true,
+  "what": "25 B: burn + minPayout payout + 1 (not met) + 8 tail bytes AB [payout now 499950]",
+  "expect": "Custom:515 ins.minPayoutNotMet (new-specific)",
+  "actual": "Custom:515 ins.minPayoutNotMet (ix#1)",
+  "sig": "3UfPu4porn4FSALX5zL5ZzHBrRoRmYVzmGqYfkGdDA9EjBw7fRTwqvSekR9FTSrtLEzYRqmR4ZGc6xMsTJuPNENG",
+  "tag": "Custom:515"
+ },
+ {
+  "id": "L25.minPay+1.frame",
+  "ok": true,
+  "what": "rejected: no write (pool / receipt / market / dex bytes, vault, alice)",
+  "expect": "nothing moved",
+  "actual": "pool none rec none mkt none dex none vault 0 alice 0",
+  "sig": null
+ },
+ {
+  "id": "L25.minPay",
+  "ok": true,
+  "what": "25 B: burn + minPayout = payout (met) + 8 tail bytes AB [payout now 499950]",
+  "expect": "OK (new-specific)",
+  "actual": "OK",
+  "sig": "2XVnUp4C8J2o7ZgWcN3Ah1VBf26YQCsFYhvEnTK9KEo1hQnmqjuu9K2JPih95pQGz2QG1BvHgiUEKwDSZpAtaG6D",
+  "tag": "OK"
+ },
+ {
+  "id": "L25.minPay.paid",
+  "ok": true,
+  "what": "paid exactly the prediction; minPayout field 499950 ",
+  "expect": "alice +499950, shares -499950",
+  "actual": "pool 16..18 rec 8..10,128..130 mkt 184..186 dex 88..90,104..106 vault -499950 alice 499950",
+  "sig": null,
+  "paid": "499950",
+  "floorIgnored": false
+ },
+ {
+  "id": "L32.min2^63",
+  "ok": true,
+  "what": "32 B: burn + minPayout 2^63 + 15 tail bytes AB [payout now 499950]",
+  "expect": "Custom:515 ins.minPayoutNotMet (new-specific)",
+  "actual": "Custom:515 ins.minPayoutNotMet (ix#1)",
+  "sig": "53xPMEaFA75ZDXSRfJMaXM9maDti15btc4eUibgWiRpMeApxDDYfwPEWeW8jugS2tYdnTTpDUb8UgFfXUBYVSApN",
+  "tag": "Custom:515"
+ },
+ {
+  "id": "L32.min2^63.frame",
+  "ok": true,
+  "what": "rejected: no write (pool / receipt / market / dex bytes, vault, alice)",
+  "expect": "nothing moved",
+  "actual": "pool none rec none mkt none dex none vault 0 alice 0",
+  "sig": null
+ },
+ {
+  "id": "L32.minPay+1",
+  "ok": true,
+  "what": "32 B: burn + minPayout payout + 1 (not met) + 15 tail bytes AB [payout now 499950]",
+  "expect": "Custom:515 ins.minPayoutNotMet (new-specific)",
+  "actual": "Custom:515 ins.minPayoutNotMet (ix#1)",
+  "sig": "4xYqsWDvQMbf4DMNrsBY6a6Eiaqc7c9YyMHXY1zNq8qpc7yFL5CFAeRgpxKfrJbsfYQMfXuKvhEcJaF6X8sMExzU",
+  "tag": "Custom:515"
+ },
+ {
+  "id": "L32.minPay+1.frame",
+  "ok": true,
+  "what": "rejected: no write (pool / receipt / market / dex bytes, vault, alice)",
+  "expect": "nothing moved",
+  "actual": "pool none rec none mkt none dex none vault 0 alice 0",
+  "sig": null
+ },
+ {
+  "id": "L32.minPay",
+  "ok": true,
+  "what": "32 B: burn + minPayout = payout (met) + 15 tail bytes AB [payout now 499950]",
+  "expect": "OK (new-specific)",
+  "actual": "OK",
+  "sig": "3nPocRGfSUvPYRYZ46YWnUZ621oGi5t8DJstBzMMbUCdUf9erRYULLGjYpNyLcLpTxzHXfUbJRHAhLbavohPecgX",
+  "tag": "OK"
+ },
+ {
+  "id": "L32.minPay.paid",
+  "ok": true,
+  "what": "paid exactly the prediction; minPayout field 499950 ",
+  "expect": "alice +499950, shares -499950",
+  "actual": "pool 16..18 rec 8..10,128..130 mkt 184..186 dex 88..90,104..106 vault -499950 alice 499950",
+  "sig": null,
+  "paid": "499950",
+  "floorIgnored": false
+ },
+ {
+  "id": "Z.withdraw-rest",
+  "ok": null,
+  "what": "withdraw 7499250 shares: 5HPxb92rYHdXxwPP3c1NdmoY847uHr3ZiqsgTxfq1JwuE3DcQLS5xX9Jd3PQU3v3NBVv9SKd5nGxAMmyGsHKndkB",
+  "actual": "withdraw 7499250 shares: 5HPxb92rYHdXxwPP3c1NdmoY847uHr3ZiqsgTxfq1JwuE3DcQLS5xX9Jd3PQU3v3NBVv9SKd5nGxAMmyGsHKndkB",
+  "sig": null
+ },
+ {
+  "id": "Z.close-receipt",
+  "ok": null,
+  "what": "CloseReceipt: 3E6iFTWSYowzNNu9qXv2YYBUZuCpqG3cTjYUvJwBHxkCcQ9NqFqnf7snMpc5GDEVepccHybsCNcu54QsFg8CWbkh",
+  "actual": "CloseReceipt: 3E6iFTWSYowzNNu9qXv2YYBUZuCpqG3cTjYUvJwBHxkCcQ9NqFqnf7snMpc5GDEVepccHybsCNcu54QsFg8CWbkh",
+  "sig": null
+ },
+ {
+  "id": "Z.sweep-alice",
+  "ok": null,
+  "what": "alice 20679800 lamports -> funder: 5tGgTzK3NzC3PNDXsMuwYTuMbu5kibzQNCBpj5YV9Ci7DEUmTviFgZp7GCs3T82zSRVhTFkh7gGpNGknwUEFFS3f",
+  "actual": "alice 20679800 lamports -> funder: 5tGgTzK3NzC3PNDXsMuwYTuMbu5kibzQNCBpj5YV9Ci7DEUmTviFgZp7GCs3T82zSRVhTFkh7gGpNGknwUEFFS3f",
+  "sig": null
+ },
+ {
+  "id": "Z.stranded",
+  "ok": null,
+  "what": "left on chain: market insurance 1000 (the pool's dead shares), pool HLP22W4N / market / dex rent (Op 19 needs empty buckets)",
+  "actual": "left on chain: market insurance 1000 (the pool's dead shares), pool HLP22W4N / market / dex rent (Op 19 needs empty buckets)",
+  "sig": null
+ }
+]

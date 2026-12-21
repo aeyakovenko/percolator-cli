@@ -1,0 +1,49 @@
+== 2026-12-21T19:54:09Z deploy core-new (percolator.so 128592 B sha256 69f85b9304e37be0) id 6ib2aakCRk1VMEU7NiN4WVNUFUemdBT4DUhrWwcbL4Zy payer 43mLgJQZzP7RzEFp6EnabMKkyfdt1JZ9PhWMEkxnio1o
+Program Id: 6ib2aakCRk1VMEU7NiN4WVNUFUemdBT4DUhrWwcbL4Zy
+
+Signature: 5TohezE2s6ErdQAL4W33wJw2Fmt4cJPbQffhVnFUNgo91RYwbrGSeaNKU1H1s5L7FxhUoLprx9Jmgmf7JVPr6BoS
+
+== 2026-12-21T19:54:17Z deploy ins-new (insurance_module.so 28744 B sha256 f452cbdca1896fd0) id HMYHRTzYSNVGzn1A6eUgVPiQrejfnz9AwBSRbHP9tgZH payer 43mLgJQZzP7RzEFp6EnabMKkyfdt1JZ9PhWMEkxnio1o
+Program Id: HMYHRTzYSNVGzn1A6eUgVPiQrejfnz9AwBSRbHP9tgZH
+
+Signature: 5LLQQbLaXJuTnyMqgKzAZDMTBnxTyBqsAdkWe9JEpALAcBXxAjYdJpVYw8waPXAHq5m8npWaYWWP5LRvqMWZZsuW
+
+== 2026-12-21T19:54:24Z deploy adapter (oracle_adapter.so 25072 B sha256 63d0b133bfbc4d68) id EH49Fj6cXVQcV4GCfHE8xNmHRyZ5Bmn3SLFb8a8eJq8j payer 43mLgJQZzP7RzEFp6EnabMKkyfdt1JZ9PhWMEkxnio1o
+Program Id: EH49Fj6cXVQcV4GCfHE8xNmHRyZ5Bmn3SLFb8a8eJq8j
+
+Signature: 2RqFP3KmtPWfdEyvG3x5RjsdmZbQUx8WAe1zgT1Ro2Ey3s2xur2xPhHMjESBEXZKUbumX2Q3snXzHAThow1wDZk5
+
+== 2026-12-21T19:54:31Z deploy matcher (oracle_amm_matcher.so 35392 B sha256 2a227b137fe15f0b) id 9WkN9JJyoHoa3hXhrg8tmtuM7shsybxtnudBPxmLoSnA payer 43mLgJQZzP7RzEFp6EnabMKkyfdt1JZ9PhWMEkxnio1o
+Program Id: 9WkN9JJyoHoa3hXhrg8tmtuM7shsybxtnudBPxmLoSnA
+
+Signature: 4WHDM77t5nngMddqH9DKfSXRKbFnfqz6ye8wRe8JC9D4HqYg6D65WJtUEHY31Mu5VshiWym7y9UhtoBc9DNbgMkf
+
+== 2026-12-21T19:54:38Z deploy feed (mock_feed.so 19824 B sha256 58a6e7533a1923ae) id HYqS9K4jz3SPaSby51JAfbFGkgjYEWLVDAGKb14uzy3F payer 43mLgJQZzP7RzEFp6EnabMKkyfdt1JZ9PhWMEkxnio1o
+Error: Deploying program failed: RPC response error -32002: Transaction simulation failed: Error processing Instruction 1: invalid account data for instruction; 7 log messages:
+  Program 11111111111111111111111111111111 invoke [1]
+  Program 11111111111111111111111111111111 success
+  Program BPFLoaderUpgradeab1e11111111111111111111111 invoke [1]
+  Program 11111111111111111111111111111111 invoke [2]
+  Program 11111111111111111111111111111111 success
+  Detected sbpf_version required by the executable which are not enabled
+  Program BPFLoaderUpgradeab1e11111111111111111111111 failed: invalid account data for instruction
+
+== 2026-12-21T19:54:43Z deploy core-ctl (percolator.so 128688 B sha256 d43c661b8439349c) id CnwZGohCvdGHA25W27wDvFYhfnRVhNGqcMFW3QS4GZJZ payer JCNRfUHe4dy9eoR1KL9tiU774b72xG5GbgaWuwZaknqp
+Program Id: CnwZGohCvdGHA25W27wDvFYhfnRVhNGqcMFW3QS4GZJZ
+
+Signature: 48uKP9spmeRe62T8b9cWsWqwewwghfS1gxSqcVszUXAUDkrUDqiCKtuxWjb3czaEJu5h9w7k3BZh5EcFErDbBEQ9
+
+== 2026-12-21T19:54:51Z deploy ins-ctl (insurance_module.so 28672 B sha256 c4d66534a0303abb) id BiRXj17NsRvbigzVHPMAuzu82i7uhtKbwLqofBpLXWWF payer JCNRfUHe4dy9eoR1KL9tiU774b72xG5GbgaWuwZaknqp
+Program Id: BiRXj17NsRvbigzVHPMAuzu82i7uhtKbwLqofBpLXWWF
+
+Signature: 4RQVLjsojEkSrMcjJ9MEXuHau3HvcdxFqFeoiy6M22UBKYeqaVHPsY5KmK6r93ffWEbkidEViEAkYaxVXcWnSrRU
+
+
+Buffer Address                               | Authority                                    | Balance
+FYjteGeemB8g2zGEkMPd9udEj8NA5h9uDMirRJvFgpQ9 | 43mLgJQZzP7RzEFp6EnabMKkyfdt1JZ9PhWMEkxnio1o | 0.051492275 SOL
+
+== 2026-12-21T19:57:14Z deploy feed (mock_feed.so 26696 B sha256 d046334c9b829107) id HYqS9K4jz3SPaSby51JAfbFGkgjYEWLVDAGKb14uzy3F payer 43mLgJQZzP7RzEFp6EnabMKkyfdt1JZ9PhWMEkxnio1o
+Program Id: HYqS9K4jz3SPaSby51JAfbFGkgjYEWLVDAGKb14uzy3F
+
+Signature: 3ccTMhfvyoxhH6bcMqdawsCYfBeg9BaXrYZufvjhv8poTUoiB521WXKzmMuyQFSeRik5xW96oJeapa1HEv6ssyQb
+

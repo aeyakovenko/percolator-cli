@@ -1,0 +1,17 @@
+{
+ "core": "6ib2aakCRk1VMEU7NiN4WVNUFUemdBT4DUhrWwcbL4Zy",
+ "mint": "9RjCrVsjZ2wThTqV2Q2wpDyBGFtEsHySGBmrdsyAc3Kb",
+ "dex": "Dpp2jhPYd1zXMc74sRMTbZr5WaEZ67VBzGBTANpcb4AQ",
+ "dex2": "1eGB2voWDxtfdkccdivTxRTsDWVzWAWmMLUvBkqwXMu",
+ "market": "7qTXv2Ku62dmLMQoGHD2GY8pjr2wgAhHaMjmS6MaogMK",
+ "marketB": "Hc5bimVtuxLd58XPMadjd9drN7yygzicskFUBPqtrsp1",
+ "pfls": {
+  "alice": "9DzXrD7v4bdUtSQ3YVwENZzYkHS4qgvRKbTaoLPiWYVA",
+  "bob": "43uYSFTRXqxLbNb6NefVCkePWpfksaHUUmGMan4uwAxV",
+  "carol": "Ejd9gPFRyBo8kW8C8umSwkJ5yUtddCBUNjFRqeU7kJK1",
+  "dave": "2Rj9xBmh55RJT3wRe4gdS2EWNH83R5NmuTfrq3LD87ZG",
+  "eve": "FMa1HwdJQvuowq8nWGcXsSh3R58zgU8VJgspVspiTZh7"
+ },
+ "dex2Pfl": "7SBNSBZiYWax2jaZgEiiDousW9dQW4hnAqFrVzymf8dr",
+ "bigZero": "7FLr9aB1AW3YFin8CymqGe7BpsNAw1DuQrFCYbT3cE6p"
+}

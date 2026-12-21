@@ -1,0 +1,89 @@
+[
+ {
+  "id": "K1",
+  "arm": "clamped",
+  "posted": true,
+  "crankTx": 50176,
+  "limit": 295301,
+  "headroom": 245125,
+  "adapter": 2946,
+  "coreOp4": "827@d2",
+  "postTxs": [
+   84595
+  ],
+  "sigs": [
+   "3DK9zDZwRkPBx1sc5QpS3HPTY5iCyrHSuQrY55XK1YMtzobtLSWpdbFeENMxEwkAkqV8kSc5uoMvpm7REUrwusGy",
+   "43MKBMmvhmsUByUVwQELLbPHyHVxqQPkcY3dW2voaavnQw9Boar7QvT3oKHHviy6WAHm1EXZMkB6TkHcRb9VasGr"
+  ]
+ },
+ {
+  "id": "K2",
+  "arm": "clamped",
+  "posted": false,
+  "crankTx": 3096,
+  "limit": 40302,
+  "headroom": 37206,
+  "adapter": 2946,
+  "coreOp4": "827@d2",
+  "postTxs": [],
+  "sigs": [
+   "55MMEAL3bdvLcpicMYTKZZwJkE9f2tChxQb74cRxtn96uN4PPyuYYJQT72hed6FGM1QDUeKEJRiF1xvKL4X1WozZ"
+  ]
+ },
+ {
+  "id": "K3",
+  "arm": "in-band+funding",
+  "posted": false,
+  "crankTx": 3365,
+  "limit": 40303,
+  "headroom": 36938,
+  "adapter": 3215,
+  "coreOp4": "920@d2",
+  "postTxs": [],
+  "sigs": [
+   "23pR6c9YfP1ks4src1EaKTShPTNGRZDVVTYJ69bVuwvBiaLbqo6zhL1Q87eVZmaDrRsCRZ1vWynNW3Bjnhs38tSy"
+  ]
+ },
+ {
+  "id": "K4",
+  "arm": "in-band",
+  "posted": false,
+  "crankTx": 3015,
+  "limit": 40304,
+  "headroom": 37289,
+  "adapter": 2865,
+  "coreOp4": "753@d2",
+  "postTxs": [],
+  "sigs": [
+   "4p2KsjQSob8un8yy6azFRjUYLCPDnYZDniuPMMJPHXwR2DEmrQN89KzDm1VgcDGvoLoCcU53BEnxpac67YU8U4ZD"
+  ]
+ },
+ {
+  "id": "E1",
+  "arm": "empty-snap",
+  "posted": false,
+  "crankTx": 2661,
+  "limit": 40504,
+  "headroom": 37843,
+  "adapter": 2511,
+  "coreOp4": "491@d2",
+  "postTxs": [],
+  "sigs": [
+   "5R2xbyg3zymP2L3p45h4qQhcktTaaV3QRukifZGzc5dD3Akf68kPZDBiyE9TMQGekDxzJXiW5LWjrUkDE6zndUeD"
+  ]
+ },
+ {
+  "id": "E2",
+  "arm": "empty-snap",
+  "posted": false,
+  "crankTx": 2634,
+  "limit": 40505,
+  "headroom": 37871,
+  "adapter": 2484,
+  "coreOp4": "464@d2",
+  "postTxs": [],
+  "sigs": [
+   "DbAgBDHsKLKNHUzX3GAR2pt9Xn68jp8uXD53DY2bd7wfF8pUNDPQ8ytS7edR9eQidzCoks2zYamAwMkzZNWcTBw"
+  ]
+ }
+]
