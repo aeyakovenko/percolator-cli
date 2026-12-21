@@ -1,0 +1,32 @@
+== rows-amm-new vs rows-amm-ctl
+DIFF V16.n5-full-ix: new true:NotEnoughAccountKeys | ctl true:InvalidInstructionData | 5 accounts (no ctx, no market), full 20-byte ix
+DIFF V16.n3-short-ix: new true:NotEnoughAccountKeys | ctl true:InvalidInstructionData | 3 accounts, 2-byte ix
+DIFF V16.n0: new true:NotEnoughAccountKeys | ctl true:InvalidInstructionData | 0 accounts, full ix
+DIFF V16.dup-short-ix: new true:Custom:109 | ctl true:InvalidInstructionData | 7 accounts with takerPfl == lpPfl and a 2-byte ix
+DIFF V16.dup-n5: new true:NotEnoughAccountKeys | ctl true:InvalidInstructionData | 5 accounts with a dup (slot 3 = slot 1), full ix
+DIFF V16.dup-ctx-short-ix: new true:Custom:109 | ctl true:InvalidInstructionData | 7 accounts with matcherCtx == takerPfl and a 19-byte ix
+rows 153/153: 125 identical, 6 different outcome, 0 info rows differ; new pass 131 fail 0; ctl pass 131 fail 0
+== rows-tr-new vs rows-tr-ctl
+INFO-DIFF B3.effect
+  new: victim leg after probe: side long raw 2000000 posPnl 0 lockedMm 5000000 lastRefresh 535510507
+  ctl: victim leg after probe: side long raw 2000000 posPnl 0 lockedMm 5000000 lastRefresh 535510489
+rows 97/97: 91 identical, 0 different outcome, 1 info rows differ; new pass 91 fail 0; ctl pass 91 fail 0
+== rows-pay-new vs rows-pay-ctl
+rows 102/102: 100 identical, 0 different outcome, 0 info rows differ; new pass 100 fail 0; ctl pass 100 fail 0
+== rows-wd-new vs rows-wd-ctl
+rows 68/68: 67 identical, 0 different outcome, 0 info rows differ; new pass 67 fail 0; ctl pass 67 fail 0
+== rows-dep-new vs rows-dep-ctl
+rows 89/89: 89 identical, 0 different outcome, 0 info rows differ; new pass 89 fail 0; ctl pass 89 fail 0
+== rows-new vs rows-ctl
+DIFF S0.code: new true:8f8b9266e78515d8 restZero=true auth=<key> | ctl true:a505c80150f9dc4b restZero=true auth=<key> | on-chain code sha256 == the local ELF, rest zero, upgrade authority = the smoke funder
+DIFF M2.rebind.frame: new true:diff 112..118,120..143; matcherCtx <key> | ctl true:diff 112..143; matcherCtx <key> | matcherCtx (bytes 112..143) == 3343wiBH…, every other byte unchanged
+DIFF M20.cpi: new true:reachedMatcher=true; InvalidInstructionData; tail ["Program <key> consumed 768 of 597778 compute units","Program <key> failed: invalid instruction data","Program <key> consumed 2840 of 599850 compute units","Program <key> failed: invalid instruction data"] | ctl true:reachedMatcher=true; InvalidInstructionData; tail ["Program <key> consumed 768 of 597637 compute units","Prog
+rows 126/126: 112 identical, 3 different outcome, 0 info rows differ; new pass 115 fail 0; ctl pass 115 fail 0
+== rows-w0-new vs rows-w0-ctl
+rows 4/4: 4 identical, 0 different outcome, 0 info rows differ; new pass 4 fail 0; ctl pass 4 fail 0
+== rows-liq-new vs rows-liq-ctl
+rows 63/63: 54 identical, 0 different outcome, 0 info rows differ; new pass 54 fail 0; ctl pass 54 fail 0
+== rows-keeper-new vs rows-keeper-ctl
+rows 56/56: 26 identical, 0 different outcome, 0 info rows differ; new pass 26 fail 0; ctl pass 26 fail 0
+== rows-hdr-new2 vs rows-hdr-ctl2
+rows 50/50: 44 identical, 0 different outcome, 0 info rows differ; new pass 43 fail 1; ctl pass 43 fail 1

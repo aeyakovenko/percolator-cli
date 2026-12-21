@@ -1,0 +1,21 @@
+== 2026-12-21T13:31:43Z DELTA RUN (header matrix + echo): fresh ids; fund ctl funder 0.6 SOL
+
+Signature: 2NNV9mqpkk6ZYNGVJ34C9VaypbVM1QHNsimjY6wZ9hpV7oGjKd2nMUEs5NFhknSJcqokG53x8DiwH54HLuw3Cmtx
+
+== 2026-12-21T13:31:44Z deploy aux-hostile2-echo (hostile_matcher2.so 28456 B sha256 b1d1938177e1e80d) id EbNsQNV1Qk2kii31uE74i6xttxCyjkUM37Y8hKHAGsEB payer 43mLgJQZzP7RzEFp6EnabMKkyfdt1JZ9PhWMEkxnio1o
+Program Id: EbNsQNV1Qk2kii31uE74i6xttxCyjkUM37Y8hKHAGsEB
+
+Signature: 252RUEqbfPxrgdf8qrw28CKYendJ3qVAGQrj9JaHAcnBgNzVbHbQJFt72K6nWrveqkXx2XjptUFMZ3kaon8dS63P
+
+== 2026-12-21T13:31:52Z deploy core-new2 (percolator.so 118432 B sha256 8f8b9266e78515d8) id BKEWHM1BCYUheMrp5crkvrz67mmmzPMTt3uL9Gc6A1Bv payer 43mLgJQZzP7RzEFp6EnabMKkyfdt1JZ9PhWMEkxnio1o
+Program Id: BKEWHM1BCYUheMrp5crkvrz67mmmzPMTt3uL9Gc6A1Bv
+
+Signature: 2HLwcceTZjpmVcwtRLoW4yjRzWizje8fRbaw8TkerBPXnoWcS4S14YzPrFreg5hKAVHdLztmoXSumPWCzNfQczCW
+
+== 2026-12-21T13:31:59Z deploy core-ctl2 (percolator.so 118344 B sha256 a505c80150f9dc4b) id BZzj3L3jBNjdCDa6fJsRhyXxVHZqF15gKbBrtwiweajT payer 76KbzRG1J9yQ6sAA57zPx69TMxCbH3fv5wJKNNpVL8iy
+Program Id: BZzj3L3jBNjdCDa6fJsRhyXxVHZqF15gKbBrtwiweajT
+
+Signature: 3pRKiqdEsJtFXmyYnJwYy4xVLVM4CnLMNYwNoVHY1bCVkbk1Z7pXyKvG6NBnVZ3c5mQsxtf4ufvrr1HL2KP5Dkqz
+
+dump BKEWHM1BCYUheMrp5crkvrz67mmmzPMTt3uL9Gc6A1Bv 8f8b9266e78515d8
+dump BZzj3L3jBNjdCDa6fJsRhyXxVHZqF15gKbBrtwiweajT a505c80150f9dc4b

@@ -1,0 +1,31 @@
+== 2026-12-21T12:56:45Z deploy core-new (percolator.so 118432 B sha256 8f8b9266e78515d8) id 8vj1rFtU5vpUReJkrcTfGo8oMzWs1FrrefR15LRBU9a9 payer 43mLgJQZzP7RzEFp6EnabMKkyfdt1JZ9PhWMEkxnio1o
+Program Id: 8vj1rFtU5vpUReJkrcTfGo8oMzWs1FrrefR15LRBU9a9
+
+Signature: 5cViBP18fV9yP9AUgsYQcSnanBqZ7RxMtbU34ivpCzL5GJqjRpgpNK4NGcmR5Lv7dJ8hh78qSjuKR5TjbkZVQVzF
+
+== 2026-12-21T12:57:03Z fund ctl funder 76KbzRG1J9yQ6sAA57zPx69TMxCbH3fv5wJKNNpVL8iy 1.2 SOL from main
+
+Signature: 3DCLzkvC24HhiA8xG7wsyT3fcE7V3LDaMCyoutc5A515YgGiaPqCeGjkKH2Czn3zcrK8Ry8675c7f7vtGEPS8F9J
+
+== 2026-12-21T12:57:04Z deploy core-ctl (percolator.so 118344 B sha256 a505c80150f9dc4b) id DkkzMVA2rFZK3ng4ZCgmmesq1hLnbtPLJoRh3MpegbFJ payer 76KbzRG1J9yQ6sAA57zPx69TMxCbH3fv5wJKNNpVL8iy
+Program Id: DkkzMVA2rFZK3ng4ZCgmmesq1hLnbtPLJoRh3MpegbFJ
+
+Signature: 5yPL18FaRTpxF35TxecoadCdxdPhNHuoitKWyBcAEBeLZbLxoJ8yYrEa8gS56t8nFUVnyjyVq4a3SCQCH3UMEcLY
+
+dump 8vj1rFtU5vpUReJkrcTfGo8oMzWs1FrrefR15LRBU9a9 8f8b9266e78515d8
+dump DkkzMVA2rFZK3ng4ZCgmmesq1hLnbtPLJoRh3MpegbFJ a505c80150f9dc4b
+dump 2x9QdERXZVTWBfRhfcT58mivyZTqsTamcFoVgJbRsgTb 2a227b137fe15f0b
+== 2026-12-21T13:05:44Z top up ctl funder +0.9 SOL from main
+
+Signature: QRhYAsu4fHNERGFE6QWovC37pqHH28TvM52FWpXhAjYKJfSbAZXy9N8KQbya6wesJeUMGH6e8F6uMYYDyJns8fn
+
+== 2026-12-21T13:06:19Z fund debug funder CMvEu5S9CQKxg2UMKeKqMwm31mGYTdRcgNXpwPqB3d4s 0.5 SOL from main (amm.ts bed debugging; swept back)
+
+Signature: 3dpCKEATfyxk5uYshjxdtDRYuc3zUx5Vz5rXNmxr67Qr7x4oy8CgSX3q4cN6Wv6KCqCPMg8aR2GqVoYzxPnDwMqD
+
+== 2026-12-21T13:19:01Z sweep debug funder -> main
+
+Signature: VfrYHX1HGw7gn8wAunTuggLBvmQS3P6ZePXn2xKZQgJMLE4wnpqn3Sc5TWkBTMKHkZ9vT8er6ir4xRbYYJMJDxR
+
+debug funder after: 0 SOL
+main: 0.785959376 SOL
