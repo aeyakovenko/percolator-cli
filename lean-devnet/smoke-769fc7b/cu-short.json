@@ -1,0 +1,50 @@
+[
+ {
+  "id": "T1.takeover-short",
+  "new": 5712,
+  "ctl": 5622,
+  "d": 90
+ },
+ {
+  "id": "T3.partial-ok",
+  "new": 6254,
+  "ctl": 6166,
+  "d": 88
+ },
+ {
+  "id": "B1.bankrupt-short-mode0",
+  "new": 2878,
+  "ctl": 2790,
+  "d": 88
+ },
+ {
+  "id": "B2.bankrupt-short-legacy",
+  "new": 2878,
+  "ctl": 2790,
+  "d": 88
+ },
+ {
+  "id": "W1.short-empties-buffer",
+  "new": 2739,
+  "ctl": 2659,
+  "d": 80
+ },
+ {
+  "id": "K.t1.liq-mode0-Sbk3",
+  "new": 2878,
+  "ctl": 2790,
+  "d": 88
+ },
+ {
+  "id": "K.t1.liq-mode1-Ss2",
+  "new": 5712,
+  "ctl": 5622,
+  "d": 90
+ },
+ {
+  "id": "K.t1.liq-mode1-Ss3",
+  "new": 5893,
+  "ctl": 5803,
+  "d": 90
+ }
+]

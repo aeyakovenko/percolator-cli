@@ -1,0 +1,787 @@
+[
+ {
+  "id": "S.V",
+  "ok": true,
+  "what": "both Dexes V == SPL == C+I+R+Rew+B; all token accounts of the mint sum to minted",
+  "expect": "all equal",
+  "actual": "V=$0.000000 SPL=$0.000000 C=$0.000000 I=$0.000000 R=$0.000000 Rew=$0.000000 B=$0.000000 || V=$0.000000 SPL=$0.000000 C=$0.000000 I=$0.000000 R=$0.000000 Rew=$0.000000 B=$0.000000; tokens 10000.000000",
+  "sig": null
+ },
+ {
+  "id": "D6.ok-owner",
+  "ok": true,
+  "what": "DepositCollateral $10.000000 signed by the token-account owner",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "2zKHyLrcY3vXRBirf2tnePqd7mgynR1m6in67D57QPEz3zBGryhVXyNG92eu4sgQKA4rUTazHRuZg1nbQ9h8YRJC",
+  "tag": "OK"
+ },
+ {
+  "id": "D6.ok-owner.books",
+  "ok": true,
+  "what": "exact books: Dex.vaultBalance, Dex bucket, state bucket +amount; no other Dex/state word changes; src -amount, SPL vault +amount; allowance",
+  "expect": "+10.000000; dex words [88,96], state word [88]",
+  "actual": "dex words [88,96] state words [88]; src -10.000000 vault +10.000000 allowance 15.000000 -> 15.000000",
+  "sig": null
+ },
+ {
+  "id": "D6.ok-delegate",
+  "ok": true,
+  "what": "DepositCollateral $5.000000 signed by the delegate (allowance 15.000000)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "27sA4fAnncW2GbCw5wvZ1FxVdUfWasmErsmP8jhTGoWhKQgwVe1iRhGffFLbt7yEaVVoKcQ8LhdHjWnynjZWNzDx",
+  "tag": "OK"
+ },
+ {
+  "id": "D6.ok-delegate.books",
+  "ok": true,
+  "what": "exact books: Dex.vaultBalance, Dex bucket, state bucket +amount; no other Dex/state word changes; src -amount, SPL vault +amount; allowance",
+  "expect": "+5.000000; dex words [88,96], state word [88]",
+  "actual": "dex words [88,96] state words [88]; src -5.000000 vault +5.000000 allowance 15.000000 -> 10.000000",
+  "sig": null
+ },
+ {
+  "id": "D6.ok.V",
+  "ok": true,
+  "what": "both Dexes V == SPL == C+I+R+Rew+B; all token accounts of the mint sum to minted",
+  "expect": "all equal",
+  "actual": "V=$15.000000 SPL=$15.000000 C=$15.000000 I=$0.000000 R=$0.000000 Rew=$0.000000 B=$0.000000 || V=$0.000000 SPL=$0.000000 C=$0.000000 I=$0.000000 R=$0.000000 Rew=$0.000000 B=$0.000000; tokens 10000.000000",
+  "sig": null
+ },
+ {
+  "id": "D6.zero",
+  "ok": true,
+  "what": "DepositCollateral: amount 0",
+  "expect": "Custom:103 invalidParams",
+  "actual": "Custom:103 invalidParams (ix#1)",
+  "sig": "3vbBoc8AZdHGENpWx7ecCPw3fNPWqgmtARQaaZAoCQtNVE9tjbEEgxDxsDFQFPhTE2QrcmywhvpAjn2wmhi4z4bn",
+  "tag": "Custom:103"
+ },
+ {
+  "id": "D6.short1",
+  "ok": true,
+  "what": "DepositCollateral: data = [op] only",
+  "expect": "InvalidInstructionData",
+  "actual": "InvalidInstructionData (ix#1)",
+  "sig": "3kzYc7cub3gTPxsPCE4YM1nHbrTFua9aouQNJU7RCom7j8WW98TddbD93M3gS2ySYvSzrQnB6AKKrMRDUtUqmLQf",
+  "tag": "InvalidInstructionData"
+ },
+ {
+  "id": "D6.short8",
+  "ok": true,
+  "what": "DepositCollateral: data 8 bytes",
+  "expect": "InvalidInstructionData",
+  "actual": "InvalidInstructionData (ix#1)",
+  "sig": "5tuJ7QmnP54ZMRd72t88KRbnWfjdTta1VTSmQHou86c9U8ePFHo7oU1zk69TWgvwoQt9SWWrP2LF81HXr3CSN6MU",
+  "tag": "InvalidInstructionData"
+ },
+ {
+  "id": "D6.unsigned",
+  "ok": true,
+  "what": "DepositCollateral: depositor (token owner) present but not signing",
+  "expect": "MissingRequiredSignature",
+  "actual": "MissingRequiredSignature (ix#1)",
+  "sig": "2P89ejsWVFnF631qW5XGRrcUyG65SwQAPg49TcS9BzG3e5oT4dPauMt6BdpXiHuNBpeLr3wW3k8N3poH5wNg5Gvx",
+  "tag": "MissingRequiredSignature"
+ },
+ {
+  "id": "D6.delegate-over",
+  "ok": true,
+  "what": "DepositCollateral: delegate over its remaining allowance (10.000000 left, asks 10.000001)",
+  "expect": "(any failure; compared new vs ctl)",
+  "actual": "Custom:1 custom:1 (ix#1)",
+  "sig": "4XEPtnCjnjjodmGd5TaEYRrVSPKeg7LCAUiEWNw2DPQArsMqX73LYtcUjEFNJg4fVqXc3hAkdbrDtC6QNJUPRYXg",
+  "tag": "Custom:1"
+ },
+ {
+  "id": "D6.src-short",
+  "ok": true,
+  "what": "DepositCollateral: amount above the source balance",
+  "expect": "(any failure; compared new vs ctl)",
+  "actual": "Custom:1 custom:1 (ix#1)",
+  "sig": "4qC82RYorwkUjAjdYP2FpCSN19atvYDZRcX9VW6wRD61CyEHAqGjsoxsDdCRc76NkG2oU8Coteax7ZBfgFHc9Nf4",
+  "tag": "Custom:1"
+ },
+ {
+  "id": "D6.wrong-vault",
+  "ok": true,
+  "what": "DepositCollateral: vault = another token account of the mint",
+  "expect": "Custom:113 vaultMismatch",
+  "actual": "Custom:113 vaultMismatch (ix#1)",
+  "sig": "3UVKGt8xmuvHnSSZt6cgRNzFYWpjmeLTG8deeShmKm81brjZo1hcywexLbcT3iAwh86yx9Yg2KzNde6crr9tyBc2",
+  "tag": "Custom:113"
+ },
+ {
+  "id": "D6.wrong-mint",
+  "ok": true,
+  "what": "DepositCollateral: mint = another mint (source of that mint)",
+  "expect": "Custom:112 mintMismatch",
+  "actual": "Custom:112 mintMismatch (ix#1)",
+  "sig": "615RjfDUSr8N2kUjQJxHkGBUTmMy8bm5Dk3J2xpqMtQVFsWVV1gr5AWLs9doqZkkRzSq1xZ3Zvx1b9wBCAfERxZ4",
+  "tag": "Custom:112"
+ },
+ {
+  "id": "D6.wrong-mint-only",
+  "ok": true,
+  "what": "DepositCollateral: mint = another mint, source of the right mint",
+  "expect": "Custom:112 mintMismatch",
+  "actual": "Custom:112 mintMismatch (ix#1)",
+  "sig": "3xK7Toha35kGy8GHCpyq6n8pYBt4CjYXTA58StJZSK59TT8YEafw3KoLrpz6jtCFgWdvvwXoA8Zioj7LFkB2BUMN",
+  "tag": "Custom:112"
+ },
+ {
+  "id": "D6.tp-system",
+  "ok": true,
+  "what": "DepositCollateral: token program = System program",
+  "expect": "Custom:120 invalidTokenProg",
+  "actual": "Custom:120 invalidTokenProg (ix#1)",
+  "sig": "4XymDfENeTDR432oR5E99p6aXz7praB9sGFFStFqiPnscmN7SkiTRRrMJiyWzko9BmCJJH8rwYeJW8Dv5WhtP7rx",
+  "tag": "Custom:120"
+ },
+ {
+  "id": "D6.tp-t22",
+  "ok": true,
+  "what": "DepositCollateral: token program = Token-2022 on a classic-SPL Dex",
+  "expect": "Custom:120 invalidTokenProg",
+  "actual": "Custom:120 invalidTokenProg (ix#1)",
+  "sig": "5cmMDeEBzdunsAFh4FKE4MRkn5qnkMhc1Q2yn6hp7DKqL7vZRr1fvBu1FiS9Z5CSRGQHgqqigQmUiQF75xaeaQkw",
+  "tag": "Custom:120"
+ },
+ {
+  "id": "D6.ro-dex",
+  "ok": true,
+  "what": "DepositCollateral: Dex read-only",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "3mH2xpLBxGmaSqqGDP2r9HYh7jKNor1aWV1RDkSDiH2JAGeULrT2a4z2Bw6Q9irQ4rHUioMf6s3RRUreGiorsvmx",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "D6.ro-state",
+  "ok": true,
+  "what": "DepositCollateral: state read-only",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "3XWLKHHgyJzKR51vmMDYqDLbapdy3hE9KdtfGKeLF7Y27KAsf3ADfPHBLbxBNCVmY3YZPo1EEc9veL6pkYyeGTir",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "D6.ro-src",
+  "ok": true,
+  "what": "DepositCollateral: source token read-only",
+  "expect": "(any failure; compared new vs ctl)",
+  "actual": "PrivilegeEscalation (ix#1)",
+  "sig": "4Vaog68dKD4cTePnkEx8goKGWKZg6sYHveB8L4acHcGiQrG36Xr65dvDKwHFwCvHjJJRrUS49YhNsrEuxNQtNFii",
+  "tag": "PrivilegeEscalation"
+ },
+ {
+  "id": "D6.ro-vault",
+  "ok": true,
+  "what": "DepositCollateral: vault read-only",
+  "expect": "(any failure; compared new vs ctl)",
+  "actual": "PrivilegeEscalation (ix#1)",
+  "sig": "4rM9BvWHEygfpEAjeS4HqbiYdXmxKAXvpAW4Fx6upg5pp82oxiQoN4XiLqBSKJePi5VfuDoPFUzB5Js7F9bbs4Lc",
+  "tag": "PrivilegeEscalation"
+ },
+ {
+  "id": "D6.src-is-vault",
+  "ok": true,
+  "what": "DepositCollateral: source == vault",
+  "expect": "Custom:109 aliasedAccounts",
+  "actual": "Custom:109 aliasedAccounts (ix#1)",
+  "sig": "fAfAAzRMT9QbyET4J36s8FNjEoWhLy5GMVRyGme9D2WB9WbtBfWo4ReFzLKwEMm3G8CUzqyLFy82t2aHyZa672W",
+  "tag": "Custom:109"
+ },
+ {
+  "id": "D6.wrong-kind",
+  "ok": true,
+  "what": "DepositCollateral: state = a Market",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "2qoZDFSPmoSLEKPuC6ZQFcPD3sybC2LgmrVS1ryVQykFvZ8xsx4a5XAqSetCgz76gvQ2h1Fm55SS52wZHDEXpScz",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "D6.other-dex-state",
+  "ok": true,
+  "what": "DepositCollateral: state belongs to another Dex",
+  "expect": "Custom:127 dexMismatch",
+  "actual": "Custom:127 dexMismatch (ix#1)",
+  "sig": "2n2qjZyWAEVcz45xK77sC3vKc3mXESEgZbdQad1ECpYzPPVou8CsLDiu7KVxqGrwFt4wwQQ2QX5eWT98ZCMRgiR2",
+  "tag": "Custom:127"
+ },
+ {
+  "id": "D6.dex-is-state",
+  "ok": true,
+  "what": "DepositCollateral: state == dex",
+  "expect": "Custom:109 aliasedAccounts",
+  "actual": "Custom:109 aliasedAccounts (ix#1)",
+  "sig": "56fShePJoj6VY9fi8gZgUYSTVh85BtjeY1UxkgriGos7HCmyWrSdbjQTeMvE97ipEub8r91CBJvkx9gpsX2H4eYo",
+  "tag": "Custom:109"
+ },
+ {
+  "id": "D6.rej.V",
+  "ok": true,
+  "what": "both Dexes V == SPL == C+I+R+Rew+B; all token accounts of the mint sum to minted",
+  "expect": "all equal",
+  "actual": "V=$15.000000 SPL=$15.000000 C=$15.000000 I=$0.000000 R=$0.000000 Rew=$0.000000 B=$0.000000 || V=$0.000000 SPL=$0.000000 C=$0.000000 I=$0.000000 R=$0.000000 Rew=$0.000000 B=$0.000000; tokens 10000.000000",
+  "sig": null
+ },
+ {
+  "id": "D8.ok-owner",
+  "ok": true,
+  "what": "DepositInsurance $10.000000 signed by the token-account owner",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "4WoURjNUCohHhj7bedYHJFRfFg6rpx7437a7SLGvTD98Eq6g3g8GCSyRdCAsfqpQK6R8sGh6ZYtuZB56PpTxXRCJ",
+  "tag": "OK"
+ },
+ {
+  "id": "D8.ok-owner.books",
+  "ok": true,
+  "what": "exact books: Dex.vaultBalance, Dex bucket, state bucket +amount; no other Dex/state word changes; src -amount, SPL vault +amount; allowance",
+  "expect": "+10.000000; dex words [88,104], state word [184]",
+  "actual": "dex words [88,104] state words [184]; src -10.000000 vault +10.000000 allowance 10.000000 -> 10.000000",
+  "sig": null
+ },
+ {
+  "id": "D8.ok-delegate",
+  "ok": true,
+  "what": "DepositInsurance $5.000000 signed by the delegate (allowance 10.000000)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "49LmoziR5rfXkVT4vQUVPSmZv2Pqbo8BxfChh2TLjfDUNvecWW6A9byctYn13FsayS8jd3yuTad6wRe39TzpZC2w",
+  "tag": "OK"
+ },
+ {
+  "id": "D8.ok-delegate.books",
+  "ok": true,
+  "what": "exact books: Dex.vaultBalance, Dex bucket, state bucket +amount; no other Dex/state word changes; src -amount, SPL vault +amount; allowance",
+  "expect": "+5.000000; dex words [88,104], state word [184]",
+  "actual": "dex words [88,104] state words [184]; src -5.000000 vault +5.000000 allowance 10.000000 -> 5.000000",
+  "sig": null
+ },
+ {
+  "id": "D8.ok.V",
+  "ok": true,
+  "what": "both Dexes V == SPL == C+I+R+Rew+B; all token accounts of the mint sum to minted",
+  "expect": "all equal",
+  "actual": "V=$30.000000 SPL=$30.000000 C=$15.000000 I=$15.000000 R=$0.000000 Rew=$0.000000 B=$0.000000 || V=$0.000000 SPL=$0.000000 C=$0.000000 I=$0.000000 R=$0.000000 Rew=$0.000000 B=$0.000000; tokens 10000.000000",
+  "sig": null
+ },
+ {
+  "id": "D8.zero",
+  "ok": true,
+  "what": "DepositInsurance: amount 0",
+  "expect": "Custom:103 invalidParams",
+  "actual": "Custom:103 invalidParams (ix#1)",
+  "sig": "3tPNrb84trKiQ71VX7AV9r2pMzvfKpHEVU4F98g8Yqh1NTvj6Y1quvQySYYdVBc1Mv5Pp8crpjTHBD8ZTXAAjnwy",
+  "tag": "Custom:103"
+ },
+ {
+  "id": "D8.short1",
+  "ok": true,
+  "what": "DepositInsurance: data = [op] only",
+  "expect": "InvalidInstructionData",
+  "actual": "InvalidInstructionData (ix#1)",
+  "sig": "2Da591NUAiv6PxWeZXKpTGxmJS9F3jZVjdkqaL5HfVSYrLrjtsCt1ZzQ9drZpynUeZusNVcL4aFKm4KosPXZd3XL",
+  "tag": "InvalidInstructionData"
+ },
+ {
+  "id": "D8.short8",
+  "ok": true,
+  "what": "DepositInsurance: data 8 bytes",
+  "expect": "InvalidInstructionData",
+  "actual": "InvalidInstructionData (ix#1)",
+  "sig": "2W572pGBSTKki7xdiHeAotijP5JLtPM6PfxVu7uqPFCcmPEQmN9WaJ1e9K1xZzTPKPEyyowzg7NvyqhpjZSSQ4ps",
+  "tag": "InvalidInstructionData"
+ },
+ {
+  "id": "D8.unsigned",
+  "ok": true,
+  "what": "DepositInsurance: depositor (token owner) present but not signing",
+  "expect": "MissingRequiredSignature",
+  "actual": "MissingRequiredSignature (ix#1)",
+  "sig": "ae6aRWFkSStB9mgfTqhpsn3ArJrwz8pVqR2UsfRVi1XNUgwsN8d6U3jM8NfEJE92cw2BobzMypsezWNwoUusuwF",
+  "tag": "MissingRequiredSignature"
+ },
+ {
+  "id": "D8.delegate-over",
+  "ok": true,
+  "what": "DepositInsurance: delegate over its remaining allowance (5.000000 left, asks 5.000001)",
+  "expect": "(any failure; compared new vs ctl)",
+  "actual": "Custom:1 custom:1 (ix#1)",
+  "sig": "2M197XRUjuGdFALjMRCWtUFvBVKTZHyqWRAxY8Jahjh62fPVYUrJniLEnH4wSRP4ojSUuA59iha1nGLoPdnn1ukB",
+  "tag": "Custom:1"
+ },
+ {
+  "id": "D8.src-short",
+  "ok": true,
+  "what": "DepositInsurance: amount above the source balance",
+  "expect": "(any failure; compared new vs ctl)",
+  "actual": "Custom:1 custom:1 (ix#1)",
+  "sig": "2ttXDVn7oUz9Enj52a38jqobmaUzng6KSVqxDArKP9fgcbC8VVoGJfvrN4wzcs83SvZw8xcrDx1XufQiABT2H7wi",
+  "tag": "Custom:1"
+ },
+ {
+  "id": "D8.wrong-vault",
+  "ok": true,
+  "what": "DepositInsurance: vault = another token account of the mint",
+  "expect": "Custom:113 vaultMismatch",
+  "actual": "Custom:113 vaultMismatch (ix#1)",
+  "sig": "4RBLwpDesS8QEC9FNe5YsstW7owATF2aECAy64JDitSWketfTd1QfxsU4kRbkzLxSV7ttAMRxU1b4w8ko3kHg6g5",
+  "tag": "Custom:113"
+ },
+ {
+  "id": "D8.wrong-mint",
+  "ok": true,
+  "what": "DepositInsurance: mint = another mint (source of that mint)",
+  "expect": "Custom:112 mintMismatch",
+  "actual": "Custom:112 mintMismatch (ix#1)",
+  "sig": "81ByqWVJ2VDs84iw9j32PG1gzJrZB9rnjAVrBPFK5XJoRhbdf64433ZZcVDRcoitBcCeQanUEb7EqCwQiWwni5U",
+  "tag": "Custom:112"
+ },
+ {
+  "id": "D8.wrong-mint-only",
+  "ok": true,
+  "what": "DepositInsurance: mint = another mint, source of the right mint",
+  "expect": "Custom:112 mintMismatch",
+  "actual": "Custom:112 mintMismatch (ix#1)",
+  "sig": "4kN6tHkTorLEYTLqd1s5YJ1xowrC73SXQxk5wepz2TMYVkhauPoCM6UMTB86qTStCKy8sbXvJX1LP92vnNoUqRm7",
+  "tag": "Custom:112"
+ },
+ {
+  "id": "D8.tp-system",
+  "ok": true,
+  "what": "DepositInsurance: token program = System program",
+  "expect": "Custom:120 invalidTokenProg",
+  "actual": "Custom:120 invalidTokenProg (ix#1)",
+  "sig": "2xCiSpKjcUL2m1b4DMWg22oD5EhqHB25KeG2vULksLMB6DH5BuGsiDiX2vbS89Jvy891JPSiPbqfvMNevf3bmimG",
+  "tag": "Custom:120"
+ },
+ {
+  "id": "D8.tp-t22",
+  "ok": true,
+  "what": "DepositInsurance: token program = Token-2022 on a classic-SPL Dex",
+  "expect": "Custom:120 invalidTokenProg",
+  "actual": "Custom:120 invalidTokenProg (ix#1)",
+  "sig": "3cby17dLeLGL5RdaDbs1q6skWhPbSaMmJZWdbt3p1sXQZJwq8zjCKLHH2qn17TdeUzfu4nfQaNmJjgaYrR2Mug1B",
+  "tag": "Custom:120"
+ },
+ {
+  "id": "D8.ro-dex",
+  "ok": true,
+  "what": "DepositInsurance: Dex read-only",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "Eg3RY8jXKAsikuopsZddqhAhxvVFN5Achijq8aqcFfEhYbNxejdrbRPc2N99uPA4zs1TUuMRK8ax58ooL2qbkrw",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "D8.ro-state",
+  "ok": true,
+  "what": "DepositInsurance: state read-only",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "4Kt7aximthCLxQSQ1MCjkbunkEwEdg9464AskUexnBN5tFSqMswf4S2XprfXQ7biWnSns7jTCXhCh8Qj6wimbezz",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "D8.ro-src",
+  "ok": true,
+  "what": "DepositInsurance: source token read-only",
+  "expect": "(any failure; compared new vs ctl)",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "49VJFCNpBQKhn26R4neKHFA2e8oVJBfcgegobexn1H2G89JHcT22tSRrE31rVAfMFchFmXQP8B4yEEuioxoy7UKq",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "D8.ro-vault",
+  "ok": true,
+  "what": "DepositInsurance: vault read-only",
+  "expect": "(any failure; compared new vs ctl)",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "59TFH4qcTd6iNbfEycLASyTLzrFhm81bQke6RWLxstAdzPE9EePPspewAdEuunx8PzajnsSc346NpJ2MTHtQ4aRp",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "D8.src-is-vault",
+  "ok": true,
+  "what": "DepositInsurance: source == vault",
+  "expect": "Custom:109 aliasedAccounts",
+  "actual": "Custom:109 aliasedAccounts (ix#1)",
+  "sig": "56kPgjJjUo8WwXyDfp2CW3F3FAiXMJ1EmQqfU6zEPYQevCq3kFNUrDQPTV7c2wj5g2dEapGaVAbXen29fzmYy5Xw",
+  "tag": "Custom:109"
+ },
+ {
+  "id": "D8.wrong-kind",
+  "ok": true,
+  "what": "DepositInsurance: state = a Portfolio",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "2Y79FqwZSxyNB2fUwAQkrmHy8vCdHtvu6iqXzTqamcaR8Q2Gopg3Q4B6PS2YKM39ttYmkSwGAyn369ySRX2t6Z7H",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "D8.other-dex-state",
+  "ok": true,
+  "what": "DepositInsurance: state belongs to another Dex",
+  "expect": "Custom:127 dexMismatch",
+  "actual": "Custom:127 dexMismatch (ix#1)",
+  "sig": "4FEkZrdHdaw8p3uvnizSbyEkXvg9ap5MUpv1sPUfrpWJ6qibQXFsPkb52iCUJiAJKoRQfuw6LTr8RXDWysHkAE3j",
+  "tag": "Custom:127"
+ },
+ {
+  "id": "D8.dex-is-state",
+  "ok": true,
+  "what": "DepositInsurance: state == dex",
+  "expect": "Custom:109 aliasedAccounts",
+  "actual": "Custom:109 aliasedAccounts (ix#1)",
+  "sig": "4mqZpkizrJJHp8u44YG2NhMKnEqHLLERozwnqStuXrsAxe9MSLXyAiYtCC5WrbpWZAwsjp849uKevJvUDqNd453i",
+  "tag": "Custom:109"
+ },
+ {
+  "id": "D8.rej.V",
+  "ok": true,
+  "what": "both Dexes V == SPL == C+I+R+Rew+B; all token accounts of the mint sum to minted",
+  "expect": "all equal",
+  "actual": "V=$30.000000 SPL=$30.000000 C=$15.000000 I=$15.000000 R=$0.000000 Rew=$0.000000 B=$0.000000 || V=$0.000000 SPL=$0.000000 C=$0.000000 I=$0.000000 R=$0.000000 Rew=$0.000000 B=$0.000000; tokens 10000.000000",
+  "sig": null
+ },
+ {
+  "id": "D24.ok-owner",
+  "ok": true,
+  "what": "DepositBuffer $10.000000 signed by the token-account owner",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "41ma3m2DmTA1XNTFrVh5eiPPtbxtbgYixyVcXZSDNUtDvCYq4msQGWC8MWdWwWYxMeXmWo4oKj8zbf5HbmZgLXLX",
+  "tag": "OK"
+ },
+ {
+  "id": "D24.ok-owner.books",
+  "ok": true,
+  "what": "exact books: Dex.vaultBalance, Dex bucket, state bucket +amount; no other Dex/state word changes; src -amount, SPL vault +amount; allowance",
+  "expect": "+10.000000; dex words [88,128], state word [400]",
+  "actual": "dex words [88,128] state words [400]; src -10.000000 vault +10.000000 allowance 5.000000 -> 5.000000",
+  "sig": null
+ },
+ {
+  "id": "D24.ok-delegate",
+  "ok": true,
+  "what": "DepositBuffer $5.000000 signed by the delegate (allowance 5.000000)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "5NeBUa8WeQMiQp3rp345pPefMbWJsQXPrspZUzvDLXnP8JsiuCJQ5AumUNUoHgtF4tt9WiP1nWr3vCpgs3XM3K4A",
+  "tag": "OK"
+ },
+ {
+  "id": "D24.ok-delegate.books",
+  "ok": true,
+  "what": "exact books: Dex.vaultBalance, Dex bucket, state bucket +amount; no other Dex/state word changes; src -amount, SPL vault +amount; allowance",
+  "expect": "+5.000000; dex words [88,128], state word [400]",
+  "actual": "dex words [88,128] state words [400]; src -5.000000 vault +5.000000 allowance 5.000000 -> 0.000000",
+  "sig": null
+ },
+ {
+  "id": "D24.ok.V",
+  "ok": true,
+  "what": "both Dexes V == SPL == C+I+R+Rew+B; all token accounts of the mint sum to minted",
+  "expect": "all equal",
+  "actual": "V=$45.000000 SPL=$45.000000 C=$15.000000 I=$15.000000 R=$0.000000 Rew=$0.000000 B=$15.000000 || V=$0.000000 SPL=$0.000000 C=$0.000000 I=$0.000000 R=$0.000000 Rew=$0.000000 B=$0.000000; tokens 10000.000000",
+  "sig": null
+ },
+ {
+  "id": "D24.zero",
+  "ok": true,
+  "what": "DepositBuffer: amount 0",
+  "expect": "Custom:103 invalidParams",
+  "actual": "Custom:103 invalidParams (ix#1)",
+  "sig": "3sH3VejDKUgkn5CQMX8aq3pDFERXfyDtuw2NPHtWp5BAjFCFQbRHMgaUv1wSaTpwaMaNK1GBUQ4uShyeGYWw5tx7",
+  "tag": "Custom:103"
+ },
+ {
+  "id": "D24.short1",
+  "ok": true,
+  "what": "DepositBuffer: data = [op] only",
+  "expect": "InvalidInstructionData",
+  "actual": "InvalidInstructionData (ix#1)",
+  "sig": "3Xqjhg1bYdNjC8FSQzUW2vF1Kc66F4Jgys3Pqfvfm6UP3U7FtSB6ujengNpQKoQMeDzpXjiH6i8aV6mW2Kv3e6wQ",
+  "tag": "InvalidInstructionData"
+ },
+ {
+  "id": "D24.short8",
+  "ok": true,
+  "what": "DepositBuffer: data 8 bytes",
+  "expect": "InvalidInstructionData",
+  "actual": "InvalidInstructionData (ix#1)",
+  "sig": "2XHZs1BAaenDa59sQeo8xaYANei1hWkSW1RX73R8iFBkqb4365Q6SdxHQNRy8pQXR3ByYB6fzD6PZpUmf8hF5fe9",
+  "tag": "InvalidInstructionData"
+ },
+ {
+  "id": "D24.unsigned",
+  "ok": true,
+  "what": "DepositBuffer: depositor (token owner) present but not signing",
+  "expect": "MissingRequiredSignature",
+  "actual": "MissingRequiredSignature (ix#1)",
+  "sig": "2sQzhmxn2Cge1fXpf7mJ6VmPkyJZjBoQ9c14iB4mwKYdyfgi3d4VnUdeHcAJhLJrssHMh6CfDTLVkgNBYrKAgLSG",
+  "tag": "MissingRequiredSignature"
+ },
+ {
+  "id": "D24.delegate-over",
+  "ok": true,
+  "what": "DepositBuffer: delegate over its remaining allowance (0.000000 left, asks 0.000001)",
+  "expect": "(any failure; compared new vs ctl)",
+  "actual": "Custom:4 custom:4 (ix#1)",
+  "sig": "4xC8WWnfcfCJ7BFxBHkqJebrzsLPtrT4tBQjd8NvGnEkJ973dqPWhZQ58GL1ve1XH8S1v9kc3m36ZDVRuVg1PMZd",
+  "tag": "Custom:4"
+ },
+ {
+  "id": "D24.src-short",
+  "ok": true,
+  "what": "DepositBuffer: amount above the source balance",
+  "expect": "(any failure; compared new vs ctl)",
+  "actual": "Custom:1 custom:1 (ix#1)",
+  "sig": "4ZrbdiTCUi5wDYrk3B1tHbHAx5wc627wsxpbDAFHWELuJE6DwwmpTGULdzr6XyUqRXfj9ieNUoTDqV4ByxiUorNU",
+  "tag": "Custom:1"
+ },
+ {
+  "id": "D24.wrong-vault",
+  "ok": true,
+  "what": "DepositBuffer: vault = another token account of the mint",
+  "expect": "Custom:113 vaultMismatch",
+  "actual": "Custom:113 vaultMismatch (ix#1)",
+  "sig": "4MDEDUEs3JjhFkN7waph1xBFzQsHXd5C164a1dWVKFMSA5n9wPaeVk5atCCJM4DHetgMwArn4fXHtcFzcK9FwcSX",
+  "tag": "Custom:113"
+ },
+ {
+  "id": "D24.wrong-mint",
+  "ok": true,
+  "what": "DepositBuffer: mint = another mint (source of that mint)",
+  "expect": "Custom:112 mintMismatch",
+  "actual": "Custom:112 mintMismatch (ix#1)",
+  "sig": "4FJgtBdo231nUNA5PdmRCj3qdmsbjk2QxkXT6B3xad2KGVpP4YChLfuUr5zm9xMCNPhZFBXPUppKYbDDhZmhar5Q",
+  "tag": "Custom:112"
+ },
+ {
+  "id": "D24.wrong-mint-only",
+  "ok": true,
+  "what": "DepositBuffer: mint = another mint, source of the right mint",
+  "expect": "Custom:112 mintMismatch",
+  "actual": "Custom:112 mintMismatch (ix#1)",
+  "sig": "5opjbaLLhJ2eNFKsPetSgaUQTvzAji7t8oCihTWXGJhHJJ5zuGsyC2YXN6QXMHePqhtRih9DEQoSzV4kn2qntyja",
+  "tag": "Custom:112"
+ },
+ {
+  "id": "D24.tp-system",
+  "ok": true,
+  "what": "DepositBuffer: token program = System program",
+  "expect": "Custom:120 invalidTokenProg",
+  "actual": "Custom:120 invalidTokenProg (ix#1)",
+  "sig": "WzrfX9ppMtt4DVY7LDN7uHfRmaXqDHHS2QdBGNAmEJJuME7M21VieMJx1dnVC6akDxgUmpQm6FUXFzCX54wTUNk",
+  "tag": "Custom:120"
+ },
+ {
+  "id": "D24.tp-t22",
+  "ok": true,
+  "what": "DepositBuffer: token program = Token-2022 on a classic-SPL Dex",
+  "expect": "Custom:120 invalidTokenProg",
+  "actual": "Custom:120 invalidTokenProg (ix#1)",
+  "sig": "3vcRR5wt8vF5bxf6czKmyfSGieWco4hdjc96qSCqbQYpKyZ3rajSegREQw8ruLMSmMdr2Mbi4LjLL4GJbqYbPZoi",
+  "tag": "Custom:120"
+ },
+ {
+  "id": "D24.ro-dex",
+  "ok": true,
+  "what": "DepositBuffer: Dex read-only",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "4GbSP13Xq3grQRmqpPiKaxAAsRmSoK1qw7NW1DMWfi2CuhyFQWaYFzEVZHZ8oDUsVpT9WjYbZ2kunEFeb1XoD7Wc",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "D24.ro-state",
+  "ok": true,
+  "what": "DepositBuffer: state read-only",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "Ewx65NzaZ3FWYpXsfMDBcsbeVn3QMhkEJp6UDGNCedYD8BEvbpMozW44Gcj996ktDEqkMWhoLWYDxffcTHrQkiG",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "D24.ro-src",
+  "ok": true,
+  "what": "DepositBuffer: source token read-only",
+  "expect": "(any failure; compared new vs ctl)",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "3suC3B12nwrM6AHiQcRcbn3E3kzhjeCG9ZMEWkHdio4KJzZBTEeEb6YQ3mwJaGdbd73enEYek7fgUJzuV2k6KAiu",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "D24.ro-vault",
+  "ok": true,
+  "what": "DepositBuffer: vault read-only",
+  "expect": "(any failure; compared new vs ctl)",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "HykxSySiyMz16VNBrTAsqruyGRadXM1QXDPfjEJ4GyHHFNVVxQDr1cC2PxzvvcRh6ivf1zUiez7xjL8oMcr6je6",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "D24.src-is-vault",
+  "ok": true,
+  "what": "DepositBuffer: source == vault",
+  "expect": "Custom:109 aliasedAccounts",
+  "actual": "Custom:109 aliasedAccounts (ix#1)",
+  "sig": "67gbFkGo6PZxAPNqaaH8GMzDvzxQpGHoHCAgsjto8X8C8y5iCCgv9z2h6iP4VhYFXQ45mhZwWGRmwmZqKVEdo7jP",
+  "tag": "Custom:109"
+ },
+ {
+  "id": "D24.wrong-kind",
+  "ok": true,
+  "what": "DepositBuffer: state = a Portfolio",
+  "expect": "InvalidAccountData",
+  "actual": "InvalidAccountData (ix#1)",
+  "sig": "3BXFH1ZfX7DvZKUECVQfwRhzttnEWaFXfd1YhPD7ULJj2r1B7bCNJjauGeiyXCFjSNvLWXXL8FvfhAWyotmCYBuC",
+  "tag": "InvalidAccountData"
+ },
+ {
+  "id": "D24.other-dex-state",
+  "ok": true,
+  "what": "DepositBuffer: state belongs to another Dex",
+  "expect": "Custom:127 dexMismatch",
+  "actual": "Custom:127 dexMismatch (ix#1)",
+  "sig": "3qmSrq9Ukob8vPGJcJykzkowbCs3XAJFkyBjqAA4Q2h5CLxBvNUipgDkreaUrfoKgpRLG385TL77J6qWsEHxzKDp",
+  "tag": "Custom:127"
+ },
+ {
+  "id": "D24.dex-is-state",
+  "ok": true,
+  "what": "DepositBuffer: state == dex",
+  "expect": "Custom:109 aliasedAccounts",
+  "actual": "Custom:109 aliasedAccounts (ix#1)",
+  "sig": "5oW7e77wFuKmB6wF7hN8ktwYMVrtiAuEYxxrGApbbd2Pyk6vjwUZx7yVybGKbkXdTFN6bByQRF5eDgUEUHpLkfz5",
+  "tag": "Custom:109"
+ },
+ {
+  "id": "D24.rej.V",
+  "ok": true,
+  "what": "both Dexes V == SPL == C+I+R+Rew+B; all token accounts of the mint sum to minted",
+  "expect": "all equal",
+  "actual": "V=$45.000000 SPL=$45.000000 C=$15.000000 I=$15.000000 R=$0.000000 Rew=$0.000000 B=$15.000000 || V=$0.000000 SPL=$0.000000 C=$0.000000 I=$0.000000 R=$0.000000 Rew=$0.000000 B=$0.000000; tokens 10000.000000",
+  "sig": null
+ },
+ {
+  "id": "ST.winddown",
+  "ok": true,
+  "what": "StartWindDown on the 10-slot-stale empty market",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "VP5yWQNpKn8psH6Cyeq2R6sof6wvWoV9E4kz7inbdgAzgsbvLZS7YxkHa14j3i6L6SiNaHQREidJUaHxH5f3u5U",
+  "tag": "OK"
+ },
+ {
+  "id": "ST.8.winddown",
+  "ok": true,
+  "what": "op 8 $1 on a WINDDOWN market",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "5CsH9YSnevR2nVexnKvehFUqrKhJsC4ZXNbh2Vhh27SFN3EvsA6VKY2YA6trsFE3NMHAojmrxLkJcqVm1VBMwJfJ",
+  "tag": "OK"
+ },
+ {
+  "id": "ST.24.winddown",
+  "ok": true,
+  "what": "op 24 $1 on a WINDDOWN market",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "4NN4owKVHqMgy9AYyKQtqvgzBYZMeAos9FKT1iYBpps3zE1NTcf1Lrre1FxcoJyYLrwdafmNsxZJ4tF58ixGoHVi",
+  "tag": "OK"
+ },
+ {
+  "id": "ST.resolve",
+  "ok": true,
+  "what": "ResolveMarket (empty)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "2dqpozqMAMrHg9RVnqdGfhKNjSZP96vVwfxGwk5dgRWvvrr2ZVUNEKFvHQibB1GcWZyUBYZXMftqUEaLCWkQoGRw",
+  "tag": "OK"
+ },
+ {
+  "id": "ST.state",
+  "ok": true,
+  "what": "market RESOLVED",
+  "expect": "2",
+  "actual": "2 ins 1.000000 buf 1.000000 rewardAccrued 0.000000",
+  "sig": null
+ },
+ {
+  "id": "ST.8.resolved",
+  "ok": true,
+  "what": "op 8 $1 on a RESOLVED market",
+  "expect": "Custom:101 invalidStatus",
+  "actual": "Custom:101 invalidStatus (ix#1)",
+  "sig": "4P3Zu7sZH8tuK3LzJ6cm6Lzobx6Qjw6SzV3HN9oqEuPyZ2dN7zx2Uvp5Y9bPYv5k8EpfTG9BWSHDYPAvjKC24cFB",
+  "tag": "Custom:101"
+ },
+ {
+  "id": "ST.24.resolved",
+  "ok": true,
+  "what": "op 24 $1 on a RESOLVED market",
+  "expect": "Custom:101 invalidStatus",
+  "actual": "Custom:101 invalidStatus (ix#1)",
+  "sig": "2HfwFMthKANr7gVbEaJYbKrsDFNkonwbGRPmonBDPoVz5wxw6NWHraybTEr9RJpmtSEGNECnfmZTVdq1eYf2gHWL",
+  "tag": "Custom:101"
+ },
+ {
+  "id": "ST.6.any-status",
+  "ok": true,
+  "what": "op 6 has no market: $1 to alice",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "zrmPdHwBuer1RPQ85Q6SbkpFQ9Rg5jfDJnhX6diEzF5dG4j2ndr1NugLgth9FpawXEhHrfGysr29ZgmdXYse5xx",
+  "tag": "OK"
+ },
+ {
+  "id": "ST.V",
+  "ok": true,
+  "what": "both Dexes V == SPL == C+I+R+Rew+B; all token accounts of the mint sum to minted",
+  "expect": "all equal",
+  "actual": "V=$48.000000 SPL=$48.000000 C=$16.000000 I=$16.000000 R=$0.000000 Rew=$0.000000 B=$16.000000 || V=$0.000000 SPL=$0.000000 C=$0.000000 I=$0.000000 R=$0.000000 Rew=$0.000000 B=$0.000000; tokens 10000.000000",
+  "sig": null
+ },
+ {
+  "id": "T22.initdex",
+  "ok": true,
+  "what": "InitDex with a Token-2022 mint (no extensions)",
+  "expect": "OK | (any failure; compared new vs ctl)",
+  "actual": "OK",
+  "sig": "2zWC55wThcYP1iAwEaRjsCAQDkpsW6F8HZVm2SgDq3tBmiQPhgRNWRr4mnqHoKCQonZRG24hxArMLywkdohJqD27",
+  "tag": "OK"
+ },
+ {
+  "id": "T22.6",
+  "ok": true,
+  "what": "op 6 $3 through Token-2022 on the T22 Dex",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "3gJdrvAm1hw5YZvgPcEJLAXSNP25Jisx1SxD3QhNe63JWyu6L8pFc3JiFSGsxhnb5c4pUTGSRmkcPmwhqoQKbKPy",
+  "tag": "OK"
+ },
+ {
+  "id": "T22.6.classic-tp",
+  "ok": true,
+  "what": "op 6 on the T22 Dex naming the classic token program",
+  "expect": "(any failure; compared new vs ctl)",
+  "actual": "Custom:120 invalidTokenProg (ix#1)",
+  "sig": "3bR9dbL3w6Ghepjo3dKiHBmyisgrd2SEsWzAp9nAFCpNReoRkpHn2eEhA4KNJJUCHGNva17SpTRUrE23TwAFw7pP",
+  "tag": "Custom:120"
+ },
+ {
+  "id": "T22.V",
+  "ok": true,
+  "what": "T22 Dex V == SPL == C, source -3",
+  "expect": "V 3.000000, src 97.000000",
+  "actual": "V=$3.000000 SPL=$3.000000 C=$3.000000 I=$0.000000 R=$0.000000 Rew=$0.000000 B=$0.000000; src 97.000000",
+  "sig": null
+ }
+]

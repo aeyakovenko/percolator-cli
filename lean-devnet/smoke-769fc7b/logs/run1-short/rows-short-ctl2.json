@@ -1,0 +1,326 @@
+[
+ {
+  "id": "S0.open-Sh",
+  "ok": true,
+  "what": "OPEN 2.000000 cp long / Sh short on MK",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "5gB4JB6aUXC6wRA1mDi1jiqPuDX8Jj5toUuyMsMHQ54DzxFjr4iaabRgFSy7PfTS8P8Sa4WhExJkmV4h5WYvwpA9",
+  "tag": "OK"
+ },
+ {
+  "id": "S0.open-Ss1",
+  "ok": true,
+  "what": "OPEN 2.000000 cp long / Ss1 short on MK",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "8ksjCJ1NgsFQXMRuLGy7ncuhqhJpkFE85PN5hx2yq2Pyv23SjBwBqNPwMyZT5Ut5tkgZ8V96QXaHN3VEjq3u2Ch",
+  "tag": "OK"
+ },
+ {
+  "id": "S0.open-Ss2",
+  "ok": true,
+  "what": "OPEN 2.000000 cp long / Ss2 short on MK",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "YH981rNSdTWJpKqcpUAiTmzmDMdBbcRcW8noS5kHmdyTBJaSvvnBQA9aiSjkNQcDBz6Da3pUEpmkDD5RDP7jPKi",
+  "tag": "OK"
+ },
+ {
+  "id": "S0.open-Ss3",
+  "ok": true,
+  "what": "OPEN 2.000000 cp long / Ss3 short on MK",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "2vGwTzTzUt8EjtVmZgymLgrtSfymdbNqLciQjTH8cBMWMCXK5KFw3hCw9bUgmrWuKQY54rYhuBjiJgdUoxtzRToA",
+  "tag": "OK"
+ },
+ {
+  "id": "S0.open-Sbk",
+  "ok": true,
+  "what": "OPEN 2.000000 cp long / Sbk short on MK",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "4NsmSj4xkDxb6YarMzWujZ1vmvMdyJtfcy3vYKBWEp6DjbPdMQ4b2Pv1w8tUD17WTqpUKiQeeDMzxPeWXHiLvLrb",
+  "tag": "OK"
+ },
+ {
+  "id": "S0.open-Sbk2",
+  "ok": true,
+  "what": "OPEN 2.000000 cp long / Sbk2 short on MK",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "2fFdtXjZomVeDhVZ13aCNYSW7kFYkkazJYU2cd6ph23BWQkUdYUEyEjugCkafV8xDsBi8PZwEW8ypRqkC8obcTyQ",
+  "tag": "OK"
+ },
+ {
+  "id": "S0.open-Sbk3",
+  "ok": true,
+  "what": "OPEN 2.000000 cp long / Sbk3 short on MK",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "58L51HmH2QY42JBVcGm1zvXjKKwbF13efcJ1itqqwuVNTs2yu3p6orB1DnaMD8rRBQUv4KuA3NkPfiiupQ2XtXqr",
+  "tag": "OK"
+ },
+ {
+  "id": "S0.open-Sbig",
+  "ok": true,
+  "what": "OPEN 10.000000 cp long / Sbig short on MK",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "4qKCRG18w5tjEUxoicEZCMLDzLRQo2ZLfNuwwMFq8ggvSYJZkSNau5ZHaSk15osRqNUhAwQtNXSaXpTAYsixjnTk",
+  "tag": "OK"
+ },
+ {
+  "id": "S0.open-SbW",
+  "ok": true,
+  "what": "OPEN 2.000000 cpW long / SbW short on MKW",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "5CfDfyJms9v3tguRSXETsorDhnaMXDoQqwd5NsfLF1ndPBowKCDE7LMtxJKJsAsae2QXj2iK4trQAxFBXM7ds8w3",
+  "tag": "OK"
+ },
+ {
+  "id": "S0.open-Tlong",
+  "ok": false,
+  "what": "OPEN 2.000000 Tlong long / cp short on MK",
+  "expect": "OK",
+  "actual": "Custom:121 invalidSide (ix#2)",
+  "sig": "4EuaKMYXCS77yGZZ96gLWZvXCsvNTs6hqxEKPe6xWgZDuYtkuqLeNQuxFbAWAc33Jvgfe8wTTgRtHK9oQGocHtrP",
+  "tag": "Custom:121"
+ },
+ {
+  "id": "S0.V",
+  "ok": true,
+  "what": "Dex V == SPL == C+I+R+Rew+B; tokens == minted; Dex.totalCapital == sum(capital + lockedMm)",
+  "expect": "all equal",
+  "actual": "V=$43296.000000 SPL=$43296.000000 C=$43195.000000 I=$50.000000 R=$0.000000 Rew=$0.000000 B=$51.000000; tokens 200000.000000; C 43195.000000 vs pfls 43195.000000",
+  "sig": null
+ },
+ {
+  "id": "S1.mark",
+  "ok": null,
+  "what": "MK 106.000000 MKW 106.000000 (+6%)",
+  "actual": "MK 106.000000 MKW 106.000000 (+6%)"
+ },
+ {
+  "id": "H0.healthy-short",
+  "ok": true,
+  "what": "mode 0 on a HEALTHY short (Sh, $30)",
+  "expect": "Custom:116 positionHealthy",
+  "actual": "Custom:116 positionHealthy (ix#1)",
+  "sig": "4YcihMqwtVG6uihP81fsdMRj455N7dzQH9SdNAvqf26fbv1wLYV45ab7DudPyfASmQmEPDA12GcS9Q5Ue3K9gZCn",
+  "tag": "Custom:116"
+ },
+ {
+  "id": "H1.healthy-short",
+  "ok": true,
+  "what": "mode 1 on a HEALTHY short (Sh, $30)",
+  "expect": "Custom:116 positionHealthy",
+  "actual": "Custom:116 positionHealthy (ix#1)",
+  "sig": "81RQzcYeEAmn8d2dBhHsZ54DH27BuM5V9HXCaMCZMjQdSiJPNQr5bYKrktkUNbztzWnpKqzCLDW8oi5eCgRYFvR",
+  "tag": "Custom:116"
+ },
+ {
+  "id": "M0.solvent-short-mode0",
+  "ok": true,
+  "what": "mode 0 on a SOLVENT under-MM short (Ss1)",
+  "expect": "Custom:103 invalidParams",
+  "actual": "Custom:103 invalidParams (ix#1)",
+  "sig": "4JRzJKpg8JWmj1ezCdUk6iy7g1vEtBqEb8VDVeDSqChGLBXxCaZx98hkrSLbAhyFKbB13wfjZNkuCXSXTTrVsyBu",
+  "tag": "Custom:103"
+ },
+ {
+  "id": "T0.taker-long-side-gate",
+  "ok": false,
+  "what": "mode 1 takeover of the short Ss1 into Tlong, which holds a LONG on MK",
+  "expect": "Custom:121 invalidSide",
+  "actual": "OK",
+  "sig": "4sFqcuqcgvbLKiHC7gx7gs1ZsbZvoUPeYEtKeokC5uZdDbiyunoEzaUeJYh4U9gkygFEFwrgG72vNPe2wJt6zfiC",
+  "tag": "OK"
+ },
+ {
+  "id": "T0.taker-long-side-gate.NEW-ACCEPTANCE",
+  "ok": false,
+  "what": "a reject vector was ACCEPTED",
+  "expect": "rejected",
+  "actual": "OK",
+  "sig": null
+ },
+ {
+  "id": "T1.takeover-short",
+  "ok": false,
+  "what": "mode 1 takeover of the short Ss1 into Tprobe (fee payer == liqOwner)",
+  "expect": "OK",
+  "actual": "Custom:125 legNotFound (ix#1)",
+  "sig": "83rpiVZHiTUUpayp4CtRaE5RMVj7yWPtBzB2ZByNLawMabKqx29bQhN1ZD61XQ5DykdWVLBPW2o3yS1AC6KDqgP",
+  "tag": "Custom:125"
+ },
+ {
+  "id": "T1.effect",
+  "ok": false,
+  "what": "fee = floor(ceil(2 x mark) x 25 bps); victim flat; taker SHORT; OI unchanged",
+  "expect": "fee 0.530000",
+  "actual": "fee 0.000000; victim gone; taker undefined; oi short 24.000000 -> 24.000000",
+  "sig": null
+ },
+ {
+  "id": "T2.partial-too-small",
+  "ok": true,
+  "what": "mode 1 slice reqQty 2 of Sbig's 10 short (remainder under MM: #107)",
+  "expect": "Custom:103 invalidParams",
+  "actual": "Custom:103 invalidParams (ix#1)",
+  "sig": "4wVtQDm4zxcNNvpRZcNK3yc8ctM23ACmgAdH5yVfi6NMGdFz5dXwn7uWNVAbrhkkBUYiacqAUK1zZv7cKfvUmcDv",
+  "tag": "Custom:103"
+ },
+ {
+  "id": "T3.partial-ok",
+  "ok": true,
+  "what": "mode 1 slice reqQty 7 of Sbig's 10 short (remainder 3 healthy)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "Yic2AUXjFw3L5aB3NgmTFTGv6PYd5m8Y1e343niio4CotfmzNZhfQwYAwRxbQwSgGspkqt3sejVmjz5mwSSGhZX",
+  "tag": "OK"
+ },
+ {
+  "id": "T3.effect",
+  "ok": null,
+  "what": "Sbig raw 3000000",
+  "actual": "Sbig raw 3000000"
+ },
+ {
+  "id": "B0.bankrupt-short-mode1",
+  "ok": true,
+  "what": "mode 1 takeover of the BANKRUPT short Sbk",
+  "expect": "(any failure; compared new vs ctl)",
+  "actual": "Custom:107 insufficientMargin (ix#1)",
+  "sig": "3CZpSCLzupBUP9drAURDPcoeigNZmofU97wUt6pCwxXFiL5uopCp1DnfvuzqmJqbKnRQs6ABWNKj6QhFJGMhssgT",
+  "tag": "Custom:107"
+ },
+ {
+  "id": "B1.bankrupt-short-mode0",
+  "ok": true,
+  "what": "mode 0 on the bankrupt short Sbk",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "SQ71AYuJeJWGvXKzmHPTRo9o3hs6fyv6JLzS1qjHxdDrNDsZpStqueGomfhaFNQdk9iXYC1ofVMHYtWrevWgK48",
+  "tag": "OK"
+ },
+ {
+  "id": "B1.effect",
+  "ok": null,
+  "what": "status 0 buf 50.000000 ins 50.000000 oi 24.000000/24.000000 raw 24000000/24000000 adl 1000000000/1000000000 -> status 0 buf 48.000000 ins 50.000000 oi 22.000000/22.000000 raw 24000000/22000000 adl 916666666/1000000000",
+  "actual": "status 0 buf 50.000000 ins 50.000000 oi 24.000000/24.000000 raw 24000000/24000000 adl 1000000000/1000000000 -> status 0 buf 48.000000 ins 50.000000 oi 22.000000/22.000000 raw 24000000/22000000 adl 916666666/1000000000"
+ },
+ {
+  "id": "B2.bankrupt-short-legacy",
+  "ok": true,
+  "what": "LEGACY 1-byte [12] on the bankrupt short Sbk2",
+  "expect": "(any; compared new vs ctl)",
+  "actual": "OK",
+  "sig": "5tGYfbvRwkf62ZDLPPEZ4NSsEbZzw9Cd4ZKtWd62fCzq3MjFdvU1cXFiq7G49ySPRyDuwaApyA1n45RkWVWFdvGC",
+  "tag": "OK"
+ },
+ {
+  "id": "B2.effect",
+  "ok": null,
+  "what": "status 0 buf 48.000000 ins 50.000000 oi 22.000000/22.000000 raw 24000000/22000000 adl 916666666/1000000000 -> status 0 buf 46.000000 ins 50.000000 oi 20.000000/20.000000 raw 24000000/20000000 adl 833333333/1000000000",
+  "actual": "status 0 buf 48.000000 ins 50.000000 oi 22.000000/22.000000 raw 24000000/22000000 adl 916666666/1000000000 -> status 0 buf 46.000000 ins 50.000000 oi 20.000000/20.000000 raw 24000000/20000000 adl 833333333/1000000000"
+ },
+ {
+  "id": "W1.short-empties-buffer",
+  "ok": true,
+  "what": "mode 0 on the bankrupt short SbW (bad debt ~$2 > MKW buffer $1)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "2UfczKPSVpMwC6tQM39ChzBps7ZCKcWkjwDQCEbwkaj9Sp18kc1X9J5BUUdUorq22eMmUz4J9PLywJgCk3dz3bbh",
+  "tag": "OK"
+ },
+ {
+  "id": "W1.effect",
+  "ok": null,
+  "what": "status 0 buf 1.000000 ins 0.000000 oi 2.000000/2.000000 raw 2000000/2000000 adl 1000000000/1000000000 -> status 1 buf 0.000000 ins 0.000000 oi 2.000000/0.000000 raw 2000000/0 adl 1000000000/1000000000",
+  "actual": "status 0 buf 1.000000 ins 0.000000 oi 2.000000/2.000000 raw 2000000/2000000 adl 1000000000/1000000000 -> status 1 buf 0.000000 ins 0.000000 oi 2.000000/0.000000 raw 2000000/0 adl 1000000000/1000000000"
+ },
+ {
+  "id": "W1.winddown",
+  "ok": true,
+  "what": "buffer emptied, market WINDDOWN",
+  "expect": "status 1, buffer 0",
+  "actual": "status 1, buffer 0.000000",
+  "sig": null
+ },
+ {
+  "id": "R.V",
+  "ok": true,
+  "what": "Dex V == SPL == C+I+R+Rew+B; tokens == minted; Dex.totalCapital == sum(capital + lockedMm)",
+  "expect": "all equal",
+  "actual": "V=$43293.615000 SPL=$43293.615000 C=$43090.615000 I=$50.000000 R=$107.000000 Rew=$0.000000 B=$46.000000; tokens 200000.000000; C 43090.615000 vs pfls 43090.615000",
+  "sig": null
+ },
+ {
+  "id": "K.t1.plan",
+  "ok": null,
+  "what": "liquidations [Sbk3:mode0:bankrupt Ss2:mode1:under-margined Ss3:mode1:under-margined]",
+  "actual": "liquidations [Sbk3:mode0:bankrupt Ss2:mode1:under-margined Ss3:mode1:under-margined]"
+ },
+ {
+  "id": "K.t1.liq-mode0-Sbk3",
+  "ok": true,
+  "what": "KEEPER-PLANNED mode 0 [bankrupt] SHORT 2000000 of Sbk3 (payer = liqOwner = ATA owner)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "q8UQoRnsMGAFCdcbgiXsE6zWasBQkSotJ5dBzFByP8EHoRhJzp86HhqKN9vEPugccL1zxLGZ32cp6r6Q4Dobm9P",
+  "tag": "OK"
+ },
+ {
+  "id": "K.t1.liq-mode0-Sbk3.prediction",
+  "ok": null,
+  "what": "on-chain rawClose 2000000 fee 0.000000 bufferPaid 2.000000 | predicted 2000000 / 0.000000 / 2.000000 | prediction MATCH",
+  "actual": "on-chain rawClose 2000000 fee 0.000000 bufferPaid 2.000000 | predicted 2000000 / 0.000000 / 2.000000 | prediction MATCH"
+ },
+ {
+  "id": "K.t1.liq-mode1-Ss2",
+  "ok": true,
+  "what": "KEEPER-PLANNED mode 1 [under-margined] SHORT 2000000 of Ss2 (payer = liqOwner = ATA owner)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "YxoBuN3q14sTRXFW8erUWqz5z9ZPJnoD614zDRjj6efgsVWjydxCKGiJYZVcEFVURMHc4MmnR8AEqNAi2PwwDzd",
+  "tag": "OK"
+ },
+ {
+  "id": "K.t1.liq-mode1-Ss2.prediction",
+  "ok": null,
+  "what": "on-chain rawClose 2000000 fee 0.530000 bufferPaid 2.000000 | predicted 2000000 / 0.530000 / 0.000000 | prediction differs",
+  "actual": "on-chain rawClose 2000000 fee 0.530000 bufferPaid 2.000000 | predicted 2000000 / 0.530000 / 0.000000 | prediction differs"
+ },
+ {
+  "id": "K.t1.liq-mode1-Ss3",
+  "ok": true,
+  "what": "KEEPER-PLANNED mode 1 [under-margined] SHORT 2000000 of Ss3 (payer = liqOwner = ATA owner)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "45d6JYGsRtC9ZEgjC6y51kaJobFywqy3tYS6uxPfrsfGH9ne2nPd9m3um2DyUm9LKNAFcfwDGxBVykYoERZZcrvg",
+  "tag": "OK"
+ },
+ {
+  "id": "K.t1.liq-mode1-Ss3.prediction",
+  "ok": null,
+  "what": "on-chain rawClose 2000000 fee 0.530000 bufferPaid 2.000000 | predicted 2000000 / 0.530000 / 0.000000 | prediction differs",
+  "actual": "on-chain rawClose 2000000 fee 0.530000 bufferPaid 2.000000 | predicted 2000000 / 0.530000 / 0.000000 | prediction differs"
+ },
+ {
+  "id": "K.t2.plan",
+  "ok": null,
+  "what": "liquidations []",
+  "actual": "liquidations []"
+ },
+ {
+  "id": "K.V",
+  "ok": true,
+  "what": "Dex V == SPL == C+I+R+Rew+B; tokens == minted; Dex.totalCapital == sum(capital + lockedMm)",
+  "expect": "all equal",
+  "actual": "V=$43292.555000 SPL=$43292.555000 C=$43055.555000 I=$50.000000 R=$143.000000 Rew=$0.000000 B=$44.000000; tokens 200000.000000; C 43055.555000 vs pfls 43055.555000",
+  "sig": null
+ }
+]

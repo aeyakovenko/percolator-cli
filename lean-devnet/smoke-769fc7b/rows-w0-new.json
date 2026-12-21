@@ -1,0 +1,30 @@
+[
+ {
+  "id": "X0.create",
+  "ok": true,
+  "what": "market 5uPJH4NEXcx1ZhaiQrLiL5gurUEfHe3SYzVAoU1PtCWh maxFrontBps 5000 (word 0 = 4d4b545000008813)",
+  "actual": "maxFrontBps 5000",
+  "sig": "4iad1T5wQ26Afe4JP64NFxmWs4gkNvydC8QMUUiTRMp2AK7WUEc33jBeKr9uEE74A2TBVC5Fjwdmt8WqEJXDdu96"
+ },
+ {
+  "id": "X1.start",
+  "ok": true,
+  "what": "Op 14 on the stale maxFrontBps-5000 market",
+  "actual": "OK, status 1",
+  "sig": "uVpuKsg6Q8vpAKQd3FYEGcKoQyNxEX6bqNhYEsub6o8CZGEqrmwK8xpvET8jp9YySrr52mvoeZTSu76UfsBAoL1"
+ },
+ {
+  "id": "X1.frame",
+  "ok": true,
+  "what": "byte diff == 4 only; maxFrontBps (bytes 6..7) still 5000; magic intact",
+  "actual": "diff 4; word 0 4d4b545000008813 -> 4d4b545001008813; maxFrontBps 5000",
+  "sig": null
+ },
+ {
+  "id": "X2.cleanup",
+  "ok": true,
+  "what": "Resolve (empty) + CloseAccount: market rent back",
+  "actual": "market account gone",
+  "sig": "2vPVse4Cyshf1ftKuZHxNKaK652fUuhr739V2iHcRbVLdqqyZUeaKLChM7Hj1bW61vUF4QKv2MQgcogaWiRwTFuV 5Z2a1MHXNNCsgzz7zfNnSbSUemHKP7eJeMVS22Rkw4sFGhLNhfXGxGiAUUAVDABH12DCJ8gbSpfSjL5iLkEcbMV5"
+ }
+]

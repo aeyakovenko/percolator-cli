@@ -1,0 +1,8 @@
+== 2026-12-21T12:16:00Z short-side delta run: fresh ids + fresh ctl funder
+Signature: nAPzDcfyagNuYy5i4ee5nRjQiBUZpRhy5d6kjFcepQcMjbFptpFACpT5Lj9pr1jagqm6z4v3XuLH4Gk3V2kXQ8u
+== deploy core-new2 (de9dd95 a505c801 118344 B) id Akk7MaA1vBLWtEUPLppCu8BknfSHiCKuYzNXA1zwQQct
+Program Id: Akk7MaA1vBLWtEUPLppCu8BknfSHiCKuYzNXA1zwQQct
+Signature: G1WNS6uJK39aX9h4uRdEWNcQHi8Jgfxjo2cMh22P3qkm9A85jb3FxLcbj8hhpHGS6iPSovKS7tx3k9FXBzhKRQ3
+== deploy core-ctl2 (ee27982 5aa8bb9c 117680 B) id G6SqFRgwUz9dwLbyyhi1WhDutPYVcuHWvKETKhbCzyoJ
+Program Id: G6SqFRgwUz9dwLbyyhi1WhDutPYVcuHWvKETKhbCzyoJ
+Signature: 4SsiqTqMUMBjaj31jKHQjiq1crvw883FTXKeYCaKnsPG2RsXeiZeXuZ5iosSACywWamL8gXmvP7tPZPEu4Sfod5Z

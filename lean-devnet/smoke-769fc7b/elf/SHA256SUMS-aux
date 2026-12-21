@@ -1,0 +1,4 @@
+d046334c9b8291073f672d2fbcad2b5f79f6bdd672f2c4005f0f1108501ebf1e  mock_feed.so
+63d0b133bfbc4d688cad680e520b0a2bdc82116b404998290cb38c8d2390faa4  oracle_adapter.so
+2a227b137fe15f0bbadd12fe8c1175fd8eca1bf997227d48914905dc0479286c  oracle_amm_matcher.so
+5aa8bb9c421dd0b104bb69dfd88ffaa4bcb32355427994bec00307f38fcb99e0  ctl/percolator.so (ee27982, frozen-ee27982)
