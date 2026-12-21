@@ -1,0 +1,20 @@
+12:41:21.962 LEAD5 core 4XTvXBaKcKWxXrW3WsrGXGbNpYURkHdc66jpUHpSW2fn funder 43mLgJQZzP7RzEFp6EnabMKkyfdt1JZ9PhWMEkxnio1o (3.750212371 SOL)
+12:41:39.788 PASS O.V-MB: open 2.000000 V long / cp short on MB | expect OK | actual OK | 3e116Pjija7Piy5nQvDv1rfAYCVep8Vrj8zkNd6uHb6asdRxXbLUs7JUvWbTfsHyQToXNrfRupc65b9pF2QKbCQx
+12:41:42.063 PASS O.V-ME: open 2.000000 cp long / V short on ME | expect OK | actual OK | x1Pk6FffVZfx5WK31NXMwY6es6TzXyqRo1kMiwBLwiWtaJZSeLBviG4PrSwCYyQWRjujgva39uEpYhntfU7uyWy
+12:41:44.201 PASS O.V2-MB: open 2.000000 V2 long / cp short on MB | expect OK | actual OK | 2Yoo7EvQyuyiJJjFmV82XdwFa1vLhcUg7qTFyZzsh9F8kaL1K8z6qVmh8DeNhuZer1xUPXyMsxLDVDzVtEfjFpYJ
+12:41:46.348 PASS O.V2-ME: open 2.000000 cp long / V2 short on ME | expect OK | actual OK | 5xBd1QZPERqMuQZgZ7Q5YfibmF4jx8BqCHQPJmW5GXpFyRo7d67ATVevYZgH7NjZRZFn5qXt9jpL4fBziT4jPpiq
+12:41:49.132 PASS O.attacker-pair-ME: open 3.000000 AL long / AS short on ME | expect OK | actual OK | 4bkfct1HGpBUbLGcrhCkVUD26VuBJH2PzavYr16UHNBdMuzUMvgze4gLJ4oK3x5nNk8K22xt8qon7yW7gM7hGHWU
+12:41:49.145 info O.V: capital 15.000000 locked 10.000000 MB{lock 5.000000 posPnl 0.000000 mm 5.000000} ME{lock 5.000000 posPnl 0.000000 mm 5.000000} totalMm 10.000000 totalIm 20.000000
+12:43:03.071 info D.marks: MB R 0.000000 P+ 0.000000 I 50.000000 F 0.000000 mark 91.000000 | ME R 0.000000 P+ 0.000000 I 50.000000 F 0.000000 mark 91.000000
+12:43:06.496 PASS A1.refresh-attacker-winner: RefreshLeg AS (ME short, winner) only; AL / cp losers left unrefreshed | expect OK | actual OK | 38MLCDJRUX2RSafSQ1GHa9bn5hivPeU11nVyimxuSAcw8S8mBpud3jypp6MVmbWezLNhAj4X1dLZAjEmJzk1QvBX
+12:43:06.538 info A1.ME: ME R 0.000000 P+ 27.000000 I 50.000000 F 0.000000 mark 91.000000; AS posPnl 27.000000 (pending: R + min((I+F)/2 - F, I) < P+)
+12:43:07.806 PASS A2.refresh-V: RefreshLeg V's ME then MB (state read only) | expect OK | actual OK | AMxTN8zZBWpViQSrMw2gJGbTEM22sPW4sJvbV2dwk3anGxSKoebcQdNMMw4qbZZUxpS34mFL4c71dUWL3ViBmUV
+12:43:07.848 PASS A2.state: V: portfolio equity (capital + locked + sum posPnl) >= totalMm, but MB per-leg equity (capital + MB lock + MB posPnl) < MB MM; ME gain unrealized | expect eq >= totalMm, legEq < mmB, posPnl > 0 | actual eq 25.000000 (sum posPnl 18.000000) | MB legEq 2.450000 vs mm 4.550000 | capital 0.000000 locked 7.000000 MB{lock 2.450000 posPnl 0.000000 mm 4.550000} ME{lock 4.550000 posPnl 18.000000 mm 4.550000} totalMm 9.100000 totalIm 18.200000
+12:43:11.336 PASS A3.takeover: keeper-shaped mode 1 takeover of V's MB leg (ME sibling refreshed + trailing) into T | expect OK | actual OK | hQZYENXXfWPkmzw1uPPoehx1LNCWkyzQFVCwAPWsu9Q27Yf9TFEKE44hHoC12p5gtJYsiBkqPpdrwepqzV4YDCK
+12:43:11.441 info A3.effect: fee to liquidator 0.910000; V after: MB leg gone, ME short posPnl 18.000000, capital 1.540000 locked 4.550000; T MB long; OK
+12:43:14.831 PASS B1.refresh-losers: RefreshLeg the ME losers: cp (long ME) and AL | expect OK | actual OK | 3TraewxePBsuSRPPoJQgwTip3SqWC1VTtCieNWsDiR5hpdDrir5VNAZLzzYa68U679EQxPosCVKGiDdzqyxToicf
+12:43:14.846 info B1.ME: ME R 63.000000 P+ 45.000000 I 50.000000 F 0.000000 mark 91.000000
+12:43:15.974 PASS B2.refresh-V2: RefreshLeg V2's ME then MB (state read only) | expect OK | actual OK | 652gaXReCxphynTdmuNXprRG5bpypARAxrJeT2EWgJP9qri1k7bvto6qXpmtni3mjV446cjw39fvJ5TckACzwqCi
+12:43:16.018 PASS B2.state: V2: ME gain realized into capital; MB per-leg equity >= MB MM | expect legEq >= mmB, ME posPnl 0 | actual eq 25.000000 | MB legEq 20.450000 vs mm 4.550000 | capital 15.900000 locked 9.100000 MB{lock 4.550000 posPnl 0.000000 mm 4.550000} ME{lock 4.550000 posPnl 0.000000 mm 4.550000} totalMm 9.100000 totalIm 18.200000
+12:43:21.533 PASS B3.takeover: the same takeover of V2's MB leg | expect Custom:116 | actual Custom:116 (ix#2) | 44o98qZbcfqDM4HVbeXQJvY2VLgfyJMhDmiDoh2RVjpzXCc91EL6V84HeGzZ8ABeCdi7pxrMrpWk2VfpmeP7Usnw
+12:43:21.533 DONE pass 13 fail 0

@@ -1,0 +1,12 @@
+== /home/ubuntu/build-tree/frozen-85709e4/percolator.so sha256 a79323f143268571 len 113664
+Program Id: 4XTvXBaKcKWxXrW3WsrGXGbNpYURkHdc66jpUHpSW2fn
+
+Signature: 2tSkdG2yXpuZtFeHisTbVRLQuhNyHsJrHQLbRQYytRinimJ1DgqoGSUVPn3HC3SpvoPVnRMNRPJRrAkff4LWwNd5
+
+   on-chain 4XTvXBaKcKWxXrW3WsrGXGbNpYURkHdc66jpUHpSW2fn code sha256 a79323f143268571
+== /home/ubuntu/build-tree/frozen-85709e4/insurance_module.so sha256 6602dad35552568a len 28056
+Program Id: BFen9A815weDYdzunRnDPjpZjum1cVhkfRgJBEdGLMTx
+
+Signature: 2izSaPMi7oJQm1iYkpSvK8aKTpGZ411jDW7H1Qvxph1gJyPNW1NjqiwkdfirMkyfrcR9QDxJ1GHjKZ7t2Qq2V8LN
+
+   on-chain BFen9A815weDYdzunRnDPjpZjum1cVhkfRgJBEdGLMTx code sha256 6602dad35552568a
