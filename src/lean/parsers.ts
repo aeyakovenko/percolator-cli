@@ -6,7 +6,7 @@ import {
   MAGIC, DexOff, MktOff, PflOff, LegOff, AdapterOff, FeedOff,
   DEX_SIZE, MARKET_SIZE, PORTFOLIO_SIZE, ADAPTER_CFG_SIZE,
   FEED_SIZE, MAX_LEGS, SIDE, STATUS, ADL_ONE,
-  RewOff, EpochOff, BidOff, REWARD_CFG_SIZE, EPOCH_SIZE, EPOCH_SIZE_V2, BIDDER_SIZE,
+  RewOff, EpochOff, BidOff, REWARD_CFG_SIZE, REWARD_CFG_SIZE_V1, EPOCH_SIZE, EPOCH_SIZE_V2, BIDDER_SIZE,
   MAGIC_REWARD, MAGIC_EPOCH, MAGIC_BID,
   ORACLE_AMM_CTX_SIZE, AmmOff, AmmSlotOff, VOL_SUB_SCALE, PythOff, ChainlinkOff, FEED_TYPE, MAX_PRICE,
 } from "./constants.js";
@@ -33,7 +33,7 @@ export function accountKind(b: Buffer): "dex" | "market" | "portfolio" | "oracle
     case MAGIC.MARKET: return b.length === MARKET_SIZE ? "market" : null;
     case MAGIC.PORTFOLIO: return b.length === PORTFOLIO_SIZE ? "portfolio" : null;
     case MAGIC.MRET: return b.length === ORACLE_AMM_CTX_SIZE ? "oracleAmmCtx" : null;
-    case MAGIC_REWARD: return b.length === REWARD_CFG_SIZE ? "rewardCfg" : null;
+    case MAGIC_REWARD: return b.length === REWARD_CFG_SIZE || b.length === REWARD_CFG_SIZE_V1 ? "rewardCfg" : null;
     case MAGIC_EPOCH: return b.length === EPOCH_SIZE || b.length === EPOCH_SIZE_V2 ? "epochState" : null;
     case MAGIC_BID: return b.length === BIDDER_SIZE ? "bidReceipt" : null;
     case MAGIC.ADAPTER: return b.length === ADAPTER_CFG_SIZE ? "adapterCfg" : null;
@@ -326,9 +326,11 @@ export interface RewardCfg {
   activeEpochAcc: PublicKey | null;
   epochSlots: bigint; minBatchQuote: bigint; reserveRateE6: bigint; activeEpochId: bigint; activeQuote: bigint;
   rolloverQuote: bigint; pendingClaims: bigint; totalQuoteSpent: bigint; totalTargetBurned: bigint;
+  /** Core Market.marketId bound at InitReward (408 B configs); null on the 400 B r16 layout. */
+  marketId: bigint | null;
 }
 export function parseRewardCfg(b: Buffer): RewardCfg {
-  expect(b, MAGIC_REWARD, REWARD_CFG_SIZE, "RewardCfg");
+  expect(b, MAGIC_REWARD, b.length === REWARD_CFG_SIZE_V1 ? REWARD_CFG_SIZE_V1 : REWARD_CFG_SIZE, "RewardCfg");
   const O = RewOff;
   return {
     pdaBump: u8(b, O.pdaBump), burnMode: u8(b, O.burnMode), quoteDecimals: u8(b, O.quoteDecimals), targetDecimals: u8(b, O.targetDecimals),
@@ -339,6 +341,7 @@ export function parseRewardCfg(b: Buffer): RewardCfg {
     epochSlots: u64(b, O.epochSlots), minBatchQuote: u64(b, O.minBatchQuote), reserveRateE6: u64(b, O.reserveRateE6),
     activeEpochId: u64(b, O.activeEpochId), activeQuote: u64(b, O.activeQuote), rolloverQuote: u64(b, O.rolloverQuote),
     pendingClaims: u64(b, O.pendingClaims), totalQuoteSpent: u64(b, O.totalQuoteSpent), totalTargetBurned: u64(b, O.totalTargetBurned),
+    marketId: b.length >= O.marketId + 8 ? u64(b, O.marketId) : null,
   };
 }
 

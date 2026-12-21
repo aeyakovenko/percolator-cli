@@ -34,7 +34,7 @@ export function liveSnapshot(state: LiveState): Record<string, any> {
   for (const k of byOwner(P, L.PORTFOLIO_SIZE)) put(`parsePortfolio ${k}`, () => L.parsePortfolio(acc(k)));
   for (const k of byOwner(ids.oracleAmmMatcher, L.ORACLE_AMM_CTX_SIZE)) put(`parseOracleAmmCtx ${k}`, () => L.parseOracleAmmCtx(acc(k)));
   for (const k of byOwner(ids.oracleAdapter, L.ADAPTER_CFG_SIZE)) put(`parseAdapterConfig ${k}`, () => L.parseAdapterConfig(acc(k)));
-  for (const k of byOwner(ids.rewardModule, L.REWARD_CFG_SIZE)) put(`parseRewardCfg ${k}`, () => L.parseRewardCfg(acc(k)));
+  for (const k of [...byOwner(ids.rewardModule, L.REWARD_CFG_SIZE_V1), ...byOwner(ids.rewardModule, L.REWARD_CFG_SIZE)].sort()) put(`parseRewardCfg ${k}`, () => L.parseRewardCfg(acc(k)));
   for (const k of byOwner(ids.insuranceModule, L.INS_POOL_SIZE)) put(`parseInsPool ${k}`, () => L.parseInsPool(acc(k)));
   for (const k of byOwner(ids.insuranceModule, L.MODULE_INS_RECEIPT_SIZE)) put(`parseModuleInsReceipt ${k}`, () => L.parseModuleInsReceipt(acc(k)));
   for (const k of Object.keys(state.accounts).filter((k) => acc(k).length === 134).sort()) {

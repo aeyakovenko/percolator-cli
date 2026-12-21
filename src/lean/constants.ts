@@ -64,7 +64,10 @@ export const PORTFOLIO_SIZE = 976;
 export const ADAPTER_CFG_SIZE = 312;
 export const ORACLE_AMM_CTX_SIZE = 1856;
 export const FEED_SIZE = 32;
-export const REWARD_CFG_SIZE = 400;
+/** percolator-lean d37b2e85+ (#223 reincarnation guard): RewardCfg grew to 408 B (+marketId u64 at 400). The frozen
+ *  mainnet r16 reward module (85709e4) keeps 400 B; parsers accept both, an account is CREATED at the size of the module it is for. */
+export const REWARD_CFG_SIZE = 408;
+export const REWARD_CFG_SIZE_V1 = 400;
 export const EPOCH_SIZE = 104;
 /** percolator-lean b8886ec+ (reward module after #98): EpochState grew to 112 B (+claimedBids u64 at 104). The frozen
  *  mainnet reward module keeps 104 B; parsers accept both, an account is CREATED at the size of the module it is for. */
@@ -169,6 +172,7 @@ export const RewOff = {
   burnSinkTok: 264, activeEpochAcc: 296, epochSlots: 328, minBatchQuote: 336, reserveRateE6: 344,
   activeEpochId: 352, activeQuote: 360, rolloverQuote: 368, pendingClaims: 376, totalQuoteSpent: 384,
   totalTargetBurned: 392,
+  /** 408 B configs only (absent in the 400 B r16 layout). */ marketId: 400,
 } as const;
 export const EpochOff = {
   magic: 0, settled: 4, cfg: 8, epochId: 40, quotePot: 48, virtBids: 56, totalBids: 64,

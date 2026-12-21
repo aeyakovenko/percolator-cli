@@ -8,7 +8,7 @@
  */
 import { parseInsPool, parseModuleInsReceipt, insShareValue, insPoolView, INS_POOL_SIZE, MODULE_INS_RECEIPT_SIZE, MAGIC_INS_POOL, MAGIC_INS_RECEIPT } from "./insurance-module.js";
 import { PublicKey } from "@solana/web3.js";
-import { MAGIC, MARKET_SIZE, PORTFOLIO_SIZE, ORACLE_AMM_CTX_SIZE, REWARD_CFG_SIZE, MAGIC_REWARD, STATUS, MktOff } from "./constants.js";
+import { MAGIC, MARKET_SIZE, PORTFOLIO_SIZE, ORACLE_AMM_CTX_SIZE, REWARD_CFG_SIZE, REWARD_CFG_SIZE_V1, MAGIC_REWARD, STATUS, MktOff } from "./constants.js";
 import { oracleFundingNetE6 } from "./abi.js";
 import { parseMarket, parseOracleAmmCtx, parseRewardCfg } from "./parsers.js";
 import { marketState, portfolioState, unsettledPnl, legNotional, type MktState } from "./liquidator.js";
@@ -304,7 +304,7 @@ function decodeInsPool(spec: BountyInsPoolSpec, poolAcc: RawAccount | null, rcAc
 function decodeReward(spec: BountyRewardSpec, a: RawAccount | null, markets: readonly BountyMarketSpec[], ms: BountyMarketState[], problems: string[]): BountyRewardState {
   const st: BountyRewardState = { symbol: spec.symbol, ok: false, accrued: 0n, rollover: 0n, pot: 0n, activeQuote: 0n, activeEpochId: 0n, pendingClaims: 0n };
   if (!a) { problems.push(`${spec.symbol} rewardCfg: account not found`); return st; }
-  const bad = validateAccount(a, spec.program, REWARD_CFG_SIZE, MAGIC_REWARD);
+  const bad = validateAccount(a, spec.program, a.data.length === REWARD_CFG_SIZE_V1 ? REWARD_CFG_SIZE_V1 : REWARD_CFG_SIZE, MAGIC_REWARD);
   if (bad) { problems.push(`${spec.symbol} rewardCfg: ${bad}`); return st; }
   const cfg = parseRewardCfg(buf(a));
   if (spec.market && !cfg.market.equals(spec.market)) problems.push(`${spec.symbol} rewardCfg: cfg.market ${cfg.market.toBase58()} != ${spec.market.toBase58()}`);

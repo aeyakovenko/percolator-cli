@@ -7,7 +7,7 @@ import { Connection, PublicKey, GetProgramAccountsFilter } from "@solana/web3.js
 import bs58 from "bs58";
 import {
   MAGIC, DEX_SIZE, MARKET_SIZE, PORTFOLIO_SIZE, PflOff, MktOff, ORACLE_AMM_CTX_SIZE, AmmOff,
-  REWARD_CFG_SIZE, EPOCH_SIZE, EPOCH_SIZE_V2, BIDDER_SIZE, MAGIC_REWARD, MAGIC_EPOCH, MAGIC_BID, RewOff, EpochOff, BidOff,
+  REWARD_CFG_SIZE, REWARD_CFG_SIZE_V1, EPOCH_SIZE, EPOCH_SIZE_V2, BIDDER_SIZE, MAGIC_REWARD, MAGIC_EPOCH, MAGIC_BID, RewOff, EpochOff, BidOff,
   ADAPTER_CFG_SIZE, AdapterOff,
 } from "./constants.js";
 import {
@@ -72,9 +72,12 @@ export async function snapshotDex(conn: Connection, programId: PublicKey, dexAdd
 export const discoverOracleAmmCtxs = (conn: Connection, oracleAmmProgram: PublicKey, opts: { lpPortfolio?: PublicKey; dex?: PublicKey } = {}) =>
   scan<OracleAmmCtx>(conn, oracleAmmProgram, ORACLE_AMM_CTX_SIZE, MAGIC.MRET, keyFilters([[AmmOff.lpPfl, opts.lpPortfolio], [AmmOff.dex, opts.dex]]), parseOracleAmmCtx);
 
-/** Reward configs (400 B "REWM") of a reward-module program. */
-export const discoverRewardCfgs = (conn: Connection, rewardProgram: PublicKey, opts: { market?: PublicKey; dex?: PublicKey } = {}) =>
-  scan<RewardCfg>(conn, rewardProgram, REWARD_CFG_SIZE, MAGIC_REWARD, keyFilters([[RewOff.market, opts.market], [RewOff.dex, opts.dex]]), parseRewardCfg);
+/** Reward configs ("REWM": 400 B on the r16 module, 408 B since d37b2e85) of a reward-module program. */
+export const discoverRewardCfgs = async (conn: Connection, rewardProgram: PublicKey, opts: { market?: PublicKey; dex?: PublicKey } = {}) => {
+  const f = keyFilters([[RewOff.market, opts.market], [RewOff.dex, opts.dex]]);
+  const [a, b] = await Promise.all([REWARD_CFG_SIZE_V1, REWARD_CFG_SIZE].map((n) => scan<RewardCfg>(conn, rewardProgram, n, MAGIC_REWARD, f, parseRewardCfg)));
+  return [...a, ...b];
+};
 
 /** Epoch states ("EPCH": 104 B, or 112 B since b8886ec) of a reward-module program. */
 export const discoverEpochStates = async (conn: Connection, rewardProgram: PublicKey, opts: { cfg?: PublicKey } = {}) => {
