@@ -4580,7 +4580,7 @@ for _old, _pins, _why in [
     ("TypedInsWithdrawExists.handleWithdrawK_exists", [_IP + "real_core_withdraw_live"],
      "RealCoreWithdrawLive states exact pool / receipt post (pending / exitCap via withdrawnReceipt) + dest / vault / "
      "mkt / dex settlement over the real Core, but as a top-level LocalTxSetup tx on classic SPL with Core readiness "
-     "(CoreWithdrawPre) premised; the baseline is handler-on-any-SvmState, any tokProg, with a frame. "),
+     "(CoreWithdrawPre) premised; the baseline is handler-on-any-SvmState (WdHyps) with a frame. "),
     ("TypedCorePoolNavComplete.compiled_insurance_withdraw_exact_share_burn", [_IP + "real_core_withdraw_live"],
      "Forward under PoolBound / RecBound / CoreWithdrawPre; the baseline is backward over every successful handler run "
      "with any CoreInsWithdrawCpiContract handler. "),
@@ -4591,6 +4591,17 @@ for _old, _pins, _why in [
      "the baseline reads back any run's SPL deltas under EndToEndPoolHyps. ")]:
     _o, _n, _v, _r = [r for r in R if r[0] == V + _old][-1]
     add(_old, list(dict.fromkeys(_n + _pins)), _v, _S4 + _why + "|| prior: " + _r[:600])
+
+# f9725ff..ae2be8a (bd7b648 lean-svm 8e28b46 -> 81e160f, #35 silent Op 19 close, #34 Payout SPL / Token-2022 iff on Core
+# Ops 9 / 21 / 25 in Core/Audit; d6b8f89; ae2be8a docs). Checker BEFORE re-pin at ae2be8a: 18 / 5 changed / 46
+# missing-unreviewed / 182 / 509. All 33 drifted pins (and the 5 FOUND-CHANGED certified / entry / typed_of_exec rows):
+# statement + ctx identical (script, REVIEW-f9725ff.md section 7); the only changed reachable defs are program code
+# (Core.Impl.closeAccountHandler: CloseWithTombstone -> VerifiedCloseHandlerSilent, same zero + MAGIC_CLOSED writes, no
+# log event; Core.SimpleOps.handleCloseAccount / handleInitPortfolio; putPubkey moved to lean-svm DslPubkeyQuery) and the
+# Core ELF pin (expectedElfSize 128688 -> 128592, sha d43c661b -> 69f85b93). No spec def moved (CloseCommit unchanged:
+# src deleted + dest credited), so verdicts are kept and only fingerprints are re-pinned. Strict restores: NONE (20 new /
+# changed public theorems, 0 hits; control 18 / 18); #34 strengthens no ledger row (no WEAKER reason cites Token-2022 on
+# Ops 9 / 21 / 25; its promises are Core/Audit PayoutSplV1Iff / PayoutSplDyn2022Iff, not ledger pins).
 
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
