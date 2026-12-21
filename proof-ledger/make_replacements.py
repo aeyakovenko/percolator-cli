@@ -4239,6 +4239,70 @@ add("TypedGovernanceSpecs.gov_participation_risk_free", ["AbstractGovernanceSpec
 # C14 does not restore the withdraw-IM rows: Audit/Withdraw.lean is unchanged and its P6 still assumes
 # sumOpenCachedIm <= totalIm (no Audit bridge from pflTotalsExact).
 
+# ---------------- 7209c37..a989425 (4f4f8ea..47ccb3a Vault #253 / Insurance #247, reviewed in REVIEW-47ccb3a.md;
+# 0ac3b0a #261 build fix; 02408ac..a989425 Core-DSL-Op23: Op 23 dispatched to Impl.tradeWithMatcherEntry, Core ELF
+# 118,344 a505c801 -> 118,432 8f8b9266) ----------------
+# Review: proof-ledger/REVIEW-a989425.md. Checker BEFORE re-pin: at 0ac3b0a 18 same, 0 changed, 8 missing-unreviewed,
+# 212 ok, 522 WEAKER; at a989425 18 same, 5 changed, 31 missing-unreviewed, 184 ok, 522 WEAKER. Every stale pinned name was
+# compared 7209c37 vs a989425 by script (statement + section context + transitive defs, moved names resolved by
+# pl.lookup): 27 are statement- AND context-identical, and their changed reachable defs are only dispatch /
+# LiveOp.handler (Op 23 -> Impl.tradeWithMatcherEntry + its Dsl helpers; MAGIC_MRET newly reachable, text unchanged),
+# expectedElfSize / expectedSha256Hex (certified_core_*), vEntry (private abbrev -> abbrev, same body). Re-pinned as is.
+# Not identical, reviewed by reading (re-pinned with the verdicts below):
+#   PromiseVaultPayFwd.delayed_{,full_}settlement_of_ledger: + `∀ cRef, CoreRefreshTrace P receipt next cRef →`, run at
+#     cRef; the trace has `refl`, so cRef := next gives the old statement: STRONGER (REVIEW-47ccb3a.md).
+#   PromiseCoreLiqAndAdl.healthy_position_immune_to_liquidation (premise) and compiled_liquidate_passes_guard (∃) and
+#     PromiseCoreBackwardSafety.handleLiquidate_partial_second_errors_of_post (pinned as the moved match of
+#     TypedLiqNoLoop.*): only `Selected mkt victim pre i` -> `Selected mkt victim parsed pre i` (marketId read at parsed).
+#     The Op 12 DSL handler (c2bc8cd) reads marketId at parsed; getClockSlot = stackAlloc 40 + sysGetClock into that
+#     stack buffer + loadU64, so parsed and pre differ only below STACK_MEM_HI, and an unpacked market's data lies above
+#     ACC_MEM_LO (getClockSlot_foot: SymFrame (fun _ => False) + StackStep 40): on serialized txs both forms select the
+#     same leg; in general the statement follows the handler's own read. Not weakened (old form sorryAx at 76156de, #261);
+#     the 1fe22d9 mapping (LiqSettled prefix, mid = the handler's read) is unchanged. Extra delayed_* tdeps
+#     (WithdrawRead / withdrawCompute*) were a short-name collision in the review script (hash sets identical).
+# Vault rows per REVIEW-47ccb3a.md section 3 (none restorable; WEAKER, reasons rewritten); S01 insurance rows unchanged
+# (CoreAccepts is satisfiable only by the packet stub). No Op 23 row is restored: the new Op 23 conjuncts (quote bound,
+# last-mode-0 IM) are backward and do not tie the books to the quote. After (pinned at a989425; origin/main d622565 =
+# Incentives #260 only, same pins): 18 same, 0 changed, 0 missing-unreviewed, 213 ok, 529 WEAKER (= 7209c37).
+# Statically checked only; holds if a strict build of a989425 is green (ask main; #261 was a static-ok sorryAx).
+_EXITFWD = "Percolator.Vault.Proofs.ExitFwd.withdrawVaultSettles_proved"
+_SETTLEFWD = "Percolator.Vault.Proofs.SettleFwd.settleMaturedWithdrawSettles_proved"
+_P47 = ("REVIEW-47ccb3a.md (4f4f8ea..47ccb3a, Vault #253): Vault/CrossAudit WithdrawVaultSettles (Op 3) and "
+        "SettleMaturedWithdrawSettles (Op 9) are forall pre-state forward promises over the real PercolatorVault.dispatch "
+        "linked to the real Core.dispatch + SPL, paying exactly auditWithdrawPayout = min(floor(burn*(cap+lockedMm)/S), "
+        "floor(burn*exitCap/pending)) (delay > 0) / min(live, exitCap) (Op 9), queue cleared at burn = pending, Core / SPL "
+        "effects + frame; W6 (full burn, open leg, matured) and W7 (Op 9) instantiate them; delayed_{,full_}settlement_"
+        "of_ledger now quantify over CoreRefreshTrace (refl => stronger, no longer vacuous). Stronger than 1fe22d9: real "
+        "Core instead of the PayContractTrail premise, Core / SPL effects stated. Still WEAKER: LocalTxSetup (no aliasing; "
+        "REVIEW-33d2566 refusal standard), classic SPL only (splTokenProgId hard-coded, any tokProg at 1fe22d9), every "
+        "account <= 1856 B, chain-level not handler / SvmState; the open-leg ledger form is unwitnessed; _checked is "
+        "concrete full burn only; the #59 gate is a premise, not a reject promise.")
+for _old in ["TypedVaultDelayedFlat.vault_withdraw_delayed_flat_dispatch",
+             "TypedVaultOpenTrailGeneral.vault_withdraw_delayed_dispatch_general",
+             "TypedEntrypointDispatch.vault_withdraw_delayed_exists",
+             "TypedVaultWithdrawFull.handleWithdrawVault_delayed_exists",
+             "TypedVaultCpiDischarge.handleWithdrawVault_end_to_end",
+             "TypedVaultCpiDischarge.vault_withdraw_dispatch_end_to_end"]:
+    _o, _n, _v, _r = [r for r in R if r[0] == V + _old][-1]
+    add(_old, _n + [_EXITFWD, _SETTLEFWD], "WEAKER", _P47 + " || prior: " + _v + ": " + _r[:400])
+_o, _n, _v, _r = [r for r in R if r[0] == V + "TypedCertifiedPercolatorVault.certified_percolatorVault_withdraw_delayed_exists"][-1]
+add("TypedCertifiedPercolatorVault.certified_percolatorVault_withdraw_delayed_exists", _n, "WEAKER",
+    _P47 + " The certified row still has no forall ELF-level form from audit facts (the _checked variant needs art + obs)."
+    + " || prior: " + _v + ": " + _r[:400])
+for _old, _arm in [("TypedVaultWithdrawFull.handleWithdrawVault_full_exists", "isFull (full burn)"),
+                   ("TypedVaultWithdrawFull.handleWithdrawVault_open_lp_exists", "openPfl (1..8 open markets)")]:
+    _o, _n, _v, _r = [r for r in R if r[0] == V + _old][-1]
+    add(_old, _n + [_EXITFWD], _v,
+        "REVIEW-47ccb3a.md: first Audit counterpart = withdrawVaultSettles_proved, " + _arm + " arm, with the #59 gate "
+        "(totalIm <= (cap - pay + lockedMm)/5) as a premise; real Core + stated Core / SPL effects are stronger than the "
+        "1fe22d9 PayContractTrail form, but LocalTxSetup / classic SPL only / <= 1856 B keep it WEAKER || prior: " + _r[:400])
+_LIQ = ("0ac3b0a (#261): Selected now reads marketId at parsed (as the Op 12 DSL handler does since c2bc8cd); getClockSlot "
+        "only writes its 40-byte stack buffer (getClockSlot_foot), so on serialized txs parsed / pre agree on market data "
+        "and the selected leg is the same: not weakened vs the 7209c37 statement (which was sorryAx at 76156de). Holds if a strict build of a989425 is green. ")
+for _old in ["TypedCoreExactRules.handleLiquidate_rejects_healthy_victim", "TypedLiqNoLoop.handleLiquidate_partial_second_errors_of_post"]:
+    _o, _n, _v, _r = [r for r in R if r[0] == V + _old][-1]
+    add(_old, _n, _v, _LIQ + "|| prior: " + _r[:600])
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
