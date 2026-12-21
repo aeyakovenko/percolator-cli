@@ -1,0 +1,18 @@
+[
+ {
+  "id": "W1.len17",
+  "ok": true,
+  "what": "17-byte Withdraw burn 4999500 of 9999000 shares, minPayout 2^63",
+  "expect": "Custom:515 minPayoutNotMet",
+  "actual": "Custom:515 (ix#1); alice +0.000000",
+  "sig": "5481e1RBvxC3y2uV76ctkNGsg4zfsvCKxN54fmdrNY5AEgBedhwdpU6XJMqQUE3bKqczJrHVPWVnCj7wmbF6EmnC"
+ },
+ {
+  "id": "W2.len18",
+  "ok": true,
+  "what": "the same Withdraw + 1 trailing byte (18 B), minPayout 2^63",
+  "expect": "OK although payout < minPayout (guard skipped)",
+  "actual": "OK; alice paid $4.999500 << minPayout",
+  "sig": "5U2oueKwuze9gQwBwSTj3dvybHaWVG5Rwk1tbtkoNvejjQG55jjZksyec4BB6z2y4X37himGxkPE16b56KbkDz1w"
+ }
+]

@@ -1,0 +1,6 @@
+12:45:02.170 LEAD3 core 4XTvXBaKcKWxXrW3WsrGXGbNpYURkHdc66jpUHpSW2fn ins BFen9A815weDYdzunRnDPjpZjum1cVhkfRgJBEdGLMTx funder 43mLgJQZzP7RzEFp6EnabMKkyfdt1JZ9PhWMEkxnio1o (3.724272991 SOL)
+12:45:09.915 init pool: Mgu1xMqD6SdJvuWWCi8YsAYmM4TuBuiBujtPLU8uNh11KUUKc3ATmEsamya2sUKmXAVDUd7HvfpDAQfboKeLAbC
+12:45:11.583 alice deposits $10: 4omz7dNBYV1wHVmxpnGGs5CJ31gCVThPMDB8ZM7QostUwhvkcPrMhDcobCi4G7e4SRyxaHWoqtiH6e6bSnoxKmqz
+12:45:12.832 PASS W1.len17: 17-byte Withdraw burn 4999500 of 9999000 shares, minPayout 2^63 | expect Custom:515 minPayoutNotMet | actual Custom:515 (ix#1); alice +0.000000 | 5481e1RBvxC3y2uV76ctkNGsg4zfsvCKxN54fmdrNY5AEgBedhwdpU6XJMqQUE3bKqczJrHVPWVnCj7wmbF6EmnC
+12:45:14.076 PASS W2.len18: the same Withdraw + 1 trailing byte (18 B), minPayout 2^63 | expect OK although payout < minPayout (guard skipped) | actual OK; alice paid $4.999500 << minPayout | 5U2oueKwuze9gQwBwSTj3dvybHaWVG5Rwk1tbtkoNvejjQG55jjZksyec4BB6z2y4X37himGxkPE16b56KbkDz1w
+12:45:14.076 DONE pass 2 fail 0

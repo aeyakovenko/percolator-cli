@@ -1,0 +1,14 @@
+npm warn Unknown project config "shamefully-hoist". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+mainnet slot 484203234
+BTC Active mark 45065340784 lastOracle 484203195 (age 39) im 500 mm 250 liqFee 50 maxFront 5000 I $637.780000 F $0.000000 R $0.633236 P+ $0.000000 B $637.780000 oiL 67193 oiS 67193 cumFronted $43.284292 cumRepaid $43.284292
+ETH Active mark 1492131309 lastOracle 484203230 (age 4) im 500 mm 250 liqFee 50 maxFront 5000 I $637.780000 F $0.000000 R $0.020092 P+ $0.000000 B $637.780000 oiL 2208390 oiS 2208390 cumFronted $762.487194 cumRepaid $762.487194
+userCross E16iCyNho5mZbKzfTqdMNS8aC52ZZoGzMf4QSosJT1V4: capital $120.306478 lockedMm $155.611769 totalMm $155.611769 totalIm $311.223537
+   leg BTC long raw 64992 posPnl $0.000000 lockedMm $73.220861 cachedMm $73.220861 cachedIm $146.441721 lastRefresh 484203094 (age 140)
+   leg ETH short raw 2208390 posPnl $0.000000 lockedMm $82.390908 cachedMm $82.390908 cachedIm $164.781816 lastRefresh 484203140 (age 94)
+ammLp(vaultPfl) Fui62GdP6peXRxomo2z6mAMPJU993HuvEJUZXpphUUYj: capital $3553.528643 lockedMm $158.091445 totalMm $158.091445 totalIm $316.182890
+   leg BTC short raw 67193 posPnl $0.000000 lockedMm $75.700537 cachedMm $75.700537 cachedIm $151.401074 lastRefresh 484203094 (age 140)
+   leg ETH long raw 2208390 posPnl $0.000000 lockedMm $82.390908 cachedMm $82.390908 cachedIm $164.781816 lastRefresh 484203164 (age 70)
+   exit gate: equity $3711.620088, 5 x totalIm $1580.914450 -> max paying withdrawal now ~$2130.705638 (postIm <= postEq/5)
+liquidator 7a85MHbSev4x4a6c5Aq3wsKhLhpfDTin7z66qQuS496T: capital $456.652240 lockedMm $0.000000 totalMm $0.000000 totalIm $0.000000
+vault state 8dq2Dsk8jq3zMwhkTXLBijS9iMPFJhZTZoAvEwgq8KdW totalShares 3505671234 withdrawDelay 2800 lockup 2800 totalPending 0
+   vault receipt 7sUEHEq1jHMRyLgNagtz9ZtBtdJYdGmoADZJ2CezbwRq owner A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK shares 3505670234 pending 0 exitCap 0 bytes 152
