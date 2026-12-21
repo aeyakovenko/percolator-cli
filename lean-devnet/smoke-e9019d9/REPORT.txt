@@ -7,8 +7,9 @@ REJECT a Token-2022 mint carrying PermanentDelegate (ty 12) with InvalidAccountD
 DEVNET ONLY. On-chain code sha == local ELF asserted for both cores (journey S0) and both reward programs (R0).
 
 VERDICT: PASS. The only behaviour difference is PermanentDelegate accept -> reject (plus the multi-fault masking the review
-predicts). No new acceptance anywhere. No other outcome, byte or CU difference. No red flag.
-- 7 single-fault flips, all control OK -> new InvalidAccountData:
+predicts). No new acceptance anywhere. No other outcome or byte difference, and no same-arm CU difference beyond +1..+2 on extended-mint scans. No red flag.
+- 5 single-fault flips, all control OK -> new InvalidAccountData (with the 3 multi-fault rows below: 8 outcome DIFF rows, plus
+  the expected code-sha rows S0 / R0):
   Core Op 0, af 1: C1 PD only, C3 PD + freeze authority, C4 275 B PD + DAS(Frozen) + MetadataPointer,
   C6 PD as the LAST TLV after MP + DAS(Init).
   Reward Op 0: R1, a PD-quote dex made by the CONTROL core.
@@ -18,8 +19,8 @@ predicts). No new acceptance anywhere. No other outcome, byte or CU difference. 
   The non-PD control shape F3 (safe mint decimals 9, ix 6) stays 103 on both, so the flip is the PD scan and not a decimals change.
 - Everything else is identical: 565 / 570 rows (new / ctl; ctl has the extra .norm rows of its accepts) across 8 suites (compare-all.txt), including every accept, the
   normalized dex / cfg bytes, the 170 B ATA paths and the compact regression.
-- CU (cu-table.txt, 122 successful pairs): the core / reward CU is identical on every row except Op 0 / InitReward on extended mints
-  under af 1 (+1..+2) and one value-dependent trade (below).
+- CU (cu-table.txt, 122 successful pairs): the core / reward CU is identical on every same-arm row except Op 0 / InitReward on
+  extended mints under af 1 (+1..+2) and one value-dependent trade (section 4). kpath E2 is NOT a same-arm pair (section 4).
 
 ================================================================ 1. CORE Op 0 x MINT SHAPE x allowFreeze (t22.ts): 46/46 both, 1 NOT RUN
 Fresh dex per attempt. Mint length and TLV order are read back from chain (logged in each X0.mint row).
@@ -85,7 +86,8 @@ fee 10 bps, a 20-unit trade):
 - SubmitBid 5 target. Settle before the end slot -> 410 epochNotEnded. Settle after it burns 5,000,000.
 - ClaimQuote pays 2,222,222 (equal to the vault decrease). A second claim fails because the receipt is closed (rent reclaimed).
 - Identical amounts and CU on both (4718 / 2413 / 2251 / 2491).
-- The only log difference is the Op 21 event's last word, which is the slot.
+- The only log difference is the last word of Reward's own StartEpoch event (`0x29, 0x1, pot, pot, endSlot`, logged after the
+  core CPI returns). It equals the tx slot + 32 (epochSlots) on each side.
 
 ================================================================ 4. COMPACT REGRESSION (kit from smoke-b524fb4, unchanged): identical
   suite      new            ctl            compare
@@ -98,13 +100,19 @@ fee 10 bps, a 20-unit trade):
   liq        54/54          54/54          54 identical (Op 12 in the keeper's shape)
   kpath      8/8            8/8            8 identical.
 - kpath is the REAL keeper Op 4 path: PythAdapterPusher + Hermes + Wormhole-verified post on shard 7, then the adapter crank CPIs Op 4.
-  Core Op 4 CU is identical on every arm: K1 / K2 827, K3 920, K4 753, E1 / E2 491.
-  K2 / E2 tx totals differ only because the pusher posted on one side and cranked only on the other; it decides that from the
-  live feed.
+  Core Op 4 CU is identical on every same-arm pair: K1 / K2 827 (clamped), K3 920 (in-band + funding), K4 753 (in-band, no move),
+  E1 491 (empty market, snap).
+  The pusher decides post vs crank-only from the live feed, so K2 / E2 tx totals differ. K2 is still the same arm (clamped, 827 on
+  both). E2 is NOT a same-arm pair:
+  - new posted and the mark moved (45111.93 -> 45130.08, Op 4 491, as in E1);
+  - ctl was crank-only and the mark did not move (dk 0, Op 4 464, the value this b524fb4 ELF gave on the same no-move arm in
+    smoke-b524fb4).
+  So the empty-market no-move arm was not measured on the new ELF. With OI, the no-move arm (K4, 753) is identical. Not a red flag:
+  the Op 4 code is unchanged, and every same-arm pair matches.
 - CU outside sections 1 / 3: every core CU is identical except kpath bed.open (Op 11, 4636 new / 4620 ctl). That is value-dependent:
   the market init price comes from live Pyth (45536.80 vs 45551.12), and the SAME b524fb4 ELF consumed 4636 on this row in
   smoke-b524fb4.
-- Logs: log-diff.txt shows only the R7 slot word and the kpath post / no-post difference.
+- Logs: log-diff.txt shows only the R7 StartEpoch word and the kpath post / no-post difference.
 
 ================================================================ 5. DEPLOYMENT / FUNDS (fresh ids, devnet; ALL CLOSED)
 logs/00-deploy.txt, agave 4.4.1 with explicit --program-id / --buffer keypair files (keys under ~/.config/solana/lean-e9019d9-smoke-devnet):
