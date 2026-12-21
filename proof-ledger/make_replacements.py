@@ -4350,6 +4350,29 @@ for _o, _n, _v, _r in [r for r in {r[0]: r for r in R}.values() if r[0] == V + "
     add(_o, ["AbstractTradeAndLiqSpecs.handleClearDeadLeg_spec", "ClearDeadLegDslSpec.clearDeadLegClose_ctx",
              "Percolator.Core.Proofs.clearDeadLegSettlesAndClears_proved"], _v, _CDL + "|| prior: " + _r[:600])
 
+# ---------------- b524fb4..7cfca10 (d733df3: lean-svm pin 66fe2cb -> 92ef52f, PermanentDelegate rejected under allowKyc
+# (lean-svm f76bafc), 170 B ATA proof generalization; a94775d: Reward 38,720 -> 38,768 recertified, Core pin left stale;
+# 7cfca10: pin 8e28b46, Core 128,640 23910543 -> 128,688 d43c661b) ----------------
+# Review: proof-ledger/REVIEW-7cfca10.md. Checker BEFORE re-pin at 7cfca10: 18 same, 3 changed, 0 missing-unreviewed,
+# 210 ok, 529 WEAKER. Pins regenerated at 7cfca10 and diffed against the b524fb4 file: 5 moved.
+# certified_core_{chain_step_preserves_globalInv, refines_dispatch_ok, refines_dispatch_err}: statement AND section context
+# identical (script), changed reachable defs only expectedElfSize / expectedSha256Hex: re-pinned as is.
+# token2022_{step,trace}_preserves_globalInv (MOVED-resolved to PromiseToken2022Trace, reviewed_fp only): statement AND
+# context identical; Token2022Step.issuer `rule` and VaultKept moved from isInitToken2022Base165 to the lean-svm
+# isInitToken2022Account (165 B, or >= 166 B != 355 with AccountType = Account at +165), and lean-svm 857f221 widened
+# isCollateralTokenFor 2022 the same way, so Inv22 no longer pins the vault at 165 B. Reviewed by reading (below); still
+# WEAKER. Strict restores: NONE (name-stripped match, 529 WEAKER baselines vs 23 new / changed decls: 0 hits).
+# origin/main moved to e77ba0f during the review (Oracles #262 + #229 / #247 C13): not reviewed, not pinned here.
+_T22 = ("b524fb4..7cfca10 re-review (REVIEW-7cfca10.md): statement and context identical; the Token-2022 vault predicate "
+        "is now isInitToken2022Account (any initialized Token-2022 account: 165 B or >= 166 B != 355 with AccountType byte), "
+        "not the 165 B base layout, in Inv22 (via lean-svm isCollateralTokenFor), VaultKept and the issuer rule. InitDex still "
+        "allocates the vault at 165 B and no Core path reallocates it, so no user flow changes; still conditional on the "
+        "undischarged Token2022HandlerPres (G11) and the IssuerRule model (PermanentDelegate now rejected at InitDex). ")
+for _o, _n, _v, _r in [r for r in {r[0]: r for r in R}.values()
+                       if r[0] in (V + "TypedToken2022Chain.token2022_step_preserves_globalInv",
+                                   V + "TypedToken2022Chain.token2022_trace_preserves_globalInv")]:
+    add(_o, _n, _v, _T22 + "|| prior: " + _r[:600])
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
