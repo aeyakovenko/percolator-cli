@@ -4203,6 +4203,23 @@ add("TypedGovernanceSpecs.gov_participation_risk_free", ["AbstractGovernanceSpec
 # (new Op 10 / 11 promises are backward, mode 0 only, header-only IM; the clamp-band candidate needs 16 B stack room vs 8:
 # weaker premise, refused).
 
+# ---------------- ee27982..2b8dbc6 (+ 2b8dbc6..76156de, no Core change) (Core-DSL-Op12: Op 12 Liquidate header on #128 DSL (withPrefixFlat 7 + liqStateQuery /
+# liqCustodyQuery), body = the old handleLiquidate text verbatim; c2bc8cd #258 bridge fix + Core ELF re-pin 118,344 a505c801) ----------------
+# Review: proof-ledger/REVIEW-2b8dbc6.md. 23 replacement names went stale (36 rows: 5 changed + 31 missing); all 23 are
+# statement-identical and section-context-identical (proof_ledger index ee27982 vs 2b8dbc6, checked by script); the only
+# reachable definitions that moved are the Op 12 handler (handleLiquidate := Impl.handleLiquidateDsl + its Query / unpack
+# helpers; checkDexVaultAndMint / checkDexMarketPortfolio no longer reached) and, for the 3 certified_core_* rows,
+# expectedElfSize / expectedSha256Hex. Re-pinned for fingerprints only; verdicts unchanged. Strict restores refused for all
+# 37 S05 liquidation rows: the new Audit/LiquidateDsl promises are backward over runCore under LocalTxSetup + VaultLive and
+# state no health gate / freshness / mode-0 zero fee / exact mode-0 effects / no-loop refusals / multi-leg; no new theorem
+# is statement-identical to any S05 row (scripted: 37 name-stripped baseline statements vs 121 new theorems: 0 hits;
+# handleLiquidate_partial_post_healthy vs the Mode 1 remainder clause: different
+# binders, post-state cachedMm instead of PartialLiqPost).
+# Checker before (at 2b8dbc6 and 76156de): 18 same, 5 changed, 31 missing-unreviewed, 184 ok, 522 WEAKER; after (pinned at
+# 76156de, which adds only Incentives / Oracles / Governance #255 / Matchers, no Core or pin change): 18 same, 0 changed, 0
+# missing-unreviewed, 213 ok, 529 WEAKER (= ee27982). No PROGRAM SOURCE change outside Op 12 (Core ELF 118,344 a505c801,
+# our strict build of de9dd95 = pin).
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
