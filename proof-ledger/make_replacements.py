@@ -4227,8 +4227,8 @@ add("TypedGovernanceSpecs.gov_participation_risk_free", ["AbstractGovernanceSpec
 # 76156de pins (cmp of cols 1-4), only reviewed_at moves. #231 is proof-only (Verify premise re-bundling into CoreTxCtx /
 # Tok22Ctx = the same AgaveTxBounds + w.Inv + ExistingFunded / nd + funded + slots + tok22 + ne22 premises; 0 public decls
 # gone; scripts/DispatchStatements adds a folded-pin check); no program source, ELF pin or lean-svm pin change in range.
-# Strict restores: NONE. Scripted name-stripped match of all 529 WEAKER baseline statements vs the 46 public theorems in
-# Core/Proofs/{Ledger*,Core,WithdrawNV}: 0 hits. Refused by reading (the S07 / S10 trace-solvency candidates):
+# Strict restores: NONE. Scripted name-stripped match of all 529 WEAKER baseline statements vs the 349 public theorems in
+# Core/Proofs/{Ledger*,Core,WithdrawNV} + the 12 #231 files: 0 hits. Refused by reading (the S07 / S10 trace-solvency candidates):
 #   TypedMarketSumsTrace.programAgaveTrace_preserves_fullInv: baseline = AgaveTrace (foreign-program steps + any
 #     CpiPolicyAgave handler) and TypedChainFullInvAt (market sums); C13 = single runCore step (defaultCpiHandler, so a
 #     successful Op 23 is only a local projection that does not re-establish coreChainLedgerInv) over CustodyInv.
