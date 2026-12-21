@@ -1,0 +1,30 @@
+15:41:01.734 REW ctl: reward CWkjtF9SGe8zAThmeFkYKf7ebxBYP2NUirMKuSUxvLx2 ctl core 6Um9Qyu6eCS1o5XajfvpWHww2iJdGx3hUkYJBu6Y97eH core under test 6Um9Qyu6eCS1o5XajfvpWHww2iJdGx3hUkYJBu6Y97eH funder F35dWupHq8xdC133TfUFfTJR2YNY1nMUKyCFVtJekhFo (4.23305914 SOL)
+15:41:01.776 PASS R0.code: on-chain reward code sha256 == the local ELF, rest zero | expect db6e906df5170f7b | actual db6e906df5170f7b restZero=true
+15:41:08.814 info R.mints: PD quote 202 B; safe quote 239 B; classic 82 B; target classic; PD target 202 B
+15:41:13.975 PASS R1.pd: FLIP: InitReward on a ctl-core dex whose quote mint carries PermanentDelegate (af 1) | expect OK (ctl-specific) | actual OK | 3iq5wxYCBz8KHUNABRLb2QsoQSYbFVjsHTEVnUe9jvLmeDfhnL7TEmgcnmbw9sdH4MDuQesLdoG46eEStKX2Yq87
+15:41:13.990 info R1.pd.norm: cfg 408 B sha 823fe0213f99f148 (keys / bump masked); magic 4d574552
+15:41:19.509 PASS R2.safe: InitReward on a ctl-core safe-KYC dex (DAS(Init) + MetadataPointer, af 1) | expect OK | actual OK | 3bobPyG5V8f9HKbmBchTHvfa8bEwVHDCvvgC1qZGzAw8FKHuao21epUuGAJofif4WYbDz35nq9cJyeqn2ik9nXjY
+15:41:19.520 info R2.safe.norm: cfg 408 B sha 823fe0213f99f148 (keys / bump masked); magic 4d574552
+15:41:24.242 PASS R3.classic: InitReward on a ctl-core classic 82 B dex (af 0) | expect OK | actual OK | 4zkB3HaKNJEvZuodEYsZ3qVQdoAkPn6TBMk6dxRUPQWjgqdbBDDP3DggWqadg2ttCQpMRa1cpRUPq74LsxLWVGcu
+15:41:24.252 info R3.classic.norm: cfg 408 B sha 823fe0213f99f148 (keys / bump masked); magic 4d574552
+15:41:29.297 PASS R4.safe-own: InitReward on a safe-KYC dex made by the core under test (af 1) | expect OK | actual OK | 2F7Q6pkxBv8Yex3rJFCEziaUy4BwT5WW7ZbS6WXYTYo5m8rX6gukddaKh4oVxWEuUNzwH2RosBeLQ7bQNd93Xp1M
+15:41:29.308 info R4.safe-own.norm: cfg 408 B sha 823fe0213f99f148 (keys / bump masked); magic 4d574552
+15:41:34.757 PASS R5.pd-target: InitReward, classic quote, Token-2022 PermanentDelegate TARGET mint (unchanged target arm) | expect (any failure) | actual Custom:403 reward.mintMismatch (ix#2) | 5M7cqT1q9eJDXrhjXn2SN7PPsrwMvdac25MmJTpEcZcEXXJjvHif6Wweu8XoPYJ2ehEYDqSUszeifsu3rBWNPHkf
+15:41:40.426 PASS R6.pd-badrecip: MULTI-FAULT: PD quote dex + market rewardRecipient != rewm PDA | expect (any; compared new vs ctl) | actual Custom:407 reward.recipientBad (ix#2) | 5jrxbNnNyHgq5uziQjP5DpzaysqB5D6nXVeveLJcwpttqoQ56JVo1zy2apKr5LSKK3kbMwqnkAiqWXTSjobxx6CG
+15:41:49.345 info R7.pot: market rewardAccrued after a 20-unit trade at fee 10 bps: 4000000
+15:41:50.505 PASS R7.init: InitReward on the core-under-test classic dex (fee 10 bps) | expect OK | actual OK | 4vVtVkiEg6HytjnepXWCd1bNYttvu6Qa7W9LXRncNJZ4fmgiYRDqSCb6pLhFEKBZ7AmwyeBGdD2QSqPy1n5MLAbQ
+15:41:50.520 info R7.init.norm: cfg 408 B sha 823fe0213f99f148 (keys / bump masked); magic 4d574552
+15:41:51.837 PASS R7.start: StartEpoch (CPI Core Op 21 pulls rewardAccrued into the quote vault) | expect OK | actual OK | raVDHzr9xBBwgTWdZS2th1rg3TQY2kRsyRBg6JDJMwqPEtaotVoaMhWPY6TJWgSa4JdmDAay14UiHban5VSwtgC
+15:41:52.033 PASS R7.start.fx: quote vault == old pot, market pot 0 | expect 4000000 / 0 | actual 4000000 / 0
+15:41:52.054 PASS R7.start.V: conservation V == SPL == C+I+R+Rew+B | expect ok | actual V=$996.000000 SPL=$996.000000 C=$996.000000 I=$0.000000 R=$0.000000 Rew=$0.000000 B=$0.000000
+15:41:55.211 PASS R7.bid: SubmitBid 5 target tokens (fresh receipt signs) | expect OK | actual OK | 3hpUGo6PTSXeVP3bsdHejADPnszMnJV3D8GbktKjhQVfFoFphLoSBMQYXBdZ9dAbDGoMUsLZiBnBF82if5aNAMuP
+15:41:56.349 PASS R7.settle-early: SettleEpoch before the end slot | expect (any failure) | actual Custom:410 reward.epochNotEnded (ix#1) | 8MNSUFLiVZh9Uy2PGXzStQP1t3kVDFGu6z8LRYpDxB4hLz89ujsxCLXq1V56D5RbD2cEoaRQUDrZgZKbhiuvJoK
+15:42:01.597 PASS R7.settle: SettleEpoch after the end slot (burnMode 0: escrow burned) | expect OK | actual OK | 4aHhg5ERtTtF77WXMWtBwLfyoBKU3UwfbrEBVivUaNm5HZF3PQNC65ZTKSTE7G1WvyvMNKQEJXSCnzr56mtUYU6x
+15:42:02.794 PASS R7.claim: ClaimQuote for the receipt | expect OK | actual OK | 5Tnmbmzh1FArecyNY2pLkktVdsQb3Jnnap7QZZRZnfMQrfNQyNjthDXPWoQAu2zwFbd1rqdgtr82sHtJvt2AUz2a
+15:42:02.915 info R7.amounts: pot 4000000; target burned 5000000; escrow after 0; quote paid 2222222; quote vault 4000000 -> 1777778
+15:42:02.918 PASS R7.cons: quote paid == quote vault decrease; 5 target burned | expect equal / 5000000 | actual 2222222 vs 2222222 / 5000000
+15:42:04.037 PASS R7.claim-again: ClaimQuote again (double claim) | expect (any failure) | actual IllegalOwner (ix#1) | 4ESnBfW9sEWR8f6KQ4tbDqHiSqUbrgb2KunZA8aKcXEu7nqJxZs48qEDfzhSPsJ7oeTPtMg1BuiJ6kghi3du8asq
+FATAL TypeError [ERR_INVALID_ARG_TYPE]: The first argument must be of type string or an instance of Buffer, ArrayBuffer, or Array or an Array-like Object. Received null
+    at Function.from (node:buffer:325:9)
+    at <anonymous> (/home/ubuntu/percolator-cli/.claude/worktrees/smoke-e9019d9/lean-devnet/smoke-e9019d9/rew.ts:130:75)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)

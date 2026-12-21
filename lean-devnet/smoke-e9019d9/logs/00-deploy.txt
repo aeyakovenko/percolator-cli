@@ -1,0 +1,25 @@
+== 2026-12-21T15:33:45Z deploy core-new (percolator.so 128688 B sha256 d43c661b8439349c) id C3AamZypx1ebA56vEU7JTCBjHhBoAp3TL7TxVj5Ythyi payer 43mLgJQZzP7RzEFp6EnabMKkyfdt1JZ9PhWMEkxnio1o
+Program Id: C3AamZypx1ebA56vEU7JTCBjHhBoAp3TL7TxVj5Ythyi
+
+Signature: 66RkVrbSVfMGJRFmVh9ikzfrpHo4gB3nzNAjof3CCZR37PCzjTf7fGKfyRGtabtYssuN9Ux2wLPa5p4bC4pAKf8U
+
+== 2026-12-21T15:33:52Z deploy rew-new (reward_module.so 38768 B sha256 166d9b2db200f8ef) id B9pHkDpuDyvKhSdPCR8r3cLaVLohr1mxV5xtZjWVUXxC payer 43mLgJQZzP7RzEFp6EnabMKkyfdt1JZ9PhWMEkxnio1o
+Program Id: B9pHkDpuDyvKhSdPCR8r3cLaVLohr1mxV5xtZjWVUXxC
+
+Signature: 5DBAx8XcuTXQicDXXntxGcfR6erTo7PXbopC6qTbR3wFWHfmJTYsgFg2dNu6hDn6623NBxWzAWKcUT1mmSTNidMr
+
+== 2026-12-21T15:34:03Z deploy adapter (oracle_adapter.so 25072 B sha256 63d0b133bfbc4d68) id HDdX1GNMdpZajDbSmUqKrQ3TJ9uBz1NntYCFKPUJwhEQ payer 43mLgJQZzP7RzEFp6EnabMKkyfdt1JZ9PhWMEkxnio1o
+Program Id: HDdX1GNMdpZajDbSmUqKrQ3TJ9uBz1NntYCFKPUJwhEQ
+
+Signature: WaUJLrbQx9Bh1iyRrb8oBE7xAecjmDL2GAGWedCDcPKR6pbk7S6zKrgeqnmAPbY5uRSypcPeY6zBUAK5UbsbPVc
+
+== 2026-12-21T15:34:11Z deploy core-ctl (percolator.so 128640 B sha256 2391054305024760) id 6Um9Qyu6eCS1o5XajfvpWHww2iJdGx3hUkYJBu6Y97eH payer F35dWupHq8xdC133TfUFfTJR2YNY1nMUKyCFVtJekhFo
+Program Id: 6Um9Qyu6eCS1o5XajfvpWHww2iJdGx3hUkYJBu6Y97eH
+
+Signature: d87PW25HKs83tmJGPbjuSjUvjmmeHFG4WpcDtQ3rqREo4NmKNcD4nSGtHm6xhfwwEUsT9V9A1q3aBdAHymVLNuK
+
+== 2026-12-21T15:34:18Z deploy rew-ctl (reward_module.so 38720 B sha256 db6e906df5170f7b) id CWkjtF9SGe8zAThmeFkYKf7ebxBYP2NUirMKuSUxvLx2 payer F35dWupHq8xdC133TfUFfTJR2YNY1nMUKyCFVtJekhFo
+Program Id: CWkjtF9SGe8zAThmeFkYKf7ebxBYP2NUirMKuSUxvLx2
+
+Signature: 4qTQtMG95e3vMpQVRTLTikdD9jXcWdP41vjDVmj1UmVku8LfeprS62gafQV6hioGCSo4dPDQyuvYvtqj58sAfTuN
+

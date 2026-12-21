@@ -1,0 +1,12 @@
+== 2026-12-21T15:34:50Z new smoke
+   exit 0 15:36:37.994 DONE new: 115 pass, 0 fail; funder 6.993803491 SOL
+== 2026-12-21T15:36:38Z new deposits
+   exit 0 15:38:30.269 DONE new: 89 pass, 0 fail; funder 6.967263781 SOL
+== 2026-12-21T15:38:30Z new withdraw
+   exit 0 15:40:19.815 DONE new: 67 pass, 0 fail; funder 6.706094771 SOL
+== 2026-12-21T15:40:19Z new payouts
+   exit 0 15:42:45.383 DONE new: 100 pass, 0 fail; funder 6.516521686 SOL
+== 2026-12-21T15:42:45Z new liq
+   exit 0 15:45:51.854 DONE new: 54 pass, 0 fail; funder 6.413541776 SOL
+== 2026-12-21T15:45:51Z new kpath
+   exit 0 15:46:21.671 DONE new: 8 pass, 0 fail; txs sent by the pusher 8; funder 6.398367071 SOL

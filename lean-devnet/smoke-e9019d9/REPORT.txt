@@ -1,0 +1,123 @@
+DEVNET DELTA SMOKE of the lean-svm pin bump (percolator-lean d733df3..7cfca10, tested at e9019d9), run as smoke-e9019d9.
+NEW     = frozen-e9019d9: percolator.so d43c661b8439349c (128,688 B), reward_module.so 166d9b2db200f8ef (38,768 B).
+CONTROL = frozen-b524fb4: percolator.so 2391054305024760 (128,640 B), reward_module.so db6e906df5170f7b (38,720 B).
+The other 6 ELFs are byte-identical in both trees (oracle_adapter 63d0b133 deployed once, used by kpath on both cores).
+Change under test (proof-ledger/REVIEW-7cfca10.md §1): with allowFreeze = 1 (KYC mode), Core Op 0 InitDex and Reward Op 0 InitReward
+REJECT a Token-2022 mint carrying PermanentDelegate (ty 12) with InvalidAccountData. 2026-12-21 15:33Z..15:47Z, Helius devnet RPC,
+DEVNET ONLY. On-chain code sha == local ELF asserted for both cores (journey S0) and both reward programs (R0).
+
+VERDICT: PASS. The only behaviour difference is PermanentDelegate accept -> reject (plus the multi-fault masking the review
+predicts). No new acceptance anywhere. No other outcome, byte or CU difference. No red flag.
+- 7 single-fault flips, all control OK -> new InvalidAccountData:
+  Core Op 0, af 1: C1 PD only, C3 PD + freeze authority, C4 275 B PD + DAS(Frozen) + MetadataPointer,
+  C6 PD as the LAST TLV after MP + DAS(Init).
+  Reward Op 0: R1, a PD-quote dex made by the CONTROL core.
+- 3 multi-fault flips, control's other fault code -> new IAD, because the TLV scan runs before the decimals / recipient checks:
+  F1 PD mint decimals 9 with ix decimals 6 (103 -> IAD); F2 PD mint decimals 6 with ix decimals 7 (103 -> IAD);
+  R6 PD dex + market rewardRecipient != rewm PDA (Reward 407 recipientBad -> IAD).
+  The non-PD control shape F3 (safe mint decimals 9, ix 6) stays 103 on both, so the flip is the PD scan and not a decimals change.
+- Everything else is identical: 565 / 570 rows (new / ctl; ctl has the extra .norm rows of its accepts) across 8 suites (compare-all.txt), including every accept, the
+  normalized dex / cfg bytes, the 170 B ATA paths and the compact regression.
+- CU (cu-table.txt, 122 successful pairs): the core / reward CU is identical on every row except Op 0 / InitReward on extended mints
+  under af 1 (+1..+2) and one value-dependent trade (below).
+
+================================================================ 1. CORE Op 0 x MINT SHAPE x allowFreeze (t22.ts): 46/46 both, 1 NOT RUN
+Fresh dex per attempt. Mint length and TLV order are read back from chain (logged in each X0.mint row).
+  row  mint (len, tlv)                                       af  control            new                core CU new / ctl
+  A1   classic 82 B, freeze authority                         1  OK                 OK                 5342 / 5342
+  A2   classic 82 B, freeze authority                         0  103                103                366 / 366
+  A3   classic 82 B, no freeze                                0  OK                 OK                 5344 / 5344
+  A4   classic 82 B, no freeze                                1  OK                 OK                 5342 / 5342
+  B1   Token-2022 base 82 B                                   1  OK                 OK                 6634 / 6634
+  B2   Token-2022 base 82 B                                   0  OK                 OK                 6636 / 6636
+  C1   PD only 202 B [12:32], no freeze                       1  OK                 IAD   FLIP         437 / 8135
+  C2   same                                                   0  IAD                IAD                437 / 437
+  C3   PD only 202 B, freeze authority                        1  OK                 IAD   FLIP         437 / 8135
+  C4   275 B [12:32, 6:1, 18:64] PD + DAS(Frozen) + MP        1  OK                 IAD   FLIP         437 / 8574
+  C5   same                                                   0  IAD                IAD                437 / 437
+  C6   275 B [18:64, 6:1, 12:32] PD LAST                      1  OK                 IAD   FLIP         515 / 8682
+  C7   same                                                   0  IAD                IAD                485 / 485
+  D1   safe 239 B [6:1, 18:64] DAS(Init) + MP                 1  OK                 OK                 8273 / 8271 (+2)
+  D2   same                                                   0  IAD                IAD                445 / 445
+  D3   239 B DAS(Frozen) + MP (vault created frozen, state 2) 1  OK                 OK                 8273 / 8271 (+2)
+  D4   234 B MP only, no freeze                               1  OK                 OK                 8019 / 8018 (+1)
+  D5   same                                                   0  OK                 OK                 8023 / 8023
+  E1-6 TransferFee 1 / MintCloseAuth 3 / NonTransferable 9 /  1  IAD                IAD                E1 436/436, E2-E6 +1 (439..445)
+       InterestBearing 10 / TransferHook 14 / Pausable 26 (raw ix, 203 B)
+  F1   PD 202 B decimals 9, ix decimals 6                     1  103                IAD   MULTI-FLIP   437 / 462
+  F2   PD 202 B decimals 6, ix decimals 7                     1  103                IAD   MULTI-FLIP   437 / 462
+  F3   safe 239 B decimals 9, ix 6 (control shape)            1  103                103                502 / 500
+  F4   PD, InitializeMint never sent                          1  IAD                IAD                394 / 394
+  G1   165 B Token-2022 token account as the mint             1  IAD                IAD                390 / 390
+  G2   355 B Token-2022 multisig as the mint                  1  IAD                IAD                392 / 392
+  G3-5 T22 mint + classic program / PD mint + classic program / classic mint + T22 program: IllegalOwner on both
+- Accepted dexes: the normalized dex sha (bump / mint / vault masked) is identical on both: a4d7b88f.. (af 1) and 7c3a6f81.. (af 0).
+  The vault is always a 165 B token account of the mint's program. Control's C1 / C3 / C4 / C6 accepts have the same sha a4d7b88f..
+  as the safe mints. So the code that now rejects these mints is the only difference, and nothing else about the dex changed.
+- F4: Token-2022 leaves the type byte at 0 until InitializeMint (202 B, byte 45 0, byte 165 0), so both cores stop at lenErr. The
+  PD + uninitialized flip (type 1, byte 45 0) cannot be produced on devnet: NOT RUN, LiteSVM only (as the review says).
+- CU: +1 / +2 only where the KYC selector walks the TLV (af 1, extended mint), consistent with the +6 insns in the scan. af 0 /
+  MINT_POLICY rows and 82 B mints: 0. Not measurable as a risk.
+
+================================================================ 2. 170 B ATA PATHS on the safe-KYC dex D1 (t22.ts V): identical
+- V0: the user ATA is 170 B, type 2, tlv [7:0] (ImmutableOwner), state 1.
+- V1: Op 6 deposit 100 from the ATA: OK. ATA -100 / vault +100 / capital +100. Core 4509 CU on both.
+- V2: Op 7 withdraw 40 to the same ATA: OK, exact. 4781 CU on both.
+- V3: Op 7 withdraw 10 to a third party's 170 B ATA: OK, exact. 4781 CU on both.
+- V4: a 171 B CpiGuard-enabled source fails Op 6 with Token-2022 custom 42 on both. V5: a 171 B MemoTransfer-required destination
+  fails Op 7 with custom 36 on both. Vault and capital are unchanged.
+- Conservation V == SPL == C+I+R+Rew+B holds after every step.
+
+================================================================ 3. REWARD Op 0 (rew.ts): 17/17 both
+Every dex is made by the CONTROL core (6Um9Qyu6..) on both runs, except R4 / R7 (the core under test), so only the reward program
+differs. One market per case, rewardRecipient = the rewm PDA of a fresh 408 B cfg under THAT reward program (RewOff.size 408 at both
+b524fb4 and e9019d9; the client constant REWARD_CFG_SIZE = 400 is stale for this module).
+  R1  PD 202 B quote dex, af 1              control OK, new IAD   FLIP          reward CU 1047 / 2501
+  R2  safe 239 B quote dex, af 1            OK both               cfg sha 823fe021.. on both   2541 / 2539 (+2)
+  R3  classic 82 B quote dex, af 0          OK both               823fe021..                   2180 / 2180
+  R4  safe dex made by the core under test  OK both               823fe021..                   2541 / 2539 (+2)
+  R5  classic quote, Token-2022 PD TARGET   403 mintMismatch both (target arm unchanged)       1207 / 1207
+  R6  PD dex + wrong rewardRecipient        control 407 recipientBad, new IAD   MULTI-FLIP     1047 / 1091
+- Control's R1 accept writes the same normalized cfg (823fe021..) as the safe / classic cases.
+R7: compact Reward Ops 1-4 cycle on a classic dex of the core under test (new core + new reward vs control core + control reward;
+fee 10 bps, a 20-unit trade):
+- StartEpoch (CPI Core Op 21) moves the 4,000,000 pot into the quote vault and leaves the market pot at 0. Conservation holds.
+- SubmitBid 5 target. Settle before the end slot -> 410 epochNotEnded. Settle after it burns 5,000,000.
+- ClaimQuote pays 2,222,222 (equal to the vault decrease). A second claim fails because the receipt is closed (rent reclaimed).
+- Identical amounts and CU on both (4718 / 2413 / 2251 / 2491).
+- The only log difference is the Op 21 event's last word, which is the slot.
+
+================================================================ 4. COMPACT REGRESSION (kit from smoke-b524fb4, unchanged): identical
+  suite      new            ctl            compare
+  smoke      115/115        115/115        journey: S0.code differs (sha), as expected. M1 / M16 / M16b frame rows report byte-diff
+                                           ranges that skip one byte where the random matcherCtx key happens to equal the old byte
+                                           (112..122,124..143 vs 112..126,128..143). Both pass; not an outcome difference.
+  deposits   89/89          89/89          89 identical
+  withdraw   67/67          67/67          67 identical (Op 7)
+  payouts    100/100        100/100        100 identical (Ops 9 / 21 / 25)
+  liq        54/54          54/54          54 identical (Op 12 in the keeper's shape)
+  kpath      8/8            8/8            8 identical.
+- kpath is the REAL keeper Op 4 path: PythAdapterPusher + Hermes + Wormhole-verified post on shard 7, then the adapter crank CPIs Op 4.
+  Core Op 4 CU is identical on every arm: K1 / K2 827, K3 920, K4 753, E1 / E2 491.
+  K2 / E2 tx totals differ only because the pusher posted on one side and cranked only on the other; it decides that from the
+  live feed.
+- CU outside sections 1 / 3: every core CU is identical except kpath bed.open (Op 11, 4636 new / 4620 ctl). That is value-dependent:
+  the market init price comes from live Pyth (45536.80 vs 45551.12), and the SAME b524fb4 ELF consumed 4636 on this row in
+  smoke-b524fb4.
+- Logs: log-diff.txt shows only the R7 slot word and the kpath post / no-post difference.
+
+================================================================ 5. DEPLOYMENT / FUNDS (fresh ids, devnet; ALL CLOSED)
+logs/00-deploy.txt, agave 4.4.1 with explicit --program-id / --buffer keypair files (keys under ~/.config/solana/lean-e9019d9-smoke-devnet):
+  core-new C3AamZypx1ebA56vEU7JTCBjHhBoAp3TL7TxVj5Ythyi   rew-new B9pHkDpuDyvKhSdPCR8r3cLaVLohr1mxV5xtZjWVUXxC   adapter HDdX1GNMdpZajDbSmUqKrQ3TJ9uBz1NntYCFKPUJwhEQ
+    (authority main smoke funder 43mLgJQZ..)
+  core-ctl 6Um9Qyu6eCS1o5XajfvpWHww2iJdGx3hUkYJBu6Y97eH   rew-ctl CWkjtF9SGe8zAThmeFkYKf7ebxBYP2NUirMKuSUxvLx2
+    (authority fresh ctl funder F35dWupH..)
+logs/99-close-programs.txt: all 5 "has been closed" (verified); no buffers for either funder.
+Funds:
+- id.json (devnet) funded the run: 5 SOL to the fresh ctl funder and 3 SOL to the main smoke funder.
+- The ctl funder was swept back to the main funder (0 SOL left). Main funder: 4.508 -> 11.281 SOL. The run cost ~1.23 SOL net.
+NOT covered: Op 0 / InitReward PD + uninitialized (F4, LiteSVM only); a deposit into a PD dex (no new-core PD dex can exist).
+Files: t22.ts, rew.ts (new); run.sh / close.sh / regress.sh / cmpall.sh / cu.mjs (adapted); the regression scripts (copied unchanged
+from smoke-b524fb4); rows-*.json, compare-all.txt, cu-table.txt / cu.json, log-diff.txt, logs/ (masked; logs/run0 = an rew.ts run
+that crashed AFTER all its rows, on a post-claim read of the closed receipt; it was fixed and rerun on both sides, and the run0 rows are
+not counted).

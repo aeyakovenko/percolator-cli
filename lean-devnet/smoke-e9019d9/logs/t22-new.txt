@@ -1,0 +1,78 @@
+15:38:42.198 T22 new: core C3AamZypx1ebA56vEU7JTCBjHhBoAp3TL7TxVj5Ythyi funder 43mLgJQZzP7RzEFp6EnabMKkyfdt1JZ9PhWMEkxnio1o (6.961560431 SOL)
+15:38:47.840 PASS A1.classic-frz-af1: classic 82 B mint with freeze authority, allowFreeze 1 | expect OK | actual OK | 3d626NUPGBgfjpVdXU8EmejxX7BSnGn8vgoyNzLmxXj12ppz9CUJ5uAyriE5ntJrTrfXaDFXQJmFEPZ8Qfj6FZ4P
+15:38:47.875 info A1.classic-frz-af1.norm: dex sha a4d7b88f46dafec5 (bump / mint / vault masked); vault Tokenkeg 165 B state 1
+15:38:50.192 PASS A2.classic-frz-af0: classic 82 B mint with freeze authority, allowFreeze 0 | expect Custom:103 invalidParams | actual Custom:103 invalidParams (ix#1) | 4pDkKQnEyqTwhiwooLsPYqhdnXCnu8cXaKKPYndPXzPYovVeoqvikoRGrRWEivFteh9j3eFFjipnyfabe3McrXRE
+15:38:52.506 PASS A3.classic-af0: classic 82 B mint, no freeze authority, allowFreeze 0 | expect OK | actual OK | 5kGSHywTH5WKK43T5bhSPQsr96fVbDhf3qfrUxn7nPj1rHaA9oKHfnnfdtBoiMxnc6seo85cE3hwHnWATB4X137b
+15:38:52.543 info A3.classic-af0.norm: dex sha 7c3a6f81ff96909b (bump / mint / vault masked); vault Tokenkeg 165 B state 1
+15:38:55.506 PASS A4.classic-af1: classic 82 B mint, no freeze authority, allowFreeze 1 | expect OK | actual OK | 5H8GuQBxD5MrfYaSjUgsNTWA1y1bGporXNHgV4MRRTJf4vPnJQQ2NGbh65qonxdNa5LVztZdCnwzaeM7cvvP3yRd
+15:38:55.533 info A4.classic-af1.norm: dex sha a4d7b88f46dafec5 (bump / mint / vault masked); vault Tokenkeg 165 B state 1
+15:38:59.009 info B0.mint: Token-2022 mint [base] dec 6 freezeAuth none init true: 82 B, byte45 1, (base 82 B)
+15:39:01.382 PASS B1.t22base-af1: Token-2022 82 B base mint, allowFreeze 1 | expect OK | actual OK | 4pqnhFiywtQCoxiUQSgqQXybiWtWYgEqvhMcgUtUEKbgiP1mLCkaAE77rTJzHomnbthcC6M4Zj3pWYCxu4pEEU2E
+15:39:01.423 info B1.t22base-af1.norm: dex sha a4d7b88f46dafec5 (bump / mint / vault masked); vault TokenzQd 165 B state 1
+15:39:03.818 PASS B2.t22base-af0: Token-2022 82 B base mint, allowFreeze 0 | expect OK | actual OK | 5Rg3q2DEiDh2pacUntFGpCiXfBYtTmxtisrUXAgcgkv214opCUQGrbhnJawm5wAXUokkPJVcZSCQHhWmn7zL7QY9
+15:39:03.850 info B2.t22base-af0.norm: dex sha 7c3a6f81ff96909b (bump / mint / vault masked); vault TokenzQd 165 B state 1
+15:39:05.084 info C0.mint: Token-2022 mint [PD] dec 6 freezeAuth none init true: 202 B, byte45 1, type 1 tlv [12:32]
+15:39:07.438 PASS C1.pd-af1: FLIP: Token-2022 PermanentDelegate only (no freeze authority), allowFreeze 1 | expect InvalidAccountData (new-specific) | actual InvalidAccountData (ix#1) | iTTZ8QDiLBKUcH2RApMdSUQitBJHLUxPuoDD3VewH9HqBwJuZFR1J3dQ91qH8BPciXTvjkc76c2KXhzPrzSwYu7
+15:39:10.778 PASS C2.pd-af0: Token-2022 PermanentDelegate only, allowFreeze 0 | expect InvalidAccountData | actual InvalidAccountData (ix#1) | 5FUC1mCrrWd63g1oJgViRfqM6aD9GP6Wn2Y6huEdj2L1T7UTahZ3Mhmx1VNcPKmgX27i3g54xiiZoiyG7PhntH3D
+15:39:11.993 info C3.mint: Token-2022 mint [PD] dec 6 freezeAuth set init true: 202 B, byte45 1, type 1 tlv [12:32]
+15:39:14.361 PASS C3.pd-frz-af1: FLIP: Token-2022 PermanentDelegate + freeze authority, allowFreeze 1 | expect InvalidAccountData (new-specific) | actual InvalidAccountData (ix#1) | 4qvX4GHpsVZqH8fkmhinsvYvv3uATTd6APhsZ6BxnQWqcHKFQQcz2Y7SM3776whGMzZABK2N2yiHw1G9BhEfgEf2
+15:39:16.114 info C4.mint: Token-2022 mint [PD+DASF+MP] dec 6 freezeAuth set init true: 275 B, byte45 1, type 1 tlv [12:32,6:1,18:64]
+15:39:18.403 PASS C4.pd275-af1: FLIP: 275 B PermanentDelegate + DefaultAccountState(Frozen) + MetadataPointer, allowFreeze 1 | expect InvalidAccountData (new-specific) | actual InvalidAccountData (ix#1) | 5YsFUgZUKFxjhei3AguLQGqZEvUgxZCkaaas2PwP46FA1R64tymHxwyncLpLJh293Xoy1gn4hy46ATFHcyFiejee
+15:39:20.769 PASS C5.pd275-af0: 275 B PD + DAS(Frozen) + MP, allowFreeze 0 | expect InvalidAccountData | actual InvalidAccountData (ix#1) | 3FKwmwDT9KckT3WNqaj1WDGQwL7XmGRi4omEKPdxyUreAqd4twdaBXToJC27crHXfDXehez1YNXAKezJAJXNm68F
+15:39:22.444 info C6.mint: Token-2022 mint [MP+DASI+PD] dec 6 freezeAuth set init true: 275 B, byte45 1, type 1 tlv [18:64,6:1,12:32]
+15:39:24.781 PASS C6.pdlast-af1: FLIP: PermanentDelegate as the LAST TLV after MetadataPointer + DAS(Init), allowFreeze 1 | expect InvalidAccountData (new-specific) | actual InvalidAccountData (ix#1) | 4jYNEjbjDLa2zj5TTCDR43RBUEYsspxEBkGpjUwThHTFmo7CBrLdZNsMERJQVE93v8faoV4hMUdYMGx72TuJ8ERQ
+15:39:27.080 PASS C7.pdlast-af0: PermanentDelegate LAST after MP + DAS(Init), allowFreeze 0 | expect InvalidAccountData | actual InvalidAccountData (ix#1) | 5UeKrZ5vk2DdkGTPvBw5geaobuxTfX4QDbLpMQfHvXdNjvk2BSVapBJep7QbukvUhCc5Znmv8x39HxJj3VtcwKgk
+15:39:28.293 info D0.mint: Token-2022 mint [DASI+MP] dec 6 freezeAuth set init true: 239 B, byte45 1, type 1 tlv [6:1,18:64]
+15:39:30.635 PASS D1.safe239-af1: safe 239 B KYC mint DAS(Init) + MetadataPointer (freeze authority), allowFreeze 1 | expect OK | actual OK | 5w9UWSVkF6Z29kLWUhThjsw7D41cYMNyc6X4CvuaLKBAXdQzQm3JycoTsmr6GPoU4m1UWMsXqCQNUyee1ise7hS2
+15:39:30.662 info D1.safe239-af1.norm: dex sha a4d7b88f46dafec5 (bump / mint / vault masked); vault TokenzQd 165 B state 1
+15:39:32.954 PASS D2.safe239-af0: safe 239 B KYC mint, allowFreeze 0 | expect InvalidAccountData | actual InvalidAccountData (ix#1) | 4C7tRBPBd8uT59cMcw2qaXamPGuGENuTLsCkbmhJcfzNZK2uT9yGfMjJRyAggCLRoVhYN9HCY9DbvK4wAGa31oeh
+15:39:34.055 info D3.mint: Token-2022 mint [DASF+MP] dec 6 freezeAuth set init true: 239 B, byte45 1, type 1 tlv [6:1,18:64]
+15:39:35.824 PASS D3.safeFrozen-af1: DAS(Frozen) + MetadataPointer, allowFreeze 1 | expect OK | actual OK | 4uHhSx1fY3iC7kskGQdjaXedJYzSaBfiVnvCR7woTZs6gFYDQ3uARHNMtpLryfGj7666UBGHCzABR4Yfvrv4AB1j
+15:39:35.847 info D3.safeFrozen-af1.norm: dex sha a4d7b88f46dafec5 (bump / mint / vault masked); vault TokenzQd 165 B state 2
+15:39:37.055 info D4.mint: Token-2022 mint [MP] dec 6 freezeAuth none init true: 234 B, byte45 1, type 1 tlv [18:64]
+15:39:39.327 PASS D4.mp-af1: MetadataPointer only, no freeze authority, allowFreeze 1 | expect OK | actual OK | 3M8qtLyf3GSU6zn7RU38uF9vstztmVyzSQrYC2FERFMkPLcTyDbHSwjzJka1yz4AJb5TYBWWxCrPJE2zEPTfAsNs
+15:39:39.350 info D4.mp-af1.norm: dex sha a4d7b88f46dafec5 (bump / mint / vault masked); vault TokenzQd 165 B state 1
+15:39:41.707 PASS D5.mp-af0: MetadataPointer only, no freeze authority, allowFreeze 0 | expect OK | actual OK | 4eJ7RuSXc93zJUh4AWrP79scsEbiKfYvLg9bFfhomivtQWkzJFP4z9mYHaYLo5GLWnPNAMDWXRipgZ36AKxHqkYL
+15:39:41.727 info D5.mp-af0.norm: dex sha 7c3a6f81ff96909b (bump / mint / vault masked); vault TokenzQd 165 B state 1
+15:39:42.956 info E1.mint: Token-2022 mint [TF] dec 6 freezeAuth none init true: 278 B, byte45 1, type 1 tlv [1:108]
+15:39:45.208 PASS E1.tf-af1: Token-2022 TransferFeeConfig (1), allowFreeze 1 | expect InvalidAccountData | actual InvalidAccountData (ix#1) | 3e9deJLnvX47aoBzWbAxRg1a1ZuBdMhQnWQgbTSc2QgFFcFvNrq3qchhFH6AWBxm6izn21S1kiYSHkogEJk8znMn
+15:39:46.409 info E2.mint: Token-2022 mint [MCA] dec 6 freezeAuth none init true: 202 B, byte45 1, type 1 tlv [3:32]
+15:39:48.746 PASS E2.mca-af1: Token-2022 MintCloseAuthority (3), allowFreeze 1 | expect InvalidAccountData | actual InvalidAccountData (ix#1) | fgSy7oKna7N4g5FW5ya51HE5vSVSMjowg3HmevnVrUo5NdS95c4x87SUEJkqrLZzt3aALApnmCoNGobZTh9pLgf
+15:39:49.944 info E3.mint: Token-2022 mint [NT] dec 6 freezeAuth none init true: 170 B, byte45 1, type 1 tlv [9:0]
+15:39:52.272 PASS E3.nt-af1: Token-2022 NonTransferable (9), allowFreeze 1 | expect InvalidAccountData | actual InvalidAccountData (ix#1) | 9QSym156VJXFuFXyp62s1Ah5QkUBcMa1egq4BihL8r1HREFBkamqKYNz4jGhjbgh92bX6vHxsTk5jQvZygirLWz
+15:39:53.470 info E4.mint: Token-2022 mint [IB] dec 6 freezeAuth none init true: 222 B, byte45 1, type 1 tlv [10:52]
+15:39:55.671 PASS E4.ib-af1: Token-2022 InterestBearingConfig (10), allowFreeze 1 | expect InvalidAccountData | actual InvalidAccountData (ix#1) | 32TdxYehqnPMbgH7vBM6WPqDXA2pWFgZ9Wwg8G8YanKMpvw61nxC2GhJwpLv24dd7rVN1Wcp5VBsxjk4q37jiJBH
+15:39:57.327 info E5.mint: Token-2022 mint [TH] dec 6 freezeAuth none init true: 234 B, byte45 1, type 1 tlv [14:64]
+15:39:59.640 PASS E5.th-af1: Token-2022 TransferHook (14), allowFreeze 1 | expect InvalidAccountData | actual InvalidAccountData (ix#1) | qiFHoHhkLuMuTFrmYaCP4aFbayFVLJRVixJPrAXCTgPqY4soaLNoCyhnQL5v71bTdcgD2nj9oNh7b74gfxaw8ms
+15:40:00.862 info E6.mint: Token-2022 mint [PAUSE] dec 6 freezeAuth none init true: 203 B, byte45 1, type 1 tlv [26:33]
+15:40:03.113 PASS E6.pause-af1: Token-2022 Pausable (26), allowFreeze 1 | expect InvalidAccountData | actual InvalidAccountData (ix#1) | 2g7z9QrevH6dbXcgjSCS8eKvgQafDgpSoSWaoejFznYkqqunvdzNH1AMXqWYVK5wXhUJ1F9gYUuJY2ybDE814d4p
+15:40:04.357 info F1.mint: Token-2022 mint [PD] dec 9 freezeAuth none init true: 202 B, byte45 1, type 1 tlv [12:32]
+15:40:06.679 PASS F1.pd-dec9-ix6: MULTI-FAULT FLIP: PermanentDelegate mint with decimals 9, ix decimals 6, allowFreeze 1 | expect InvalidAccountData (new-specific) | actual InvalidAccountData (ix#1) | jVjJzsRYXCS4Q7SHmjeFDWk7NmgMwAXx5YQ8WL1WQBP9wYbWTvSJXAsXR6bpugwEekPGayiCxYv7gsS96e3DXeN
+15:40:08.891 PASS F2.pd-ix7: MULTI-FAULT: PermanentDelegate mint decimals 6, ix decimals 7, allowFreeze 1 | expect (any; compared new vs ctl) | actual InvalidAccountData (ix#1) | 2eJv73fh94uwMmwGo5M6dqe55xSwybNgqgdqpkHZr14ooQT9o5LZut9zx7rnQDsqbxW1f9m1ca5pbdcHP9S2Qpvb
+15:40:10.033 info F3.mint: Token-2022 mint [DASI+MP] dec 9 freezeAuth set init true: 239 B, byte45 1, type 1 tlv [6:1,18:64]
+15:40:12.245 PASS F3.safe-dec9-ix6: control shape: safe mint decimals 9, ix decimals 6, allowFreeze 1 | expect Custom:103 invalidParams | actual Custom:103 invalidParams (ix#1) | yV7ACnXE7nJVf7T6Vys7W5tk5PKStR4fwpULErUBB8aSE7HzpowvtG26q96y1jKZqVGVygQd61JzA3354vQj5W1
+15:40:13.383 info F4.mint: Token-2022 mint [PD] dec 6 freezeAuth none init false: 202 B, byte45 0, type 0 tlv [12:32]
+15:40:15.745 PASS F4.pd-uninit: PermanentDelegate mint without InitializeMint: Token-2022 left type byte 0 (not 1), so both stop at lenErr | expect InvalidAccountData | actual InvalidAccountData (ix#1) | 5oTZiTkmuxoYy3d1dpf5ZFxh3PRGYavjXnX8UQgbv54CV9AK3U1c2B136Lwusycw3RTehnKC2vTNSqSuM1a3ayvz
+15:40:15.748 NOT RUN F4.flip: PD + uninitialized flip needs type byte 1 with byte 45 = 0; Token-2022 does not produce it on devnet (LiteSVM only)
+15:40:16.639 info G1.acct: the 'mint' is a Token-2022 token account of 165 B
+15:40:18.903 PASS G1.t22-tokacct: a 165 B Token-2022 token account as the mint, allowFreeze 1 | expect InvalidAccountData | actual InvalidAccountData (ix#1) | 3AM7yS1zkoyDBD7x6CRzvBJE2rsLxcim6EFVQ24SrCHnfiwQUNoLRVkpDzuRkjJpWBnGyc8NANipqs1vDaftuSdA
+15:40:19.794 info G2.acct: the 'mint' is a Token-2022 multisig of 355 B
+15:40:22.151 PASS G2.t22-multisig355: a 355 B Token-2022 multisig as the mint, allowFreeze 1 | expect InvalidAccountData | actual InvalidAccountData (ix#1) | 46kzQHVNAKoTMpu9gsXGtqRVnvsGgDiNMEqxDoH3QpYrxZS1pTHTn6RWXBi1WTG3pD4jAbofUz8fqNnEy8pvnr3r
+15:40:24.399 PASS G3.t22mint-classicprog: safe Token-2022 mint with the classic Token program, allowFreeze 1 | expect IllegalOwner | actual IllegalOwner (ix#1) | 56fLSZDSVGrvM6KTJqxCy8nywk1cqMmrdboVwrgCJMpfDTrhvz6Fis4XtDuBefzi783G98sa1vjkZiacxapt1hYJ
+15:40:27.174 PASS G4.pdmint-classicprog: PermanentDelegate mint with the classic Token program, allowFreeze 1 | expect IllegalOwner | actual IllegalOwner (ix#1) | cyfnKtYHMYXZ4bg1czhmMUhvNSxjJJkvK6BM3mCzaNSWo9Kxo15Da3xjJApAANJvNqyuvuWg6DKUpPWLj1mxHo8
+15:40:29.361 PASS G5.classic-t22prog: classic mint with the Token-2022 program, allowFreeze 1 | expect IllegalOwner | actual IllegalOwner (ix#1) | 3iRQ8AK1WA16vEy32PbYDt67LrN6F34QqyP1cvpyE75YmS6mF79V5UZDfGwXZsn28kiSdphSxbPTtXM3HXoWgaKd
+15:40:31.382 PASS V0.ata: user ATA is a 170 B Token-2022 account with ImmutableOwner, Initialized | expect 170 B, tlv 7:0, state 1 | actual 170 B type 2 tlv [7:0] state 1
+15:40:33.874 PASS V1.dep-ata170: Op 6 deposit 100 from the 170 B ATA (owner signs) | expect OK | actual OK | 2snkYyBs1ZvLHQBpEj9szAiGPz3Bj5ga7irn5E3m6a4yezbkRRt2YmiVBAPpHFV4DhDTKxLq95k8dtweLq2H8TEv
+15:40:34.050 PASS V1.fx: ATA -100, vault +100, capital +100 | expect -100 / +100 / +100 | actual -100000000 / 100000000 / 100000000
+15:40:34.064 PASS V1.V: conservation V == SPL == C+I+R+Rew+B | expect ok | actual V=$100.000000 SPL=$100.000000 C=$100.000000 I=$0.000000 R=$0.000000 Rew=$0.000000 B=$0.000000
+15:40:35.715 PASS V2.wd-ata170: Op 7 withdraw 40 to the user's own 170 B ATA | expect OK | actual OK | 39qZ5d217szf2HXX1jJQrmVqVU1FhzTAQdouNuQQRiBeNrh8euuNhh9i4b3ixPopLDcjUh4yPeLXzhXuMZMZGUsH
+15:40:35.916 PASS V2.fx: ATA +40, vault -40, capital -40 | expect +40 / -40 / -40 | actual 40000000 / -40000000 / -40000000
+15:40:37.048 PASS V3.wd-ata170-3p: Op 7 withdraw 10 to a third party's 170 B ATA | expect OK | actual OK | 4kNWwkQ1G8ADNm8o2WUqi1DVEFbDWXXF8qViSYGjaXy711zEuF6EpLaNbP3FY289p6nBar8x4aJWrgRe3v7fJMdG
+15:40:37.165 PASS V3.fx: ATA2 +10, vault -10, capital -10 | expect +10 / -10 / -10 | actual 10000000 / -10000000 / -10000000
+15:40:37.176 PASS V3.V: conservation V == SPL == C+I+R+Rew+B | expect ok | actual V=$50.000000 SPL=$50.000000 C=$50.000000 I=$0.000000 R=$0.000000 Rew=$0.000000 B=$0.000000
+15:40:40.479 info V4.accts: CpiGuard acct 171 B type 2 tlv [11:1]; MemoTransfer acct 171 B type 2 tlv [8:1]
+15:40:41.805 PASS V4.dep-cpiguard: Op 6 deposit 5 from a CpiGuard-enabled source (owner signs) | expect (any failure) | actual Custom:42 custom:42 (ix#1) | 4oW3q6f7nucnbSiL4ijU98JiWavkskekYqTVwGSvKmTHTQCVfXUo2PqyYNZEoQoHxTaBz9jdJeP2RJ7xHLzQXgv4
+15:40:42.957 PASS V5.wd-memo: Op 7 withdraw 5 to a MemoTransfer-required destination | expect (any failure) | actual Custom:36 custom:36 (ix#1) | 5y4HgwZVqKSaaYKoFLXRQREjAeqKmhT4T52WzhZ1d4M5izwQTMzvf6zeR9ia2rq4Dx1sP2u75B1GCRaKAoVGkpnH
+15:40:43.230 PASS V5.frame: vault and capital unchanged by the two reverts | expect unchanged | actual vault 0 cap 0
+15:40:43.250 PASS V5.V: conservation V == SPL == C+I+R+Rew+B | expect ok | actual V=$50.000000 SPL=$50.000000 C=$50.000000 I=$0.000000 R=$0.000000 Rew=$0.000000 B=$0.000000
+15:40:43.274 DONE new: 46 pass, 0 fail, 1 not run; funder 6.675003436 SOL
