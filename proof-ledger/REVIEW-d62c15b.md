@@ -20,18 +20,13 @@ Static only (git show / archive on read-bec5e1c; lean-svm 81e160f via read-lean-
 - **Per-op glue.** The six `{withdrawInsurance,withdrawBuffer,claimReward}_exitStep_{v1,dyn2022}` (Instances:331-416) are 2 lines each, over the shared `payout_exitStep_v1` (:233, 41 lines) and `payout_exitStep_dyn2022` (:277, 50 lines).
 - **They are not derived from `exitStep_iff`.** `exitStep_iff*` has 0 consumers repo-wide (only `exitStep_iff` → `_spl{,Dyn}_selfAuth`, internally). The family proof transports `payout_spl*_prefix_iff` (VaultPayoutsFwd:458 / :551) from `VaultSlot` to `Fin 7`: `vaultToFin7` / `vaultInputs_eq` 29, `splModelPred_iff_payoutPre` 56, `parseStrict7_reject_alias` 53, `payout_alias_reject` 25. That is ≈ 290 raw lines, and it re-proves `splModelPred_iff_eval_splPre` (:48) and `alias_reject_of_parsePrefixStrict` (:406).
 - **Verdict.** These are schema instances (one family proof for 3 DSL-declared ops), but bespoke content: the generic is missing a handler slot-type / index-map parameter (ACCEPT: > ~10 lines ⇒ fix the generic).
-- **Other glue:**
-  - `*_iff_of_exitStep` ×6: 2 lines each, plus private bridges of 37 / 29 lines;
-  - `withdrawInsurance_exitStep_toStage`: 3 lines;
-  - `withdrawInsurance_solventVC` (:755): 7 lines, but it rests on the private `withdrawIns_eff_delta` + `dex_withdrawIns_ledger_step` (≈ 190 raw). This is an Op 9-only, classic-only per-op ledger proof: `solvent_targetStep` / `preserves_chainTrace_step` require `cpiHandler = defaultCpiHandler`.
+- **Other glue:** `*_iff_of_exitStep` ×6: 2 lines each, plus private bridges of 37 / 29 lines; `withdrawInsurance_exitStep_toStage`: 3 lines; `withdrawInsurance_solventVC` (:755): 7 lines, but it rests on the private `withdrawIns_eff_delta` + `dex_withdrawIns_ledger_step` (≈ 190 raw). This is an Op 9-only, classic-only per-op ledger proof: `solvent_targetStep` / `preserves_chainTrace_step` require `cpiHandler = defaultCpiHandler`.
 - **Re-proves content:** the payout family transport and the Op 9 delta. Neither is per-row; no row cites them.
 ## 3. Ledger (Q3)
 - **Checker:** before 18 / 0 / 0 / 212 / 530 (97abf93 pins at d62c15b; no drift). Re-pinned at d62c15b (header + `reviewed_at` only): **18 / 0 / 0 / 212 / 530**.
 - **B1 restored: 0 / 61.** No B1 group's op has an instance: Core 7 (core7 / -chain / -ni, 24 rows), Insurance 0 / 3 / 4 / 5 (8), Vault queue (11), Reward 0-4 (18).
-  - Ops 9 / 21 / 25 are callee contracts for `B2.ownerpin` and `B3.ins-wd` / `B3.rw-core`, not B1 rows.
-  - `claimReward_exitStep_*` is Core Op 21, not Reward ClaimQuote (`B1.rw-claim`).
-  - Script: 45 new / changed public theorems vs 530 WEAKER baselines, 0 hits; control 18 / 18.
-  - Refused: none was offered. Nothing was recorded `ok` in replacements.tsv.
+  - Ops 9 / 21 / 25 are callee contracts for `B2.ownerpin` and `B3.ins-wd` / `B3.rw-core`, not B1 rows; `claimReward_exitStep_*` is Core Op 21, not Reward ClaimQuote (`B1.rw-claim`).
+  - Script: 45 new / changed public theorems vs 530 WEAKER baselines, 0 hits; control 18 / 18. Refused: none was offered; nothing recorded `ok`.
 - **For later restores:** an instance of the `ExitStepIff` schema, yes; derived from `exitStep_iff`, no. ACCEPT's restore reason must cite the generic, so decide which one counts before B2 / B3 cite these.
 ## 4. Audit surface (Q4)
 - **Core Audit 1965 → 1965, Impl 1731 → 1731** (core-track +d62c15b). The new `Percolator/Audit/ExitStep*` is outside the counter: 1837 stripped (ExitStep 413, Proofs 709, Instances 715). Its public def + statement surface is ≈ 530. VaultPayoutsFwd 629 → 719. Net: +2224 raw, ≈ +1927 stripped.
@@ -45,10 +40,7 @@ Static only (git show / archive on read-bec5e1c; lean-svm 81e160f via read-lean-
 ## 5. ELF (Q5): none. No program file is changed, no .so / sha pin changes, and the lean-svm pin stays at 81e160f.
 ## 6. Verdict on #330 (Q6): PARTIAL (schema only)
 - **B1 ops instantiated: 0 / 17** (Core 7 + the 16 hand-written ops). Rows: 0 / 61.
-- **Done-when checklist:**
-  - box 1: partial. `ExitStepIff` + roles + alias arm landed, but `exitStep_iff` is distinct / self-auth only.
-  - box 2: partial. PayoutSpl*Iff restated as twins only; ClaimQuote / SettleEpoch / queue promises not restated.
-  - box 3: 0 / 61.
+- **Done-when checklist:** box 1 partial (`ExitStepIff` + roles + alias arm landed, but `exitStep_iff` is distinct / self-auth only); box 2 partial (PayoutSpl*Iff restated as twins only; ClaimQuote / SettleEpoch / queue promises not restated); box 3: 0 / 61.
 - **Acceptance-rule violations:**
   - (i) Rule (c) / "fix goes into the generic": DSL-declared Ops 9 / 21 / 25 get ≈ 290 lines of family transport instead of instantiating `exitStep_iff_spl_selfAuth`.
   - (ii) §4 premise rule: `Pre` is an unconstrained premise beyond the per-op account-list premise. It should be fixed as a function of `eff` (the declared effect's `SplChainPre*SelfAuth`).
