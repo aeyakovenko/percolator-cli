@@ -1,0 +1,20 @@
+== 2026-12-21T21:01:18Z deploy core-ctl (percolator.so 128592 B sha256 69f85b9304e37be0) id 7QK8cu4GRBhmGyrSXxU4F1QWi75hv9Ku8mThD7EfMnbz payer EJU4LbVzbRZzDiPRmMxxXB5h1jF6uqBZ2YufNDcuZPNR
+Program Id: 7QK8cu4GRBhmGyrSXxU4F1QWi75hv9Ku8mThD7EfMnbz
+
+Signature: 5XK1k7cDYc1NZRJJW2XnqbHD2aKvGrkWBF7Hp49Nr49bxbQeJezZ4z9i9kEcDfyv31p8HKMu9S8PcvVdJ4WRWhP1
+
+== 2026-12-21T21:01:25Z deploy adapter (oracle_adapter.so 25072 B sha256 63d0b133bfbc4d68) id 9SMdDTRGkMvXy8SNuxscfMY3VA72o8X5vYG8AMy8PreQ payer 43mLgJQZzP7RzEFp6EnabMKkyfdt1JZ9PhWMEkxnio1o
+Program Id: 9SMdDTRGkMvXy8SNuxscfMY3VA72o8X5vYG8AMy8PreQ
+
+Signature: 4XFjoqP1vJD2D1XiHxb3rkgweZdM3kgiCFtQ8gg1VKQEYmPQ2nPGeFJEQhwtkBypTLgwiku8LFwJNabTzrRqZwWU
+
+== 2026-12-21T21:01:31Z deploy matcher (oracle_amm_matcher.so 35392 B sha256 2a227b137fe15f0b) id 57r65LoNRvVHSdqLSD1XWcDDqBDKnddH7ETeJ4grkZK4 payer 43mLgJQZzP7RzEFp6EnabMKkyfdt1JZ9PhWMEkxnio1o
+Program Id: 57r65LoNRvVHSdqLSD1XWcDDqBDKnddH7ETeJ4grkZK4
+
+Signature: 3ovxgvdUnp6fid26MfSg7uYqJjbtFtq5oELdTsmnauHPjbCJRUd9UmGRtpJD1JL1Fwuq4Xi9nUvDnyhmZvHzArXX
+
+== 2026-12-21T21:01:38Z deploy feed (mock_feed.so 26696 B sha256 d046334c9b829107) id C9vw2keSaxDhkScC39tPBVNVf96NcCthqxkmVeT6UBfQ payer 43mLgJQZzP7RzEFp6EnabMKkyfdt1JZ9PhWMEkxnio1o
+Program Id: C9vw2keSaxDhkScC39tPBVNVf96NcCthqxkmVeT6UBfQ
+
+Signature: 2Zags2Uy27rdTM9EJhWTv1VnoMoeVGvhi1krqFZnigw3TrHocbgJEF4zReY8UrKvmr12WV7DXhJxHq5LNrZpQShe
+

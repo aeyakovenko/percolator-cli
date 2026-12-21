@@ -1,0 +1,13 @@
+21:13:19.777 TEARDOWN ctl core 7QK8cu4GRBhmGyrSXxU4F1QWi75hv9Ku8mThD7EfMnbz keystore 17 keys funder 3.630532 SOL
+21:13:19.812 found dex 1 markets 2 portfolios 3 other 0
+21:13:26.602 clear pass 0: 4 cleared of 4
+21:13:26.660 clear pass 1: 0 cleared of 0
+SolanaJSONRPCError: failed to get accounts owned by program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA: Too many accounts requested (Large number of pubkeys), Please use getProgramAccountsV2 with pagination to handle large datasets. See: https://www.helius.dev/docs/api-reference/rpc/http/getprogramaccountsv2
+    at Connection.getProgramAccounts (/home/ubuntu/percolator-cli/node_modules/.pnpm/@solana+web3.js@1.98.4_bufferutil@4.1.0_typescript@5.9.3_utf-8-validate@5.0.10/node_modules/@solana/web3.js/src/connection.ts:3774:13)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async <anonymous> (/home/ubuntu/percolator-cli/.claude/worktrees/agent-a697114fafec24a42/lean-devnet/smoke-97abf93/teardown.ts:140:18)
+21:14:00.549 TEARDOWN ctl core 7QK8cu4GRBhmGyrSXxU4F1QWi75hv9Ku8mThD7EfMnbz keystore 17 keys funder 3.641230 SOL
+21:14:00.560 found dex 1 markets 0 portfolios 0 other 0
+21:14:00.619 clear pass 0: 0 cleared of 0
+21:14:06.383 LEFT dex 1 (0.000680 SOL) markets 0 (0.000000) portfolios 0 (0.000000) other 0 (0.000000); tokens closed 3 left 1; funder +0.002223 SOL
+21:14:06.386 DONE teardown ctl fails 0

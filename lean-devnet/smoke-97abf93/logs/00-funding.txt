@@ -1,0 +1,6 @@
+== 2026-12-21T21:01:10Z funding (devnet)
+main funder 43mLgJQZzP7RzEFp6EnabMKkyfdt1JZ9PhWMEkxnio1o before: 16.290481131 SOL
+ctl funder EJU4LbVzbRZzDiPRmMxxXB5h1jF6uqBZ2YufNDcuZPNR before: 0 SOL
+Signature: 21gNWn5AX8ZHfqhtvne6BrqammJjS9nAZpLzdzD4qtYFbFP5WkFGnw8B56H4xqA6YK6vqUKXZbPtkAdvzNbBhMnX
+ctl funder after: 4 SOL
+main funder after: 12.290476131 SOL

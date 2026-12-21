@@ -1,0 +1,46 @@
+{
+ "label": "ctl",
+ "core": "7QK8cu4GRBhmGyrSXxU4F1QWi75hv9Ku8mThD7EfMnbz",
+ "markets": {
+  "MB2": {
+   "key": "8VcPdWv6DMJZNHSvBK16qjSnEDjnbjRM28H4V2MLpg8C",
+   "ins": "5X3DzYaGG74zwgUGzCjc6bMc22mqGodQtCekvQ4CqscG",
+   "buf": "GJP1LhdF7QFjtkGUhPyDVxb8hMUiJ6CMLoe6a8pE8E68",
+   "orc": "13oS8nHmGHVdZh8Q2TLUMidhpH2hAtCtNGiUE8yM64yT"
+  },
+  "ME2": {
+   "key": "FykgkWLv1pMGJquMJGt3oLvGwfpZii2U6tB2Nv2uWtsG",
+   "ins": "5X3DzYaGG74zwgUGzCjc6bMc22mqGodQtCekvQ4CqscG",
+   "buf": "GJP1LhdF7QFjtkGUhPyDVxb8hMUiJ6CMLoe6a8pE8E68",
+   "orc": "13oS8nHmGHVdZh8Q2TLUMidhpH2hAtCtNGiUE8yM64yT"
+  }
+ },
+ "pfls": {
+  "cp2": {
+   "key": "8zRdYQhuNbShNRbzwTvZVs7TSvjJgaMRgTt9YvSTmmWd",
+   "owner": "51wsW26wgocsdkR1EJwT1rrQHgyzc1uCHLtCUtK2P1ZF"
+  },
+  "V2": {
+   "key": "7ScEjVNYkTpUfwfr7NFHk75DRshyt5r6L7j7HPMhZPsR",
+   "owner": "DTPVWTJAYWp3sNG8NAihbGJcxBLDo7H464g2fn19GTjs"
+  },
+  "T2": {
+   "key": "7rjoZs6oDEBwSQ9H4PCzxbJqta2SpMDtApwEgQziGaUG",
+   "owner": "2L3jgj8wQQJ5R3DwrGgf7XyXmk1SeRaFoEtTY7BQZdD9"
+  }
+ },
+ "toks": {
+  "T2": {
+   "key": "Fpky2EWPDg17RXfzKXaRNiBTzpxkCVWkDtABdn8rE6sM",
+   "owner": "2L3jgj8wQQJ5R3DwrGgf7XyXmk1SeRaFoEtTY7BQZdD9"
+  }
+ },
+ "dex": "7b5uHRPwcgvhiUohEXFMXTiFAZZThGwLDDkHZYfg2gkq",
+ "mint": "69LzJQmdJNMnYXUi2s5Uz1sKGZPB9xAmjbEyTKJdtpPf",
+ "vault": "Hwy5v4iioHtQZSzdEYHKjdkzgbBhfRQBVFrnUPBo6SK7",
+ "fTok": "Jeu2tBCU3AZkHJP519VGth6tv7yYjJcRFpemxkTjuca",
+ "orc": "13oS8nHmGHVdZh8Q2TLUMidhpH2hAtCtNGiUE8yM64yT",
+ "ins": "5X3DzYaGG74zwgUGzCjc6bMc22mqGodQtCekvQ4CqscG",
+ "buf": "GJP1LhdF7QFjtkGUhPyDVxb8hMUiJ6CMLoe6a8pE8E68",
+ "stranger": "HmQpXHKnPn4iYTq3g6cpNDZZqigcG6Lk6Q3RQg6e3Aqk"
+}

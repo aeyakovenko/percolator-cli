@@ -1,0 +1,9 @@
+== 2026-12-21T21:07:46Z step 0: candidate (/home/ubuntu/build-tree/frozen-97abf93) vs control (/home/ubuntu/build-tree/frozen-fb14c64)
+governance_module.so new 26704 327b50f73c69a079 ctl 26704 327b50f73c69a079 IDENTICAL
+incentives_module.so new 38680 4fc407a4b1f345e4 ctl 38680 4fc407a4b1f345e4 IDENTICAL
+insurance_module.so new 28744 f452cbdca1896fd0 ctl 28744 f452cbdca1896fd0 IDENTICAL
+oracle_adapter.so new 25072 63d0b133bfbc4d68 ctl 25072 63d0b133bfbc4d68 IDENTICAL
+oracle_amm_matcher.so new 35392 2a227b137fe15f0b ctl 35392 2a227b137fe15f0b IDENTICAL
+percolator.so new 130528 a162bb5c38723c24 ctl 128592 69f85b9304e37be0 DIFFERS
+percolator_vault.so new 72992 0030eca588058c91 ctl 72992 0030eca588058c91 IDENTICAL
+reward_module.so new 38768 166d9b2db200f8ef ctl 38768 166d9b2db200f8ef IDENTICAL

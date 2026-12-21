@@ -1,0 +1,5 @@
+core-new 9rGgobxrpZnmGTaBhnbgJudJX14g75gYvxEDKZqz3PE8 onchain_len 130528 elf_len 130528 sha a162bb5c38723c24 want a162bb5c38723c24 tail_nonzero 0 MATCH
+core-ctl 7QK8cu4GRBhmGyrSXxU4F1QWi75hv9Ku8mThD7EfMnbz onchain_len 128592 elf_len 128592 sha 69f85b9304e37be0 want 69f85b9304e37be0 tail_nonzero 0 MATCH
+adapter 9SMdDTRGkMvXy8SNuxscfMY3VA72o8X5vYG8AMy8PreQ onchain_len 25072 elf_len 25072 sha 63d0b133bfbc4d68 want 63d0b133bfbc4d68 tail_nonzero 0 MATCH
+matcher 57r65LoNRvVHSdqLSD1XWcDDqBDKnddH7ETeJ4grkZK4 onchain_len 35392 elf_len 35392 sha 2a227b137fe15f0b want 2a227b137fe15f0b tail_nonzero 0 MATCH
+feed C9vw2keSaxDhkScC39tPBVNVf96NcCthqxkmVeT6UBfQ onchain_len 26696 elf_len 26696 sha d046334c9b829107 want d046334c9b829107 tail_nonzero 0 MATCH

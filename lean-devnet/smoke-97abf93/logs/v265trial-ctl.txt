@@ -1,0 +1,4 @@
+21:10:07.949 V265 ctl core 7QK8cu4GRBhmGyrSXxU4F1QWi75hv9Ku8mThD7EfMnbz funder EJU4LbVzbRZzDiPRmMxxXB5h1jF6uqBZ2YufNDcuZPNR (3.667347825 SOL) vectors V2
+21:10:55.235 PASS V2.state: V2: $10, 1 MB2 long + 1 ME2 short at 91, MB2 -> 85: per-leg AND portfolio unhealthy (review: legEq 1.725 < 2.125, portEq 4.00 < 4.40) | expect both < MM | actual capital 0.000000; target MB2 legEq 1.725000 vs mm 2.125000 (ctl gate -> OK); portEq 4.000000 vs totMm 4.400000 (new gate -> OK); MB2{long lock 1.725000 posPnl 0.000000 credited 0.000000 mm 2.125000 Active age 5} ME2{short lock 2.275000 posPnl 0.000000 credited 0.000000 mm 2.275000 Active age 5}
+21:10:57.756 PASS V2.takeover: Mode 1 takeover of V2's MB2 leg | expect OK | actual OK | 5EEkttT9ekeJWQCERSkzgNGRVn3hLkWHxUcmNsfvTLcyVCVwhtdjSAZwqRndwFbrXrCrEx2UMqSVDrnS9s8yPioA
+21:10:57.757 DONE ctl pass 2 fail 0 rows 2

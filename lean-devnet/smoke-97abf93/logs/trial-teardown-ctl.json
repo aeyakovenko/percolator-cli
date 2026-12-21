@@ -1,0 +1,22 @@
+[
+ {
+  "k": "tok-scan",
+  "mint": "69LzJQmdJNMnYXUi2s5Uz1sKGZPB9xAmjbEyTKJdtpPf",
+  "n": 4
+ },
+ {
+  "k": "left",
+  "dex": 1,
+  "dexLamports": 679800,
+  "markets": 0,
+  "marketLamports": 0,
+  "pfls": 0,
+  "pflLamports": 0,
+  "other": 0,
+  "otherLamports": 0,
+  "tombstones": 0,
+  "tokClosed": 3,
+  "tokLeft": 1,
+  "funderDelta": 2223425
+ }
+]
