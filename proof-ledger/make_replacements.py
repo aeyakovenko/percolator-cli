@@ -4303,6 +4303,28 @@ for _old in ["TypedCoreExactRules.handleLiquidate_rejects_healthy_victim", "Type
     _o, _n, _v, _r = [r for r in R if r[0] == V + _old][-1]
     add(_old, _n, _v, _LIQ + "|| prior: " + _r[:600])
 
+# ---------------- a989425..4289bb8 (d622565 Incentives #260, reviewed in REVIEW-d622565.md; e2f19ca..4289bb8
+# Core-DSL-Simple2: Ops 5 / 16 / 19 bodies on the #128 DSL, Audit RefinesEv / RefinesNEv / RefinesClose; Core ELF
+# 118,432 8f8b9266 -> 122,544 b5c0edf9) ----------------
+# Review: proof-ledger/REVIEW-4289bb8.md. Checker BEFORE re-pin at 4289bb8: 18 same, 5 changed, 34 missing-unreviewed,
+# 183 ok, 520 WEAKER. All 35 stale pins compared a989425 vs 4289bb8 by script: statement AND section context
+# identical for all 35; the changed reachable defs are only handleInitPortfolio / handleResolveMarket / handleCloseAccount
+# (now unroll of Impl.initPortfolioHandler / resolveMarketHandler / closeAccountHandler + their SimpleOpsDsl helpers),
+# checkAllLegsFlatLoop / checkFreshAccount / legPtrAt no longer reached, expectedElfSize / expectedSha256Hex. Re-pinned
+# as is. Strict restores: NONE (scripted name-stripped match, 529 WEAKER baseline statements vs the 18 new / changed
+# public theorems: 0 hits). closeAccount_dispatch_guards is LocalTxSetup (Nodup metas) where the baseline
+# handleCloseAccount_guard_spec is AgaveTxBounds (dest may dup authority) + WritesWithin frame: not a restore.
+_PH = "a989425..4289bb8 re-review (REVIEW-4289bb8.md): "
+_last = {r[0]: r for r in R}
+for _o, _n, _v, _r in [r for r in _last.values() if r[2] == "WEAKER" and "16 totalPosPnl=0" in r[3]]:
+    add(_o, _n, _v,
+        _PH + "story S09 wind-down / outage exits: NOT restored. New: Op 16 (both arms, incl. totalPosPnl = 0 dust / orphan sweep) and Op 19 (portfolio and "
+        "market close) have forall iff refinements of real dispatch to the Impl DSL models (RefinesNEv / RefinesClose: "
+        "success <-> Enabled, accounts = commit incl. reaping), under LocalTxSetup (Nodup metas, so dest = authority is "
+        "outside) and with no new witness (Audit NVs and Verify resolveMarket_witness / closeAccount_witness are still the "
+        "totPnl != 0 arm and a portfolio close). The composed "
+        "drain / resolve / claim, Ops 10 / 13 / 17 and outage exits are untouched. Still WEAKER || " + _r[:600])
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
