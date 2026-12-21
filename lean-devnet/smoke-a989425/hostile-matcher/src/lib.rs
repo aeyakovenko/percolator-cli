@@ -16,8 +16,9 @@
 //!   5 WRITE_RO  TEMPLATE, then flip a byte of the LAST account passed (read-only for the matcher)
 //!   6 GARBAGE   fill ctx[0..144] with xorshift bytes seeded by the request seq
 //!   7 FAIL      return Custom(777)
+//!   8 ECHO      sol_log_data([n accounts], request bytes), then TEMPLATE (lets the smoke diff the request core sends)
 use solana_program::{
-    account_info::AccountInfo, entrypoint, entrypoint::ProgramResult, program_error::ProgramError, pubkey::Pubkey,
+    account_info::AccountInfo, entrypoint, entrypoint::ProgramResult, log::sol_log_data, program_error::ProgramError, pubkey::Pubkey,
 };
 
 entrypoint!(process);
@@ -109,6 +110,7 @@ fn process(program_id: &Pubkey, accounts: &[AccountInfo], data: &[u8]) -> Progra
                     Ok(())
                 }
                 7 => Err(ProgramError::Custom(777)),
+                8 => { sol_log_data(&[&[accounts.len() as u8], data]); template(ctx, seq, true) }
                 _ => Err(ProgramError::InvalidArgument),
             }
         }

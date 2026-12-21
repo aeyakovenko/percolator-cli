@@ -28,3 +28,5 @@ rows 4/4: 4 identical, 0 different outcome, 0 info rows differ; new pass 4 fail 
 rows 63/63: 54 identical, 0 different outcome, 0 info rows differ; new pass 54 fail 0; ctl pass 54 fail 0
 == rows-keeper-new vs rows-keeper-ctl
 rows 56/56: 26 identical, 0 different outcome, 0 info rows differ; new pass 26 fail 0; ctl pass 26 fail 0
+== rows-hdr-new2 vs rows-hdr-ctl2
+rows 50/50: 44 identical, 0 different outcome, 0 info rows differ; new pass 43 fail 1; ctl pass 43 fail 1
