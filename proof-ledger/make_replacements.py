@@ -4717,6 +4717,44 @@ add("TypedLiqNoLoop.handleLiquidate_partial_second_errors_of_post", _n, "WEAKER"
 # claim_payment_exists) are none of them about the Matcher and the chain is conditional: 0 / 5 restorable. Strict scan:
 # 81 new / changed public theorems vs 530 WEAKER baselines, 0 hits; control 18 / 18. Re-pin only.
 
+# ---------------- 952e58c..ac2fe22 (6849312 / e31f8d8 #329 RealCorePidSlot reuses RealCoreNoForge helpers; acd55cd /
+# c3e1c96 / dcd2a48 #309 Core Audit vocabulary: mktOracleFresh, splXfer, ceilDiv, liqKSide, liqRawLossNat,
+# legsFramedExcept; 8dfc330 / ac2fe22 #330 B1 Half 2a: Percolator/Audit/ExitStepQueueInstances.lean, ExitStepIff
+# instances for Insurance Ops 3 / 4 / 5 and Vault Ops 5 (flat portfolio only) / 6). Review: proof-ledger/REVIEW-ac2fe22.md.
+# No program, ELF or lean-svm pin (2db81bbf) change. Checker at ac2fe22 with the 952e58c pins: 18 / 0 / 0 / 212 / 530
+# (0 of 154 pinned names drifted; no pin reaches a #309 / #329 change). B1 restores: 0 / 61 (reasons below). Strict scan:
+# 57 new / changed public theorems vs 530 WEAKER baselines, 0 hits; control 18 / 18.
+_S6 = "ac2fe22 #330 B1 Half 2a review (REVIEW-ac2fe22.md): NOT restored. "
+_A = "Percolator.Audit."
+_SHORT = ("ExitStepIff has no arm for ms.length < n (PrefixWithDup.lenLe and DupViolates both assume n <= ms.length), so "
+          "'success => the accounts parsed' of the old statement does not follow. ")
+_READ = ("Enabled is `exists fs, action.eval = ok fs` (the program's own query) and no corollary reads off the signer / "
+         "key bindings and the written fields. ")
+_CHAIN = ("the compose theorem takes two LocalTxSetup premises and gets both successes and the final state from the old "
+          "*_cancel_and_rerequest_exists; exitStep_compose assumes run1 / run2 / post, so the instances only add the "
+          "commit equations. ")
+_FLAT = ("pvRequest_exitStep has Pre := PvFlat (no active leg); the old statement also covers open portfolios. ")
+for _old, _pins, _why in [
+    ("TypedShareLedgerOps.ins_cancel_effect", ["insCancel_exitStep"],
+     _SHORT + "Otherwise covered: InsCancelEnabled + exact commit. "),
+    ("TypedWithdrawQueueNi.insRequest_receipt_ni", ["insRequest_exitStep"], _SHORT + _READ),
+    ("TypedVaultAmmRewards.compiled_pv_cancelWithdraw_resets_start_slot", ["pvCancel_exitStep"], _SHORT + _READ),
+    ("TypedInsRequestCloseExists.ins_requestWithdraw_live_witness", ["insRequest_exitStep"],
+     "no witness of the new instance; the old row is a concrete run with exitCap = 40. "),
+    ("TypedCancelRequeue.ins_cancel_requeue_cap_growth", ["insCancelRequeue_compose"],
+     "No cap-growth inequality is stated; " + _CHAIN),
+    ("TypedCancelRequeue.vault_cancel_requeue_cap_growth", ["pvCancelRequeue_compose"],
+     "No cap-growth inequality is stated; flat portfolio only; " + _CHAIN),
+    ("TypedCancelRequeue.vault_cancel_request_exists", ["pvCancelRequeue_compose"], "Flat portfolio only; " + _CHAIN),
+    ("TypedVaultAmmRewards.compiled_pv_requestWithdraw_locks_timer_and_cap", ["pvRequest_exitStep"],
+     _FLAT + _SHORT + _READ),
+    ("TypedEntrypointDispatch.vault_request_delayed_exists", ["pvRequest_exitStep"], _FLAT),
+    ("TypedVaultWithdrawFull.handleRequestWithdrawVault_delayed_exists", ["pvRequest_exitStep"], _FLAT),
+]:
+    _o, _n, _v, _r = [r for r in R if r[0] == V + _old][-1]
+    assert _v == "WEAKER", _old
+    add(_old, list(dict.fromkeys(_n + [_A + p for p in _pins])), _v, _S6 + _why + "|| prior: " + _r[:600])
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
