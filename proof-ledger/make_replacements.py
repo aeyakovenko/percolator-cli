@@ -4607,7 +4607,7 @@ for _old, _pins, _why in [
 # 10..16 B with InvalidInstructionData; InsuranceModule.lean:787-788; insurance ELF 28672 B / c4d66534.. ->
 # 28744 B / f452cbdc..; e7cbed2 restates PromiseCompBackwardSafety.handleWithdrawK_minPayout_enforced) ----------------
 # Review: proof-ledger/REVIEW-e7cbed2.md. Checker BEFORE re-pin at e7cbed2: 18 / 11 changed / 45 missing-unreviewed /
-# 173 / 513. 66 drifted pins: 65 have statement + ctx identical (script) and their only changed reachable defs are
+# 173 / 513. 66 drifted pin entries (old + moved names): 64 have statement + ctx identical (script) and their only changed reachable defs are
 # InsuranceModule.withdrawQuery (the new length gate + >= 17 branch) and, for the certified rows, the insurance ELF
 # pin (expectedElfSize / expectedSha256Hex); the 9 vault pins also reach PercolatorVault.withdrawQuery, whose hash
 # is unchanged. No pinned statement reaches the changed spec defs withdrawMinPayout / WithdrawEnabled.ixLen /
