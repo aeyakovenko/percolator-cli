@@ -4194,6 +4194,15 @@ add("TypedGovernanceSpecs.gov_participation_risk_free", ["AbstractGovernanceSpec
 # Checker before (at 9164c2e): 18 same, 5 changed, 32 missing-unreviewed, 183 ok, 522 WEAKER; after: 18 same, 0 changed,
 # 0 missing-unreviewed, 213 ok, 529 WEAKER (= 41b111c).
 
+# ---------------- 9164c2e..ee27982 (Core-DSL-Op11: Op 10 RefreshLeg / Op 11 Trade headers on #128 DSL, kernels unchanged;
+# Core ELF 115,184 72d6df20 -> 117,776 63341efe) ----------------
+# Review: proof-ledger/REVIEW-ee27982.md. 22 replacement names went stale (35 rows: 5 changed + 30 missing); all 22 are
+# statement-identical and section-context-identical (proof_ledger index 9164c2e vs ee27982, checked by script); only
+# reachable definitions moved (handleRefreshLeg / handleTrade now the DSL header + unchanged kernels, plus ELF size / sha for
+# certified_core_*). Re-pinned for fingerprints only; verdicts unchanged. Strict restores refused: no trade / refresh row
+# (new Op 10 / 11 promises are backward, mode 0 only, header-only IM; the clamp-band candidate needs 16 B stack room vs 8:
+# weaker premise, refused).
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
