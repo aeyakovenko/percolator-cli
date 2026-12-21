@@ -4373,6 +4373,51 @@ for _o, _n, _v, _r in [r for r in {r[0]: r for r in R}.values()
                                    V + "TypedToken2022Chain.token2022_trace_preserves_globalInv")]:
     add(_o, _n, _v, _T22 + "|| prior: " + _r[:600])
 
+# ---------------- 7cfca10..e9019d9 (e77ba0f #229 / C13 Genesis trace, b909050 #235, 06c79e6 compat, f253ceb README,
+# e9019d9 Matchers P6: A2 OracleAmmQuoteContent, unified Op 23 callee contract, L3 sysvar + OCO books) ----------------
+# Review: proof-ledger/REVIEW-e9019d9.md (e77ba0f graded in REVIEW-e77ba0f.md). Checker BEFORE re-pin at e9019d9:
+# 18 same, 0 changed, 1 missing-unreviewed, 212 ok, 529 WEAKER (same at 06c79e6; e9019d9 touches Matchers/* + README only).
+# The 1 stale pin: AbstractVaultSpecs.handleDepositCollateral_complete. Statement AND section context identical
+# 7cfca10 vs e9019d9 (script); the only changed reachable def is PostGen (e77ba0f: + field tok22OwnerEq, owner of a
+# Token-2022 src / dst stays splToken2022ProgId). PostGen sits in the CONCLUSION (VaultResult := PostGen ∧ ...), so a
+# new conjunct: still STRONGER. Re-pinned as is. Strict restores: NONE (by reading; name-stripped script not re-run). Matchers rows below get reasons + pins to the
+# new Audit promises (verdicts unchanged): the new content is stated over top-level runOracleAmm / runLimitMatcher
+# (AgaveTxBounds + Live), not over the handler on an arbitrary (CPI-marshalled) state as the 1fe22d9 rows were, and
+# MatcherCpiReturnOk (the only CPI-level export) carries header + (0, MAX] price + fill <= maxQty only.
+_o, _n, _v, _r = [r for r in R if r[0] == V + "TypedVaultSpecs.handleDepositCollateral_complete"][-1]
+add("TypedVaultSpecs.handleDepositCollateral_complete", _n, _v,
+    "7cfca10..e9019d9 re-review (REVIEW-e9019d9.md): statement and section context identical; reachable PostGen gained "
+    "tok22OwnerEq (e77ba0f, REVIEW-e77ba0f.md section 2), a conclusion conjunct via VaultResult: STRONGER kept || prior: " + _r[:600])
+_MP = "Percolator.Matchers.Proofs."
+_P6 = ("e9019d9 Matchers P6 re-review (REVIEW-e9019d9.md): NOT restored. ")
+for _old, _pins, _why in [
+    ("TypedCompanionStrengthened.oracleAmm_match_enforces_paused_allowed_and_caps",
+     [_MP + "oracleAmmQuoteAuthRiskReturnAndFrame_proved", _MP + "oracleAmmQuoteBody_content_svm"],
+     "Content now >= AmmRiskCaps + AmmFeedAccepted + AmmQuoteBounds (A2 OracleAmmQuoteContent: live leg, FeedFreshOk + "
+     "decodeFeedQuote + conf, exact fill, mode != 1 band, reducing mode 1/4 + ADL gate, increasing paused / exit "
+     "cooldown / maxInv / util / #59 IM cap, worst-of-two + confPad side). Scope narrower: A2 is over top-level "
+     "runOracleAmm (AgaveTxBounds + Live); the handler-level oracleAmmQuoteBody_content_svm covers the body only, with "
+     "pointer / stack premises, not handleOracleAmmQuote on any state, so it is not available inside Core's Op 23 CPI. "),
+    ("TypedCompanionStrengthened.matcher_match_binds_allowed_and_notional_spread",
+     [_MP + "matcherQuoteBoundsReturnAndFrame_proved"],
+     "M3 PropQuoteLegBound adds 0 < execP and (sell or ask headroom) -> execP <= MAX_PRICE; still side + maxMove band "
+     "only, no exact half-spread / batch-notional discount; top-level runMatcher scope. "),
+    ("TypedCompanionStrengthened.tryFillOrderSlot_partial_stop_latches_triggered",
+     [_MP + "limitFillCallerAuthReturnAndFrame_proved", _MP + "fillOrders_books_svm"],
+     "L3 LimitFillLegBound: SL / TP / trailing slot with 0 < end-of-tx remainder has the triggered bit; book invariant: "
+     "latch monotone. End-of-tx, top-level runLimitMatcher (handler form fillOrders_books_svm needs parse + bounds), "
+     "not the per-call tryFillOrderSlot form on any state. "),
+    ("TypedCompanionStrengthened.tryFillOrderSlot_latched_stop_fills_after_retrace",
+     [_MP + "limitFillCallerAuthReturnAndFrame_proved"],
+     "Baseline is forward (a latched stop fills after the mark retraces); L3 is backward only. "),
+    ("TypedCompanionStrengthened.limitMatcher_oco_sync_reduces_sibling",
+     [_MP + "limitFillCallerAuthReturnAndFrame_proved"],
+     "L3 states OCO-inclusive conservation (remAfter + fills + oco = remBefore), sumOco <= sumFills and provenance (a "
+     "decremented slot is the pre-tx ocoLink partner of a filled same-market slot); it does not state that the active "
+     "partner IS reduced by min(fill, r) or deactivated on a covering fill (sumOco = 0 satisfies it). ")]:
+    _o, _n, _v, _r = [r for r in R if r[0] == V + _old][-1]
+    add(_old, _n + _pins, _v, _P6 + _why + "|| prior: " + _r[:600])
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
