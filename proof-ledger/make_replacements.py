@@ -4465,15 +4465,16 @@ for _old, _pins, _why in [
 # the 169 new / changed public theorems in range: 0 hits (positive control 18 / 18 SAME). By reading against the
 # 1fe22d9 defs (CompleteRewardDbStep / OpenRewardDbStep): the new promises add LocalTxSetup (Nodup metas), classic
 # SPL non-native accounts (splIsNative = 0, so no wSOL), and RewardReachable has no donation / revert / foreign /
-# other-cfg step and no custody clause; the vault-readiness facts the old traces derived are premises. Verdicts
+# other-cfg step; RewardLedger has no targetBacking / RewardDbCustody (old RewardDbInv / CompleteRewardDbInv). Verdicts
 # unchanged; the S14 rows are re-reasoned and pinned to the new names.
 _R = "Percolator.Reward.Proofs."
 _S3 = "177abcb #254 re-review (REVIEW-177abcb.md): NOT restored. "
 _NV = ("RewSplSrcReady / RewSplDstReady require splIsNative = 0 on escrow and sink, so the native wSOL dead-sink "
        "(burnMode 1's reason to exist, #147) is outside the promise and its NV. ")
 _TR = ("RewardReachable (genesis / advanceSlot / any-cpi Start / Op 1-4 on this cfg under LocalTxSetup + 3 vault-alias "
-       "exclusions) has no donation, revert, foreign-program or other-cfg step, and RewardLedger has no custody clause "
-       "(vault owner = PDA, no delegate / closeAuth), so PDA / SPL readiness stay premises. ")
+       "exclusions) has no donation, revert, foreign-program or other-cfg step, and RewardLedger lacks the 1fe22d9 "
+       "RewardDbInv.targetBacking (escrow >= active totalBids) and RewardDbCustody (PDA derived / off-curve, vault + escrow "
+       "owner / delegate / closeAuth / initialized). ")
 for _old, _pins, _why in [
     ("TypedRewardClaimTail.handleClaimQuote_exists", [_R + "claimQuoteForwardLiveness_proved"],
      "Forward chain-level claim with exact batchPayoutNat, reap, rent refund and frame, but adds LocalTxSetup and classic "
@@ -4483,8 +4484,8 @@ for _old, _pins, _why in [
      "any-state form is not stated. "),
     ("TypedRewardClaimTail.reward_claim_quote_liveness_and_solvency", [_R + "reachableClaimQuoteForwardLiveness_proved",
                                                                         _R + "rewardLedgerReachable_proved"],
-     "Closest candidate: reachable compiled ledger supplies the budget premises. Still adds LocalTxSetup, non-native "
-     "vault, PDA / SPL readiness and rollover + dust / dst + pay overflow premises the ledger could discharge. " + _TR),
+     "Closest candidate: reachable compiled ledger supplies the budget premises (the baseline also took SPL / PDA inputs). "
+     "Still adds LocalTxSetup and a non-native vault; the model Reach of the baseline admits steps RewardReachable lacks. " + _TR),
     ("TypedCertifiedRewardModule.certified_rewardModule_claim_payment_exists", [_R + "claimQuoteForwardLiveness_proved"],
      "Forward claim over RewardModule.dispatch, not the certified ELF entry (no TypedCertified bridge); LocalTxSetup added. "),
     ("TypedRewardBurnReachable.completeRewardDbTrace_claimQuote_liveness", [_R + "reachableClaimQuoteForwardLiveness_proved"],
@@ -4506,8 +4507,8 @@ for _old, _pins, _why in [
     ("TypedRewardAccountDbOpPres.verifiedRewardDbTrace_settleEpoch_liveness_wsol_sink", [_R + "settleEpochForwardLiveness_proved"],
      "Native wSOL sink with derived bucket bounds; the new sink arm excludes native and derives nothing. " + _NV),
     ("TypedRewardAccountDbOpPres.verifiedRewardDbTrace_preserves_inv", [_R + "rewardLedgerReachable_proved"],
-     "CompleteRewardDbInv = accounting + receipts + epochs + custody; RewardLedger has the first three (quote vault) but "
-     "no custody and no escrow backing. " + _TR),
+     "CompleteRewardDbInv = accounting + receipts + epochs + custody; RewardLedger covers quoteBacking / pendingBacking / "
+     "receipt sums but not targetBacking or custody. " + _TR),
     ("TypedRewardExitLiveness.reward_claims_solvent", [_R + "rewardLedgerReachable_proved"],
      "Content now holds at compiled reachable states (claimed + sum owed <= paid; sum owed <= pending <= vault), but "
      "the baseline quantifies over every model Reach trace and the new one over LocalTxSetup Reward steps of one cfg. "),
