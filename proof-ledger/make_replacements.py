@@ -4560,6 +4560,38 @@ add("TypedVaultSpecs.handleDepositCollateral_complete", _n, _v,
     "gained tok22KeepLam (non-Token-2022-owned src / dst keep owner, data and lamports >= pre across a Token-2022 CPI), "
     "a conclusion field via VaultResult: STRONGER kept || prior: " + _r[:600])
 
+# ---------------- 73a8384..f9725ff (#263 close: conditional CoreAccepts, Insurance/CrossAudit real-Core exit)
+# Review: proof-ledger/REVIEW-f9725ff.md. Checker BEFORE re-pin at f9725ff: 18 / 0 / 5 missing-unreviewed / 213 / 524.
+# The 5 stale rows all pin PromiseCrossProgramAudit.insuranceWithdrawLinkedCoreCpiPreservesC13AndClaim_proved: statement
+# and ctx identical (script); its only changed reachable defs are insWithdrawCash / insWithdrawPayout, which are let-inlined
+# (script: zeta-substituted old body == new body), so the re-pin is safe. Strict restores: NONE (name-stripped match, 529
+# WEAKER baselines vs the 74 new / changed public theorems in range: 0 hits; control 18 / 18). That matcher cannot hit
+# `theorem x : NamedProp`, so the verdicts below also rest on reading: the new real-Core promises
+# (Insurance/CrossAudit RealCoreWithdrawLive / RealCoreDelayedExitLive) are LocalTxSetup (not AgaveTxBounds), classic SPL
+# only, and the delayed form is request -> pure slot tick -> withdraw (no intervening txs, Core facts premised at c2).
+_IP = "Percolator.Insurance.Proofs."
+_S4 = "f9725ff #263 re-review (REVIEW-f9725ff.md): NOT restored. "
+for _old, _pins, _why in [
+    ("TypedInsDelayedExitEndToEnd.ins_delayed_exit_end_to_end", [_IP + "real_core_delayed_exit_live"],
+     "RealCoreDelayedExitLive: forall request -> withdraw over the real Core, exact dest +pay, vault / mkt / dex debits, "
+     "witnessed with delay 100 (DelayedExitLiveRealCoreNV). The baseline allows ANY compiled other-users trace "
+     "(CompiledInsBufQueueTrace) between request and withdraw; the new form is a pure slot tick, with CoreWithdrawPre "
+     "premised at c2; LocalTxSetup, classic SPL. "),
+    ("TypedInsWithdrawExists.handleWithdrawK_exists", [_IP + "real_core_withdraw_live"],
+     "RealCoreWithdrawLive states exact pool / receipt post (pending / exitCap via withdrawnReceipt) + dest / vault / "
+     "mkt / dex settlement over the real Core, but as a top-level LocalTxSetup tx on classic SPL with Core readiness "
+     "(CoreWithdrawPre) premised; the baseline is handler-on-any-SvmState, any tokProg, with a frame. "),
+    ("TypedCorePoolNavComplete.compiled_insurance_withdraw_exact_share_burn", [_IP + "real_core_withdraw_live"],
+     "Forward under PoolBound / RecBound / CoreWithdrawPre; the baseline is backward over every successful handler run "
+     "with any CoreInsWithdrawCpiContract handler. "),
+    ("TypedCorePoolNavComplete.compiled_buffer_withdraw_exact_share_burn", [_IP + "real_core_withdraw_live"],
+     "As the insurance row; no kind-1 (buffer) witness for the real-Core promises. "),
+    ("TypedInsResolvedExitCommitReadback.commitTx_withdraw_spl_settlement", [_IP + "real_core_withdraw_live"],
+     "dest +pay and vault -pay are now both stated (WithdrawSettled), but only forward under the promise premises; "
+     "the baseline reads back any run's SPL deltas under EndToEndPoolHyps. ")]:
+    _o, _n, _v, _r = [r for r in R if r[0] == V + _old][-1]
+    add(_old, list(dict.fromkeys(_n + _pins)), _v, _S4 + _why + "|| prior: " + _r[:600])
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
