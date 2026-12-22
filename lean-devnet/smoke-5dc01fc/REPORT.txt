@@ -1,0 +1,83 @@
+ACK-378. percolator-lean 5dc01fc (#378, Op 6 may not shrink the armed total): attacks, the two leftovers, old against new
+LiteSVM only, 22 Dec 2026. Only percolator_vault.so changes: OLD 18894f03 (4b69e13), NEW 18aaa6b5 (5dc01fc). The other 11 files are identical.
+
+RESULT
+  1. The arm-and-cancel attack is refused (515) in every order I tried. The old #189 attack stays closed.
+  2. Leftover (a), pay out and deposit again: works, costs almost nothing and can be repeated without a gap. How long the AMM is reduce-only per round:
+         max(0, max(delay, lockup) - AMM cooldown)      if a keeper settles the dust and calls Op 8 in the first possible slot
+         1 slot more                                    if nobody but the attacker acts and the cooldown is not longer than max(delay, lockup)
+     With the live values (delay, lockup and cooldown all 2800) that is 0 slots with a keeper and 1 slot in 2,801 without.
+     So a cooldown of at least max(delay, lockup), plus a keeper, takes the effect away.
+  3. Leftover (b), held requests: a stranger's dust can hold one other request for one delay (or the lockup, if longer). Two real requests with no free money are
+     held with no time limit, until a deposit comes or the AMM's position shrinks.
+  4. Old against new: only Op 6 differs, success -> 515, exactly for held requests. One more class, ArithmeticOverflow -> 515, needs hand-written bytes.
+
+PARAMETERS
+  Chosen by me: vault 10,000 USD, one BTC-like market at 100 USD, delay 40, cooldown and lockup as given. Live values (lean-mainnet-v13.json): delay, lockup, cooldown 2800.
+
+1. ATTACK (attack-5dc01fc.txt, lines V378 and V189; the same on the old file in attack-4b69e13.txt)
+  A holder of 52, 60 or 80 % queues it, queues 1 share on a second receipt, arms and cancels the large request:
+    all in one transaction, dust first, cancel one slot later, cancel after maturity, large request queued a delay earlier, cancel and queue again,
+    cancel the dust instead                                    old: OK, 1 share (or only the large request) stays armed      new: 515, nothing changes
+    one request only, armed and cancelled                      OK on both, nothing stays armed, a stranger can call Op 8
+    dust queued after the arm, large request cancelled         OK on both, the same
+  #189: over an unpaid armed request, a stranger's Op 8 gives 515 at once, after the cooldown, after maturity and with a flash deposit.
+  Random sequences (random-5dc01fc.txt): 1,800 of 150 steps, 281,810 comparisons of the program with a small model, 788 arms. Op 6 gave 515 exactly when the model
+    said held. Every exit still open at the end could be settled and reopened by strangers after the taker had closed.
+
+2a. PAY OUT AND DEPOSIT AGAIN (lines V378a)
+  He queues the large request a delay early. Then in one transaction: queue dust, arm, Op 3 on the large request, deposit on a fresh receipt. He queues that one at once.
+  He topped up the dust just before each arm, so that its lockup starts again (the worst case for the others).
+                                                   reduce-only slots of all slots, 20 rounds (4 for the live values)
+    delay  cooldown  lockup                        nobody but him acts        a keeper settles and calls Op 8 at once
+      40       0        0                             820 of 820                  800 of 820
+      40      10        0                             620 of 820                  600 of 820
+      40      10       60                            1020 of 1220                1000 of 1220
+      40      30       40                             220 of 820                  200 of 820
+      40      40       40                              20 of 820                    0 of 820
+      40      40       60    lockup longer            420 of 1220                 400 of 1220
+      40      40      100    lockup longer           1220 of 2020                1200 of 2020
+      40      50       40    cooldown longer            0 of 820                    0 of 820
+      40      60       40    cooldown longer            0 of 820                    0 of 820
+      40      70       60    cooldown longer            0 of 1220                   0 of 1220
+    2800    2800     2800    live                       4 of 11204                  0 of 11204
+  Why: the AMM still opens positions during the cooldown, and every new arm needs an Op 8 first and starts the cooldown again.
+  Capital: he must hold enough to push IM above 20 % of what is left. At 9.7 % IM, 51 % of the vault was refused (517) and 52 % was enough. At 5 % IM I ran it with 80 %.
+  Cost: 0.00006 USD of rounding for 20 rounds, plus transaction fees. The other holder loses nothing (he gains the rounding).
+  With an exact request, 100 % of it is paid and only the dust (0.10 USD) stays armed. If he asks for everything, 80 to 99 % is paid and the rest stays armed.
+  Without a keeper he can also simply wait: the AMM stays reduce-only until somebody settles the dust.
+
+2b. HELD REQUESTS (lines H1, H2, H4)
+  H1  A holder of 55 % asks for all of it. A stranger queues 1 share and arms. The holder can no longer cancel (515); on the old file he could.
+      After the delay anybody can settle the dust with Op 9. Then the holder is alone and can cancel. The stranger cannot arm again in between (515 while armed).
+      He can do it again when the holder asks again. It needs a request large enough to allow an arm. A stranger who arms without a request holds nobody.
+  H4  20 dust requests: the holder waits the same delay, but each needs its own Op 9.
+      Their owner cannot make his dust impossible to settle (v378-unsettleable.txt: 7 ways tried, all settled).
+  H2  Two holders (3,000 and 1,900 USD) armed, IM at 19.98 % of equity: Op 9 gives 510 and Op 6 gives 515, also 100,000 slots later. Ways out:
+        a deposit about as large as all armed requests except the largest: 1,880 was not enough, 1,900 was. The smaller one is paid, the larger one can then cancel.
+        the taker closes: 10 % was not enough, 50 % was.
+      Nobody loses money, but both have to wait and the AMM stays reduce-only for as long as that lasts. On the old file each could cancel at any time.
+  H3  proves nothing, ignore it: its transactions fail because the dust was already settled.
+
+3. OLD AGAINST NEW (old-new.txt)
+  567,813 cases on upstream's tests of 5dc01fc and 564,706 on those of 4b69e13 (shared in part), with 15,024 planted combinations of epoch, stamp, pending, armed and total
+  in the first run. All single faults, pairs, duplicates and random mixes as before.
+    every op except 6                    0 differences, 0 CU change
+    Op 6, success -> 515                 1,877 and 1,802 cases, every one held (stamp before the epoch, 0 < pending < armed). No held case succeeds.
+    Op 6, ArithmeticOverflow -> 515      257 and 254 cases: the vault's total is smaller than this receipt's own request. In all random sequences the total was the
+                                         sum of the requests. Both files refuse and change nothing.
+    Op 6, everything else                same result, error codes included
+  CU of Op 6 on success: +2 to +5 (about 620).
+
+WOULD THE KIT NOTICE? (c378.txt)
+  14 copies of the new file, each with one fault in the new check (jumps never or always taken, < against <=, instructions broken): all 14 noticed, 477 or more cases each.
+
+NOT COVERED
+  Devnet. Signer and writable flags inside CPIs. Two attackers working together. A vault with several markets or a moving price in 2a and 2b (the random runs move the price).
+
+RUN AGAIN
+  Copy this folder to a scratch place: export KIT=<that copy>, in it mkdir -p logs mut.
+  READ=<clone of percolator-lean> ./root.sh z 5dc01fc <folder with the 12 .so files>, then ./build.sh z
+  H_PROBE=0 ./v378.sh <percolator_vault.so>                 the sequences V378, V189, V378a, H1 to H4 (about 1 minute)
+  H_NEW6=1 H_SEQS=600 ./v378.sh <percolator_vault.so> vault_random      the random sequences. Leave H_NEW6 out for files before 5dc01fc
+  ./p378.sh <old> <new> z <label>                          old against new

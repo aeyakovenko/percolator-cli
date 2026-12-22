@@ -1,0 +1,14 @@
+
+running 1 test
+P6 ordinary wallet: settle OK | the other holder cancels OK | Op 8 OK
+P6 wallet with 0 lamports: settle OK | the other holder cancels OK | Op 8 OK
+P6 wallet became a token account: settle OK | the other holder cancels OK | Op 8 OK
+P6 wallet became a program (whole receipt queued): settle OK | the other holder cancels OK | Op 8 OK
+P6 wallet became a program (part queued): settle OK | the other holder cancels OK | Op 8 OK
+P6 wallet owned by another program, 10 MB of data: settle OK | the other holder cancels OK | Op 8 OK
+P6 wallet key is also the receipt's own rent payer (payer of the settle): settle OK | the other holder cancels OK | Op 8 OK
+P6 owner wallet passed read-only: settle 0, InvalidAccountData | Op 8 -
+test boring_tests::vault::vault_unsettleable ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 130 filtered out; finished in 0.10s
+

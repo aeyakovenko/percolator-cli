@@ -1,0 +1,14 @@
+nop 3934 | 3934 if r2 >= r5 goto 3938 | cases 358996 different 2464 entered on both 358996 abort 40 | calls taken from tests 299 | with fault set 41
+always 3934 | 3934 if r2 >= r5 goto 3938 | cases 357277 different 4228 entered on both 357277 abort 27 | calls taken from tests 299 | with fault set 39
+edge 3934 | 3934 if r2 >= r5 goto 3938 | cases 358996 different 950 entered on both 358996 abort 20 | calls taken from tests 299 | with fault set 41
+nop 3935 | 3935 if r8 <= 0 goto 3938 | cases 358237 different 477 entered on both 358237 abort 30 | calls taken from tests 299 | with fault set 40
+always 3935 | 3935 if r8 <= 0 goto 3938 | cases 357277 different 4228 entered on both 357277 abort 26 | calls taken from tests 299 | with fault set 39
+nop 3937 | 3937 if r8 < r5 goto 4010 | cases 357277 different 4228 entered on both 357277 abort 23 | calls taken from tests 299 | with fault set 39
+always 3937 | 3937 if r8 < r5 goto 4010 | cases 359266 different 7601 entered on both 359266 abort 25 | calls taken from tests 299 | with fault set 41
+edge 3937 | 3937 if r8 < r5 goto 4010 | cases 358797 different 4848 entered on both 358797 abort 29 | calls taken from tests 299 | with fault set 41
+fault 3931 | 3931 r2 = [r10-72] op79 | cases 357518 different 5327 entered on both 357518 abort 19 | calls taken from tests 299 | with fault set 39
+fault 3932 | 3932 r2 >>= 32 op77 | cases 359236 different 1442 entered on both 359236 abort 37 | calls taken from tests 299 | with fault set 41
+fault 3933 | 3933 r5 = [r10-56] op79 | cases 358368 different 1956 entered on both 358368 abort 21 | calls taken from tests 299 | with fault set 40
+fault 3936 | 3936 r5 = [r10-64] op79 | cases 357518 different 5307 entered on both 357518 abort 32 | calls taken from tests 299 | with fault set 39
+fault 4010 | 4010 r7 >>= r0 op7a | cases 358126 different 4497 entered on both 358126 abort 25 | calls taken from tests 299 | with fault set 40
+fault 4011 | 4011 r0 = 1 opb7 | cases 358126 different 4497 entered on both 358126 abort 44 | calls taken from tests 299 | with fault set 40
