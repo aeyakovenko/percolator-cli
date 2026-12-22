@@ -1,0 +1,5 @@
+== 2026-12-22T05:20:48Z deploy core (percolator.so 130528 B sha256 a162bb5c38723c24) id 7yzjCMdCi46uh2bNDVT13G1QtkGq6HzCkm4TGepN2BmR payer 43mLgJQZzP7RzEFp6EnabMKkyfdt1JZ9PhWMEkxnio1o
+Program Id: 7yzjCMdCi46uh2bNDVT13G1QtkGq6HzCkm4TGepN2BmR
+
+Signature: MiLztQZQrHFmCq6sHyXVNi27DRxPzUnanXvUwyuAUFAjRA4ke2p7ViiRaNVjJJNMhjFu4Cpxti9rhnM5XtpseWX
+

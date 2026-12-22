@@ -1,0 +1,247 @@
+[
+ {
+  "id": "R0.code",
+  "ok": true,
+  "what": "on-chain reward code sha256 == the local ELF, rest zero",
+  "expect": "166d9b2db200f8ef",
+  "actual": "166d9b2db200f8ef restZero=true",
+  "sig": null
+ },
+ {
+  "id": "R.mints",
+  "ok": null,
+  "what": "PD quote 202 B; safe quote 239 B; classic 82 B; target classic; PD target 202 B",
+  "actual": "PD quote 202 B; safe quote 239 B; classic 82 B; target classic; PD target 202 B",
+  "sig": null
+ },
+ {
+  "id": "R2.safe",
+  "ok": true,
+  "what": "InitReward on a ctl-core safe-KYC dex (DAS(Init) + MetadataPointer, af 1)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "M1Ma8vj8qNaQP6ppdu2bfHCz7TKf9bZ5HiQzE3mYfQ6b3kyhRJRxaHMVsyPQuJw5q95HmEZ7TLpMbCd9gK9x7zi",
+  "tag": "OK",
+  "cu": 2541
+ },
+ {
+  "id": "R2.safe.norm",
+  "ok": null,
+  "what": "cfg 408 B sha 823fe0213f99f148 (keys / bump masked); magic 4d574552",
+  "actual": "cfg 408 B sha 823fe0213f99f148 (keys / bump masked); magic 4d574552",
+  "sig": null
+ },
+ {
+  "id": "R3.classic",
+  "ok": true,
+  "what": "InitReward on a ctl-core classic 82 B dex (af 0)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "4bLaeG4A2rWfcfuENFE6DUoTB93VtoKCNHpYzNrC1qaa5RjrdYadrCYSM9CJEci65qBNryxP4RAryU2iJjD336sN",
+  "tag": "OK",
+  "cu": 2180
+ },
+ {
+  "id": "R3.classic.norm",
+  "ok": null,
+  "what": "cfg 408 B sha 823fe0213f99f148 (keys / bump masked); magic 4d574552",
+  "actual": "cfg 408 B sha 823fe0213f99f148 (keys / bump masked); magic 4d574552",
+  "sig": null
+ },
+ {
+  "id": "R4.safe-own",
+  "ok": true,
+  "what": "InitReward on a safe-KYC dex made by the core under test (af 1)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "5gz1Re6XutjTCQ9BXZCc112i9dU46yWbkpTWfRhYNJvwm3NiEu2uCEduXcGspiPiC21D8xJa5WfiSCjN1PHGc1AG",
+  "tag": "OK",
+  "cu": 2541
+ },
+ {
+  "id": "R4.safe-own.norm",
+  "ok": null,
+  "what": "cfg 408 B sha 823fe0213f99f148 (keys / bump masked); magic 4d574552",
+  "actual": "cfg 408 B sha 823fe0213f99f148 (keys / bump masked); magic 4d574552",
+  "sig": null
+ },
+ {
+  "id": "R5.pd-target",
+  "ok": true,
+  "what": "InitReward, classic quote, Token-2022 PermanentDelegate TARGET mint (unchanged target arm)",
+  "expect": "(any failure)",
+  "actual": "Custom:403 reward.mintMismatch (ix#2)",
+  "sig": "3h86UEbXoFdButDoKwQ4AuRRE1Lzp11sYW5JNiYCVGsnMJhAPNkXnh3L1TPsKrohUBYN7ypwerCKdiZyDqPDYEpu",
+  "tag": "Custom:403",
+  "cu": 1207
+ },
+ {
+  "id": "R7.pot",
+  "ok": null,
+  "what": "market rewardAccrued after a 20-unit trade at fee 10 bps: 4000000",
+  "actual": "market rewardAccrued after a 20-unit trade at fee 10 bps: 4000000",
+  "sig": null
+ },
+ {
+  "id": "N0",
+  "ok": null,
+  "what": "InitReward variants: 202",
+  "actual": "InitReward variants: 202",
+  "sig": null
+ },
+ {
+  "id": "R7.init",
+  "ok": true,
+  "what": "InitReward on the core-under-test classic dex (fee 10 bps)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "4KeAWEgWaHrzsYxzFTSiXxThacAiAT11t3iCyyn6iQssP1NMqsbJcvDjEvCUwfbkjXhxroQWAFXkD2AYgSWv2vdQ",
+  "tag": "OK",
+  "cu": 2180
+ },
+ {
+  "id": "R7.init.norm",
+  "ok": null,
+  "what": "cfg 408 B sha 823fe0213f99f148 (keys / bump masked); magic 4d574552",
+  "actual": "cfg 408 B sha 823fe0213f99f148 (keys / bump masked); magic 4d574552",
+  "sig": null
+ },
+ {
+  "id": "N1",
+  "ok": null,
+  "what": "R7.start variants: 129",
+  "actual": "R7.start variants: 129",
+  "sig": null
+ },
+ {
+  "id": "R7.start",
+  "ok": true,
+  "what": "StartEpoch (CPI Core Op 21 pulls rewardAccrued into the quote vault)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "SziNw5gnbCi1vUsvVTnno7DcAqvAUmpN7YqLjUkiWJUthLJKtHWKk6v6vHiCCakPaHrYQPcyeXysfpSNrsXutSo",
+  "tag": "OK",
+  "cu": 4718
+ },
+ {
+  "id": "R7.start.fx",
+  "ok": true,
+  "what": "quote vault == old pot, market pot 0",
+  "expect": "4000000 / 0",
+  "actual": "4000000 / 0",
+  "sig": null
+ },
+ {
+  "id": "R7.start.V",
+  "ok": true,
+  "what": "conservation V == SPL == C+I+R+Rew+B",
+  "expect": "ok",
+  "actual": "V=$996.000000 SPL=$996.000000 C=$996.000000 I=$0.000000 R=$0.000000 Rew=$0.000000 B=$0.000000",
+  "sig": null
+ },
+ {
+  "id": "N2",
+  "ok": null,
+  "what": "R7.bid variants: 97",
+  "actual": "R7.bid variants: 97",
+  "sig": null
+ },
+ {
+  "id": "R7.bid",
+  "ok": true,
+  "what": "SubmitBid 5 target tokens (fresh receipt signs)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "3yG6dFMDgVg7mJMSLVRmeKEPNrbvMj1RksPFDwQkfMnyJX2s7N14s14ZyNnWqhBWKxtUVHkf8TH5FGnFjMinWbFb",
+  "tag": "OK",
+  "cu": 2413
+ },
+ {
+  "id": "N3",
+  "ok": null,
+  "what": "R7.settle-early variants: 55",
+  "actual": "R7.settle-early variants: 55",
+  "sig": null
+ },
+ {
+  "id": "R7.settle-early",
+  "ok": true,
+  "what": "SettleEpoch before the end slot",
+  "expect": "(any failure)",
+  "actual": "Custom:410 reward.epochNotEnded (ix#1)",
+  "sig": "2WYSw83TgXfVfgfhwKkiueADrWKSi5Qh9vMknY6HXtmgcNKNhbs3u1MeJ3af7PMkVNfwicpJqtbeJhiEEUtftdxF",
+  "tag": "Custom:410"
+ },
+ {
+  "id": "N3",
+  "ok": null,
+  "what": "R7.settle variants: 55",
+  "actual": "R7.settle variants: 55",
+  "sig": null
+ },
+ {
+  "id": "R7.settle",
+  "ok": true,
+  "what": "SettleEpoch after the end slot (burnMode 0: escrow burned)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "Pob3TwA3uiAbwVHMs31v5zsfsrTheQRZmmhQdvcwZiuK7yHX629hNnddNkuU67HGkjxwMstUy3xd3tyH3VfMnmv",
+  "tag": "OK",
+  "cu": 2251
+ },
+ {
+  "id": "N4",
+  "ok": null,
+  "what": "R7.claim variants: 109",
+  "actual": "R7.claim variants: 109",
+  "sig": null
+ },
+ {
+  "id": "R7.claim",
+  "ok": true,
+  "what": "ClaimQuote for the receipt",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "W3oKpoYxci2jnDr3jBaCgGCBBHkRuZ2fTwjpF3qjcM9ZydDNjQQth8Jpj1K7pDygAmavMAdPF8nWhoX8F1Trpct",
+  "tag": "OK",
+  "cu": 2491
+ },
+ {
+  "id": "R7.amounts",
+  "ok": null,
+  "what": "pot 4000000; target burned 5000000; escrow after 0; quote paid 2222222; quote vault 4000000 -> 1777778",
+  "actual": "pot 4000000; target burned 5000000; escrow after 0; quote paid 2222222; quote vault 4000000 -> 1777778",
+  "sig": null
+ },
+ {
+  "id": "R7.cons",
+  "ok": true,
+  "what": "quote paid == quote vault decrease; 5 target burned",
+  "expect": "equal / 5000000",
+  "actual": "2222222 vs 2222222 / 5000000",
+  "sig": null
+ },
+ {
+  "id": "N4",
+  "ok": null,
+  "what": "R7.claim-again variants: 109",
+  "actual": "R7.claim-again variants: 109",
+  "sig": null
+ },
+ {
+  "id": "R7.claim-again",
+  "ok": true,
+  "what": "ClaimQuote again (double claim)",
+  "expect": "(any failure)",
+  "actual": "IllegalOwner (ix#1)",
+  "sig": "o2NFL69tBTZXUzDp1g31ERnM2d825pLxx55hQ5YcGQwiEthyniqTVPz5MrskfnbKEXA6q2ibEaJoPNMiyo8n68B",
+  "tag": "IllegalOwner"
+ },
+ {
+  "id": "R7.after",
+  "ok": null,
+  "what": "epoch 112 B magic 48435045; receipt closed (rent reclaimed on claim)",
+  "actual": "epoch 112 B magic 48435045; receipt closed (rent reclaimed on claim)",
+  "sig": null
+ }
+]

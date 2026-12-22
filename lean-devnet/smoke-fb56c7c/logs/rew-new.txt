@@ -1,0 +1,32 @@
+05:20:57.586 REW new: reward CMDnsJz53FnoqC5E9wjotonwRJDGZsMfaGZ31LV5PbyT ctl core 7yzjCMdCi46uh2bNDVT13G1QtkGq6HzCkm4TGepN2BmR core under test 7yzjCMdCi46uh2bNDVT13G1QtkGq6HzCkm4TGepN2BmR funder 43mLgJQZzP7RzEFp6EnabMKkyfdt1JZ9PhWMEkxnio1o (8.122959526 SOL)
+05:20:57.646 PASS R0.code: on-chain reward code sha256 == the local ELF, rest zero | expect fc30e969443b4281 | actual fc30e969443b4281 restZero=true
+05:21:04.093 info R.mints: PD quote 202 B; safe quote 239 B; classic 82 B; target classic; PD target 202 B
+05:21:09.425 PASS R2.safe: InitReward on a ctl-core safe-KYC dex (DAS(Init) + MetadataPointer, af 1) | expect OK | actual OK | 5y9PRE4dvVE1xMqoHoP4rgq11ei7XkcRF55Je1U4EeiW3PjWUyXsdZc7C7LtWibsT4J4U8D7ngRhR9qwULTQR2Pv
+05:21:09.439 info R2.safe.norm: cfg 408 B sha 823fe0213f99f148 (keys / bump masked); magic 4d574552
+05:21:14.810 PASS R3.classic: InitReward on a ctl-core classic 82 B dex (af 0) | expect OK | actual OK | 4Us7RkeaYxvywRePQgywF6RRVZj8SqA2JkrAswokX1VUwieE2VW3efcHF7YY6TShv8MCVht17NhEmP9KBN8qu8nV
+05:21:14.826 info R3.classic.norm: cfg 408 B sha 823fe0213f99f148 (keys / bump masked); magic 4d574552
+05:21:20.256 PASS R4.safe-own: InitReward on a safe-KYC dex made by the core under test (af 1) | expect OK | actual OK | 4J6dsBY6TDd1L1gyGRcusADpJfdkhZNqYEhDfEr2BBVuqcQG3CkJbJDaednCJVVxnHckJfWikrM15ZUVvwrwxv9n
+05:21:20.270 info R4.safe-own.norm: cfg 408 B sha 823fe0213f99f148 (keys / bump masked); magic 4d574552
+05:21:25.664 PASS R5.pd-target: InitReward, classic quote, Token-2022 PermanentDelegate TARGET mint (unchanged target arm) | expect (any failure) | actual Custom:403 reward.mintMismatch (ix#2) | 2UUqf8eZoLzyafRxocDPNx9w8bJAdDnKKT3sDif4VzvprAt3xcPvkaec5dMNuVw5pfdrHvfGcfV9Qj7k4ztAR6Qq
+05:21:37.125 info R7.pot: market rewardAccrued after a 20-unit trade at fee 10 bps: 4000000
+05:21:39.409 info N0: InitReward variants: 202
+05:21:40.548 PASS R7.init: InitReward on the core-under-test classic dex (fee 10 bps) | expect OK | actual OK | 5w5gg9r3W5fBURdssjHSbsZCvqNbh9jgP19HcGMiYXk3Te7KgmJpj7D8HmB3hcPJ1ifz1YmyMZ2Cdt9m3sZCU5PN
+05:21:40.564 info R7.init.norm: cfg 408 B sha 823fe0213f99f148 (keys / bump masked); magic 4d574552
+05:21:42.323 info N1: R7.start variants: 129
+05:21:43.471 PASS R7.start: StartEpoch (CPI Core Op 21 pulls rewardAccrued into the quote vault) | expect OK | actual OK | 5bFTMn7vsi8V6TApCiZeTWkwN1QvWGHjhzM4ompFTrENYkFeo5q7j34rmXJYVLLU2Hkgq2PM8wso1VoPziDFG7yD
+05:21:43.531 PASS R7.start.fx: quote vault == old pot, market pot 0 | expect 4000000 / 0 | actual 4000000 / 0
+05:21:43.542 PASS R7.start.V: conservation V == SPL == C+I+R+Rew+B | expect ok | actual V=$996.000000 SPL=$996.000000 C=$996.000000 I=$0.000000 R=$0.000000 Rew=$0.000000 B=$0.000000
+05:21:46.495 info N2: R7.bid variants: 97
+05:21:47.639 PASS R7.bid: SubmitBid 5 target tokens (fresh receipt signs) | expect OK | actual OK | 3NBDP55AXr4crm9PcZdGwxwQcAjFSwtdK1Uo8k918U4RHKcdpQ2XMopqzDmbtgZKAzZqeLmXQtVYuopSCPBGMrX
+05:21:48.281 info N3: R7.settle-early variants: 55
+05:21:49.412 PASS R7.settle-early: SettleEpoch before the end slot | expect (any failure) | actual Custom:410 reward.epochNotEnded (ix#1) | 5Rb77QM2yUY3uUBngD4zdkHXsLDkkNxiG2d4bfwePLyQwHqsUPHHBDahdh3aNLCoR3TtHED3eWKeg5cAhDeNbaox
+05:21:53.333 info N3: R7.settle variants: 55
+05:21:54.505 PASS R7.settle: SettleEpoch after the end slot (burnMode 0: escrow burned) | expect OK | actual OK | 3QpgUBcL1uzxoZ5QAvbLqzWz85TsdAkeWj7JbKXCpk1sFgf3dccH6tu7UQU4MDzc7hyWHcCmPAHfYXaujdF95sU9
+05:21:55.965 info N4: R7.claim variants: 109
+05:21:57.611 PASS R7.claim: ClaimQuote for the receipt | expect OK | actual OK | 3jSAUV3Yw4LaeC7NK7sga7uTo6MXu94A3J7Cp3CTHtT8LRKWWiqrh4euuSUKGaXw79fqhXqURpgTz6W82waZmWQx
+05:21:57.787 info R7.amounts: pot 4000000; target burned 5000000; escrow after 0; quote paid 2222222; quote vault 4000000 -> 1777778
+05:21:57.790 PASS R7.cons: quote paid == quote vault decrease; 5 target burned | expect equal / 5000000 | actual 2222222 vs 2222222 / 5000000
+05:21:59.098 info N4: R7.claim-again variants: 109
+05:22:00.208 PASS R7.claim-again: ClaimQuote again (double claim) | expect (any failure) | actual IllegalOwner (ix#1) | azW3KzSFjuAPD45yHGCawk7Xf3QNwyswe5w8K3cmNvr4t4knezAqjxMK2wV3TmQUNzNwuSC29ChcuBMhSjhoxr6
+05:22:00.233 info R7.after: epoch 112 B magic 48435045; receipt closed (rent reclaimed on claim)
+05:22:00.244 DONE new: 15 pass, 0 fail, 0 not run; funder 8.036855776 SOL

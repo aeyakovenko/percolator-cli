@@ -1,0 +1,15 @@
+DEVNET SMOKE of the Reward DSL port (percolator-lean 9418ee63 + fb56c7cb), 2026-12-22, Helius devnet RPC, DEVNET ONLY.
+NEW     = reward_module.so fc30e969443b4281 (39,152 B)      CONTROL = reward_module.so 166d9b2db200f8ef (38,768 B)
+Both ran against the same Core program (a162bb5c38723c24, 130,528 B), with separate funders. On-chain code sha == local ELF (R0).
+Strict build of fb56c7cb: 32 CERTIFIED, PROOF-EXIT=0, 0 sorryAx.
+
+VERDICT: PASS. No difference in behaviour.
+- Full cycle (rew.ts): 15/15 on both. Same amounts: pot 4000000, burned 5000000, paid 2222222, vault left 1777778. Same cfg bytes
+  (keys and bump masked). Early settle and double claim are rejected on both.
+- Single-fault variants (_neg.ts, simulated): 756 per program, 0 with a different outcome (error code and instruction index).
+  Each account repeated as every other one, replaced by an unused or a system account, without its signer or writable flag, account list
+  and data cut short. Variants that pass do so on both programs; the flag ones pass because another instruction or the fee payer
+  in the same transaction already gives that flag.
+- CU of the successful call: Op 0 +0 (2180), Op 1 -11 (4707), Op 2 -24 (2389), Op 3 -23 (2228), Op 4 -26 (2465).
+Not covered: burnMode 1 (dead sink), Token-2022 target mint accept path. Both are covered by the equality proof (port.sh: all 5 handlers same).
+Programs closed after the run, rent returned.
