@@ -1,0 +1,16 @@
+C1 | old | wanted 222 | Op 12 mode 0 at +222, -540 bps | market active | buffer -398.51 | insurance 0.00 | H1+H2 -40.00 | liquidator 0.00 | attacker -92.35 | still inside 0.00 
+C1 | old | wanted 224 | Op 12 mode 0 at +224, -544 bps | market active | buffer -445.62 | insurance 0.00 | H1+H2 -40.00 | liquidator 0.00 | attacker -45.24 | still inside 0.00 
+C1 | old | wanted 226 | Op 12 mode 0 at +226, -549 bps | market active | buffer -492.71 | insurance 0.00 | H1+H2 -40.00 | liquidator 0.00 | attacker 1.85 | still inside 0.00 
+C1 | old | wanted 228 | Op 12 mode 0 at +228, -554 bps | market active | buffer -539.78 | insurance 0.00 | H1+H2 -40.00 | liquidator 0.00 | attacker 48.91 | still inside 0.00 
+C1 | old | wanted 230 | Op 12 mode 0 at +230, -558 bps | market active | buffer -586.82 | insurance 0.00 | H1+H2 -40.00 | liquidator 0.00 | attacker 95.95 | still inside 0.00 
+C1 | old | wanted 232 | Op 12 mode 0 at +232, -563 bps | market active | buffer -633.83 | insurance 0.00 | H1+H2 -40.00 | liquidator 0.00 | attacker 142.97 | still inside 0.00 
+C1 | old | wanted 234 | Op 12 mode 0 at +234, -568 bps | market wind-down | buffer -637.78 | insurance 0.00 | H1+H2 -61.57 | liquidator 0.00 | attacker 168.48 | still inside 0.00 
+C1 | old | wanted 236 | Op 12 mode 0 at +236, -573 bps | market wind-down | buffer -637.78 | insurance 0.00 | H1+H2 -85.10 | liquidator 0.00 | attacker 192.02 | still inside 0.00 
+C1 | old | first profit at Some(226), largest in the sweep 192.02 at +236
+C1 | new | wanted 110 | Op 12 mode 0 at +110, -271 bps | market active | buffer -423.01 | insurance 0.00 | H1+H2 -40.00 | liquidator 0.00 | attacker -107.37 | still inside 0.00 
+C1 | new | wanted 112 | Op 12 mode 0 at +112, -276 bps | market active | buffer -519.53 | insurance 0.00 | H1+H2 -40.00 | liquidator 0.00 | attacker -10.86 | still inside 0.00 
+C1 | new | wanted 114 | Op 12 mode 0 at +114, -281 bps | market active | buffer -615.99 | insurance 0.00 | H1+H2 -40.00 | liquidator 0.00 | attacker 85.61 | still inside 0.00 
+C1 | new | wanted 116 | Op 12 mode 0 at +116, -285 bps | market wind-down | buffer -637.78 | insurance 0.00 | H1+H2 -65.01 | liquidator 0.00 | attacker 132.40 | still inside 0.00 
+C1 | new | wanted 118 | Op 12 mode 0 at +118, -290 bps | market wind-down | buffer -637.78 | insurance 0.00 | H1+H2 -97.30 | liquidator 0.00 | attacker 164.70 | still inside 0.00 
+C1 | new | wanted 120 | Op 12 mode 0 at +120, -295 bps | market wind-down | buffer -637.78 | insurance 0.00 | H1+H2 -129.58 | liquidator 0.00 | attacker 196.97 | still inside 0.00 
+C1 | new | first profit at Some(114), largest in the sweep 196.97 at +120

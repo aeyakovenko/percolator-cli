@@ -7,7 +7,7 @@ LiteSVM only, 22 Dec 2026. The other 8 of the 12 files are byte-identical to fil
   reward_module      2f709177 (29e5faf)     9b7524af    new 2827-2839, moves only          Op 1 StartEpoch
   governance_module  7c1d6c3b (dbdabd2)     13448102    new 277-289, two writes reordered  Op 10 VetoProposal
   The op was found by planting a crash at the start of the region and seeing which ops change (trap.sh), not only by reading.
-  (*) plus one instruction at 11548, a register number on an exit path that no case reached. Jump and call distances are ignored by this comparison.
+  (*) plus one instruction at 11548, a register number on an exit path. (Corrected: it IS reached; breaking it changes 692 cases. The result stays.) Jump and call distances are ignored by this comparison.
 
 RESULT: no difference in return codes, accounts, lamports, logs, return data and CPIs.
   Cases, tests loading the new files / the old files (the two runs share many cases). Upstream's 105 tests pass both ways.

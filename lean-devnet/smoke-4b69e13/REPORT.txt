@@ -1,0 +1,76 @@
+ACK-342. percolator-lean 4b69e132 (#342, sibling gains count for initial margin): attacks and old against new
+LiteSVM only, 22 Dec 2026. Only percolator.so changes: OLD ed537428 (873ca01), NEW 836a0629 (4b69e13). The other 11 files are identical.
+
+RESULT
+  1. Old against new: only Ops 11 and 23 differ, and only in the ways you allowed. No case went from OK to an error.
+  2. Attacks: with a liquidator that acts in the first possible slot, nobody else loses anything, on either file.
+  3. With a late liquidator the new file loses other people's money earlier, because the same real money opens a position twice as large.
+     A self-dealing attacker with 5,000 real turns a profit from 114 slots after the open on the new file, from 226 on the old one (#380).
+  4. The credit is not reserved: k winners who refresh and open one after the other use R * (1 + 1/2 + .. + 1/k) of one pool R (#381).
+
+PARAMETERS
+  Live (r16, read from the repo): IM 500, MM 250, maxMove 5, liquidation fee 50, trade fee 2 (all bps), maxFront 5000, maxStaleness 9000 slots, minimum MM 1 USD,
+    insurance and buffer about 637.78 USD each per market, BTC about 43,945 and ETH about 1,371.79 USD at the start. No price step exceeds maxMove.
+  Chosen by me: 5,000 real money per attacker (B3 and C2: 13,700 per winner, each with a gain of 10,000) and the gains (B1: 11,275.56, half funded); front 0 where the text says so; "fast" = IM 1000, MM 700, maxMove 120, front 0.
+  USD everywhere. "Slot +n" counts from the open. H1, H2 are honest traders in the same markets. The price moves against the attacker by the maximum in every slot.
+
+B. ATTACKS (attack.txt; b1.. are the test names)
+  B1 self-dealing, half-funded gain (b1_*)
+      largest position on 5,000 real:                     old  99,601    new 198,412
+      liquidation first possible / bankrupt at slot       old +156 / +206 (382 bps to the first)    new +52 / +102 (129 bps)
+      delay after the first possible slot before the buffer loses: 50 slots on both. At 60 late the buffer loses 257 (old) and 520 (new).
+      Opening the SAME size on both files gives the same numbers. So the whole effect is the larger size.
+  C1 what the attacker's wallets gain against the slot of the liquidation (c1_sweep; attack-c1-fine.txt near the turning point)
+      liquidated at slot   +52     +114     +156     +226     +300
+      new               -1,510      +86                       +3,037
+      old                                   -970       +2       +939
+      Insurance lost 0 in every row. First the buffer pays; when it is empty the market goes into wind-down (old +234, new +116) and H1 and H2 pay the rest.
+  B2 the gain disappears after the open (b2): another winner is paid first, the winners double, the market goes stale, or it is wound down.
+      He was always liquidated in time when the liquidator acts at once: loss 0. If the sibling market goes stale or is wound down, Op 12 is possible at +3 on the new file.
+      60 slots late the buffer loses only in the cases where nothing happens or the winners double, on both files (old 133 to 257, new 409 to 520).
+  B3, C2 many winners, credit not reserved (b3, c2_harmonic)
+      6 / 20 / 50 winners one after the other: credit in use 245.0 / 359.8 / 449.9 % of the pool. If all refresh before the first open: 100 %.
+      A single credit never exceeded the pool. Six winners, liquidated in time: loss 0. 60 slots late: 637.78 on the new file, 0 on the old one, where nobody could be liquidated.
+  C3 an honest hedger, 5,000 real, long X with a gain, short Y (c3_hedger): price move on Y until Op 12 / until bankrupt, in bps
+      largest size: old 644 / 773, new 418 / 549. Same size: 660 / 789 on both.
+  B4 the same gain used twice (b4_*): no. Several markets in one transaction or in one Op 23 give the same total as one open (old 99,601, new 198,412).
+      The same market twice in one Op 23: refused, 109. Handing the position on to three more own portfolios gives 492,500 in all on 20,000 real (old 396,032):
+      only the one with the gain gets the extra.
+  B5 getting out (b5_out): no money comes out early. After a maximal open he can withdraw 0. He can always close fully, and close partly at the mark.
+      Side effect of the new file: after a maximal credited open, closing 10 or 50 % at 3 or 5 bps worse than the mark is refused with 107 (90 and 100 % pass; through
+      the AMM 60 % and more pass). On the old file all of these pass. Selling with a spread between own portfolios does not gain anything either.
+  B6 the vault as maker with a pending gain of 392, half funded (b6_vault): the AMM's limits are the same on both files. IM 500: stopped by the utilisation cap (603) at
+      9.70 % of equity. IM 1000: stopped by the IM cap (609) at 10.00 %. So the vault does not take more risk from its own gains. A taker with 100 real buys more
+      through it: 1,970 -> 3,883 (IM 500), 992 -> 1,970 (IM 1000).
+
+A. OLD AGAINST NEW (part-a.txt)
+  Every op except 11 and 23: 0 differences and 0 CU change. Ops 7 and 12 were run in depth with planted sibling gains: Op 7 about 115,000 planted cases, Op 12 about 107,000,
+    successes and refusals on both.
+  Ops 11 and 23, all differences:
+    107 -> OK: my own exact-integer formula over all legs covers the shortfall in every case.
+    107 -> 100, 122, IllegalOwner, InvalidAccountData: only when a sibling's market is bad or missing.
+    Every 107 that stayed: not covered by the formula, or it comes from another check (spread, mode 1 payer).
+  Cases per run (runs share cases): tests loading the new file 319,482, tests loading the old file 235,504, all other ops 468,676, planted sibling gains 548,547 and
+    334,560, hand-offs 119,120. Different beyond the allowed ones: 0 in all.
+  CU on success: Op 11 +0 to +30 (mean +12), Op 23 +0 to +40 (mean +14). A refusal that now looks at the siblings first costs more, by up to 9,155 CU in Op 23 and 4,005 in Op 11.
+
+WOULD THE KIT NOTICE? (c342.txt)
+  69 copies of the new file, each with one broken instruction or jump inside the changed code, including < against <= at the edges of the formula and of the final check:
+  68 noticed. The miss (3822) is the overflow exit of min(pnl,P+) * min(R,P+) / P+. The result cannot exceed P+, so that exit cannot be reached.
+  One more, edge 3712, changes nothing: at age 0 both branches give the same answer.
+
+NOT COVERED
+  Devnet. Signer and writable flags inside CPIs. For mode 4 and for Op 23 with more than one offer, inner steps are judged by the final state only.
+  Funding payments during the attacks. A liquidator that takes the position in parts. More than 7 sibling gains.
+
+CORRECTION to smoke-873ca01/REPORT.txt: the footnote says no case reached instruction 11548. It is reached: breaking 11548 or 11549 changes 692 cases. The result there
+  (no difference) stays.
+
+RUN THE ATTACKS AGAIN (for the fixes of #380 and #381)
+  Copy this folder to a scratch place and work there: export KIT=<that copy>, then in it mkdir -p logs mut.
+  READ=<clone of percolator-lean> ./root.sh y 4b69e13 <folder with the 12 .so files>     makes a copy of upstream's tests
+  ./build.sh y                                                                         compiles them with the attacks
+  H_OLD=<old percolator.so> H_NEW=<new percolator.so> ./att.sh attack::                 all sequences, about 1 minute. attack::c1, attack::c2 .. for one
+  H_LOG=1 prints each transaction, H_WANT=110,112,114 chooses the slots of c1.
+  For #380 look at c1_sweep and b1_threshold, for #381 at c2_harmonic and b3. The sequences print numbers and do not fail by themselves.
+  Old against new: ./p342.sh <old> <new> y 7,11,12,23 <label>. It needs mut/probe342.so = nop.py <new> mut/probe342.so 3879 always; the instruction number is for 4b69e13.
