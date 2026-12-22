@@ -4865,6 +4865,14 @@ for _old, _why in [
     assert _v == "WEAKER" and _INV in _n, _old
     add(_old, _n, _v, _S9 + _why + _DOM9 + "|| prior: " + _r.split("|| prior: ", 1)[1][:600])
 
+# ---------------- dea6d16..85faf3f (#358, #334 / #330 arithmetic rows). reward_resolved_submin_zero_virt_clears and
+# vault_amm_exit_trigger_iff are back word for word (SAME). Review: proof-ledger/REVIEW-85faf3f.md.
+_o, _n, _v, _r = [r for r in R if r[0] == V + "TypedModuleMathAndIns.first_ins_deposit_locks_donation"][-1]
+assert _v == "WEAKER"
+add(_o, [V + "InsFirstDeposit.first_ins_deposit_locks_donation"], "EQUIVALENT",
+    "85faf3f #358 review (REVIEW-85faf3f.md): RESTORED. Same statement; the payout is the program's insWithdrawPayoutNat mint S S "
+    "instead of the generic redemptionOf mint S S, equal because S > 0. || prior: " + _r[:600])
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
