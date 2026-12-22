@@ -1,0 +1,23 @@
+insurance_module changed blocks 79 new instr changed 244 of 3606
+   missed 933 nearest change 1043
+   missed 961 nearest change 1015
+limit_matcher changed blocks 55 new instr changed 449 of 2743
+   missed 696 nearest change 226
+   missed 764 nearest change 294
+   missed 831 nearest change 361
+   missed 925 nearest change 455
+   missed 946 nearest change 476
+matcher changed blocks 52 new instr changed 64 of 1470
+   missed 240 nearest change 370
+   missed 288 nearest change 322
+   missed 333 nearest change 277
+   missed 353 nearest change 257
+oracle_adapter changed blocks 68 new instr changed 70 of 3087
+   missed 321 nearest change 479
+percolator_vault changed blocks 57 new instr changed 70 of 9071
+   missed 1217 nearest change 1414
+   missed 1372 nearest change 1259
+   missed 1674 nearest change 957
+   missed 1725 nearest change 906
+   missed 1737 nearest change 894
+   missed 5034 nearest change 787

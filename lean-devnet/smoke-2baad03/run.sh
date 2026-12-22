@@ -1,0 +1,5 @@
+#!/bin/bash
+# run.sh <prog.so> <label> <ELF A> <ELF B> <root the tests load from> [test filters]: one harvested differential -> diff-<label>.jsonl
+P=$1 L=$2 A=$3 B=$4 R=$5; shift 5; rm -f /tmp/claude-1000/-home-ubuntu-percolator-cli/86a7f330-0131-4870-b7ed-781044ceeb98/scratchpad/smoke-f65956b/diff-$L.jsonl
+{ sha256sum $A $B; } > /tmp/claude-1000/-home-ubuntu-percolator-cli/86a7f330-0131-4870-b7ed-781044ceeb98/scratchpad/smoke-f65956b/logs/run-$L.txt
+systemd-run --user --scope -q -p MemoryMax=16G env H_PROG=$P DIFF_A=$A DIFF_B=$B DIFF_OUT=/tmp/claude-1000/-home-ubuntu-percolator-cli/86a7f330-0131-4870-b7ed-781044ceeb98/scratchpad/smoke-f65956b/diff-$L.jsonl CARGO_MANIFEST_DIR=$R/svm-runner nice /tmp/claude-1000/-home-ubuntu-percolator-cli/86a7f330-0131-4870-b7ed-781044ceeb98/scratchpad/smoke-f65956b/diff-tests --test-threads=${THREADS:-4} "$@" >> /tmp/claude-1000/-home-ubuntu-percolator-cli/86a7f330-0131-4870-b7ed-781044ceeb98/scratchpad/smoke-f65956b/logs/run-$L.txt 2>&1; echo "exit $?" >> /tmp/claude-1000/-home-ubuntu-percolator-cli/86a7f330-0131-4870-b7ed-781044ceeb98/scratchpad/smoke-f65956b/logs/run-$L.txt

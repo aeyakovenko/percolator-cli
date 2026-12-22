@@ -1,0 +1,119 @@
+diff-oracle_adapter.jsonl
+   direct  op 0 ok feed 0 quote 0 size 312 ix 28 x6; feed 0 quote 0 size 328 ix 117 x1; feed 1 quote 0 size 312 ix 117 x1; feed 1 quote 0 size 312 ix 60 x24; feed 1 quote 0 size 328 ix 117 x1; feed 1 quote 2 size 312 ix 117 x1; feed 1 quote 2 size 312 ix 60 x3
+   direct  op 0 err feed 1 quote 0 size 312 ix 60 x5; feed 1 quote 0 size 328 ix 117 x1
+   direct  op 1 ok feed 0 quote 0 flags 0 size 312 x3; feed 1 quote 0 flags 11 size 328 x3; feed 1 quote 0 flags 2 size 312 x327; feed 1 quote 2 flags 2 size 312 x2
+   direct  op 1 err feed 1 quote 0 flags 11 size 328 x4; feed 1 quote 0 flags 2 size 312 x1
+   direct  op 2 err accounts 1 x1; accounts 2 x1
+   direct  op 3 err accounts 2 x1
+   direct  op 4 err accounts 2 x2
+   made feed  op 1 err exp>=0 feed 1 quote 0 flags 0 size 312 x20; exp>=0 feed 1 quote 0 flags 1 size 312 x20; exp>=0 feed 1 quote 0 flags 8 size 328 x20; exp>=0 feed 1 quote 0 flags 9 size 328 x20; exp>=0 feed 1 quote 1 flags 1 size 312 x20; exp>=0 feed 1 quote 1 flags 9 size 328 x20; exp>=0 feed 1 quote 2 flags 1 size 312 x20; exp>=0 feed 1 quote 2 flags 9 size 328 x20; exp>=0 feed 1 quote 3 flags 1 size 312 x20; exp>=0 feed 1 quote 3 flags 9 size 328 x20; quote exp>=0 feed 0 quote 1 flags 1 size 312 x6; quote exp>=0 feed 0 quote 1 flags 9 size 328 x6; quote exp>=0 feed 1 quote 1 flags 1 size 312 x74; quote exp>=0 feed 1 quote 1 flags 9 size 328 x74; quote exp>=0 feed 2 quote 1 flags 1 size 312 x6; quote exp>=0 feed 2 quote 1 flags 9 size 328 x6; quote exp>=0 feed 3 quote 1 flags 1 size 312 x6; quote exp>=0 feed 3 quote 1 flags 9 size 328 x6
+   made feed  op 1 ok exp>=0 feed 1 quote 0 flags 0 size 312 x16; exp>=0 feed 1 quote 0 flags 1 size 312 x16; exp>=0 feed 1 quote 0 flags 8 size 328 x16; exp>=0 feed 1 quote 0 flags 9 size 328 x16; exp>=0 feed 1 quote 1 flags 1 size 312 x16; exp>=0 feed 1 quote 1 flags 9 size 328 x16; exp>=0 feed 1 quote 2 flags 1 size 312 x16; exp>=0 feed 1 quote 2 flags 9 size 328 x16; exp>=0 feed 1 quote 3 flags 1 size 312 x16; exp>=0 feed 1 quote 3 flags 9 size 328 x16; feed 0 quote 0 flags 0 size 312 x6; feed 0 quote 0 flags 1 size 312 x6; feed 0 quote 0 flags 8 size 328 x6; feed 0 quote 0 flags 9 size 328 x6; feed 0 quote 1 flags 1 size 312 x6; feed 0 quote 1 flags 9 size 328 x6; feed 0 quote 2 flags 1 size 312 x6; feed 0 quote 2 flags 9 size 328 x6; feed 0 quote 3 flags 1 size 312 x6; feed 0 quote 3 flags 9 size 328 x6; feed 1 quote 0 flags 0 size 312 x6; feed 1 quote 0 flags 1 size 312 x6; feed 1 quote 0 flags 8 size 
+   ABORT direct  op 1 account byte/Xor(0, 4, 1): InstructionError(1, ProgramFailedToComplete) ['Program 5NaZVaGrB4i1ernJQffP1t3oda6wx6TMYeeP3tAStHXK failed: Could not create program address with signer seeds: Provided seeds do not result in a valid add
+   ABORT direct  op 1 account byte/Xor(0, 4, 255): InstructionError(1, ProgramFailedToComplete) ['Program 5NaZVaGrB4i1ernJQffP1t3oda6wx6TMYeeP3tAStHXK failed: Could not create program address with signer seeds: Provided seeds do not result in a valid a
+   ABORT direct  op 1 random mix/2119:Xor(0, 4, 255)+Xor(1, 216, 1)+: InstructionError(1, ProgramFailedToComplete) ['Program 5NaZVaGrB4i1ernJQffP1t3oda6wx6TMYeeP3tAStHXK failed: Could not create program address with signer seeds: Provided seeds do not 
+   ABORT made feed  op 1 account byte/Xor(0, 4, 128): InstructionError(1, ProgramFailedToComplete) ['Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid add
+   ABORT made feed  op 1 random mix/1903:Xor(0, 318, 1)+Xor(0, 4, 128)+Xor(0, 160, 1)+Xor(3, 72, 1)+: InstructionError(1, ProgramFailedToComplete) ['Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer se
+diff-percolator_vault.jsonl
+   direct  op 0 err accounts 8 x7
+   direct  op 0 ok accounts 8 x27
+   direct  op 1 err accounts 5 x1; accounts 6 x11
+   direct  op 1 ok accounts 6 x18
+   direct  op 2 err accounts 10 x4; accounts 11 x1; accounts 13 x4
+   direct  op 2 ok accounts 10 x31; accounts 11 x1; accounts 13 x5
+   direct  op 3 err accounts 11 x13; accounts 13 x2; accounts 14 x14
+   direct  op 3 ok accounts 11 x8; accounts 12 x1; accounts 14 x17; accounts 16 x1
+   direct  op 4 err accounts 13 x12
+   direct  op 4 ok accounts 13 x2
+   direct  op 5 err accounts 5 x1; accounts 6 x1
+   direct  op 5 ok accounts 5 x2; accounts 6 x10
+   direct  op 6 ok accounts 3 x6
+   direct  op 7 err accounts 5 x4
+   direct  op 7 ok accounts 5 x3
+   direct  op 8 err accounts 5 x4
+   direct  op 8 ok accounts 5 x3
+   direct  op 9 err accounts 11 x14; accounts 14 x1
+   direct  op 9 ok accounts 11 x1
+   made up  op 9 ok accounts 11 x12; accounts 12 x2; accounts 14 x12; accounts 16 x2
+   ABORT direct  op 0 ix byte/IxPut(1, [251]): InstructionError(1, ProgramFailedToComplete) ['Program 111qxZYJ3VzBZqvrCDn2vHDtMBGYBNmZmYuKYA4ZiK failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address
+   ABORT direct  op 0 ix byte/IxPut(1, [248]): InstructionError(1, ProgramFailedToComplete) ['Program 111qxZYJ3VzBZqvrCDn2vHDtMBGYBNmZmYuKYA4ZiK failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address
+   ABORT direct  op 0 ix word/IxPut(0, [0, 125, 1, 0, 0, 0, 0, 0]): InstructionError(1, ProgramFailedToComplete) ['Program 111qxZYJ3VzBZqvrCDn2vHDtMBGYBNmZmYuKYA4ZiK failed: Could not create program address with signer seeds: Provided seeds do not resu
+   ABORT direct  op 0 ix byte/IxPut(1, [253]): InstructionError(1, ProgramFailedToComplete) ['Program 111MqiH3tDg8KtkQYkCteems4APA9GgUsEFQavs8Vb failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address
+   ABORT direct  op 0 ix byte/IxPut(1, [254]): InstructionError(1, ProgramFailedToComplete) ['Program 111MqiH3tDg8KtkQYkCteems4APA9GgUsEFQavs8Vb failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address
+   ABORT direct  op 0 ix byte/IxPut(1, [124]): InstructionError(1, ProgramFailedToComplete) ['Program 111MqiH3tDg8KtkQYkCteems4APA9GgUsEFQavs8Vb failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address
+   ABORT direct  op 1 account byte/Xor(0, 4, 1): InstructionError(1, ProgramFailedToComplete) ['Program 111gbUgQk1ZFzZAQ2u4VePsUmmbjvubFCb4fwnFfhB failed: Could not create program address with signer seeds: Provided seeds do not result in a valid addre
+   ABORT direct  op 1 random mix/97:Put(3, 440, [254, 255, 255, 255, 255, 255, 255, 255])+Xor(0, 4, 1)+: InstructionError(1, ProgramFailedToComplete) ['Program 111gbUgQk1ZFzZAQ2u4VePsUmmbjvubFCb4fwnFfhB failed: Could not create program address with sig
+   ABORT direct  op 1 random mix/349:Xor(0, 4, 1)+Slot(999999)+Put(2, 184, [0, 120, 231, 104, 0, 0, 0, 0])+: InstructionError(1, ProgramFailedToComplete) ['Program 111gbUgQk1ZFzZAQ2u4VePsUmmbjvubFCb4fwnFfhB failed: Could not create program address with
+   ABORT direct  op 3 account byte/Xor(0, 4, 1): InstructionError(1, ProgramFailedToComplete) ['Program 111qxZYJ3VzBZqvrCDn2vHDtMBGYBNmZmYuKYA4ZiK failed: Could not create program address with signer seeds: Provided seeds do not result in a valid addre
+   ABORT direct  op 3 account byte/Xor(4, 5, 1): InstructionError(1, ProgramFailedToComplete) ['Program 111qxZYJ3VzBZqvrCDn2vHDtMBGYBNmZmYuKYA4ZiK failed: Program failed to complete', 'Program B4U3PJkdgwBwLzhZdm7Vx9TmxPoDjczx6bX1oE7ixtop failed: Could 
+   ABORT direct  op 3 account byte/Xor(4, 5, 128): InstructionError(1, ProgramFailedToComplete) ['Program 111qxZYJ3VzBZqvrCDn2vHDtMBGYBNmZmYuKYA4ZiK failed: Program failed to complete', 'Program B4U3PJkdgwBwLzhZdm7Vx9TmxPoDjczx6bX1oE7ixtop failed: Coul
+diff-oracle_amm_matcher.jsonl
+   direct  op 0 err accounts 6 x6; accounts 9 x3
+   direct  op 0 ok accounts 6 x33; accounts 9 x2
+   direct  op 1 err accounts 2 x3
+   direct  op 2 err feed bytes 133 paused 0 accounts 3 x2; feed bytes 134 paused 1 accounts 3 x1; feed bytes 32 paused 0 accounts 3 x3
+   direct  op 2 ok feed bytes 133 paused 0 accounts 3 x39; feed bytes 134 paused 1 accounts 3 x1
+   direct  op 3 err accounts 3 x2
+   direct  op 3 ok accounts 3 x1
+   direct  op 4 err accounts 3 x2
+   direct  op 4 ok accounts 3 x1
+   direct  op 5 err accounts 2 x2
+   inner as direct  op 2 err feed bytes 133 paused 0 accounts 3 x10; feed bytes 133 paused 1 accounts 3 x1; feed bytes 134 paused 1 accounts 3 x1; feed bytes 32 paused 0 accounts 3 x6
+   inner as direct  op 2 ok feed bytes 133 paused 0 accounts 3 x54; feed bytes 133 paused 1 accounts 3 x2; feed bytes 32 paused 0 accounts 3 x7
+   inner as direct  op 3 ok accounts 3 x3
+   inner as direct  op 4 ok accounts 3 x3
+   made feed  op 2 err feed bytes 134 paused 0 accounts 3 x15; feed bytes 134 paused 1 accounts 3 x4
+   made feed  op 2 ok feed bytes 134 paused 0 accounts 3 x20; feed bytes 134 paused 1 accounts 3 x3; feed bytes 2392 paused 0 accounts 3 x5; feed bytes 2392 paused 1 accounts 3 x1; feed bytes 32 paused 0 accounts 3 x5; feed bytes 32 paused 1 accounts 3 x1; feed bytes 344 paused 0 accounts 3 x5; feed bytes 344 paused 1 accounts 3 x1
+   through CPI Core op 23 err accounts 10 x1; accounts 8 x16; accounts 9 x2
+   through CPI Core op 23 ok accounts 8 x51; accounts 9 x11
+   through CPI Vault/other op 7 ok accounts 5 x3
+   through CPI Vault/other op 8 ok accounts 5 x3
+diff-matcher.jsonl
+   direct  op 0 err accounts 2 x1
+   direct  op 0 ok accounts 2 x8
+   direct  op 1 err paused 1 x1
+   direct  op 2 err legs 1 x2
+   direct  op 2 ok legs 1 x2; legs 2 x3
+   inner as direct  op 2 ok legs 1 x10
+   made up  op 1 ok paused 0 x8; paused 1 x8; paused 255 x8
+   through CPI Core op 23 err accounts 7 x1
+   through CPI Core op 23 ok accounts 7 x9
+diff-insurance_module.jsonl
+   direct  op 0 err kind 0 tail 0 delay 0 prefund 0 x6; kind 0 tail 0 delay 0 prefund 1 x2; kind 0 tail 0 delay 0 prefund 2500000 x1; kind 0 tail 8 delay 1512001 prefund 0 x1; kind 0 tail 9 delay 0 prefund 0 x2; kind 0 tail 9 delay 40 prefund 0 x1; kind 2 tail 9 delay 40 prefund 0 x1
+   direct  op 0 ok kind 0 tail 0 delay 0 prefund 0 x3; kind 0 tail 0 delay 0 prefund 1 x1; kind 0 tail 8 delay 0 prefund 0 x13; kind 0 tail 8 delay 10 prefund 0 x1; kind 0 tail 8 delay 50 prefund 0 x2; kind 0 tail 9 delay 0 prefund 0 x2; kind 0 tail 9 delay 20 prefund 0 x1; kind 0 tail 9 delay 40 prefund 0 x3; kind 1 tail 9 delay 10 prefund 0 x1; kind 1 tail 9 delay 20 prefund 0 x1; kind 1 tail 9 delay 40 prefund 0 x3
+   direct  op 1 err kind 0 first receipt fresh ix 10 x1; kind 0 first receipt fresh ix 16 x1; kind 0 first receipt fresh ix 9 x4; kind 0 later receipt fresh ix 17 x1; kind 0 later receipt fresh ix 9 x13; kind 1 later receipt existing ix 9 x2; kind 1 later receipt fresh ix 9 x1
+   direct  op 1 ok kind 0 first receipt fresh ix 9 x22; kind 0 later receipt existing ix 17 x1; kind 0 later receipt existing ix 9 x4; kind 0 later receipt fresh ix 17 x1; kind 0 later receipt fresh ix 9 x9; kind 1 first receipt fresh ix 9 x5; kind 1 later receipt fresh ix 9 x4
+   direct  op 2 err accounts 10 x28
+   direct  op 2 ok accounts 10 x35
+   direct  op 3 ok accounts 2 x13
+   direct  op 4 err accounts 4 x6
+   direct  op 4 ok accounts 4 x13
+   direct  op 5 err accounts 2 x1
+   direct  op 5 ok accounts 2 x1
+   made up  op 0 ok kind 0 tail 0 delay 0 prefund 0 x9; kind 0 tail 0 delay 0 prefund 1 x9; kind 0 tail 0 delay 0 prefund 2499999 x3; kind 0 tail 0 delay 0 prefund 2500000 x3; kind 0 tail 0 delay 0 prefund 2500001 x3; kind 0 tail 12 delay 1512000 prefund 0 x9; kind 0 tail 12 delay 1512000 prefund 1 x9; kind 0 tail 12 delay 1512000 prefund 2499999 x3; kind 0 tail 12 delay 1512000 prefund 2500000 x3; kind 0 tail 12 delay 1512000 prefund 2500001 x3; kind 0 tail 8 delay 0 prefund 0 x9; kind 0 tail 8 delay 0 prefund 1 x9; kind 0 tail 8 delay 0 prefund 2499999 x3; kind 0 tail 8 delay 0 prefund 2500000 x3; kind 0 tail 8 delay 0 prefund 2500001 x3; kind 0 tail 8 delay 750 prefund 0 x9; kind 0 tail 8 delay 750 prefund 1 x9; kind 0 tail 8 delay 750 prefund 2499999 x3; kind 0 tail 8 delay 750 prefund 2500000 x3; kind 0 tail 8 delay 750 prefund 2500001 x3; kind 0 tail 9 delay 0 prefund 0 x9; kind 0 tail 9 delay 0 prefu
+   made up  op 1 err kind 0 first receipt existing ix 17 x21; kind 0 first receipt existing ix 9 x2; kind 0 first receipt fresh ix 17 x29; kind 0 first receipt fresh ix 9 x3; kind 0 later receipt existing ix 17 x7; kind 0 later receipt fresh ix 17 x8; kind 1 first receipt existing ix 17 x18; kind 1 first receipt fresh ix 17 x27; kind 1 later receipt existing ix 17 x6; kind 1 later receipt fresh ix 17 x9
+   made up  op 1 ok kind 0 first receipt existing ix 17 x17; kind 0 first receipt existing ix 9 x17; kind 0 first receipt fresh ix 17 x23; kind 0 first receipt fresh ix 9 x23; kind 0 later receipt existing ix 17 x7; kind 0 later receipt existing ix 9 x7; kind 0 later receipt fresh ix 17 x8; kind 0 later receipt fresh ix 9 x8; kind 1 first receipt existing ix 17 x18; kind 1 first receipt existing ix 9 x18; kind 1 first receipt fresh ix 17 x27; kind 1 first receipt fresh ix 9 x27; kind 1 later receipt existing ix 17 x6; kind 1 later receipt existing ix 9 x6; kind 1 later receipt fresh ix 17 x9; kind 1 later receipt fresh ix 9 x9
+   ABORT made up  op 0 ix byte/IxPut(1, [255]): InstructionError(1, ProgramFailedToComplete) ['Program 9c58xJqBywpZwZEyVHEuZq3UAQMiK2hzfGR1o5d55JV failed: Could not create program address with signer seeds: Provided seeds do not result in a valid addres
+   ABORT made up  op 0 ix byte/IxPut(1, [252]): InstructionError(1, ProgramFailedToComplete) ['Program 9c58xJqBywpZwZEyVHEuZq3UAQMiK2hzfGR1o5d55JV failed: Could not create program address with signer seeds: Provided seeds do not result in a valid addres
+   ABORT made up  op 0 ix byte/IxPut(1, [1]): InstructionError(1, ProgramFailedToComplete) ['Program 9c58xJqBywpZwZEyVHEuZq3UAQMiK2hzfGR1o5d55JV failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address'
+   ABORT direct  op 1 shape/Cut(0): InstructionError(1, ProgramFailedToComplete) ['Program BybsWDJKXRm8QbjCTGdAXwtKYLvgA4aRDqr5nSPgANQU failed: Access violation reading 8 bytes at address 0x400000058 (in unallocated region)', 'Program BybsWDJKXRm8QbjCT
+   ABORT direct  op 1 random mix/18:Slot(100)+Cut(0)+: InstructionError(1, ProgramFailedToComplete) ['Program BybsWDJKXRm8QbjCTGdAXwtKYLvgA4aRDqr5nSPgANQU failed: Access violation reading 8 bytes at address 0x400000058 (in unallocated region)', 'Progra
+   ABORT direct  op 1 random mix/69:Put(4, 312, [1, 0, 0, 0, 0, 0, 0, 0])+Cut(0)+: InstructionError(1, ProgramFailedToComplete) ['Program BybsWDJKXRm8QbjCTGdAXwtKYLvgA4aRDqr5nSPgANQU failed: Access violation reading 8 bytes at address 0x400000058 (in u
+   ABORT made up  op 0 ix byte/IxPut(1, [253]): InstructionError(1, ProgramFailedToComplete) ['Program 9c58xJqBywpZwZEyVHEuZq3UAQMiK2hzfGR1o5d55JV failed: Could not create program address with signer seeds: Provided seeds do not result in a valid addres
+   ABORT made up  op 0 ix byte/IxPut(2, [148]): InstructionError(1, ProgramFailedToComplete) ['Program 9c58xJqBywpZwZEyVHEuZq3UAQMiK2hzfGR1o5d55JV failed: Could not create program address with signer seeds: Provided seeds do not result in a valid addres
+   ABORT made up  op 0 ix byte/IxPut(3, [2]): InstructionError(1, ProgramFailedToComplete) ['Program 9c58xJqBywpZwZEyVHEuZq3UAQMiK2hzfGR1o5d55JV failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address'
+   ABORT direct  op 0 ix byte/IxPut(1, [254]): InstructionError(1, ProgramFailedToComplete) ['Program 3ZKS8knBrN8X4cWxnkrXbEsVuEpD3Ww5deoMdg4fym5R failed: Could not create program address with signer seeds: Provided seeds do not result in a valid addre
+   ABORT direct  op 0 ix byte/IxPut(1, [253]): InstructionError(1, ProgramFailedToComplete) ['Program 3ZKS8knBrN8X4cWxnkrXbEsVuEpD3Ww5deoMdg4fym5R failed: Could not create program address with signer seeds: Provided seeds do not result in a valid addre
+   ABORT direct  op 0 ix byte/IxPut(2, [1]): InstructionError(1, ProgramFailedToComplete) ['Program 3ZKS8knBrN8X4cWxnkrXbEsVuEpD3Ww5deoMdg4fym5R failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address
+diff-limit_matcher.jsonl
+   direct  op 0 err accounts 4 x1
+   direct  op 0 ok accounts 4 x10
+   direct  op 1 ok type 0 link no x18; type 0 link yes x1; type 1 link no x2; type 1 link yes x2; type 2 link no x2; type 2 link yes x1; type 3 link no x4; type 4 link no x2
+   direct  op 1 err type 2 link yes x1
+   direct  op 2 err accounts 3 x1
+   direct  op 3 ok accounts 2 x3
+   direct  op 4 ok accounts 2 x1
+   direct  op 5 err accounts 2 x3
+   direct  op 5 ok accounts 2 x5
+   inner as direct  op 2 err accounts 3 x40
+   through CPI Core op 23 err accounts 8 x18
+   through CPI Core op 23 ok accounts 8 x21; accounts 9 x1

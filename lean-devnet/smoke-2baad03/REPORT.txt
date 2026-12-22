@@ -1,0 +1,65 @@
+OLD vs NEW of six DSL ports (percolator-lean 0406e88 -> f65956b / b9980849 / 531bc4d8 / 2baad03d), 2026-12-22. LiteSVM only, no devnet, no mainnet.
+Core on both sides: frozen-aa2a148/percolator.so 53d87fe2.
+
+VERDICT: no behaviour difference found in any of the six programs. PASS.
+
+program       old -> new sha256       cases (entered on both)   different  CU change of successful calls
+Adapter       63d0b133 -> de4f3ee0    859,448   (all)           0          Init 0; Crank 0 to +1
+Vault         0030eca5 -> 817249f7    996,447   (all)           0          Deposit -4 to +3; all other ops 0
+Oracle AMM    2a227b13 -> 6e2d9651    1,165,959 (1,065,157)     0          Init 0; Quote -2; RequestExit -21 to -22; CancelExit -24
+Matcher       70b2b05b -> 1276ed50    101,209   (90,879)        0          Init 0; Update +3; Quote -1 to -2
+Insurance     f452cbdc -> 25d400b1    1,009,403 (all)           0          InitPool -147 to -150; Deposit -6 to +4; Ops 2 to 5: 0
+Limit         d32d9314 -> 5e4fad81    330,780   (294,092)       0          InitBook +19 (1045); PlaceOrder +51 to +61 in upstream's calls, up to +88 (about
+                                                                           328 before); FillOrders -1; CancelOrder +3 to +28 (about 264);
+                                                                           CancelAll -164 to -223 (about 908); CrankTrailing +16 to +17 (about 373)
+Cases not entered were stopped by Core or the loader before the program and say nothing about it.
+Oracle AMM 6e2d9651 is what the committed source builds (coordinator: three independent builds). 862840bf in commit b9980849 is a stale pin.
+
+WHAT IS COMPARED: error, all accounts of the transaction (bytes, lamports, owner), logs, return data, every CPI made (program, account list,
+data), CU. Same address, same accounts, same slot on both sides.
+
+HOW: diff.rs hooks upstream's own 104 LiteSVM tests. Every transaction that reaches the program (directly or through Core / Vault) is run on old and
+new. The first cases of every code path also get: missing signer, read-only, duplicate and other accounts, wrong owner, size, magic, short and long
+instruction, all 256 opcodes, changed words and bytes of accounts and instruction, slots and timestamps around every stored time, all pairs of the
+main faults (order of checks), random mixes of 2 to 4 faults.
+Made by me because upstream has no such call: Matcher Update (no upstream success); Chainlink and Switchboard feeds, all base / quote pairs, plain and
+hybrid, Pyth exponent 0 and +1; Insurance InitPool with 0 / 8 / 9 / 12-byte tail, both kinds, delay 0 / 750 / max, pool address pre-funded with
+1, rent-1, rent, rent+1; Insurance Deposit first / later, fresh / dirty / existing receipt, with and without minShares, both kinds; Vault Op 9 on a
+vault with an open position; random limit books (all types, flags, links, expiries).
+
+SOURCE (git diff, by reading): only the port, code moved to new files, and comments. No check added or dropped found. The differential, not the reading, carries the order of checks. lean-svm pin unchanged, no port
+commit changes a test. Insurance: Op 2 to 5 only moved. Matcher: the byte-level certificate
+(CertBytes, proof side) was dropped. Limit InitBook now reads the keys before it zeroes the book (upstream's equality theorem therefore assumes valid
+serialized input); a real call cannot tell, because duplicate accounts are rejected and keys lie outside the account data. Limit CancelAll now zeroes the eight slots at once instead of one by one (same result, cheaper).
+Not part of the ports but in the same range: Core #336 to #338.
+
+ASKED FOR SPECIFICALLY
+- Oracle AMM Op 3, clock read after three loads: no observable difference. curSlot + cooldown overflow gives ArithmeticOverflow on both (only 15
+  direct cases, 7 + 8), slots around every stored time are included.
+- Insurance Deposit on an invalid or reused market: marketId mismatch (110) and inactive market (101) reached many times, same on both.
+- Limit FillOrders with several offers: one successful upstream call with 2 offers through Core, plus its faults and random books.
+
+IS THE TEST SENSITIVE
+- old vs old: 0 different and CU 0 for all six.
+- One random conditional jump inverted in the new file, 40 per program: caught Adapter 39, Vault 33, Oracle AMM 40, Matcher 36, Insurance 38, Limit 35
+  (221 of 240). (A jump missed with a reduced fault set was run again with the full set; caught in either run counts.)
+  Afterwards only the statistics were split by executed op and the six runs repeated; the table is from that repeat.
+- No remaining miss lies in or next to changed code. Nearest distance in instructions: Adapter 479, Vault 787, Matcher 257, Insurance 1015, Limit 226.
+- The two earlier misses next to changed code are closed. Adapter 2330 (Pyth confidence overflow, quote feed): 32,961 differences now.
+  Vault 2817 (market count given to Core in Op 9): 31,305 now. That one showed a blind spot of mine: Core ignores the extra accounts, so error,
+  accounts and logs were equal. CPI account lists and data are compared since then, and all six programs were rerun; numbers above are from that run.
+- Upstream tests: 104/104 with all new files, 104/104 with all old files (Core 53d87fe2 in both).
+
+NOT COVERED
+- Devnet. CU limits: every case ran with a 1.4M limit, so a caller with a tight limit can see the CU changes (mainly Limit PlaceOrder, about +18%, at most +88 CU).
+- Limit FillOrders through Core with more than 2 offers in one call (upstream has 1 offer, and one call with 2). Called directly it always stops at the caller check.
+- Matcher quote with more than 2 legs. Vault Op 4: two successful starting calls only.
+- Signer / writable flags inside a CPI are not visible in the comparison; only account list and data are. An error from Core or the token program is.
+- Failed calls: only error, logs, CPIs and CU can be compared, no account state.
+- Aborts (at most 1% of a program's cases) are the same on both sides, a wrong bump that gives no valid address, or Insurance
+  called with an empty account list (access violation, old and new).
+- The files were not rebuilt by me; only their hashes were checked.
+
+FILES: diff.rs, build.sh, run.sh, all.sh (six runs), ctl.sh ctl2.sh ctl3.sh (controls), mut.py, where.py, sum.py, var.py, SUMMARY.txt (per op),
+COVERAGE.txt (which variants), MISSES.txt, diff-*.jsonl (raw).
+To rebuild, first copy a cargo target folder into t/svm-runner/target (deleted to save disk).
