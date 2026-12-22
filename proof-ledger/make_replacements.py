@@ -4957,6 +4957,12 @@ for _old, _why in [
 # e62209c..d0b39c8 (#272 Insurance Ops 0, 1, 2): rows flagged, every statement word for word the same; the program code and the
 # pinned size / hash of insurance_module.so changed, and navRec names the satAdd64 of InsuranceModule (same definition). No verdict changed.
 
+# d0b39c8..f79aa6a (#275 Incentives Op 6, #270 removal of undeployed Core text): 6 rows flagged, the text of the three theorems behind
+# them is word for word the same. The Incentives code changed on purpose: Op 6 pays the rent to the owner only (before: any address), so
+# incWrites 6 is [1, 2] instead of [1, 3]. The promise about Op 6 itself got stronger (rent to the owner, the record is dead for the
+# rest of the transaction). No verdict changed. handleTradeWithMatcher_spec, named in the S01-S12 notes, was removed with the
+# undeployed handler it spoke about; the audited Trade promises cover the deployed one.
+
 R = list({r[0]: r for r in R}.values())  # a later add() for the same row overrides an earlier one (re-reviews)
 with open(os.path.join(HERE, "replacements.tsv"), "w", encoding="utf-8") as fh:
     sha = pl.git("rev-parse", "--short=7", REV).decode().strip()
