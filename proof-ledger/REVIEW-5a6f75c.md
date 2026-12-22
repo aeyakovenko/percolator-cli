@@ -41,3 +41,5 @@ Static only (git show / grep on read-bec5e1c). Nothing was built, so upstream's 
 > **#330:** First B1 restore: `ins_cancel_effect`, 1 / 61 (ledger 213 ok / 529 WEAKER). Two more miss only on glue length. Still open here: slot-type parameter, `Pre` fixed by the effect with `.err 109`, the signer / burn / `.dupOf` arms, and deleting the theorems these instances replace.
 
 **Not checked:** no build, axiom or orphan check; proof bodies read, not compiled; row strength was compared by reading the statements; duplication only by a text scan of `Audit/`, `Vault/Proofs/` and the `DelayedExitFwd` files; `generic-restore/B1-rows.tsv` was not updated.
+
+**Update 2026-12-22 (owner decision):** one read-off of `Enabled` per op now counts as part of the op's proof (ACCEPT.md (c)). `insRequest_receipt_ni` and `compiled_pv_cancelWithdraw_resets_start_slot` are therefore restored: **B1 3 / 61, ledger 18 / 0 / 0 / 215 / 527.** Draft 4 is dropped.

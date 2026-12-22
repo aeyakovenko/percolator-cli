@@ -4787,8 +4787,8 @@ for _old, _why in [
 # Enabled, open-leg Vault Op 5, cancel -> re-request chains from the instances). Review: proof-ledger/REVIEW-5a6f75c.md.
 # Only Percolator/Audit/ExitStep*.lean + Percolator.lean changed: no program, ELF or lean-svm pin (2db81bbf) change.
 # Checker at 5a6f75c with the 9e66e75 pins: 18 / 0 / 10 / 212 / 520 (the 10 = the rows pinned to ExitStepIff instances,
-# whose definition changed). After: 18 / 0 / 0 / 213 / 529. Strict scan: 69 new / changed public theorems vs 530 WEAKER
-# baselines, 0 text hits, 6 short-name hits (all decided below); control 18 / 18. FIRST B1 restore: 1 / 61.
+# whose definition changed). After: 18 / 0 / 0 / 215 / 527. Strict scan: 69 new / changed public theorems vs 530 WEAKER
+# baselines, 0 text hits, 6 short-name hits (all decided below); control 18 / 18. FIRST B1 restores: 3 / 61 (owner counted the two read-offs, 2026-12-22).
 _S8 = "5a6f75c #343 / #344 / #345 review (REVIEW-5a6f75c.md): "
 _OKX = _A + "ExitStepIff.ok_exit"
 _BND = ("Old: any successful handler run on any SvmState; new: any successful dispatcher run on the serialized tx under "
@@ -4799,15 +4799,13 @@ for _old, _pins, _new, _why in [
      "the instance itself is the replacement (0 glue; ok_exit = its mp + commit). parse => PrefixWithDup 2; writable / "
      "owner / size / magic => InsCancelEnabled; only bytes 88..128 change, pending = 0 => exact cancelContract commit. "
      "The named corollary (7 lines) alone is NOT enough: it drops writable, size, magic and the frame. "),
-    ("TypedWithdrawQueueNi.insRequest_receipt_ni", ["insRequest_exitStep", "insRequest_receipt_ni"], "WEAKER",
-     "content is equal or stronger, but the glue is 19 lines: 10 + 9 in insReq_inv, which serves only this row (ACCEPT: a "
-     "proof that serves only one row is bespoke). Fix: explicit InsRequestEnabled, like InsCancelEnabled. parse, signer, "
+    ("TypedWithdrawQueueNi.insRequest_receipt_ni", ["insRequest_exitStep", "insRequest_receipt_ni"], "STRONGER",
+     "10 glue lines + insReq_inv (9), Op 4's one read-off of Enabled (ACCEPT (c), owner 2026-12-22). parse, signer, "
      "receipt.owner = signer: same; every other account is unchanged (old: every other receipt's 7 fields); the old "
      "'R = the receipt but not its owner' case is contradictory. Adds pending / requestSlot. "),
     ("TypedVaultAmmRewards.compiled_pv_cancelWithdraw_resets_start_slot",
-     ["pvCancel_exitStep", "compiled_pv_cancelWithdraw_resets_start_slot"], "WEAKER",
-     "content is equal or stronger, but the glue is 20 lines: 10 + 10 in pvCancel_inv, which serves only this row (ACCEPT: a "
-     "proof that serves only one row is bespoke). Fix: explicit PvCancelEnabled, like InsCancelEnabled. parse, signer, receipt.owner, receipt.vault, 4 zeroed fields, startSlot = slot: all same. "),
+     ["pvCancel_exitStep", "compiled_pv_cancelWithdraw_resets_start_slot"], "STRONGER",
+     "10 glue lines + pvCancel_inv (10), Op 6's one read-off of Enabled (ACCEPT (c), owner 2026-12-22). parse, signer, receipt.owner, receipt.vault, 4 zeroed fields, startSlot = slot: all same. "),
 ]:
     _o, _n, _v, _r = [r for r in R if r[0] == V + _old][-1]
     assert _v == "WEAKER", _old
