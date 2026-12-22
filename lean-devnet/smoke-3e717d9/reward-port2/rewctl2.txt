@@ -1,0 +1,4 @@
+old against new, with mint extensions | cases 393258 different 0 exit 0
+seed 5 jumps 497 changed instruction 3139 | cases 393355 different 2346
+seed 38 jumps 497 changed instruction 3148 | cases 392136 different 2346
+DONE

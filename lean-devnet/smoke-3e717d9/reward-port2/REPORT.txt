@@ -1,0 +1,33 @@
+OLD AGAINST NEW: Reward DSL port 2, 29e5fafd                                                2026-12-22, LiteSVM 0.18.2, no devnet
+=================================================================================================================================
+RESULT
+  Identical everywhere: 0 differences in 1,110,007 cases (three runs, which share many cases). Every op is cheaper.
+
+FILES   old frozen-3e717d9/reward_module.so, new 2f709177ece0de57 (frozen-29e5faf). 4,852 -> 4,695 instructions, 366 blocks differ.
+        Between them only 29e5fafd touches the Reward program (dbdabd26 is Governance). Toolchain, manifest and Layout.lean are unchanged.
+CASES   374,230 with upstream's tests on the old file, 342,519 with the tests on the new file, 393,258 with the extra mint cases (see below).
+        Compared: result, all accounts byte for byte, logs, return data, CPIs, CU. How: see ../REPORT.txt.
+
+THE POINTS YOU ASKED FOR
+  Ops 0 and 3, accounts loaded before the duplicate checks: every account duplicated onto every other one, every shorter account list, foreign accounts, wrong
+    owner, size, magic, signer and writable flag, and every PAIR of these. Done for each variant of the op. The same error wins in every case.
+  Ops 0 and 1, last config writes in a final stage: all config and epoch bytes and the Op 1 log are equal. Op 1 also ran a matrix of 3,300 states per base call:
+    market live, closed, other id, bad magic, resolved; with and without accrued rewards; 5 rates; rollover at every limit; epoch id at the overflow.
+  All 5 ops have successful calls. Made by me, as upstream has none: Init with one mint and token program on both sides (burnMode 0 and 1), settle into a sink
+    (burnMode 1) with and without bids, settle without bids (burnMode 0).
+
+CU ON SUCCESS (new minus old; range of the new test calls)
+  Op 0 -57 to -63 (2,180 to 3,105)   Op 1 -73 (1,391 to 6,706)   Op 2 -58   Op 3 -42 to -47   Op 4 -64.   No case at all became dearer.
+
+UPSTREAM'S TESTS   104 of 104 pass with the new file.
+
+WOULD THE KIT NOTICE? (reward.txt, rewctl2.txt)
+  Same file on both sides: 0 differences in 340,554 and 341,402 cases.
+  One conditional jump inverted at random in the new file, 40 copies: 38 caught at first. The two misses (seeds 5 and 38, instructions 3139 and 3148) are in the
+  walk over Token-2022 mint extensions: the comparisons with type 14 (transfer hook) and 24 (confidential mint and burn), which InitReward must refuse. No case
+  had such a mint. I added 50,736 mint cases: types 0 to 63 and four high ones, 11 lengths, alone, before and after another extension, cut short, and with a
+  length past the end, for the quote and the target mint. Old and new agree on all of them, and both broken copies are now caught (2,346 differences each).
+  So 40 of 40.
+
+NOT COVERED
+  Devnet. Signer and writable flags inside CPIs. Real Token-2022 mints made by the token program: the extension bytes are planted.

@@ -1,0 +1,45 @@
+RUN DONE
+RUN2 DONE
+same file on both sides | diff-c.jsonl cases 340554 different 0 entered on both 340554 abort 9 | calls taken from tests 124 | with fault set 35
+same file on both sides | diff-c.jsonl cases 341402 different 0 entered on both 341402 abort 8 | calls taken from tests 124 | with fault set 35
+seed 1 jumps 497 changed instruction 618 | cases 337625 different 17680 exit 0
+seed 2 jumps 497 changed instruction 4619 | cases 333744 different 110218 exit 0
+seed 3 jumps 497 changed instruction 1211 | cases 342425 different 1291 exit 0
+seed 4 jumps 497 changed instruction 1208 | cases 342519 different 9 exit 0
+seed 5 jumps 497 changed instruction 3139 | cases 342519 different 0 exit 0
+seed 6 jumps 497 changed instruction 3865 | cases 342519 different 69882 exit 0
+seed 7 jumps 497 changed instruction 1551 | cases 342519 different 10974 exit 0
+seed 8 jumps 497 changed instruction 1198 | cases 342519 different 877 exit 0
+seed 9 jumps 497 changed instruction 2475 | cases 333874 different 35031 exit 0
+seed 10 jumps 497 changed instruction 2859 | cases 341902 different 15697 exit 0
+seed 11 jumps 497 changed instruction 2440 | cases 333974 different 32351 exit 0
+seed 12 jumps 497 changed instruction 2506 | cases 333874 different 30013 exit 0
+seed 13 jumps 497 changed instruction 1302 | cases 338879 different 24546 exit 0
+seed 14 jumps 497 changed instruction 406 | cases 339289 different 11754 exit 0
+seed 15 jumps 497 changed instruction 4656 | cases 342513 different 28775 exit 0
+seed 16 jumps 497 changed instruction 1840 | cases 342519 different 16472 exit 0
+seed 17 jumps 497 changed instruction 2695 | cases 340013 different 8707 exit 0
+seed 18 jumps 497 changed instruction 740 | cases 337593 different 8143 exit 0
+seed 19 jumps 497 changed instruction 3336 | cases 342519 different 32493 exit 0
+seed 20 jumps 497 changed instruction 4222 | cases 342619 different 24841 exit 0
+seed 21 jumps 497 changed instruction 687 | cases 337719 different 12263 exit 0
+seed 22 jumps 497 changed instruction 4620 | cases 333808 different 66491 exit 0
+seed 23 jumps 497 changed instruction 4278 | cases 342619 different 23394 exit 0
+seed 24 jumps 497 changed instruction 3532 | cases 342619 different 28671 exit 0
+seed 25 jumps 497 changed instruction 1874 | cases 342519 different 13424 exit 0
+seed 26 jumps 497 changed instruction 3624 | cases 341402 different 30226 exit 0
+seed 27 jumps 497 changed instruction 3153 | cases 342519 different 2217 exit 0
+seed 28 jumps 497 changed instruction 542 | cases 341402 different 11826 exit 0
+seed 29 jumps 497 changed instruction 2774 | cases 342519 different 2551 exit 0
+seed 30 jumps 497 changed instruction 2736 | cases 344532 different 3046 exit 0
+seed 31 jumps 497 changed instruction 44 | cases 325293 different 159837 exit 0
+seed 32 jumps 497 changed instruction 306 | cases 339707 different 7184 exit 0
+seed 33 jumps 497 changed instruction 2859 | cases 341902 different 15697 exit 0
+seed 34 jumps 497 changed instruction 2713 | cases 341745 different 13141 exit 0
+seed 35 jumps 497 changed instruction 2774 | cases 341402 different 2550 exit 0
+seed 36 jumps 497 changed instruction 1587 | cases 339903 different 10132 exit 0
+seed 37 jumps 497 changed instruction 3349 | cases 342519 different 6745 exit 0
+seed 38 jumps 497 changed instruction 3148 | cases 342519 different 0 exit 0
+seed 39 jumps 497 changed instruction 822 | cases 342518 different 1696 exit 0
+seed 40 jumps 497 changed instruction 2457 | cases 333874 different 33640 exit 0
+DONE
