@@ -1,0 +1,1223 @@
+case groups: repeated accounts 856204, random mix 495000, fault pair (order) 296500, op 2 grid 240000, account word 153219, fault pair 117526, short + second fault 63872, account byte 56892, opcode 49664, again 47387, op 1 grid 33792, every length 31331, ix word 25668, timestamp 22063, slot 20899, owner 16369, duplicate 14068, ix byte 10944, size 10632, one check broken 9192, op 0 grid 5440, other key 5070, ix length 4482, two short 4468, signer 3380, base 2860, shape 1884, readonly 1690, op 1 length 300
+deep op 0 kind 0 18 account 2 length 0 | InvalidAccountData:1
+deep op 0 kind 0 18 account 3 length -1 | InvalidAccountData:1
+deep op 0 kind 0 18 account 3 length -8 | InvalidAccountData:1
+deep op 0 kind 0 18 account 3 length 0 | InvalidAccountData:1
+deep op 0 kind 0 18 account 4 length -1 | OK:1
+deep op 0 kind 0 18 account 4 length -8 | OK:1
+deep op 0 kind 0 18 account 4 length 0 | OK:1
+deep op 0 kind 0 18 repeated | 109:777, 501:2, 503:1, 506:1, AccountAlreadyInitialized:4, IllegalOwner:6, IncorrectProgramId:4, InvalidAccountData:3
+deep op 0 kind 0 18 same call twice | AccountAlreadyInitialized:1
+deep op 0 kind 0 26 account 2 length 0 | InvalidAccountData:1
+deep op 0 kind 0 26 account 3 length -1 | InvalidAccountData:1
+deep op 0 kind 0 26 account 3 length -8 | InvalidAccountData:1
+deep op 0 kind 0 26 account 3 length 0 | InvalidAccountData:1
+deep op 0 kind 0 26 account 4 length -1 | OK:1
+deep op 0 kind 0 26 account 4 length -8 | OK:1
+deep op 0 kind 0 26 account 4 length 0 | OK:1
+deep op 0 kind 0 26 repeated | 109:777, 501:2, 503:1, 506:1, AccountAlreadyInitialized:4, IllegalOwner:6, IncorrectProgramId:4, InvalidAccountData:3
+deep op 0 kind 0 26 same call twice | AccountAlreadyInitialized:1
+deep op 0 kind 0 27 account 2 length 0 | InvalidAccountData:1
+deep op 0 kind 0 27 account 3 length -1 | InvalidAccountData:1
+deep op 0 kind 0 27 account 3 length -8 | InvalidAccountData:1
+deep op 0 kind 0 27 account 3 length 0 | InvalidAccountData:1
+deep op 0 kind 0 27 account 4 length -1 | OK:1
+deep op 0 kind 0 27 account 4 length -8 | OK:1
+deep op 0 kind 0 27 account 4 length 0 | OK:1
+deep op 0 kind 0 27 repeated | 109:777, 501:2, 503:1, 506:1, AccountAlreadyInitialized:4, IllegalOwner:6, IncorrectProgramId:4, InvalidAccountData:3
+deep op 0 kind 0 27 same call twice | AccountAlreadyInitialized:1
+deep op 0 kind 1 27 account 2 length 0 | InvalidAccountData:1
+deep op 0 kind 1 27 account 3 length -1 | InvalidAccountData:1
+deep op 0 kind 1 27 account 3 length -8 | InvalidAccountData:1
+deep op 0 kind 1 27 account 3 length 0 | InvalidAccountData:1
+deep op 0 kind 1 27 account 4 length -1 | OK:1
+deep op 0 kind 1 27 account 4 length -8 | OK:1
+deep op 0 kind 1 27 account 4 length 0 | OK:1
+deep op 0 kind 1 27 repeated | 109:777, 501:2, 503:1, 506:1, AccountAlreadyInitialized:4, IllegalOwner:6, IncorrectProgramId:4, InvalidAccountData:3
+deep op 0 kind 1 27 same call twice | AccountAlreadyInitialized:1
+deep op 0 kind 1 30 account 2 length 0 | InvalidAccountData:1
+deep op 0 kind 1 30 account 3 length -1 | InvalidAccountData:1
+deep op 0 kind 1 30 account 3 length -8 | InvalidAccountData:1
+deep op 0 kind 1 30 account 3 length 0 | InvalidAccountData:1
+deep op 0 kind 1 30 account 4 length -1 | OK:1
+deep op 0 kind 1 30 account 4 length -8 | OK:1
+deep op 0 kind 1 30 account 4 length 0 | OK:1
+deep op 0 kind 1 30 repeated | 109:777, 501:2, 503:1, 506:1, AccountAlreadyInitialized:4, IllegalOwner:6, IncorrectProgramId:4, InvalidAccountData:3
+deep op 0 kind 1 30 same call twice | AccountAlreadyInitialized:1
+deep op 1 kind 0 kind 0 first receipt existing ix 17 account 0 length -1 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt existing ix 17 account 0 length -8 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt existing ix 17 account 0 length 0 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt existing ix 17 account 1 length -1 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt existing ix 17 account 1 length -8 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt existing ix 17 account 1 length 0 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt existing ix 17 account 3 length -1 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt existing ix 17 account 3 length -8 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt existing ix 17 account 3 length 0 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt existing ix 17 account 4 length 0 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt existing ix 17 account 5 length -1 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt existing ix 17 account 5 length -8 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt existing ix 17 account 5 length 0 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt existing ix 17 account 6 length -1 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt existing ix 17 account 6 length -8 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt existing ix 17 account 6 length 0 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt existing ix 17 account 7 length -1 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt existing ix 17 account 7 length -8 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt existing ix 17 account 7 length 0 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt existing ix 17 repeated | 109:3690, 111:2, 113:1, 120:8, 500:7, 501:6, 502:5, 503:4, IllegalOwner:11, InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt existing ix 17 same call twice | 1:1
+deep op 1 kind 0 kind 0 first receipt existing ix 9 account 0 length -1 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt existing ix 9 account 0 length -8 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt existing ix 9 account 0 length 0 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt existing ix 9 account 1 length -1 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt existing ix 9 account 1 length -8 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt existing ix 9 account 1 length 0 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt existing ix 9 account 3 length -1 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt existing ix 9 account 3 length -8 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt existing ix 9 account 3 length 0 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt existing ix 9 account 4 length 0 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt existing ix 9 account 5 length -1 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt existing ix 9 account 5 length -8 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt existing ix 9 account 5 length 0 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt existing ix 9 account 6 length -1 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt existing ix 9 account 6 length -8 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt existing ix 9 account 6 length 0 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt existing ix 9 account 7 length -1 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt existing ix 9 account 7 length -8 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt existing ix 9 account 7 length 0 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt existing ix 9 repeated | 109:3690, 111:2, 113:1, 120:8, 500:7, 501:6, 502:5, 503:4, IllegalOwner:11, InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt existing ix 9 same call twice | OK:1
+deep op 1 kind 0 kind 0 first receipt fresh ix 17 account 0 length -1 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt fresh ix 17 account 0 length -8 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt fresh ix 17 account 0 length 0 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt fresh ix 17 account 1 length -1 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt fresh ix 17 account 1 length -8 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt fresh ix 17 account 1 length 0 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt fresh ix 17 account 3 length -1 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt fresh ix 17 account 3 length -8 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt fresh ix 17 account 3 length 0 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt fresh ix 17 account 4 length 0 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt fresh ix 17 account 5 length -1 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt fresh ix 17 account 5 length -8 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt fresh ix 17 account 5 length 0 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt fresh ix 17 account 6 length -1 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt fresh ix 17 account 6 length -8 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt fresh ix 17 account 6 length 0 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt fresh ix 17 account 7 length -1 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt fresh ix 17 account 7 length -8 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt fresh ix 17 account 7 length 0 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt fresh ix 17 repeated | 109:3690, 113:2, 120:8, 500:7, 501:6, 502:5, 503:4, IllegalOwner:11, InvalidAccountData:2
+deep op 1 kind 0 kind 0 first receipt fresh ix 17 same call twice | OK:1
+deep op 1 kind 0 kind 0 first receipt fresh ix 9 account 0 length -1 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt fresh ix 9 account 0 length -8 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt fresh ix 9 account 0 length 0 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt fresh ix 9 account 1 length -1 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt fresh ix 9 account 1 length -8 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt fresh ix 9 account 1 length 0 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt fresh ix 9 account 3 length -1 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt fresh ix 9 account 3 length -8 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt fresh ix 9 account 3 length 0 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt fresh ix 9 account 4 length 0 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt fresh ix 9 account 5 length -1 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt fresh ix 9 account 5 length -8 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt fresh ix 9 account 5 length 0 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt fresh ix 9 account 6 length -1 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt fresh ix 9 account 6 length -8 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt fresh ix 9 account 6 length 0 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt fresh ix 9 account 7 length -1 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt fresh ix 9 account 7 length -8 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt fresh ix 9 account 7 length 0 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 first receipt fresh ix 9 repeated | 109:3690, 113:2, 120:8, 500:7, 501:6, 502:5, 503:4, IllegalOwner:11, InvalidAccountData:2
+deep op 1 kind 0 kind 0 first receipt fresh ix 9 same call twice | 1:1
+deep op 1 kind 0 kind 0 later receipt existing ix 17 account 0 length -1 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt existing ix 17 account 0 length -8 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt existing ix 17 account 0 length 0 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt existing ix 17 account 1 length -1 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt existing ix 17 account 1 length -8 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt existing ix 17 account 1 length 0 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt existing ix 17 account 3 length -1 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt existing ix 17 account 3 length -8 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt existing ix 17 account 3 length 0 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt existing ix 17 account 4 length 0 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt existing ix 17 account 5 length -1 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt existing ix 17 account 5 length -8 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt existing ix 17 account 5 length 0 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt existing ix 17 account 6 length -1 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt existing ix 17 account 6 length -8 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt existing ix 17 account 6 length 0 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt existing ix 17 account 7 length -1 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt existing ix 17 account 7 length -8 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt existing ix 17 account 7 length 0 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt existing ix 17 repeated | 109:3690, 111:2, 113:1, 120:8, 500:7, 501:6, 502:5, 503:4, IllegalOwner:11, InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt existing ix 17 same call twice | OK:1
+deep op 1 kind 0 kind 0 later receipt existing ix 9 account 0 length -1 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt existing ix 9 account 0 length -8 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt existing ix 9 account 0 length 0 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt existing ix 9 account 1 length -1 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt existing ix 9 account 1 length -8 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt existing ix 9 account 1 length 0 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt existing ix 9 account 3 length -1 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt existing ix 9 account 3 length -8 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt existing ix 9 account 3 length 0 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt existing ix 9 account 4 length 0 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt existing ix 9 account 5 length -1 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt existing ix 9 account 5 length -8 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt existing ix 9 account 5 length 0 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt existing ix 9 account 6 length -1 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt existing ix 9 account 6 length -8 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt existing ix 9 account 6 length 0 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt existing ix 9 account 7 length -1 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt existing ix 9 account 7 length -8 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt existing ix 9 account 7 length 0 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt existing ix 9 repeated | 109:3690, 111:2, 113:1, 120:8, 500:7, 501:6, 502:5, 503:4, IllegalOwner:11, InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt existing ix 9 same call twice | OK:1
+deep op 1 kind 0 kind 0 later receipt fresh ix 17 account 0 length -1 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt fresh ix 17 account 0 length -8 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt fresh ix 17 account 0 length 0 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt fresh ix 17 account 1 length -1 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt fresh ix 17 account 1 length -8 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt fresh ix 17 account 1 length 0 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt fresh ix 17 account 3 length -1 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt fresh ix 17 account 3 length -8 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt fresh ix 17 account 3 length 0 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt fresh ix 17 account 4 length 0 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt fresh ix 17 account 5 length -1 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt fresh ix 17 account 5 length -8 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt fresh ix 17 account 5 length 0 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt fresh ix 17 account 6 length -1 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt fresh ix 17 account 6 length -8 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt fresh ix 17 account 6 length 0 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt fresh ix 17 account 7 length -1 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt fresh ix 17 account 7 length -8 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt fresh ix 17 account 7 length 0 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt fresh ix 17 repeated | 109:3690, 113:2, 120:8, 500:7, 501:6, 502:5, 503:4, IllegalOwner:11, InvalidAccountData:2
+deep op 1 kind 0 kind 0 later receipt fresh ix 17 same call twice | OK:1
+deep op 1 kind 0 kind 0 later receipt fresh ix 9 account 0 length -1 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt fresh ix 9 account 0 length -8 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt fresh ix 9 account 0 length 0 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt fresh ix 9 account 1 length -1 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt fresh ix 9 account 1 length -8 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt fresh ix 9 account 1 length 0 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt fresh ix 9 account 3 length -1 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt fresh ix 9 account 3 length -8 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt fresh ix 9 account 3 length 0 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt fresh ix 9 account 4 length 0 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt fresh ix 9 account 5 length -1 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt fresh ix 9 account 5 length -8 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt fresh ix 9 account 5 length 0 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt fresh ix 9 account 6 length -1 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt fresh ix 9 account 6 length -8 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt fresh ix 9 account 6 length 0 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt fresh ix 9 account 7 length -1 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt fresh ix 9 account 7 length -8 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt fresh ix 9 account 7 length 0 | InvalidAccountData:1
+deep op 1 kind 0 kind 0 later receipt fresh ix 9 repeated | 109:3690, 113:2, 120:8, 500:7, 501:6, 502:5, 503:4, IllegalOwner:11, InvalidAccountData:2
+deep op 1 kind 0 kind 0 later receipt fresh ix 9 same call twice | OK:1
+deep op 1 kind 1 kind 1 first receipt existing ix 17 account 0 length -1 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt existing ix 17 account 0 length -8 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt existing ix 17 account 0 length 0 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt existing ix 17 account 1 length -1 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt existing ix 17 account 1 length -8 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt existing ix 17 account 1 length 0 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt existing ix 17 account 3 length -1 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt existing ix 17 account 3 length -8 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt existing ix 17 account 3 length 0 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt existing ix 17 account 4 length 0 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt existing ix 17 account 5 length -1 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt existing ix 17 account 5 length -8 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt existing ix 17 account 5 length 0 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt existing ix 17 account 6 length -1 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt existing ix 17 account 6 length -8 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt existing ix 17 account 6 length 0 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt existing ix 17 account 7 length -1 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt existing ix 17 account 7 length -8 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt existing ix 17 account 7 length 0 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt existing ix 17 repeated | 109:3690, 111:2, 113:1, 120:8, 500:7, 501:6, 502:5, 503:4, IllegalOwner:11, InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt existing ix 17 same call twice | OK:1
+deep op 1 kind 1 kind 1 first receipt existing ix 9 account 0 length -1 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt existing ix 9 account 0 length -8 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt existing ix 9 account 0 length 0 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt existing ix 9 account 1 length -1 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt existing ix 9 account 1 length -8 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt existing ix 9 account 1 length 0 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt existing ix 9 account 3 length -1 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt existing ix 9 account 3 length -8 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt existing ix 9 account 3 length 0 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt existing ix 9 account 4 length 0 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt existing ix 9 account 5 length -1 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt existing ix 9 account 5 length -8 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt existing ix 9 account 5 length 0 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt existing ix 9 account 6 length -1 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt existing ix 9 account 6 length -8 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt existing ix 9 account 6 length 0 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt existing ix 9 account 7 length -1 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt existing ix 9 account 7 length -8 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt existing ix 9 account 7 length 0 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt existing ix 9 repeated | 109:3690, 111:2, 113:1, 120:8, 500:7, 501:6, 502:5, 503:4, IllegalOwner:11, InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt existing ix 9 same call twice | OK:1
+deep op 1 kind 1 kind 1 first receipt fresh ix 17 account 0 length -1 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt fresh ix 17 account 0 length -8 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt fresh ix 17 account 0 length 0 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt fresh ix 17 account 1 length -1 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt fresh ix 17 account 1 length -8 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt fresh ix 17 account 1 length 0 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt fresh ix 17 account 3 length -1 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt fresh ix 17 account 3 length -8 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt fresh ix 17 account 3 length 0 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt fresh ix 17 account 4 length 0 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt fresh ix 17 account 5 length -1 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt fresh ix 17 account 5 length -8 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt fresh ix 17 account 5 length 0 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt fresh ix 17 account 6 length -1 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt fresh ix 17 account 6 length -8 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt fresh ix 17 account 6 length 0 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt fresh ix 17 account 7 length -1 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt fresh ix 17 account 7 length -8 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt fresh ix 17 account 7 length 0 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt fresh ix 17 repeated | 109:3690, 113:2, 120:8, 500:7, 501:6, 502:5, 503:4, IllegalOwner:11, InvalidAccountData:2
+deep op 1 kind 1 kind 1 first receipt fresh ix 17 same call twice | OK:1
+deep op 1 kind 1 kind 1 first receipt fresh ix 9 account 0 length -1 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt fresh ix 9 account 0 length -8 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt fresh ix 9 account 0 length 0 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt fresh ix 9 account 1 length -1 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt fresh ix 9 account 1 length -8 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt fresh ix 9 account 1 length 0 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt fresh ix 9 account 3 length -1 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt fresh ix 9 account 3 length -8 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt fresh ix 9 account 3 length 0 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt fresh ix 9 account 4 length 0 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt fresh ix 9 account 5 length -1 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt fresh ix 9 account 5 length -8 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt fresh ix 9 account 5 length 0 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt fresh ix 9 account 6 length -1 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt fresh ix 9 account 6 length -8 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt fresh ix 9 account 6 length 0 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt fresh ix 9 account 7 length -1 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt fresh ix 9 account 7 length -8 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt fresh ix 9 account 7 length 0 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 first receipt fresh ix 9 repeated | 109:3690, 113:2, 120:8, 500:7, 501:6, 502:5, 503:4, IllegalOwner:11, InvalidAccountData:2
+deep op 1 kind 1 kind 1 first receipt fresh ix 9 same call twice | OK:1
+deep op 1 kind 1 kind 1 later receipt existing ix 17 account 0 length -1 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt existing ix 17 account 0 length -8 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt existing ix 17 account 0 length 0 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt existing ix 17 account 1 length -1 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt existing ix 17 account 1 length -8 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt existing ix 17 account 1 length 0 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt existing ix 17 account 3 length -1 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt existing ix 17 account 3 length -8 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt existing ix 17 account 3 length 0 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt existing ix 17 account 4 length 0 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt existing ix 17 account 5 length -1 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt existing ix 17 account 5 length -8 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt existing ix 17 account 5 length 0 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt existing ix 17 account 6 length -1 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt existing ix 17 account 6 length -8 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt existing ix 17 account 6 length 0 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt existing ix 17 account 7 length -1 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt existing ix 17 account 7 length -8 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt existing ix 17 account 7 length 0 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt existing ix 17 repeated | 109:3690, 111:2, 113:1, 120:8, 500:7, 501:6, 502:5, 503:4, IllegalOwner:11, InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt existing ix 17 same call twice | OK:1
+deep op 1 kind 1 kind 1 later receipt existing ix 9 account 0 length -1 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt existing ix 9 account 0 length -8 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt existing ix 9 account 0 length 0 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt existing ix 9 account 1 length -1 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt existing ix 9 account 1 length -8 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt existing ix 9 account 1 length 0 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt existing ix 9 account 3 length -1 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt existing ix 9 account 3 length -8 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt existing ix 9 account 3 length 0 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt existing ix 9 account 4 length 0 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt existing ix 9 account 5 length -1 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt existing ix 9 account 5 length -8 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt existing ix 9 account 5 length 0 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt existing ix 9 account 6 length -1 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt existing ix 9 account 6 length -8 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt existing ix 9 account 6 length 0 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt existing ix 9 account 7 length -1 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt existing ix 9 account 7 length -8 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt existing ix 9 account 7 length 0 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt existing ix 9 repeated | 109:3690, 111:2, 113:1, 120:8, 500:7, 501:6, 502:5, 503:4, IllegalOwner:11, InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt existing ix 9 same call twice | OK:1
+deep op 1 kind 1 kind 1 later receipt fresh ix 17 account 0 length -1 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt fresh ix 17 account 0 length -8 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt fresh ix 17 account 0 length 0 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt fresh ix 17 account 1 length -1 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt fresh ix 17 account 1 length -8 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt fresh ix 17 account 1 length 0 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt fresh ix 17 account 3 length -1 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt fresh ix 17 account 3 length -8 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt fresh ix 17 account 3 length 0 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt fresh ix 17 account 4 length 0 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt fresh ix 17 account 5 length -1 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt fresh ix 17 account 5 length -8 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt fresh ix 17 account 5 length 0 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt fresh ix 17 account 6 length -1 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt fresh ix 17 account 6 length -8 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt fresh ix 17 account 6 length 0 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt fresh ix 17 account 7 length -1 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt fresh ix 17 account 7 length -8 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt fresh ix 17 account 7 length 0 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt fresh ix 17 repeated | 109:3690, 113:2, 120:8, 500:7, 501:6, 502:5, 503:4, IllegalOwner:11, InvalidAccountData:2
+deep op 1 kind 1 kind 1 later receipt fresh ix 17 same call twice | OK:1
+deep op 1 kind 1 kind 1 later receipt fresh ix 9 account 0 length -1 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt fresh ix 9 account 0 length -8 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt fresh ix 9 account 0 length 0 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt fresh ix 9 account 1 length -1 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt fresh ix 9 account 1 length -8 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt fresh ix 9 account 1 length 0 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt fresh ix 9 account 3 length -1 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt fresh ix 9 account 3 length -8 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt fresh ix 9 account 3 length 0 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt fresh ix 9 account 4 length 0 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt fresh ix 9 account 5 length -1 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt fresh ix 9 account 5 length -8 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt fresh ix 9 account 5 length 0 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt fresh ix 9 account 6 length -1 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt fresh ix 9 account 6 length -8 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt fresh ix 9 account 6 length 0 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt fresh ix 9 account 7 length -1 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt fresh ix 9 account 7 length -8 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt fresh ix 9 account 7 length 0 | InvalidAccountData:1
+deep op 1 kind 1 kind 1 later receipt fresh ix 9 repeated | 109:3690, 113:2, 120:8, 500:7, 501:6, 502:5, 503:4, IllegalOwner:11, InvalidAccountData:2
+deep op 1 kind 1 kind 1 later receipt fresh ix 9 same call twice | OK:1
+deep op 2 kind 0 delay false account 0 length -1 | InvalidAccountData:1
+deep op 2 kind 0 delay false account 0 length -8 | InvalidAccountData:1
+deep op 2 kind 0 delay false account 0 length 0 | InvalidAccountData:1
+deep op 2 kind 0 delay false account 1 length -1 | InvalidAccountData:1
+deep op 2 kind 0 delay false account 1 length -8 | InvalidAccountData:1
+deep op 2 kind 0 delay false account 1 length 0 | InvalidAccountData:1
+deep op 2 kind 0 delay false account 3 length -1 | InvalidAccountData:1
+deep op 2 kind 0 delay false account 3 length -8 | InvalidAccountData:1
+deep op 2 kind 0 delay false account 3 length 0 | InvalidAccountData:1
+deep op 2 kind 0 delay false account 4 length 0 | 515:1
+deep op 2 kind 0 delay false account 5 length -1 | InvalidAccountData:1
+deep op 2 kind 0 delay false account 5 length -8 | InvalidAccountData:1
+deep op 2 kind 0 delay false account 5 length 0 | InvalidAccountData:1
+deep op 2 kind 0 delay false account 6 length -1 | InvalidAccountData:1
+deep op 2 kind 0 delay false account 6 length -8 | InvalidAccountData:1
+deep op 2 kind 0 delay false account 6 length 0 | InvalidAccountData:1
+deep op 2 kind 0 delay false account 7 length -1 | InvalidAccountData:1
+deep op 2 kind 0 delay false account 7 length -8 | InvalidAccountData:1
+deep op 2 kind 0 delay false account 7 length 0 | InvalidAccountData:1
+deep op 2 kind 0 delay false repeated | 109:3690, 111:3, 113:1, 120:2, 500:8, 501:7, 502:6, 503:5, IllegalOwner:12, InvalidAccountData:1
+deep op 2 kind 0 delay false same call twice | OK:1
+deep op 2 kind 0 delay true account 0 length -1 | InvalidAccountData:1
+deep op 2 kind 0 delay true account 0 length -8 | InvalidAccountData:1
+deep op 2 kind 0 delay true account 0 length 0 | InvalidAccountData:1
+deep op 2 kind 0 delay true account 1 length -1 | InvalidAccountData:1
+deep op 2 kind 0 delay true account 1 length -8 | InvalidAccountData:1
+deep op 2 kind 0 delay true account 1 length 0 | InvalidAccountData:1
+deep op 2 kind 0 delay true account 3 length -1 | InvalidAccountData:1
+deep op 2 kind 0 delay true account 3 length -8 | InvalidAccountData:1
+deep op 2 kind 0 delay true account 3 length 0 | InvalidAccountData:1
+deep op 2 kind 0 delay true account 4 length 0 | OK:1
+deep op 2 kind 0 delay true account 5 length -1 | InvalidAccountData:1
+deep op 2 kind 0 delay true account 5 length -8 | InvalidAccountData:1
+deep op 2 kind 0 delay true account 5 length 0 | InvalidAccountData:1
+deep op 2 kind 0 delay true account 6 length -1 | InvalidAccountData:1
+deep op 2 kind 0 delay true account 6 length -8 | InvalidAccountData:1
+deep op 2 kind 0 delay true account 6 length 0 | InvalidAccountData:1
+deep op 2 kind 0 delay true account 7 length -1 | InvalidAccountData:1
+deep op 2 kind 0 delay true account 7 length -8 | InvalidAccountData:1
+deep op 2 kind 0 delay true account 7 length 0 | InvalidAccountData:1
+deep op 2 kind 0 delay true repeated | 109:3690, 111:3, 113:1, 120:2, 500:8, 501:7, 502:6, 503:5, IllegalOwner:12, InvalidAccountData:1
+deep op 2 kind 0 delay true same call twice | 511:1
+deep op 2 kind 1 delay false account 0 length -1 | InvalidAccountData:1
+deep op 2 kind 1 delay false account 0 length -8 | InvalidAccountData:1
+deep op 2 kind 1 delay false account 0 length 0 | InvalidAccountData:1
+deep op 2 kind 1 delay false account 1 length -1 | InvalidAccountData:1
+deep op 2 kind 1 delay false account 1 length -8 | InvalidAccountData:1
+deep op 2 kind 1 delay false account 1 length 0 | InvalidAccountData:1
+deep op 2 kind 1 delay false account 3 length -1 | InvalidAccountData:1
+deep op 2 kind 1 delay false account 3 length -8 | InvalidAccountData:1
+deep op 2 kind 1 delay false account 3 length 0 | InvalidAccountData:1
+deep op 2 kind 1 delay false account 4 length 0 | 515:1
+deep op 2 kind 1 delay false account 5 length -1 | InvalidAccountData:1
+deep op 2 kind 1 delay false account 5 length -8 | InvalidAccountData:1
+deep op 2 kind 1 delay false account 5 length 0 | InvalidAccountData:1
+deep op 2 kind 1 delay false account 6 length -1 | InvalidAccountData:1
+deep op 2 kind 1 delay false account 6 length -8 | InvalidAccountData:1
+deep op 2 kind 1 delay false account 6 length 0 | InvalidAccountData:1
+deep op 2 kind 1 delay false account 7 length -1 | InvalidAccountData:1
+deep op 2 kind 1 delay false account 7 length -8 | InvalidAccountData:1
+deep op 2 kind 1 delay false account 7 length 0 | InvalidAccountData:1
+deep op 2 kind 1 delay false repeated | 109:3690, 111:3, 113:1, 120:2, 500:8, 501:7, 502:6, 503:5, IllegalOwner:12, InvalidAccountData:1
+deep op 2 kind 1 delay false same call twice | 108:1
+deep op 2 kind 1 delay true account 0 length -1 | InvalidAccountData:1
+deep op 2 kind 1 delay true account 0 length -8 | InvalidAccountData:1
+deep op 2 kind 1 delay true account 0 length 0 | InvalidAccountData:1
+deep op 2 kind 1 delay true account 1 length -1 | InvalidAccountData:1
+deep op 2 kind 1 delay true account 1 length -8 | InvalidAccountData:1
+deep op 2 kind 1 delay true account 1 length 0 | InvalidAccountData:1
+deep op 2 kind 1 delay true account 3 length -1 | InvalidAccountData:1
+deep op 2 kind 1 delay true account 3 length -8 | InvalidAccountData:1
+deep op 2 kind 1 delay true account 3 length 0 | InvalidAccountData:1
+deep op 2 kind 1 delay true account 4 length 0 | OK:1
+deep op 2 kind 1 delay true account 5 length -1 | InvalidAccountData:1
+deep op 2 kind 1 delay true account 5 length -8 | InvalidAccountData:1
+deep op 2 kind 1 delay true account 5 length 0 | InvalidAccountData:1
+deep op 2 kind 1 delay true account 6 length -1 | InvalidAccountData:1
+deep op 2 kind 1 delay true account 6 length -8 | InvalidAccountData:1
+deep op 2 kind 1 delay true account 6 length 0 | InvalidAccountData:1
+deep op 2 kind 1 delay true account 7 length -1 | InvalidAccountData:1
+deep op 2 kind 1 delay true account 7 length -8 | InvalidAccountData:1
+deep op 2 kind 1 delay true account 7 length 0 | InvalidAccountData:1
+deep op 2 kind 1 delay true repeated | 109:3690, 111:3, 113:1, 120:2, 500:8, 501:7, 502:6, 503:5, IllegalOwner:12, InvalidAccountData:1
+deep op 2 kind 1 delay true same call twice | 511:1
+deep op 3 kind 0 1 account 0 length -1 | InvalidAccountData:1
+deep op 3 kind 0 1 account 0 length -8 | InvalidAccountData:1
+deep op 3 kind 0 1 account 0 length 0 | InvalidAccountData:1
+deep op 3 kind 0 1 repeated | 109:2, IllegalOwner:1, OK:1
+deep op 3 kind 0 1 same call twice | IllegalOwner:1
+deep op 4 kind 0 9 account 0 length -1 | InvalidAccountData:1
+deep op 4 kind 0 9 account 0 length -8 | InvalidAccountData:1
+deep op 4 kind 0 9 account 0 length 0 | InvalidAccountData:1
+deep op 4 kind 0 9 account 1 length -1 | InvalidAccountData:1
+deep op 4 kind 0 9 account 1 length -8 | InvalidAccountData:1
+deep op 4 kind 0 9 account 1 length 0 | InvalidAccountData:1
+deep op 4 kind 0 9 account 3 length 0 | OK:1
+deep op 4 kind 0 9 repeated | 109:232, 111:1, IllegalOwner:16, InvalidAccountData:6, OK:1
+deep op 4 kind 0 9 same call twice | 514:1
+deep op 4 kind 1 9 account 0 length -1 | InvalidAccountData:1
+deep op 4 kind 1 9 account 0 length -8 | InvalidAccountData:1
+deep op 4 kind 1 9 account 0 length 0 | InvalidAccountData:1
+deep op 4 kind 1 9 account 1 length -1 | InvalidAccountData:1
+deep op 4 kind 1 9 account 1 length -8 | InvalidAccountData:1
+deep op 4 kind 1 9 account 1 length 0 | InvalidAccountData:1
+deep op 4 kind 1 9 account 3 length 0 | OK:1
+deep op 4 kind 1 9 repeated | 109:232, 111:1, IllegalOwner:16, InvalidAccountData:6, OK:1
+deep op 4 kind 1 9 same call twice | 514:1
+deep op 5 kind 0 1 account 0 length -1 | InvalidAccountData:1
+deep op 5 kind 0 1 account 0 length -8 | InvalidAccountData:1
+deep op 5 kind 0 1 account 0 length 0 | InvalidAccountData:1
+deep op 5 kind 0 1 repeated | 109:2, IllegalOwner:1, OK:1
+deep op 5 kind 0 1 same call twice | OK:1
+one check, op 0: Core read-only | OK:5
+one check, op 0: Core signs | OK:5
+one check, op 0: Core without signature | OK:5
+one check, op 0: Core: another key | IllegalOwner:5
+one check, op 0: System program read-only | OK:5
+one check, op 0: System program signs | OK:5
+one check, op 0: System program without signature | OK:5
+one check, op 0: System program: another key | IncorrectProgramId:5
+one check, op 0: another bump | PrivilegeEscalation:9, ProgramFailedToComplete:6
+one check, op 0: cooldown 1512000 | OK:2, PrivilegeEscalation:1, ProgramFailedToComplete:2
+one check, op 0: cooldown 1512001 | 103:5
+one check, op 0: cooldown 18446744073709551615 | 103:5
+one check, op 0: data length 0 | InvalidInstructionData:5
+one check, op 0: data length 0, filled with 255 | InvalidInstructionData:5
+one check, op 0: data length 1 | InvalidInstructionData:5
+one check, op 0: data length 1, filled with 255 | InvalidInstructionData:5
+one check, op 0: data length 10 | InvalidInstructionData:5
+one check, op 0: data length 10, filled with 255 | InvalidInstructionData:5
+one check, op 0: data length 11 | InvalidInstructionData:5
+one check, op 0: data length 11, filled with 255 | InvalidInstructionData:5
+one check, op 0: data length 12 | InvalidInstructionData:5
+one check, op 0: data length 12, filled with 255 | InvalidInstructionData:5
+one check, op 0: data length 13 | InvalidInstructionData:5
+one check, op 0: data length 13, filled with 255 | InvalidInstructionData:5
+one check, op 0: data length 14 | InvalidInstructionData:5
+one check, op 0: data length 14, filled with 255 | InvalidInstructionData:5
+one check, op 0: data length 15 | InvalidInstructionData:5
+one check, op 0: data length 15, filled with 255 | InvalidInstructionData:5
+one check, op 0: data length 16 | InvalidInstructionData:5
+one check, op 0: data length 16, filled with 255 | InvalidInstructionData:5
+one check, op 0: data length 17 | InvalidInstructionData:5
+one check, op 0: data length 17, filled with 255 | InvalidInstructionData:5
+one check, op 0: data length 18 | 506:2, OK:2, ProgramFailedToComplete:1
+one check, op 0: data length 18, filled with 255 | 506:2, OK:2, ProgramFailedToComplete:1
+one check, op 0: data length 19 | 506:2, OK:2, ProgramFailedToComplete:1
+one check, op 0: data length 19, filled with 255 | 506:2, OK:2, ProgramFailedToComplete:1
+one check, op 0: data length 2 | InvalidInstructionData:5
+one check, op 0: data length 2, filled with 255 | InvalidInstructionData:5
+one check, op 0: data length 20 | 506:2, OK:2, ProgramFailedToComplete:1
+one check, op 0: data length 20, filled with 255 | 506:2, OK:2, ProgramFailedToComplete:1
+one check, op 0: data length 21 | 506:2, OK:2, ProgramFailedToComplete:1
+one check, op 0: data length 21, filled with 255 | 506:2, OK:2, ProgramFailedToComplete:1
+one check, op 0: data length 22 | 506:2, OK:2, ProgramFailedToComplete:1
+one check, op 0: data length 22, filled with 255 | 506:2, OK:2, ProgramFailedToComplete:1
+one check, op 0: data length 23 | 506:2, OK:2, ProgramFailedToComplete:1
+one check, op 0: data length 23, filled with 255 | 506:2, OK:2, ProgramFailedToComplete:1
+one check, op 0: data length 24 | 506:2, OK:2, ProgramFailedToComplete:1
+one check, op 0: data length 24, filled with 255 | 506:2, OK:2, ProgramFailedToComplete:1
+one check, op 0: data length 25 | 506:2, OK:2, ProgramFailedToComplete:1
+one check, op 0: data length 25, filled with 255 | 506:2, OK:2, ProgramFailedToComplete:1
+one check, op 0: data length 26 | 506:2, OK:3
+one check, op 0: data length 26, filled with 255 | 103:1, 506:2, OK:2
+one check, op 0: data length 27 | OK:5
+one check, op 0: data length 27, filled with 255 | 103:2, OK:3
+one check, op 0: data length 28 | OK:5
+one check, op 0: data length 28, filled with 255 | 103:2, OK:3
+one check, op 0: data length 29 | OK:5
+one check, op 0: data length 29, filled with 255 | 103:2, OK:3
+one check, op 0: data length 3 | InvalidInstructionData:5
+one check, op 0: data length 3, filled with 255 | InvalidInstructionData:5
+one check, op 0: data length 30 | OK:5
+one check, op 0: data length 30, filled with 255 | 103:2, OK:3
+one check, op 0: data length 31 | OK:5
+one check, op 0: data length 31, filled with 255 | 103:2, OK:3
+one check, op 0: data length 32 | OK:5
+one check, op 0: data length 32, filled with 255 | 103:2, OK:3
+one check, op 0: data length 4 | InvalidInstructionData:5
+one check, op 0: data length 4, filled with 255 | InvalidInstructionData:5
+one check, op 0: data length 5 | InvalidInstructionData:5
+one check, op 0: data length 5, filled with 255 | InvalidInstructionData:5
+one check, op 0: data length 6 | InvalidInstructionData:5
+one check, op 0: data length 6, filled with 255 | InvalidInstructionData:5
+one check, op 0: data length 7 | InvalidInstructionData:5
+one check, op 0: data length 7, filled with 255 | InvalidInstructionData:5
+one check, op 0: data length 8 | InvalidInstructionData:5
+one check, op 0: data length 8, filled with 255 | InvalidInstructionData:5
+one check, op 0: data length 9 | InvalidInstructionData:5
+one check, op 0: data length 9, filled with 255 | InvalidInstructionData:5
+one check, op 0: delay 1512000 | 506:2, PrivilegeEscalation:2, ProgramFailedToComplete:1
+one check, op 0: delay 1512001 | 103:5
+one check, op 0: delay 18446744073709551615 | 103:5
+one check, op 0: dex read-only | OK:5
+one check, op 0: dex signs | OK:5
+one check, op 0: dex without signature | OK:5
+one check, op 0: dex: another key | 501:5
+one check, op 0: dex: another owner | IllegalOwner:5
+one check, op 0: dex: magic | 100:20
+one check, op 0: dex: size +1 | OK:5
+one check, op 0: dex: size +8 | OK:5
+one check, op 0: dex: size -1 | InvalidAccountData:5
+one check, op 0: dex: size -8 | InvalidAccountData:5
+one check, op 0: dex: size 0 | InvalidAccountData:5
+one check, op 0: kind 0 | 506:4, OK:6
+one check, op 0: kind 1 | 506:6, OK:4
+one check, op 0: kind 2 | 103:10
+one check, op 0: kind 255 | 103:10
+one check, op 0: kind 3 | 103:10
+one check, op 0: market read-only | OK:5
+one check, op 0: market signs | OK:5
+one check, op 0: market without signature | OK:5
+one check, op 0: market's buffer authority | 506:64, OK:96
+one check, op 0: market's dex | 501:160
+one check, op 0: market's insurance authority | 506:96, OK:64
+one check, op 0: market: another key | IllegalOwner:5
+one check, op 0: market: another owner | IllegalOwner:5
+one check, op 0: market: magic | 100:20
+one check, op 0: market: size +1 | OK:5
+one check, op 0: market: size +8 | OK:5
+one check, op 0: market: size -1 | InvalidAccountData:5
+one check, op 0: market: size -8 | InvalidAccountData:5
+one check, op 0: market: size 0 | InvalidAccountData:5
+one check, op 0: mint read-only | OK:5
+one check, op 0: mint signs | OK:5
+one check, op 0: mint without signature | OK:5
+one check, op 0: mint: another key | 503:5
+one check, op 0: mint: another owner | OK:5
+one check, op 0: mint: magic | OK:20
+one check, op 0: mint: size +1 | OK:5
+one check, op 0: mint: size +8 | OK:5
+one check, op 0: mint: size -1 | OK:5
+one check, op 0: mint: size -8 | OK:5
+one check, op 0: mint: size 0 | OK:5
+one check, op 0: payer read-only | InvalidAccountData:5
+one check, op 0: payer signs | OK:5
+one check, op 0: payer without signature | MissingRequiredSignature:5
+one check, op 0: payer: another key | 1:5
+one check, op 0: payer: another owner | ExternalAccountLamportSpend:5
+one check, op 0: payer: size 1 | InvalidArgument:5
+one check, op 0: pool read-only | InvalidAccountData:5
+one check, op 0: pool signs | 103:5
+one check, op 0: pool without signature | OK:5
+one check, op 0: pool: another key | 506:5
+one check, op 0: pool: another owner | AccountAlreadyInitialized:1
+one check, op 0: pool: size 1 | AccountAlreadyInitialized:1
+one check, op 0: rent 0 | 103:5
+one check, op 0: rent 18446744073709551615 | 1:5
+one check, op 0: rent 2060159 | 103:5
+one check, op 0: rent 2060160 | OK:5
+one check, op 0: rent 2060161 | OK:5
+one check, op 1: Core read-only | OK:16
+one check, op 1: Core signs | OK:16
+one check, op 1: Core without signature | OK:16
+one check, op 1: Core: another key | 500:16
+one check, op 1: data length 0 | InvalidInstructionData:16
+one check, op 1: data length 0, filled with 255 | InvalidInstructionData:16
+one check, op 1: data length 1 | InvalidInstructionData:16
+one check, op 1: data length 1, filled with 255 | InvalidInstructionData:16
+one check, op 1: data length 10 | InvalidInstructionData:16
+one check, op 1: data length 10, filled with 255 | InvalidInstructionData:16
+one check, op 1: data length 11 | InvalidInstructionData:16
+one check, op 1: data length 11, filled with 255 | InvalidInstructionData:16
+one check, op 1: data length 12 | InvalidInstructionData:16
+one check, op 1: data length 12, filled with 255 | InvalidInstructionData:16
+one check, op 1: data length 13 | InvalidInstructionData:16
+one check, op 1: data length 13, filled with 255 | InvalidInstructionData:16
+one check, op 1: data length 14 | InvalidInstructionData:16
+one check, op 1: data length 14, filled with 255 | InvalidInstructionData:16
+one check, op 1: data length 15 | InvalidInstructionData:16
+one check, op 1: data length 15, filled with 255 | InvalidInstructionData:16
+one check, op 1: data length 16 | InvalidInstructionData:16
+one check, op 1: data length 16, filled with 255 | InvalidInstructionData:16
+one check, op 1: data length 17 | OK:16
+one check, op 1: data length 17, filled with 255 | 510:8, OK:8
+one check, op 1: data length 18 | OK:16
+one check, op 1: data length 18, filled with 255 | 510:8, OK:8
+one check, op 1: data length 19 | OK:16
+one check, op 1: data length 19, filled with 255 | 510:8, OK:8
+one check, op 1: data length 2 | InvalidInstructionData:16
+one check, op 1: data length 2, filled with 255 | InvalidInstructionData:16
+one check, op 1: data length 20 | OK:16
+one check, op 1: data length 20, filled with 255 | 510:8, OK:8
+one check, op 1: data length 21 | OK:16
+one check, op 1: data length 21, filled with 255 | 510:8, OK:8
+one check, op 1: data length 22 | OK:16
+one check, op 1: data length 22, filled with 255 | 510:8, OK:8
+one check, op 1: data length 23 | OK:16
+one check, op 1: data length 23, filled with 255 | 510:8, OK:8
+one check, op 1: data length 24 | OK:16
+one check, op 1: data length 24, filled with 255 | 510:8, OK:8
+one check, op 1: data length 25 | OK:16
+one check, op 1: data length 25, filled with 255 | 510:8, OK:8
+one check, op 1: data length 26 | OK:16
+one check, op 1: data length 26, filled with 255 | 510:8, OK:8
+one check, op 1: data length 27 | OK:16
+one check, op 1: data length 27, filled with 255 | 510:8, OK:8
+one check, op 1: data length 28 | OK:16
+one check, op 1: data length 28, filled with 255 | 510:8, OK:8
+one check, op 1: data length 29 | OK:16
+one check, op 1: data length 29, filled with 255 | 510:8, OK:8
+one check, op 1: data length 3 | InvalidInstructionData:16
+one check, op 1: data length 3, filled with 255 | InvalidInstructionData:16
+one check, op 1: data length 30 | OK:16
+one check, op 1: data length 30, filled with 255 | 510:8, OK:8
+one check, op 1: data length 31 | OK:16
+one check, op 1: data length 31, filled with 255 | 510:8, OK:8
+one check, op 1: data length 32 | OK:16
+one check, op 1: data length 32, filled with 255 | 510:8, OK:8
+one check, op 1: data length 4 | InvalidInstructionData:16
+one check, op 1: data length 4, filled with 255 | InvalidInstructionData:16
+one check, op 1: data length 5 | InvalidInstructionData:16
+one check, op 1: data length 5, filled with 255 | InvalidInstructionData:16
+one check, op 1: data length 6 | InvalidInstructionData:16
+one check, op 1: data length 6, filled with 255 | InvalidInstructionData:16
+one check, op 1: data length 7 | InvalidInstructionData:16
+one check, op 1: data length 7, filled with 255 | InvalidInstructionData:16
+one check, op 1: data length 8 | InvalidInstructionData:16
+one check, op 1: data length 8, filled with 255 | InvalidInstructionData:16
+one check, op 1: data length 9 | OK:16
+one check, op 1: data length 9, filled with 255 | OK:16
+one check, op 1: dex read-only | InvalidAccountData:16
+one check, op 1: dex signs | OK:16
+one check, op 1: dex without signature | OK:16
+one check, op 1: dex: another key | 501:16
+one check, op 1: dex: another owner | IllegalOwner:16
+one check, op 1: dex: magic | 100:64
+one check, op 1: dex: size +1 | InvalidAccountData:16
+one check, op 1: dex: size +8 | InvalidAccountData:16
+one check, op 1: dex: size -1 | InvalidAccountData:16
+one check, op 1: dex: size -8 | InvalidAccountData:16
+one check, op 1: dex: size 0 | InvalidAccountData:16
+one check, op 1: market read-only | InvalidAccountData:16
+one check, op 1: market signs | OK:16
+one check, op 1: market status 1 | 101:16
+one check, op 1: market status 2 | 101:16
+one check, op 1: market status 255 | 101:16
+one check, op 1: market status 3 | 101:16
+one check, op 1: market without signature | OK:16
+one check, op 1: market's id | 110:128
+one check, op 1: market: another key | 502:16
+one check, op 1: market: another owner | IllegalOwner:16
+one check, op 1: market: magic | 100:64
+one check, op 1: market: size +1 | InvalidAccountData:16
+one check, op 1: market: size +8 | InvalidAccountData:16
+one check, op 1: market: size -1 | InvalidAccountData:16
+one check, op 1: market: size -8 | InvalidAccountData:16
+one check, op 1: market: size 0 | InvalidAccountData:16
+one check, op 1: mint read-only | OK:16
+one check, op 1: mint signs | OK:16
+one check, op 1: mint without signature | OK:16
+one check, op 1: mint: another key | 503:16
+one check, op 1: mint: another owner | 120:16
+one check, op 1: mint: magic | OK:64
+one check, op 1: mint: size +1 | InvalidAccountData:16
+one check, op 1: mint: size +8 | InvalidAccountData:16
+one check, op 1: mint: size -1 | InvalidAccountData:16
+one check, op 1: mint: size -8 | InvalidAccountData:16
+one check, op 1: mint: size 0 | InvalidAccountData:16
+one check, op 1: owner read-only | OK:16
+one check, op 1: owner signs | OK:16
+one check, op 1: owner without signature | MissingRequiredSignature:16
+one check, op 1: owner: another key | 111:8, 4:8
+one check, op 1: owner: another owner | OK:16
+one check, op 1: owner: size 1 | OK:16
+one check, op 1: pool kind byte 0 | OK:16
+one check, op 1: pool kind byte 1 | 508:4, OK:12
+one check, op 1: pool kind byte 2 | 508:4, OK:12
+one check, op 1: pool kind byte 255 | 508:4, OK:12
+one check, op 1: pool read-only | InvalidAccountData:16
+one check, op 1: pool signs | OK:16
+one check, op 1: pool without signature | OK:16
+one check, op 1: pool's Core key | 500:512
+one check, op 1: pool's dex key | 501:512
+one check, op 1: pool's market id | 110:128
+one check, op 1: pool's market key | 502:512
+one check, op 1: pool's mint key | 503:512
+one check, op 1: pool: another key | IllegalOwner:16
+one check, op 1: pool: another owner | IllegalOwner:16
+one check, op 1: pool: magic | 100:64
+one check, op 1: pool: size +1 | OK:16
+one check, op 1: pool: size +8 | OK:16
+one check, op 1: pool: size -1 | InvalidAccountData:16
+one check, op 1: pool: size -8 | InvalidAccountData:16
+one check, op 1: pool: size 0 | InvalidAccountData:16
+one check, op 1: receipt closed (DEAD) | 100:16
+one check, op 1: receipt magic zero, no signature | MissingRequiredSignature:16
+one check, op 1: receipt magic zero, other bytes dirty, receipt signs | OK:16
+one check, op 1: receipt magic zero, receipt signs | OK:16
+one check, op 1: receipt read-only | InvalidAccountData:16
+one check, op 1: receipt signs | OK:16
+one check, op 1: receipt without signature | MissingRequiredSignature:8, OK:8
+one check, op 1: receipt's owner key | 111:256, OK:256
+one check, op 1: receipt's pool key | 504:256, OK:256
+one check, op 1: receipt: another key | IllegalOwner:16
+one check, op 1: receipt: another owner | IllegalOwner:16
+one check, op 1: receipt: magic | 100:64
+one check, op 1: receipt: size +1 | InvalidAccountData:16
+one check, op 1: receipt: size +8 | InvalidAccountData:16
+one check, op 1: receipt: size -1 | InvalidAccountData:16
+one check, op 1: receipt: size -8 | InvalidAccountData:16
+one check, op 1: receipt: size 0 | InvalidAccountData:16
+one check, op 1: token account read-only | InvalidAccountData:16
+one check, op 1: token account signs | OK:16
+one check, op 1: token account without signature | OK:16
+one check, op 1: token account: another key | InvalidAccountData:16
+one check, op 1: token account: another owner | ExternalAccountDataModified:16
+one check, op 1: token account: magic | 3:64
+one check, op 1: token account: size +1 | InvalidAccountData:16
+one check, op 1: token account: size +8 | InvalidAccountData:16
+one check, op 1: token account: size -1 | InvalidAccountData:16
+one check, op 1: token account: size -8 | InvalidAccountData:16
+one check, op 1: token account: size 0 | InvalidAccountData:16
+one check, op 1: token program read-only | OK:16
+one check, op 1: token program signs | OK:16
+one check, op 1: token program without signature | OK:16
+one check, op 1: token program: another key | 120:16
+one check, op 1: vault read-only | InvalidAccountData:16
+one check, op 1: vault signs | OK:16
+one check, op 1: vault without signature | OK:16
+one check, op 1: vault: another key | 113:16
+one check, op 1: vault: another owner | 120:16
+one check, op 1: vault: magic | 3:64
+one check, op 1: vault: size +1 | InvalidAccountData:16
+one check, op 1: vault: size +8 | InvalidAccountData:16
+one check, op 1: vault: size -1 | InvalidAccountData:16
+one check, op 1: vault: size -8 | InvalidAccountData:16
+one check, op 1: vault: size 0 | InvalidAccountData:16
+one check, op 2: Core read-only | OK:4
+one check, op 2: Core signs | OK:4
+one check, op 2: Core without signature | OK:4
+one check, op 2: Core: another key | 500:4
+one check, op 2: data length 0 | InvalidInstructionData:4
+one check, op 2: data length 0, filled with 255 | InvalidInstructionData:4
+one check, op 2: data length 1 | InvalidInstructionData:4
+one check, op 2: data length 1, filled with 255 | InvalidInstructionData:4
+one check, op 2: data length 10 | InvalidInstructionData:4
+one check, op 2: data length 10, filled with 255 | InvalidInstructionData:4
+one check, op 2: data length 11 | InvalidInstructionData:4
+one check, op 2: data length 11, filled with 255 | InvalidInstructionData:4
+one check, op 2: data length 12 | InvalidInstructionData:4
+one check, op 2: data length 12, filled with 255 | InvalidInstructionData:4
+one check, op 2: data length 13 | InvalidInstructionData:4
+one check, op 2: data length 13, filled with 255 | InvalidInstructionData:4
+one check, op 2: data length 14 | InvalidInstructionData:4
+one check, op 2: data length 14, filled with 255 | InvalidInstructionData:4
+one check, op 2: data length 15 | InvalidInstructionData:4
+one check, op 2: data length 15, filled with 255 | InvalidInstructionData:4
+one check, op 2: data length 16 | InvalidInstructionData:4
+one check, op 2: data length 16, filled with 255 | InvalidInstructionData:4
+one check, op 2: data length 17 | OK:4
+one check, op 2: data length 17, filled with 255 | 515:2, OK:2
+one check, op 2: data length 18 | OK:4
+one check, op 2: data length 18, filled with 255 | 515:2, OK:2
+one check, op 2: data length 19 | OK:4
+one check, op 2: data length 19, filled with 255 | 515:2, OK:2
+one check, op 2: data length 2 | InvalidInstructionData:4
+one check, op 2: data length 2, filled with 255 | InvalidInstructionData:4
+one check, op 2: data length 20 | OK:4
+one check, op 2: data length 20, filled with 255 | 515:2, OK:2
+one check, op 2: data length 21 | OK:4
+one check, op 2: data length 21, filled with 255 | 515:2, OK:2
+one check, op 2: data length 22 | OK:4
+one check, op 2: data length 22, filled with 255 | 515:2, OK:2
+one check, op 2: data length 23 | OK:4
+one check, op 2: data length 23, filled with 255 | 515:2, OK:2
+one check, op 2: data length 24 | OK:4
+one check, op 2: data length 24, filled with 255 | 515:2, OK:2
+one check, op 2: data length 25 | OK:4
+one check, op 2: data length 25, filled with 255 | 515:2, OK:2
+one check, op 2: data length 26 | OK:4
+one check, op 2: data length 26, filled with 255 | 515:2, OK:2
+one check, op 2: data length 27 | OK:4
+one check, op 2: data length 27, filled with 255 | 515:2, OK:2
+one check, op 2: data length 28 | OK:4
+one check, op 2: data length 28, filled with 255 | 515:2, OK:2
+one check, op 2: data length 29 | OK:4
+one check, op 2: data length 29, filled with 255 | 515:2, OK:2
+one check, op 2: data length 3 | InvalidInstructionData:4
+one check, op 2: data length 3, filled with 255 | InvalidInstructionData:4
+one check, op 2: data length 30 | OK:4
+one check, op 2: data length 30, filled with 255 | 515:2, OK:2
+one check, op 2: data length 31 | OK:4
+one check, op 2: data length 31, filled with 255 | 515:2, OK:2
+one check, op 2: data length 32 | OK:4
+one check, op 2: data length 32, filled with 255 | 515:2, OK:2
+one check, op 2: data length 4 | InvalidInstructionData:4
+one check, op 2: data length 4, filled with 255 | InvalidInstructionData:4
+one check, op 2: data length 5 | InvalidInstructionData:4
+one check, op 2: data length 5, filled with 255 | InvalidInstructionData:4
+one check, op 2: data length 6 | InvalidInstructionData:4
+one check, op 2: data length 6, filled with 255 | InvalidInstructionData:4
+one check, op 2: data length 7 | InvalidInstructionData:4
+one check, op 2: data length 7, filled with 255 | InvalidInstructionData:4
+one check, op 2: data length 8 | InvalidInstructionData:4
+one check, op 2: data length 8, filled with 255 | InvalidInstructionData:4
+one check, op 2: data length 9 | OK:4
+one check, op 2: data length 9, filled with 255 | OK:4
+one check, op 2: dex read-only | InvalidAccountData:4
+one check, op 2: dex signs | OK:4
+one check, op 2: dex without signature | OK:4
+one check, op 2: dex: another key | 501:4
+one check, op 2: dex: another owner | IllegalOwner:4
+one check, op 2: dex: magic | 100:16
+one check, op 2: dex: size +1 | InvalidAccountData:4
+one check, op 2: dex: size +8 | InvalidAccountData:4
+one check, op 2: dex: size -1 | InvalidAccountData:4
+one check, op 2: dex: size -8 | InvalidAccountData:4
+one check, op 2: dex: size 0 | InvalidAccountData:4
+one check, op 2: market read-only | InvalidAccountData:4
+one check, op 2: market signs | OK:4
+one check, op 2: market status 1 | OK:4
+one check, op 2: market status 2 | OK:4
+one check, op 2: market status 255 | OK:4
+one check, op 2: market status 3 | OK:4
+one check, op 2: market without signature | OK:4
+one check, op 2: market's id | 515:16, OK:16
+one check, op 2: market: another key | 502:4
+one check, op 2: market: another owner | 515:2, OK:2
+one check, op 2: market: magic | 515:8, OK:8
+one check, op 2: market: size +1 | InvalidAccountData:4
+one check, op 2: market: size +8 | InvalidAccountData:4
+one check, op 2: market: size -1 | 515:2, OK:2
+one check, op 2: market: size -8 | 515:2, OK:2
+one check, op 2: market: size 0 | 515:2, OK:2
+one check, op 2: mint read-only | OK:4
+one check, op 2: mint signs | OK:4
+one check, op 2: mint without signature | OK:4
+one check, op 2: mint: another key | 503:4
+one check, op 2: mint: another owner | 120:4
+one check, op 2: mint: magic | OK:16
+one check, op 2: mint: size +1 | InvalidAccountData:4
+one check, op 2: mint: size +8 | InvalidAccountData:4
+one check, op 2: mint: size -1 | InvalidAccountData:4
+one check, op 2: mint: size -8 | InvalidAccountData:4
+one check, op 2: mint: size 0 | InvalidAccountData:4
+one check, op 2: owner read-only | OK:4
+one check, op 2: owner signs | OK:4
+one check, op 2: owner without signature | MissingRequiredSignature:4
+one check, op 2: owner: another key | 111:4
+one check, op 2: owner: another owner | OK:4
+one check, op 2: owner: size 1 | OK:4
+one check, op 2: pool kind byte 0 | OK:2, PrivilegeEscalation:1, ProgramFailedToComplete:1
+one check, op 2: pool kind byte 1 | 515:1, OK:3
+one check, op 2: pool kind byte 2 | 515:1, OK:3
+one check, op 2: pool kind byte 255 | 515:1, OK:3
+one check, op 2: pool read-only | InvalidAccountData:4
+one check, op 2: pool signs | OK:4
+one check, op 2: pool without signature | OK:4
+one check, op 2: pool's Core key | 500:128
+one check, op 2: pool's dex key | 501:128
+one check, op 2: pool's market id | 515:16, OK:16
+one check, op 2: pool's market key | 502:128
+one check, op 2: pool's mint key | 503:128
+one check, op 2: pool: another key | IllegalOwner:4
+one check, op 2: pool: another owner | IllegalOwner:4
+one check, op 2: pool: magic | 100:16
+one check, op 2: pool: size +1 | OK:4
+one check, op 2: pool: size +8 | OK:4
+one check, op 2: pool: size -1 | InvalidAccountData:4
+one check, op 2: pool: size -8 | InvalidAccountData:4
+one check, op 2: pool: size 0 | InvalidAccountData:4
+one check, op 2: receipt closed (DEAD) | 100:4
+one check, op 2: receipt magic zero, no signature | 100:4
+one check, op 2: receipt magic zero, other bytes dirty, receipt signs | 100:4
+one check, op 2: receipt magic zero, receipt signs | 100:4
+one check, op 2: receipt read-only | InvalidAccountData:4
+one check, op 2: receipt signs | OK:4
+one check, op 2: receipt without signature | OK:4
+one check, op 2: receipt's owner key | 111:128
+one check, op 2: receipt's pool key | 504:128
+one check, op 2: receipt: another key | IllegalOwner:4
+one check, op 2: receipt: another owner | IllegalOwner:4
+one check, op 2: receipt: magic | 100:16
+one check, op 2: receipt: size +1 | InvalidAccountData:4
+one check, op 2: receipt: size +8 | InvalidAccountData:4
+one check, op 2: receipt: size -1 | InvalidAccountData:4
+one check, op 2: receipt: size -8 | InvalidAccountData:4
+one check, op 2: receipt: size 0 | InvalidAccountData:4
+one check, op 2: token account read-only | InvalidAccountData:4
+one check, op 2: token account signs | OK:4
+one check, op 2: token account without signature | OK:4
+one check, op 2: token account: another key | InvalidAccountData:4
+one check, op 2: token account: another owner | ExternalAccountDataModified:4
+one check, op 2: token account: magic | 3:16
+one check, op 2: token account: size +1 | InvalidAccountData:4
+one check, op 2: token account: size +8 | InvalidAccountData:4
+one check, op 2: token account: size -1 | InvalidAccountData:4
+one check, op 2: token account: size -8 | InvalidAccountData:4
+one check, op 2: token account: size 0 | InvalidAccountData:4
+one check, op 2: token program read-only | OK:4
+one check, op 2: token program signs | OK:4
+one check, op 2: token program without signature | OK:4
+one check, op 2: token program: another key | 120:4
+one check, op 2: vault read-only | InvalidAccountData:4
+one check, op 2: vault signs | OK:4
+one check, op 2: vault without signature | OK:4
+one check, op 2: vault: another key | 113:4
+one check, op 2: vault: another owner | 120:4
+one check, op 2: vault: magic | 3:16
+one check, op 2: vault: size +1 | InvalidAccountData:4
+one check, op 2: vault: size +8 | InvalidAccountData:4
+one check, op 2: vault: size -1 | InvalidAccountData:4
+one check, op 2: vault: size -8 | InvalidAccountData:4
+one check, op 2: vault: size 0 | InvalidAccountData:4
+op 0 kind 0 length 17 | InvalidInstructionData:680
+op 0 kind 0 length 18 | 103:120, 506:120, OK:220, PrivilegeEscalation:180, ProgramFailedToComplete:40
+op 0 kind 0 length 19 | 103:120, 506:120, OK:220, PrivilegeEscalation:180, ProgramFailedToComplete:40
+op 0 kind 0 length 25 | 103:120, 506:120, OK:220, PrivilegeEscalation:180, ProgramFailedToComplete:40
+op 0 kind 0 length 26 | 103:232, 506:96, OK:176, PrivilegeEscalation:104, ProgramFailedToComplete:72
+op 0 kind 0 length 27 | 103:58, 506:24, OK:44, PrivilegeEscalation:26, ProgramFailedToComplete:18
+op 0 kind 0 length 28 | 103:58, 506:24, OK:44, PrivilegeEscalation:26, ProgramFailedToComplete:18
+op 0 kind 0 length 40 | 103:58, 506:24, OK:44, PrivilegeEscalation:26, ProgramFailedToComplete:18
+op 0 kind 1 length 27 | 103:58, 506:24, OK:44, PrivilegeEscalation:19, ProgramFailedToComplete:25
+op 0 kind 1 length 28 | 103:58, 506:24, OK:44, PrivilegeEscalation:19, ProgramFailedToComplete:25
+op 0 kind 1 length 40 | 103:58, 506:24, OK:44, PrivilegeEscalation:19, ProgramFailedToComplete:25
+op 0 kind 2 length 27 | 103:170
+op 0 kind 2 length 28 | 103:170
+op 0 kind 2 length 40 | 103:170
+op 0 kind 255 length 27 | 103:170
+op 0 kind 255 length 28 | 103:170
+op 0 kind 255 length 40 | 103:170
+op 1 kind 0, amount 0 | 103:1024
+op 1 kind 0, first deposit into a pool with money, amount <= 1000 | 103:448
+op 1 kind 0, first deposit into a pool with money, amount = 1001 | 510:24, ArithmeticOverflow:28, OK:60
+op 1 kind 0, first deposit into a pool with money, amount > 1001 | 1:60, 510:96, ArithmeticOverflow:224, OK:180
+op 1 kind 0, first deposit, amount <= 1000 | 103:64
+op 1 kind 0, first deposit, amount = 1001 | 510:4, ArithmeticOverflow:2, OK:10
+op 1 kind 0, first deposit, amount > 1001 | 1:10, 510:20, ArithmeticOverflow:20, OK:30
+op 1 kind 0, fronted money | 103:512, 119:5120
+op 1 kind 0, later deposit, minShares 0 | 1:51, ArithmeticOverflow:1075, OK:438
+op 1 kind 0, later deposit, minShares equal | 1:34, ArithmeticOverflow:456, OK:292
+op 1 kind 0, later deposit, minShares maximum | 510:390, ArithmeticOverflow:392
+op 1 kind 0, later deposit, minShares none | 1:51, ArithmeticOverflow:1075, OK:438
+op 1 kind 0, later deposit, minShares one above | 510:390, ArithmeticOverflow:392
+op 1 kind 0, later deposit, minShares one below | 1:34, ArithmeticOverflow:456, OK:292
+op 1 kind 0, mints 0 | 103:1584
+op 1 kind 0, wiped pool | 508:1120
+op 1 kind 1, amount 0 | 103:1024
+op 1 kind 1, first deposit into a pool with money, amount <= 1000 | 103:448
+op 1 kind 1, first deposit into a pool with money, amount = 1001 | 510:24, ArithmeticOverflow:28, OK:60
+op 1 kind 1, first deposit into a pool with money, amount > 1001 | 1:60, 510:96, ArithmeticOverflow:224, OK:180
+op 1 kind 1, first deposit, amount <= 1000 | 103:64
+op 1 kind 1, first deposit, amount = 1001 | 510:4, ArithmeticOverflow:2, OK:10
+op 1 kind 1, first deposit, amount > 1001 | 1:10, 510:20, ArithmeticOverflow:20, OK:30
+op 1 kind 1, fronted money | 1:144, 103:1560, 508:560, ArithmeticOverflow:2324, OK:1044
+op 1 kind 1, later deposit, minShares 0 | 1:51, ArithmeticOverflow:1075, OK:438
+op 1 kind 1, later deposit, minShares equal | 1:34, ArithmeticOverflow:456, OK:292
+op 1 kind 1, later deposit, minShares maximum | 510:390, ArithmeticOverflow:392
+op 1 kind 1, later deposit, minShares none | 1:51, ArithmeticOverflow:1075, OK:438
+op 1 kind 1, later deposit, minShares one above | 510:390, ArithmeticOverflow:392
+op 1 kind 1, later deposit, minShares one below | 1:34, ArithmeticOverflow:456, OK:292
+op 1 kind 1, mints 0 | 103:1584
+op 1 kind 1, wiped pool | 508:1120
+op 1 length 0 | InvalidInstructionData:12
+op 1 length 1 | InvalidInstructionData:12
+op 1 length 10 | InvalidInstructionData:12
+op 1 length 11 | InvalidInstructionData:12
+op 1 length 12 | InvalidInstructionData:12
+op 1 length 13 | InvalidInstructionData:12
+op 1 length 14 | InvalidInstructionData:12
+op 1 length 15 | InvalidInstructionData:12
+op 1 length 16 | InvalidInstructionData:12
+op 1 length 17 | 510:8, OK:4
+op 1 length 18 | 510:8, OK:4
+op 1 length 19 | 510:8, OK:4
+op 1 length 2 | InvalidInstructionData:12
+op 1 length 20 | 510:8, OK:4
+op 1 length 21 | 510:8, OK:4
+op 1 length 22 | 510:8, OK:4
+op 1 length 23 | 510:8, OK:4
+op 1 length 24 | 510:8, OK:4
+op 1 length 3 | InvalidInstructionData:12
+op 1 length 4 | InvalidInstructionData:12
+op 1 length 5 | InvalidInstructionData:12
+op 1 length 6 | InvalidInstructionData:12
+op 1 length 7 | InvalidInstructionData:12
+op 1 length 8 | InvalidInstructionData:12
+op 1 length 9 | OK:12
+op 2 burn 0 or above the shares | 103:5311, 108:3083, 119:1673
+op 2 delay, burn 0 or above the shares | 103:10850, 108:6137, 119:3346
+op 2 delay, payout 0 | 505:320, 511:265, 512:91, 513:373, 515:224, ArithmeticOverflow:541, OK:307
+op 2 delay, payout 0, burn all | 505:382, 511:235, 512:172, 513:423, 515:222, ArithmeticOverflow:643, OK:404
+op 2 delay, payout 0, burn all, destination wrong or read-only | 505:62, 511:49, 512:31, 513:63, 515:33, ArithmeticOverflow:97, OK:77
+op 2 delay, payout 0, burn all, dex wrong or read-only | 505:64, 511:42, 512:34, 513:60, 515:54, ArithmeticOverflow:129, OK:72
+op 2 delay, payout 0, burn all, market id wrong or read-only | 505:148, 511:121, 512:70, 513:150, 515:128, ArithmeticOverflow:253, OK:129
+op 2 delay, payout 0, burn all, market wrong or read-only | 505:50, 511:47, 512:29, 513:73, 515:38, ArithmeticOverflow:115, OK:67
+op 2 delay, payout 0, burn all, token program wrong or read-only | 505:67, 511:49, 512:26, 513:62, 515:45, ArithmeticOverflow:89, OK:56
+op 2 delay, payout 0, burn all, vault wrong or read-only | 505:66, 511:38, 512:30, 513:82, 515:47, ArithmeticOverflow:107, OK:68
+op 2 delay, payout 0, destination wrong or read-only | 505:48, 511:46, 512:14, 513:55, 515:35, ArithmeticOverflow:86, OK:48
+op 2 delay, payout 0, dex wrong or read-only | 505:53, 511:43, 512:14, 513:61, 515:39, ArithmeticOverflow:73, OK:57
+op 2 delay, payout 0, market id wrong or read-only | 505:86, 511:91, 512:39, 513:96, 515:64, ArithmeticOverflow:167, OK:89
+op 2 delay, payout 0, market wrong or read-only | 505:47, 511:41, 512:17, 513:51, 515:44, ArithmeticOverflow:102, OK:65
+op 2 delay, payout 0, token program wrong or read-only | 505:53, 511:46, 512:9, 513:69, 515:34, ArithmeticOverflow:78, OK:44
+op 2 delay, payout 0, vault wrong or read-only | 505:38, 511:40, 512:15, 513:67, 515:29, ArithmeticOverflow:77, OK:58
+op 2 delay, payout > 0 | 505:301, 511:304, 512:128, 513:299, 515:135, ArithmeticOverflow:501, PrivilegeEscalation:218, ProgramFailedToComplete:83
+op 2 delay, payout > 0, burn all | 505:515, 511:483, 512:263, 513:501, 515:201, ArithmeticOverflow:854, PrivilegeEscalation:418, ProgramFailedToComplete:139
+op 2 delay, payout > 0, burn all, destination wrong or read-only | 505:79, 511:64, 512:47, 513:85, 515:29, ArithmeticOverflow:142, InvalidAccountData:90
+op 2 delay, payout > 0, burn all, dex wrong or read-only | 505:79, 511:76, 512:39, 513:79, 515:30, ArithmeticOverflow:143, InvalidAccountData:85
+op 2 delay, payout > 0, burn all, market wrong or read-only | 505:81, 511:92, 512:46, 513:81, 515:55, ArithmeticOverflow:124, InvalidAccountData:104
+op 2 delay, payout > 0, burn all, token program wrong or read-only | 120:90, 505:64, 511:74, 512:47, 513:79, 515:25, ArithmeticOverflow:158
+op 2 delay, payout > 0, burn all, vault wrong or read-only | 505:88, 511:69, 512:46, 513:100, 515:40, ArithmeticOverflow:135, InvalidAccountData:103
+op 2 delay, payout > 0, destination wrong or read-only | 505:39, 511:45, 512:24, 513:59, 515:13, ArithmeticOverflow:85, InvalidAccountData:66
+op 2 delay, payout > 0, dex wrong or read-only | 505:60, 511:52, 512:20, 513:52, 515:22, ArithmeticOverflow:78, InvalidAccountData:52
+op 2 delay, payout > 0, market wrong or read-only | 505:57, 511:56, 512:24, 513:61, 515:16, ArithmeticOverflow:85, InvalidAccountData:58
+op 2 delay, payout > 0, token program wrong or read-only | 120:63, 505:48, 511:42, 512:22, 513:53, 515:17, ArithmeticOverflow:69
+op 2 delay, payout > 0, vault wrong or read-only | 505:36, 511:54, 512:26, 513:56, 515:26, ArithmeticOverflow:73, InvalidAccountData:46
+op 2 kind 0 own seeds, burn 0 or above the shares | 103:12200, 108:6925, 119:3813
+op 2 kind 0 own seeds, delay, burn 0 or above the shares | 103:12197, 108:7008, 119:3771
+op 2 kind 0 own seeds, delay, payout 0 | 511:524, 512:157, 513:653, 515:396, OK:549
+op 2 kind 0 own seeds, delay, payout 0, burn all | 511:499, 512:347, 513:759, 515:493, OK:761
+op 2 kind 0 own seeds, delay, payout 0, burn all, destination wrong or read-only | 511:83, 512:59, 513:138, 515:69, OK:114
+op 2 kind 0 own seeds, delay, payout 0, burn all, dex wrong or read-only | 511:72, 512:51, 513:118, 515:89, OK:124
+op 2 kind 0 own seeds, delay, payout 0, burn all, market id wrong or read-only | 511:225, 512:126, 513:280, 515:190, OK:225
+op 2 kind 0 own seeds, delay, payout 0, burn all, market wrong or read-only | 511:89, 512:58, 513:126, 515:96, OK:127
+op 2 kind 0 own seeds, delay, payout 0, burn all, token program wrong or read-only | 511:81, 512:65, 513:132, 515:80, OK:113
+op 2 kind 0 own seeds, delay, payout 0, burn all, vault wrong or read-only | 511:77, 512:67, 513:133, 515:83, OK:130
+op 2 kind 0 own seeds, delay, payout 0, destination wrong or read-only | 511:91, 512:32, 513:100, 515:60, OK:89
+op 2 kind 0 own seeds, delay, payout 0, dex wrong or read-only | 511:92, 512:31, 513:121, 515:60, OK:94
+op 2 kind 0 own seeds, delay, payout 0, market id wrong or read-only | 511:181, 512:60, 513:191, 515:143, OK:172
+op 2 kind 0 own seeds, delay, payout 0, market wrong or read-only | 511:83, 512:40, 513:111, 515:78, OK:90
+op 2 kind 0 own seeds, delay, payout 0, token program wrong or read-only | 511:83, 512:21, 513:91, 515:66, OK:89
+op 2 kind 0 own seeds, delay, payout 0, vault wrong or read-only | 511:86, 512:26, 513:106, 515:66, OK:89
+op 2 kind 0 own seeds, delay, payout > 0 | 511:564, 512:229, 513:523, 515:220, ArithmeticOverflow:291, OK:296
+op 2 kind 0 own seeds, delay, payout > 0, burn all | 511:844, 512:496, 513:982, 515:371, ArithmeticOverflow:461, OK:527
+op 2 kind 0 own seeds, delay, payout > 0, burn all, destination wrong or read-only | 511:151, 512:97, 513:143, 515:66, InvalidAccountData:184
+op 2 kind 0 own seeds, delay, payout > 0, burn all, dex wrong or read-only | 511:149, 512:85, 513:156, 515:69, InvalidAccountData:188
+op 2 kind 0 own seeds, delay, payout > 0, burn all, market wrong or read-only | 511:148, 512:74, 513:170, 515:67, InvalidAccountData:173
+op 2 kind 0 own seeds, delay, payout > 0, burn all, token program wrong or read-only | 120:162, 511:129, 512:100, 513:157, 515:64
+op 2 kind 0 own seeds, delay, payout > 0, burn all, vault wrong or read-only | 511:137, 512:77, 513:158, 515:62, InvalidAccountData:191
+op 2 kind 0 own seeds, delay, payout > 0, destination wrong or read-only | 511:98, 512:47, 513:90, 515:34, InvalidAccountData:115
+op 2 kind 0 own seeds, delay, payout > 0, dex wrong or read-only | 511:107, 512:55, 513:87, 515:40, InvalidAccountData:96
+op 2 kind 0 own seeds, delay, payout > 0, market wrong or read-only | 511:103, 512:37, 513:91, 515:43, InvalidAccountData:104
+op 2 kind 0 own seeds, delay, payout > 0, token program wrong or read-only | 120:97, 511:104, 512:33, 513:94, 515:49
+op 2 kind 0 own seeds, delay, payout > 0, vault wrong or read-only | 511:99, 512:39, 513:91, 515:30, InvalidAccountData:80
+op 2 kind 0 own seeds, payout 0 | 515:778, OK:1191
+op 2 kind 0 own seeds, payout 0, burn all | 515:881, OK:1401
+op 2 kind 0 own seeds, payout 0, burn all, destination wrong or read-only | 515:146, OK:214
+op 2 kind 0 own seeds, payout 0, burn all, dex wrong or read-only | 515:142, OK:253
+op 2 kind 0 own seeds, payout 0, burn all, market id wrong or read-only | 515:506, OK:578
+op 2 kind 0 own seeds, payout 0, burn all, market wrong or read-only | 515:139, OK:217
+op 2 kind 0 own seeds, payout 0, burn all, token program wrong or read-only | 515:146, OK:225
+op 2 kind 0 own seeds, payout 0, burn all, vault wrong or read-only | 515:147, OK:204
+op 2 kind 0 own seeds, payout 0, destination wrong or read-only | 515:114, OK:196
+op 2 kind 0 own seeds, payout 0, dex wrong or read-only | 515:142, OK:188
+op 2 kind 0 own seeds, payout 0, market id wrong or read-only | 515:345, OK:459
+op 2 kind 0 own seeds, payout 0, market wrong or read-only | 515:122, OK:208
+op 2 kind 0 own seeds, payout 0, token program wrong or read-only | 515:123, OK:193
+op 2 kind 0 own seeds, payout 0, vault wrong or read-only | 515:122, OK:187
+op 2 kind 0 own seeds, payout > 0 | 515:655, ArithmeticOverflow:765, OK:1126
+op 2 kind 0 own seeds, payout > 0, burn all | 515:1128, ArithmeticOverflow:1218, OK:1956
+op 2 kind 0 own seeds, payout > 0, burn all, destination wrong or read-only | 515:182, InvalidAccountData:537
+op 2 kind 0 own seeds, payout > 0, burn all, dex wrong or read-only | 515:193, InvalidAccountData:542
+op 2 kind 0 own seeds, payout > 0, burn all, market wrong or read-only | 515:201, InvalidAccountData:504
+op 2 kind 0 own seeds, payout > 0, burn all, token program wrong or read-only | 120:525, 515:146
+op 2 kind 0 own seeds, payout > 0, burn all, vault wrong or read-only | 515:174, InvalidAccountData:527
+op 2 kind 0 own seeds, payout > 0, destination wrong or read-only | 515:119, InvalidAccountData:319
+op 2 kind 0 own seeds, payout > 0, dex wrong or read-only | 515:107, InvalidAccountData:285
+op 2 kind 0 own seeds, payout > 0, market wrong or read-only | 515:130, InvalidAccountData:314
+op 2 kind 0 own seeds, payout > 0, token program wrong or read-only | 120:288, 515:116
+op 2 kind 0 own seeds, payout > 0, vault wrong or read-only | 515:119, InvalidAccountData:319
+op 2 kind 1 own seeds, burn 0 or above the shares | 103:12070, 108:6938, 119:3732
+op 2 kind 1 own seeds, delay, burn 0 or above the shares | 103:12158, 108:6980, 119:3730
+op 2 kind 1 own seeds, delay, payout 0 | 511:489, 512:158, 513:708, 515:397, OK:600
+op 2 kind 1 own seeds, delay, payout 0, burn all | 511:488, 512:342, 513:815, 515:486, OK:716
+op 2 kind 1 own seeds, delay, payout 0, burn all, destination wrong or read-only | 511:78, 512:65, 513:148, 515:72, OK:122
+op 2 kind 1 own seeds, delay, payout 0, burn all, dex wrong or read-only | 511:72, 512:67, 513:135, 515:74, OK:130
+op 2 kind 1 own seeds, delay, payout 0, burn all, market id wrong or read-only | 511:235, 512:135, 513:289, 515:169, OK:258
+op 2 kind 1 own seeds, delay, payout 0, burn all, market wrong or read-only | 511:91, 512:62, 513:141, 515:96, OK:119
+op 2 kind 1 own seeds, delay, payout 0, burn all, token program wrong or read-only | 511:81, 512:51, 513:144, 515:75, OK:118
+op 2 kind 1 own seeds, delay, payout 0, burn all, vault wrong or read-only | 511:83, 512:54, 513:141, 515:63, OK:133
+op 2 kind 1 own seeds, delay, payout 0, destination wrong or read-only | 511:73, 512:34, 513:110, 515:69, OK:105
+op 2 kind 1 own seeds, delay, payout 0, dex wrong or read-only | 511:91, 512:34, 513:107, 515:78, OK:103
+op 2 kind 1 own seeds, delay, payout 0, market id wrong or read-only | 511:178, 512:70, 513:208, 515:139, OK:157
+op 2 kind 1 own seeds, delay, payout 0, market wrong or read-only | 511:82, 512:38, 513:109, 515:70, OK:94
+op 2 kind 1 own seeds, delay, payout 0, token program wrong or read-only | 511:79, 512:34, 513:103, 515:60, OK:89
+op 2 kind 1 own seeds, delay, payout 0, vault wrong or read-only | 511:81, 512:29, 513:121, 515:58, OK:95
+op 2 kind 1 own seeds, delay, payout > 0 | 511:558, 512:245, 513:536, 515:229, ArithmeticOverflow:261, OK:328
+op 2 kind 1 own seeds, delay, payout > 0, burn all | 511:847, 512:471, 513:879, 515:400, ArithmeticOverflow:500, OK:563
+op 2 kind 1 own seeds, delay, payout > 0, burn all, destination wrong or read-only | 511:157, 512:76, 513:159, 515:63, InvalidAccountData:169
+op 2 kind 1 own seeds, delay, payout > 0, burn all, dex wrong or read-only | 511:149, 512:94, 513:172, 515:62, InvalidAccountData:159
+op 2 kind 1 own seeds, delay, payout > 0, burn all, market wrong or read-only | 511:155, 512:87, 513:147, 515:75, InvalidAccountData:187
+op 2 kind 1 own seeds, delay, payout > 0, burn all, token program wrong or read-only | 120:159, 511:134, 512:79, 513:155, 515:60
+op 2 kind 1 own seeds, delay, payout > 0, burn all, vault wrong or read-only | 511:143, 512:77, 513:138, 515:69, InvalidAccountData:180
+op 2 kind 1 own seeds, delay, payout > 0, destination wrong or read-only | 511:98, 512:37, 513:82, 515:43, InvalidAccountData:96
+op 2 kind 1 own seeds, delay, payout > 0, dex wrong or read-only | 511:102, 512:43, 513:104, 515:25, InvalidAccountData:90
+op 2 kind 1 own seeds, delay, payout > 0, market wrong or read-only | 511:98, 512:50, 513:87, 515:38, InvalidAccountData:95
+op 2 kind 1 own seeds, delay, payout > 0, token program wrong or read-only | 120:96, 511:104, 512:38, 513:107, 515:35
+op 2 kind 1 own seeds, delay, payout > 0, vault wrong or read-only | 511:89, 512:48, 513:85, 515:40, InvalidAccountData:82
+op 2 kind 1 own seeds, payout 0 | 515:778, OK:1133
+op 2 kind 1 own seeds, payout 0, burn all | 515:941, OK:1352
+op 2 kind 1 own seeds, payout 0, burn all, destination wrong or read-only | 515:160, OK:231
+op 2 kind 1 own seeds, payout 0, burn all, dex wrong or read-only | 515:152, OK:245
+op 2 kind 1 own seeds, payout 0, burn all, market id wrong or read-only | 515:513, OK:559
+op 2 kind 1 own seeds, payout 0, burn all, market wrong or read-only | 515:133, OK:238
+op 2 kind 1 own seeds, payout 0, burn all, token program wrong or read-only | 515:157, OK:230
+op 2 kind 1 own seeds, payout 0, burn all, vault wrong or read-only | 515:174, OK:235
+op 2 kind 1 own seeds, payout 0, destination wrong or read-only | 515:131, OK:190
+op 2 kind 1 own seeds, payout 0, dex wrong or read-only | 515:151, OK:208
+op 2 kind 1 own seeds, payout 0, market id wrong or read-only | 515:362, OK:455
+op 2 kind 1 own seeds, payout 0, market wrong or read-only | 515:143, OK:206
+op 2 kind 1 own seeds, payout 0, token program wrong or read-only | 515:114, OK:182
+op 2 kind 1 own seeds, payout 0, vault wrong or read-only | 515:134, OK:210
+op 2 kind 1 own seeds, payout > 0 | 515:694, ArithmeticOverflow:1412, OK:491
+op 2 kind 1 own seeds, payout > 0, burn all | 515:1121, ArithmeticOverflow:2242, OK:877
+op 2 kind 1 own seeds, payout > 0, burn all, destination wrong or read-only | 515:176, InvalidAccountData:515
+op 2 kind 1 own seeds, payout > 0, burn all, dex wrong or read-only | 515:185, InvalidAccountData:550
+op 2 kind 1 own seeds, payout > 0, burn all, market wrong or read-only | 515:186, InvalidAccountData:526
+op 2 kind 1 own seeds, payout > 0, burn all, token program wrong or read-only | 120:515, 515:194
+op 2 kind 1 own seeds, payout > 0, burn all, vault wrong or read-only | 515:173, InvalidAccountData:554
+op 2 kind 1 own seeds, payout > 0, destination wrong or read-only | 515:116, InvalidAccountData:295
+op 2 kind 1 own seeds, payout > 0, dex wrong or read-only | 515:124, InvalidAccountData:321
+op 2 kind 1 own seeds, payout > 0, market wrong or read-only | 515:116, InvalidAccountData:338
+op 2 kind 1 own seeds, payout > 0, token program wrong or read-only | 120:293, 515:123
+op 2 kind 1 own seeds, payout > 0, vault wrong or read-only | 515:98, InvalidAccountData:308
+op 2 payout 0 | 505:153, 515:226, ArithmeticOverflow:202, OK:360
+op 2 payout 0, burn all | 505:157, 515:247, ArithmeticOverflow:228, OK:341
+op 2 payout 0, burn all, destination wrong or read-only | 505:25, 515:39, ArithmeticOverflow:41, OK:51
+op 2 payout 0, burn all, dex wrong or read-only | 505:23, 515:39, ArithmeticOverflow:38, OK:57
+op 2 payout 0, burn all, market id wrong or read-only | 505:62, 515:139, ArithmeticOverflow:122, OK:138
+op 2 payout 0, burn all, market wrong or read-only | 505:23, 515:33, ArithmeticOverflow:48, OK:50
+op 2 payout 0, burn all, token program wrong or read-only | 505:28, 515:32, ArithmeticOverflow:36, OK:58
+op 2 payout 0, burn all, vault wrong or read-only | 505:33, 515:42, ArithmeticOverflow:41, OK:71
+op 2 payout 0, destination wrong or read-only | 505:15, 515:35, ArithmeticOverflow:48, OK:49
+op 2 payout 0, dex wrong or read-only | 505:27, 515:29, ArithmeticOverflow:37, OK:47
+op 2 payout 0, market id wrong or read-only | 505:47, 515:99, ArithmeticOverflow:87, OK:124
+op 2 payout 0, market wrong or read-only | 505:24, 515:38, ArithmeticOverflow:31, OK:46
+op 2 payout 0, token program wrong or read-only | 505:27, 515:49, ArithmeticOverflow:49, OK:40
+op 2 payout 0, vault wrong or read-only | 505:28, 515:32, ArithmeticOverflow:35, OK:47
+op 2 payout > 0 | 505:185, 515:194, ArithmeticOverflow:332, OK:52, PrivilegeEscalation:129, ProgramFailedToComplete:259
+op 2 payout > 0, burn all | 505:283, 515:281, ArithmeticOverflow:580, OK:75, PrivilegeEscalation:229, ProgramFailedToComplete:434
+op 2 payout > 0, burn all, destination wrong or read-only | 505:44, 515:55, ArithmeticOverflow:74, InvalidAccountData:133
+op 2 payout > 0, burn all, dex wrong or read-only | 505:50, 515:53, ArithmeticOverflow:82, InvalidAccountData:159
+op 2 payout > 0, burn all, market wrong or read-only | 505:58, 515:52, ArithmeticOverflow:75, InvalidAccountData:143
+op 2 payout > 0, burn all, token program wrong or read-only | 120:118, 505:49, 515:53, ArithmeticOverflow:68
+op 2 payout > 0, burn all, vault wrong or read-only | 505:43, 515:45, ArithmeticOverflow:68, InvalidAccountData:138
+op 2 payout > 0, destination wrong or read-only | 505:27, 515:32, ArithmeticOverflow:52, InvalidAccountData:85
+op 2 payout > 0, dex wrong or read-only | 505:29, 515:21, ArithmeticOverflow:37, InvalidAccountData:80
+op 2 payout > 0, market wrong or read-only | 505:21, 515:37, ArithmeticOverflow:41, InvalidAccountData:76
+op 2 payout > 0, token program wrong or read-only | 120:84, 505:24, 515:19, ArithmeticOverflow:55
+op 2 payout > 0, vault wrong or read-only | 505:22, 515:32, ArithmeticOverflow:47, InvalidAccountData:100

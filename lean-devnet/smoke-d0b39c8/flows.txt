@@ -1,0 +1,92 @@
+FLOWS 300, steps 90300, different 0, counts equal
+    2231 Core donation 0 | OK
+    2227 Core donation 1 | OK
+      20 Core liquidate | 0, Custom(101
+     118 Core liquidate | 0, Custom(103
+      31 Core liquidate | 0, Custom(115
+    3684 Core liquidate | 0, Custom(116
+       1 Core liquidate | 0, Custom(121
+     448 Core liquidate | 0, Custom(125
+      20 Core liquidate | OK
+      54 Core oracle | 0, Custom(101
+    3267 Core oracle | 0, Custom(104
+   14442 Core oracle | OK
+      15 Core refresh | 0, Custom(107
+     467 Core refresh | 0, Custom(125
+    3960 Core refresh | OK
+      22 Core trade | 0, Custom(101
+     353 Core trade | 0, Custom(103
+     899 Core trade | 0, Custom(107
+     186 Core trade | 0, Custom(108
+      31 Core trade | 0, Custom(115
+    4159 Core trade | 0, Custom(121
+     474 Core trade | 0, Custom(125
+    2927 Core trade | OK
+     300 Op 0 kind 0 | OK
+     300 Op 0 kind 1 | OK
+      26 Op 1 kind 0 | 0, Custom(101
+     694 Op 1 kind 0 | 0, Custom(103
+     797 Op 1 kind 0 | 0, Custom(119
+     645 Op 1 kind 0 | 0, Custom(510
+     124 Op 1 kind 0 | 0, MissingRequiredSignature
+    4363 Op 1 kind 0 | OK
+      25 Op 1 kind 1 | 0, Custom(101
+     570 Op 1 kind 1 | 0, Custom(103
+     761 Op 1 kind 1 | 0, Custom(510
+     121 Op 1 kind 1 | 0, MissingRequiredSignature
+    5222 Op 1 kind 1 | OK
+     816 Op 2 kind 0 | 0, Custom(100
+    1348 Op 2 kind 0 | 0, Custom(103
+     109 Op 2 kind 0 | 0, Custom(108
+      44 Op 2 kind 0 | 0, Custom(505
+     899 Op 2 kind 0 | 0, Custom(511
+     683 Op 2 kind 0 | 0, Custom(512
+     110 Op 2 kind 0 | 0, Custom(513
+     416 Op 2 kind 0 | 0, Custom(515
+     914 Op 2 kind 0 | OK
+     673 Op 2 kind 1 | 0, Custom(100
+    1259 Op 2 kind 1 | 0, Custom(103
+      85 Op 2 kind 1 | 0, Custom(108
+      56 Op 2 kind 1 | 0, Custom(505
+     941 Op 2 kind 1 | 0, Custom(511
+     735 Op 2 kind 1 | 0, Custom(512
+     149 Op 2 kind 1 | 0, Custom(513
+     406 Op 2 kind 1 | 0, Custom(515
+     887 Op 2 kind 1 | OK
+     839 Op 3 kind 0 | 0, Custom(100
+    4241 Op 3 kind 0 | 0, Custom(509
+     144 Op 3 kind 0 | OK
+     643 Op 3 kind 1 | 0, Custom(100
+    4551 Op 3 kind 1 | 0, Custom(509
+     133 Op 3 kind 1 | OK
+     641 Op 4 kind 0 | 0, Custom(100
+    1097 Op 4 kind 0 | 0, Custom(103
+     494 Op 4 kind 0 | 0, Custom(108
+     733 Op 4 kind 0 | 0, Custom(514
+     771 Op 4 kind 0 | OK
+     561 Op 4 kind 1 | 0, Custom(100
+     902 Op 4 kind 1 | 0, Custom(103
+     552 Op 4 kind 1 | 0, Custom(108
+     760 Op 4 kind 1 | 0, Custom(514
+     902 Op 4 kind 1 | OK
+     249 Op 5 kind 0 | 0, Custom(100
+    1009 Op 5 kind 0 | OK
+     171 Op 5 kind 1 | 0, Custom(100
+    1083 Op 5 kind 1 | OK
+      10 loss taken from buffer
+     274 loss taken from insurance
+      52 pool with shares and no money, kind 1
+     217 profit of insurance
+    5010 wait | OK
+  CU Op 0 kind 0: old average 4361 new average 4361 (whole transaction, with Core)
+  CU Op 0 kind 1: old average 4363 new average 4363 (whole transaction, with Core)
+  CU Op 1 kind 0: old average 4446 new average 4375 (whole transaction, with Core)
+  CU Op 1 kind 1: old average 4455 new average 4384 (whole transaction, with Core)
+  CU Op 2 kind 0: old average 4651 new average 4579 (whole transaction, with Core)
+  CU Op 2 kind 1: old average 4662 new average 4590 (whole transaction, with Core)
+  CU Op 3 kind 0: old average 319 new average 319 (whole transaction, with Core)
+  CU Op 3 kind 1: old average 319 new average 319 (whole transaction, with Core)
+  CU Op 4 kind 0: old average 761 new average 761 (whole transaction, with Core)
+  CU Op 4 kind 1: old average 754 new average 754 (whole transaction, with Core)
+  CU Op 5 kind 0: old average 431 new average 431 (whole transaction, with Core)
+  CU Op 5 kind 1: old average 431 new average 431 (whole transaction, with Core)

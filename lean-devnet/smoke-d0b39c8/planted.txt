@@ -1,0 +1,124 @@
+same file on both sides | cases 586458 different 0
+same file on both sides | cases 584492 different 0
+changed code: 850 instructions, 128 conditional jumps
+instruction 1505 jump inverted | 1505 if r1 == 0 goto 1509 | cases 587025 different 26237
+instruction 1400 jump inverted | 1400 if r0 >= 17 goto 1403 | cases 586751 different 33518
+instruction 1423 jump inverted | 1423 if r0 > r5 goto 1771 | cases 583132 different 56781
+instruction 1308 jump inverted | 1308 if r1 == 0 goto 1825 | cases 582105 different 81983
+instruction 1244 jump inverted | 1244 if r1 != 255 goto 1859 | cases 494574 different 62009
+instruction 1559 jump inverted | 1559 if r0 > r5 goto 1750 | cases 582448 different 27547
+instruction 2390 jump inverted | 2390 if r1 != 0 goto 2456 | cases 517014 different 64699
+instruction 2124 jump inverted | 2124 if r1 != 255 goto 2582 | cases 518921 different 151968
+instruction 1267 jump inverted | 1267 if r1 != 255 goto 1847 | cases 582429 different 95863
+instruction 1340 jump inverted | 1340 if r1 == 0 goto 1808 | cases 495073 different 55191
+instruction 1628 jump inverted | 1628 if r0 > r6 goto 1736 | cases 502906 different 30670
+instruction 1678 jump inverted | 1678 if r0 == 0 goto 1682 | cases 519344 different 18882
+instruction 1318 jump inverted | 1318 if r1 == 0 goto 1815 | cases 494465 different 59589
+instruction 1379 jump inverted | 1379 if r1 == 0 goto 1783 | cases 582909 different 66359
+instruction 1371 jump inverted | 1371 if r1 != 136 goto 1789 | cases 582465 different 67833
+instruction 1699 jump inverted | 1699 if r1 == 0 goto 1704 | cases 583539 different 14761
+instruction 1306 jump inverted | 1306 if r1 != 0 goto 1830 | cases 582511 different 89486
+instruction 2318 jump inverted | 2318 if r1 == 0 goto 2343 | cases 587209 different 61056
+instruction 2101 jump inverted | 2101 if r1 != 255 goto 2594 | cases 585416 different 150646
+instruction 2333 jump inverted | 2333 if r1 != 0 goto 2370 | cases 504427 different 31381
+instruction 2301 jump inverted | 2301 if r0 <= 1000 goto 2478 | cases 584737 different 64477
+instruction 2277 jump inverted | 2277 if r1 <= 0 goto 2290 | cases 584837 different 23677
+instruction 1420 jump inverted | 1420 if r0 > r5 goto 1774 | cases 582601 different 57328
+instruction 2231 jump inverted | 2231 if r1 != 1347701581 goto 2502 | cases 585751 different 109605
+instruction 2432 jump inverted | 2432 if r0 == 0 goto 2435 | cases 584311 different 65987
+instruction 1425 jump inverted | 1425 if r0 <= 0 goto 1768 | cases 582580 different 53162
+instruction 1489 jump inverted | 1489 if r0 == 0 goto 1492 | cases 587981 different 34338
+instruction 2073 jump inverted | 2073 if r0 < 10 goto 2603 | cases 518199 different 259349
+instruction 2326 jump inverted | 2326 if r1 == 0 goto 2337 | cases 587125 different 29187
+instruction 2090 jump inverted | 2090 if r1 != 255 goto 2600 | cases 585041 different 148760
+instruction 1297 jump inverted | 1297 if r0 < 9 goto 1833 | cases 494740 different 60666
+instruction 2242 jump inverted | 2242 if r1 != 0 goto 2495 | cases 585014 different 104263
+instruction 2083 jump inverted | 2083 if r0 >= 17 goto 2089 | cases 587877 different 126225
+instruction 2205 jump inverted | 2205 if r1 == 0 goto 2521 | cases 586017 different 126091
+instruction 2281 jump inverted | 2281 if r0 > r2 goto 2285 | cases 518987 different 17837
+instruction 1629 jump inverted | 1629 if r6 <= 0 goto 1640 | cases 502897 different 1874
+instruction 1549 jump inverted | 1549 if r0 > r2 goto 1759 | cases 588474 different 12587
+instruction 1386 jump inverted | 1386 if r1 == 0 goto 1780 | cases 582132 different 64405
+instruction 2392 jump inverted | 2392 if r7 == 0 goto 2399 | cases 585045 different 29521
+instruction 1393 jump inverted | 1393 if r0 >= 17 goto 1399 | cases 520093 different 18219
+instruction 2385 jump inverted | 2385 if r7 > r9 goto 2460 | cases 519638 different 67523
+instruction 2081 jump inverted | 2081 if r0 == 9 goto 2089 | cases 503098 different 134576
+instruction 1635 jump inverted | 1635 if r0 == 0 goto 1721 | cases 586726 different 30160
+instruction 1552 jump inverted | 1552 if r0 > 0 goto 1555 | cases 503317 different 26457
+instruction 1601 jump inverted | 1601 if r0 > 0 goto 1608 | cases 587790 different 33164
+instruction 1656 jump inverted | 1656 if r6 <= 0 goto 1704 | cases 587536 different 39010
+instruction 2265 jump inverted | 2265 if r0 == 0 goto 2300 | cases 585676 different 85293
+instruction 1238 jump inverted | 1238 if r1 != 255 goto 1862 | cases 582621 different 91719
+instruction 1485 jump inverted | 1485 if r3 == r4 goto 1488 | cases 519231 different 34367
+instruction 1369 jump inverted | 1369 if r1 == 0 goto 1794 | cases 581985 different 70587
+instruction 2177 jump inverted | 2177 if r1 != 0 goto 2530 | cases 584952 different 134597
+instruction 2095 jump inverted | 2095 if r1 != 255 goto 2597 | cases 585231 different 150118
+instruction 2170 jump inverted | 2170 if r1 != 0 goto 2534 | cases 587030 different 142073
+instruction 1561 jump inverted | 1561 if r0 > r1 goto 1747 | cases 495954 different 12481
+instruction 2198 jump inverted | 2198 if r1 == 0 goto 2524 | cases 503514 different 127878
+instruction 1590 jump inverted | 1590 if r0 <= r1 goto 1593 | cases 583993 different 10550
+instruction 2234 jump inverted | 2234 if r1 == r3 goto 2238 | cases 517474 different 107231
+instruction 1639 jump inverted | 1639 if r0 == 0 goto 1713 | cases 517812 different 21213
+instruction 1533 jump inverted | 1533 if r6 != 0 goto 1536 | cases 586236 different 28652
+instruction 2240 jump inverted | 2240 if r1 != 0 goto 2498 | cases 582983 different 109731
+instruction 1291 jump inverted | 1291 if r0 <= r5 goto 1294 | cases 582964 different 22185
+instruction 1541 jump inverted | 1541 if r1 != 0 goto 1764 | cases 516291 different 47582
+instruction 1673 jump inverted | 1673 if r0 == 0 goto 1676 | cases 587529 different 21328
+instruction 1261 jump inverted | 1261 if r1 != 255 goto 1850 | cases 582755 different 94915
+instruction 2344 jump inverted | 2344 if r1 == 0 goto 2465 | cases 519651 different 40790
+instruction 1581 jump inverted | 1581 if r1 <= r7 goto 1584 | cases 520067 different 34454
+instruction 1471 jump inverted | 1471 if r1 != 0 goto 1474 | cases 518111 different 32756
+instruction 2275 jump inverted | 2275 if r1 != 0 goto 2293 | cases 587042 different 26043
+instruction 1273 jump inverted | 1273 if r1 != 255 goto 1844 | cases 582638 different 96415
+instruction 1569 jump inverted | 1569 if r1 != 0 goto 1743 | cases 584259 different 24544
+instruction 2130 jump inverted | 2130 if r1 != 255 goto 2579 | cases 585288 different 154549
+instruction 2267 jump inverted | 2267 if r0 <= 0 goto 2297 | cases 517287 different 30116
+instruction 1474 jump inverted | 1474 if r2 >= 464 goto 1477 | cases 518080 different 24903
+instruction 1250 jump inverted | 1250 if r1 != 255 goto 1856 | cases 582279 different 92772
+instruction 2149 jump inverted | 2149 if r1 == 0 goto 2563 | cases 518111 different 134352
+instruction 2225 jump inverted | 2225 if r1 == 0 goto 2510 | cases 585942 different 111599
+instruction 2308 jump inverted | 2308 if r0 > r2 goto 2473 | cases 585247 different 61638
+instruction 1407 jump inverted | 1407 if r0 <= 0 goto 1777 | cases 582633 different 62189
+instruction 2112 jump inverted | 2112 if r1 != 255 goto 2588 | cases 585106 different 152238
+instruction 1550 jump inverted | 1550 if r2 > r1 goto 1756 | cases 519170 different 1613
+instruction 2597 address +8 | 2597 [r8+8] = 109 op7a | cases 587268 different 4673
+instruction 1236 source register + 1 | 1236 r6 = r0 opbf | cases 504551 different 0
+instruction 1288 source register + 1 | 1288 r1 = r0 opbf | cases 519931 different 0
+instruction 1602 address +8 | 1602 r3 = [r10-328] op79 | cases 584436 different 9170
+instruction 1701 address +8 | 1701 [r8+8] = r1 op7b | cases 519638 different 0
+instruction 1228 address +8 | 1228 r0 = [r0+0] op79 | cases 581678 different 87978
+instruction 1243 address +8 | 1243 r1 = [r1+0] op71 | cases 582688 different 85995
+instruction 1254 address +8 | 1254 r1 = [r9+0] op71 | cases 583044 different 94386
+instruction 1232 address +8 | 1232 r1 = [r7+8] op71 | cases 582755 different 90859
+instruction 1248 address +8 | 1248 r1 = [r10-168] op79 | cases 582889 different 90577
+instruction 1413 source register + 1 | 1413 r0 = r7 opbf | cases 587529 different 30790
+instruction 1266 address +8 | 1266 r1 = [r1+0] op71 | cases 583008 different 95641
+instruction 2135 address +8 | 2135 r1 = [r1+0] op71 | cases 585476 different 155497
+instruction 2207 constant xor 1 | 2207 r1 += 8 op7 | cases 517360 different 115432
+instruction 1283 address +8 | 1283 r1 = [r10-216] op79 | cases 587115 different 7545
+instruction 1294 constant xor 1 | 1294 r0 = 1 opb7 | cases 586161 different 21923
+instruction 1237 address +8 | 1237 r1 = [r6+0] op71 | cases 582633 different 91981
+instruction 1249 address +8 | 1249 r1 = [r1+0] op71 | cases 495130 different 62390
+instruction 2066 address +8 | 2066 r2 = [r10-88] op79 | cases 585476 different 159533
+instruction 1264 address +8 | 1264 [r10-192] = r0 op7b | cases 582755 different 142380
+instruction 1247 address +8 | 1247 [r10-168] = r0 op7b | cases 582492 different 184217
+instruction 1268 address +8 | 1268 r1 = [r10-192] op79 | cases 582375 different 86452
+instruction 2064 address +8 | 2064 [r10-96] = r0 op7b | cases 517287 different 262094
+instruction 1270 address +8 | 1270 [r10-200] = r0 op7b | cases 494900 different 79047
+instruction 1258 address +8 | 1258 [r10-184] = r0 op7b | cases 583099 different 158505
+instruction 1262 address +8 | 1262 r1 = [r10-184] op79 | cases 583344 different 142593
+instruction 1227 address +8 | 1227 r0 = [r10-160] op79 | cases 583146 different 88607
+instruction 2437 constant xor 1 | 2437 r5 += -72 op7 | cases 519631 different 0
+instruction 1223 address +8 | 1223 r1 = [r10-152] op79 | cases 583081 different 200653
+instruction 2332 source register + 1 | 2332 r1 = r0 opbf | cases 519753 different 0
+instruction 2077 source register + 1 | 2077 r0 = r1 opbf | cases 517222 different 138821
+instruction 1251 address +8 | 1251 r1 = [r10-168] op79 | cases 583081 different 90842
+instruction 1229 address +8 | 1229 [r10-176] = r0 op7b | cases 582176 different 88833
+instruction 1616 constant xor 1 | 1616 r5 = 0 opb7 | cases 583722 different 15853
+instruction 1272 address +8 | 1272 r1 = [r1+0] op71 | cases 583347 different 96885
+instruction 1277 address +8 | 1277 r1 = [r10-208] op79 | cases 584903 different 6351
+instruction 1260 address +8 | 1260 r1 = [r1+0] op71 | cases 494611 different 63170
+instruction 1265 address +8 | 1265 r1 = [r10-192] op79 | cases 587451 different 4838
+instruction 1278 address +8 | 1278 r1 = [r1+0] op71 | cases 583136 different 97135
+instruction 1284 address +8 | 1284 r1 = [r1+0] op71 | cases 582915 different 90826
+DONE

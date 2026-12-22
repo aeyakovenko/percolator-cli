@@ -1,0 +1,40 @@
+percolator-lean d0b39c8a against ff88e139: the Insurance port (guards, pricing and account loading of Ops 0 to 2)
+LiteSVM only, 22 Dec 2026. Only insurance_module.so differs from the files of e62209ce; the other 11 are identical.
+  OLD 25d400b1     NEW e1f23adf, 28,528 bytes (= expectedSha256Hex, strict build, PROOF-EXIT=0)
+
+RESULT: no difference in return code, accounts, lamports, logs, return data or CPIs.
+  2,139,817 cases with upstream's tests loading the new files, 2,600,796 with the old ones (they share many cases). Upstream's tests pass with both.
+  LP flows through the real Core: 300 random flows, 90,300 steps, the same with both files after every step (flows.txt).
+
+CU ON SUCCESS, new minus old
+  Op 0 InitPool 0      Op 1 Deposit -71      Op 2 Withdraw -72      Ops 3, 4, 5: 0      A refusal costs up to 105 less. per-op.txt has every op with its error codes.
+
+WHAT WAS LOOKED AT (cases.txt gives the outcome of each group). Both kinds, insurance (0) and buffer (1).
+  1. Op 1: data lengths 0 to 24 (9 and 17 upwards accepted, the rest refused). Total shares, NAV and amount around every limit, with minShares absent, 0, one below, equal, one above and maximum.
+     First deposit into an empty pool and into one that already holds money, with 1000, 1001 and 1002; wiped pool (508); minted 0 (103); overflow of the totals.
+     insFronted > 0 is refused for kind 0 (119) and makes no difference for kind 1.
+     Receipt: fresh with and without signature, magic 0 with dirty bytes, closed (DEAD), wrong pool, wrong owner, sizes -8, -1, +1, +8, 0.
+  2. Op 2: cooldown, delay, pending request, unlock slot, exit cap and minPayout at, below and above each limit; burn of everything; payout 0 with each account read-only or the
+     token program wrong (accepted), and the same with payout above 0 (refused); market closed, of another program or with another id (payout 0).
+  3. Op 0: data lengths 17 to 40, pool empty and prefunded with 1, rent - 1, rent, rent + 1 and 5 times the rent, pool as signer, wrong bump, kinds 0, 1, 2 and 255, seeds of the other kind,
+     each of the two authorities pointing elsewhere, cooldown and delay at their maximum and one above.
+  4. The same account twice: every single position and every pair of positions, for Ops 1 and 2 with each of the ten accounts; also two faults at once: the same error wins in every case.
+  5. Flows: deposit, donation, trades, price moves, liquidation, request, cancel, withdraw, close, with a real Core and both pools on one market. Compared after every step: result, shares of
+     the pools and of six receipts, all receipt words, market words, vault and wallet balances. Core took losses from the insurance in 274 steps and from the buffer in 10.
+
+WOULD THE KIT NOTICE? (planted.txt)
+  The same file on both sides: 0 differences for both files.
+  One broken instruction per copy, inside the changed code only: 80 of 80 conditional jumps noticed (of 128), 35 of 40 other instructions. I read the 5 misses. None can change a result:
+    1236, 1288, 2332   the other register holds the same value after that call.
+    1701, 2437         only used after a failed CPI, and the runtime has already stopped the transaction then.
+
+NOT COVERED
+  Devnet. Signer and writable flags inside CPIs. The 48 other conditional jumps of the changed code were not broken one by one.
+  The runtime always marks a repeated account as repeated. An unmarked repetition cannot be sent, so it was not run.
+  No flow emptied a pool down to its locked shares.
+
+RUN AGAIN
+  Copy this folder to a scratch place: export KIT=<that copy>, in it mkdir -p logs mut.
+  READ=<clone of percolator-lean> ./root.sh m d0b39c8a <folder with the new files>, the same with k 9935cc0d <folder with the old files>, then ./build.sh m and ./build.sh k
+  NJ=80 NI=40 ./dsl.sh ins <old insurance_module.so> <new> m k
+  Flows: H_INSFLOW=1 H_SEQS=300 H_CORE=<percolator.so> H_OLD=<old> H_NEW=<new> CARGO_MANIFEST_DIR=$KIT/m/svm-runner ./tests-m insflow --nocapture
