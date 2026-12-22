@@ -134,9 +134,9 @@ export interface QuoteKeeperOptions {
    *  `exhausted` acts like the hourly brake (liveness pushes only). Must be cheap and must not throw. */
   governor?: () => { multiplier: number; exhausted: boolean; hardStop?: boolean };
   /** PUSH ON DEMAND (src/lean/price-demand.ts): while `want` is false only liveness pushes are sent (no gap, catch-up or
-   *  feed-age push); while it is true the keeper pushes as usual and the hourly brake does not hold it back (the spend
-   *  budget still does). Absent = always as usual. A hook that throws counts as `want`. */
-  demand?: () => { want: boolean; why: string };
+   *  feed-age push); while it is true the keeper pushes as usual, and with `urgent` the hourly brake does not hold it
+   *  back (the spend budget still does). Absent = always as usual. A hook that throws counts as `want`. */
+  demand?: () => { want: boolean; why: string; urgent?: boolean };
   /** the trusted price of every tick that has one (for whoever decides `demand`). Must be cheap; errors are ignored. */
   onSpot?: (spot: bigint, nowMs: number) => void;
   /** called once per UpdateOracle transaction SENT by this class (operator path), with its signature count */
@@ -412,7 +412,7 @@ export class QuoteKeeper {
     if (v.spot !== null && this.o.onSpot) { try { this.o.onSpot(v.spot, nowMs); } catch { /* the reader falls back to "push" */ } }
 
     // ---- demand
-    let need: { want: boolean; why: string } | null = null;
+    let need: { want: boolean; why: string; urgent?: boolean } | null = null;
     if (this.o.demand) { try { need = this.o.demand(); } catch { need = { want: true, why: "the demand hook failed" }; } }
     const idle = need !== null && !need.want;
     if (need && need.want !== this.demanded) { this.demanded = need.want; this.log(need.want ? `price pushes ON: ${need.why}` : "price pushes OFF: no liquidation needs them, only liveness pushes"); }
@@ -423,7 +423,7 @@ export class QuoteKeeper {
     try { if (this.o.governor) gov = this.o.governor(); } catch { /* a broken governor never stops the oracle */ }
     const govMult = Number.isFinite(gov.multiplier) && gov.multiplier >= 1 ? gov.multiplier : 1;
     if (gov.exhausted !== this.budgetOff) { this.budgetOff = gov.exhausted; this.log(gov.exhausted ? "ALARM BUDGET: exhausted -> only liveness pushes of the mark until the budget refills" : "budget is back: price pushes resume"); }
-    const hourly = this.pushTimes.length >= this.cfg.maxPushesPerHour && !need;
+    const hourly = this.pushTimes.length >= this.cfg.maxPushesPerHour && !(need?.want && need.urgent);
     const brake = hourly || gov.exhausted || idle;
     if (hourly && !this.braking) { s.brakeHits++; this.log(`ALARM BRAKE: ${this.pushTimes.length} price pushes in the last hour >= MAX_PUSHES_PER_HOUR ${this.cfg.maxPushesPerHour}; only liveness pushes until the window clears`); }
     if (!hourly && this.braking) this.log("brake released");

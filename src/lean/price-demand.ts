@@ -41,7 +41,7 @@ const ACTIVE = STATUS.ACTIVE;
  * `prices`: the real price per market. `holding`: our own takeover portfolios; an open leg there is still to be unloaded,
  * and the AMM takes it only at a fresh price.
  */
-export function priceDemand(pfls: readonly PflState[], markets: ReadonlyMap<string, MktState>, prices: ReadonlyMap<string, bigint>, curSlot: bigint, o: PriceDemandOpts = {}, holding: readonly PflState[] = []): Map<string, string> {
+export function priceDemand(pfls: readonly PflState[], markets: ReadonlyMap<string, MktState>, prices: ReadonlyMap<string, bigint>, curSlot: bigint, o: PriceDemandOpts = {}, holding: readonly PflState[] = []): Map<string, { why: string; urgent: boolean }> {
   const lead = o.leadBps ?? DEFAULT_DEMAND_LEAD_BPS, share = o.gapSharePct ?? DEFAULT_DEMAND_GAP_SHARE_PCT;
   const real = new Map<string, MktState>(), now = new Map<string, MktState>();
   for (const [k, m] of markets) {
@@ -49,13 +49,14 @@ export function priceDemand(pfls: readonly PflState[], markets: ReadonlyMap<stri
     now.set(k, m.status === ACTIVE ? { ...m, lastOracleSlot: curSlot > 0n ? curSlot - 1n : 0n } : m);
     real.set(k, p === undefined ? now.get(k)! : marketAtPrice(m, p, curSlot));
   }
-  const out = new Map<string, string>();
+  const out = new Map<string, { why: string; urgent: boolean }>();
+  const add = (k: string, why: string, urgent: boolean) => { if (!out.has(k) || (urgent && !out.get(k)!.urgent)) out.set(k, { why, urgent }); };
   for (const p of pfls) {
     const legs = openLegStates(p).filter((l) => l.side !== SIDE.FLAT && l.rawBasis > 0n && markets.get(l.market)?.status === ACTIVE);
     if (!legs.length) continue;
     const who = p.key.slice(0, 6);
-    let why: string | null = null;
-    if (legs.some((l) => !prices.has(l.market) && (!o.targets || o.targets.has(l.market)))) why = `${who}: no price for one of its markets`;
+    let why: string | null = null, urgent = true;
+    if (legs.some((l) => !prices.has(l.market) && (!o.targets || o.targets.has(l.market)))) { why = `${who}: no price for one of its markets`; urgent = false; }
     if (!why) {
       // room that has to be left at the real price
       let room = 0n;
@@ -68,15 +69,15 @@ export function priceDemand(pfls: readonly PflState[], markets: ReadonlyMap<stri
       for (const e of evaluatePortfolio(p, real, curSlot)) {
         if (markets.get(e.market)?.status !== ACTIVE) continue;
         if (e.liq.err === "adlHaircutActive") continue;   // a dead leg: no liquidation exists for it, whatever the price
-        if (e.blocked) { why = `${who}: cannot be judged (${e.blocked})`; break; }
-        if (e.liq.liquidatable) { why = `${who}: under its margin at the real price`; break; }
-        if (e.liq.eq < e.liq.mm + room) { why = `${who}: near its margin at the real price`; break; }
+        if (e.blocked) { why = `${who}: cannot be judged (${e.blocked})`; urgent = false; continue; }
+        if (e.liq.liquidatable) { why = `${who}: under its margin at the real price`; urgent = true; break; }
+        if (e.liq.eq < e.liq.mm + room) { why = `${who}: near its margin at the real price`; urgent = true; break; }
       }
     }
     if (!why && evaluatePortfolio(p, now, curSlot).some((e) => markets.get(e.market)?.status === ACTIVE && e.liq.liquidatable)) why = `${who}: liquidatable at the current mark`;
-    if (why) for (const l of legs) if (!out.has(l.market)) out.set(l.market, why);
+    if (why) for (const l of legs) add(l.market, why, urgent);
   }
-  for (const p of holding) for (const l of openLegStates(p)) if (l.rawBasis > 0n && !out.has(l.market)) out.set(l.market, `${p.key.slice(0, 6)}: a taken-over position is still held`);
+  for (const p of holding) for (const l of openLegStates(p)) if (l.rawBasis > 0n) add(l.market, `${p.key.slice(0, 6)}: a taken-over position is still held`, true);
   if (o.targets) for (const k of [...out.keys()]) if (!o.targets.has(k)) out.delete(k);
   return out;
 }
@@ -98,11 +99,12 @@ export function readPrice(dir: string, market: string, nowMs: number, maxAgeMs =
   if (!j || !fresh(j.ms, nowMs, maxAgeMs) || typeof j.priceE6 !== "string" || !/^[1-9][0-9]*$/.test(j.priceE6)) return null;
   return BigInt(j.priceE6);
 }
-export interface Demand { want: boolean; why: string }
+/** `urgent`: a liquidation is the reason (the hourly brake must not hold it back); false for the fail-safe reasons */
+export interface Demand { want: boolean; why: string; urgent: boolean }
 export const writeDemand = (dir: string, market: string, d: Demand, nowMs: number) => put(demandFile(dir, market), { ...d, ms: nowMs });
 export function readDemand(dir: string, market: string, nowMs: number, maxAgeMs = DEMAND_MAX_AGE_MS): Demand {
   const j = get(demandFile(dir, market));
-  if (!j || typeof j.want !== "boolean") return { want: true, why: "no word from the liquidator" };
-  if (!fresh(j.ms, nowMs, maxAgeMs)) return { want: true, why: `the liquidator is silent for ${Math.round((nowMs - Number(j.ms)) / 1000)}s` };
-  return { want: j.want, why: String(j.why ?? "") };
+  if (!j || typeof j.want !== "boolean") return { want: true, why: "no word from the liquidator", urgent: false };
+  if (!fresh(j.ms, nowMs, maxAgeMs)) return { want: true, why: `the liquidator is silent for ${Math.round((nowMs - Number(j.ms)) / 1000)}s`, urgent: false };
+  return { want: j.want, why: String(j.why ?? ""), urgent: j.urgent === true };
 }

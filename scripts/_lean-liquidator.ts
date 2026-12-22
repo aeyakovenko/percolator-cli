@@ -999,7 +999,7 @@ async function main() {
       const now = Date.now(), prices = new Map<string, bigint>();
       for (const k of targetSet) { const p = readPrice(demandPath, k, now); if (p !== null) prices.set(k, p); }
       const need = priceDemand(snap.pfls, snap.markets, prices, curSlot, { targets: targetSet }, snap.liqPfls);
-      for (const k of targetSet) writeDemand(demandPath, k, { want: need.has(k), why: need.get(k) ?? "" }, now);
+      for (const k of targetSet) writeDemand(demandPath, k, { want: need.has(k), why: need.get(k)?.why ?? "", urgent: need.get(k)?.urgent ?? false }, now);
     } catch (e) { sayOnce("demand", `WARNING cannot work out the price demand (the keepers push as usual): ${errText(e).slice(0, 160)}`); }
     const plan = planTick(evals, snap.markets, policy, (x) => canServe(x, snap));
     stats.portfolios = snap.pfls.length; stats.legs = plan.legs; stats.atRisk = plan.atRisk; stats.skipped = plan.skipped.length; stats.unserved = 0;
