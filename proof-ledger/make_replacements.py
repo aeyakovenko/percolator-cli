@@ -4840,6 +4840,31 @@ for _old, _pins, _why in [
     assert _v == "WEAKER", _old
     add(_old, [_A + p for p in _pins], _v, _S8 + "NOT restored. " + _why + "|| prior: " + _r.split("|| prior: ", 1)[1][:600])
 
+# ---------------- 5a6f75c..dea6d16 (#353 #292, #335 contracts, #355 #346 otherProgram / splToken steps, #356 #333).
+# Review: proof-ledger/REVIEW-dea6d16.md. single_winner_haircut_le is back word for word (SAME). #355 widened
+# CoreAuditReachable, so the six rows pinned to coreAuditReachable_inv were re-reviewed: still WEAKER.
+_S9 = "dea6d16 #355 review (REVIEW-dea6d16.md): NOT restored. "
+_DOM9 = ("CoreAuditReachable now has other-program and SPL Token steps (the latter under splTokenLamportRule); it still lacks "
+         "Token-2022 InitDex, Core by CPI from Vault / Insurance and CPI writes to accounts the outer program does not own, and "
+         "coreAuditReachable_inv is a bespoke induction, not an instance of the B5 generic. ")
+for _old, _why in [
+    ("TypedMultiDexUnscopedExit.multiDex_portfolio_le_vault_from_genesis",
+     "nothing relates one portfolio's capital + totalLockedMm to totalCapital. "),
+    ("TypedMarketSumsTrace.programAgaveTrace_preserves_fullInv",
+     "coreChainLedgerInv does not carry the sums over portfolios and markets. "),
+    ("TypedResolveDebtTrace.genesis_agaveTrace_establishes_marketDebtHistory",
+     "no debt log or fronted-debt ledger is stated. "),
+    ("TypedResolveDebtTrace.genesis_debtChainTrace_establishes_marketDebtHistory",
+     "no debt log or fronted-debt ledger is stated. "),
+    ("TypedResolveDebtTrace.genesis_dispatch_resolveMarket_fronted_le_trace_debt",
+     "no debt log or fronted-debt ledger is stated. "),
+    ("TypedResolveWinnerHaircut.genesis_dispatch_resolveMarket_winner_haircut_le_trace_debt",
+     "no debt log or trace-level winner-haircut bound is stated. "),
+]:
+    _o, _n, _v, _r = [r for r in R if r[0] == V + _old][-1]
+    assert _v == "WEAKER" and _INV in _n, _old
+    add(_old, _n, _v, _S9 + _why + _DOM9 + "|| prior: " + _r.split("|| prior: ", 1)[1][:600])
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
