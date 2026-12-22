@@ -1,0 +1,44 @@
+percolator-lean 873ca01 (lean-svm pin 2db81bbf -> 4b6b636d): the four files with new bytes, old against new
+LiteSVM only, 22 Dec 2026. The other 8 of the 12 files are byte-identical to files compared before.
+
+                     OLD                    NEW         changed code                       which op runs it
+  percolator         cbe0bbb7 (9d41c2f)     ed537428    new 11209-11432, one region (*)    Op 11 Trade, its header checks
+  limit_matcher      5e4fad81 (3e717d9)     c0b68714    new 390-468, one region            Op 3 CancelOrder
+  reward_module      2f709177 (29e5faf)     9b7524af    new 2827-2839, moves only          Op 1 StartEpoch
+  governance_module  7c1d6c3b (dbdabd2)     13448102    new 277-289, two writes reordered  Op 10 VetoProposal
+  The op was found by planting a crash at the start of the region and seeing which ops change (trap.sh), not only by reading.
+  (*) plus one instruction at 11548, a register number on an exit path that no case reached. Jump and call distances are ignored by this comparison.
+
+RESULT: no difference in return codes, accounts, lamports, logs, return data and CPIs.
+  Cases, tests loading the new files / the old files (the two runs share many cases). Upstream's 105 tests pass both ways.
+    percolator 315,213 / 314,721      limit_matcher 193,960 / 193,960      reward_module 395,585 / 395,585      governance_module 320,721 / 323,170
+
+CU ON SUCCESS
+  Dearer:  percolator Op 11 Trade: +6 in all 38,249 successful cases (upstream's calls: 4,088 -> 4,094 and 6,699 -> 6,705).
+           limit_matcher Op 3 CancelOrder: +1 for some orders, 0 for the others (about 280 CU).
+  Every other op of the four files: 0 change in every case. No op became cheaper on success. On failure Op 11 is -1 to +14.
+
+PERCOLATOR IN DEPTH
+  Ops 7, 12 and 23 did not change in the code. I gave them full depth anyway, on portfolios with open positions and valid market accounts:
+    Op 7  31,510 cases, 12,441 succeed (0 to 3 open legs)     Op 12 47,665 / 22,012 (1 to 2 legs on the victim)     Op 23 47,470 / 22,973 (0 and 1 leg a side)
+  Op 11: 111,682 cases, 38,249 succeed. Header checks wrong alone and in pairs, all 256 modes, data length 0 to 30, size and price at their limits, buyer and seller
+    swapped, market active / wind-down / resolved, the leg in each of the 8 slots, and 1 to 3 further legs whose markets are passed behind the six accounts
+    (all, none, reversed, one missing, stale, foreign owner, closed, twice).
+  The other opcodes: light pass.
+  Limit Op 3: 21,060 combinations of slot, link, back link and active flags. Reward Op 1: market, rate, rollover and epoch id at their limits.
+  Governance Op 10: every byte of every account, all pairs of faults.
+
+WOULD THE KIT NOTICE? (c873.txt; faults only inside the changed regions)
+  Same file twice: 0 differences for all four, old and new.
+  percolator: all 40 conditional jumps of the region, one per copy: all 40 caught (494 or more cases differ).
+  limit_matcher: all 11 conditional jumps caught, and 23 of 30 copies with another instruction broken. I read the 7 misses: 408, 435, 439, 441, 443 and 444 set
+    values that are overwritten or not used afterwards; 461 moves a zero that is written to memory and never read. None changes what the program does.
+  reward_module: the region has no conditional jump. 10 instructions broken one at a time, 8 caught. The 2 misses (2833, 2834) are an error return between
+    the moved blocks; it is unchanged code, and no case makes it fail there.
+  governance_module: no conditional jump either. 8 of 9 caught. The miss (285) sets a bit that the magic "GVRP" already has.
+
+NOT COVERED
+  Devnet. Signer and writable flags inside CPIs. Portfolios with more than 4 open legs that also trade against passed market accounts. States are planted or taken
+  from upstream's tests.
+
+RUN AGAIN: kit in ../smoke-3e717d9 (KIT = a copy of it), plus the files here (they replace the ones of the same name): build.sh w, build.sh x, then p873.sh and c873.sh.

@@ -1,0 +1,109 @@
+limit_matcher old against old | cases 77219 different 0
+limit_matcher new against new | cases 77219 different 0
+limit_matcher instruction 392 jump inverted | cases 77219 different 15475 exit 0
+limit_matcher instruction 401 jump inverted | cases 77358 different 488 exit 0
+limit_matcher instruction 403 jump inverted | cases 77358 different 5041 exit 0
+limit_matcher instruction 409 jump inverted | cases 77219 different 2539 exit 0
+limit_matcher instruction 411 jump inverted | cases 89254 different 18104 exit 0
+limit_matcher instruction 414 jump inverted | cases 77219 different 1207 exit 0
+limit_matcher instruction 416 jump inverted | cases 77219 different 4633 exit 0
+limit_matcher instruction 426 jump inverted | cases 77219 different 4787 exit 0
+limit_matcher instruction 428 jump inverted | cases 77219 different 2094 exit 0
+limit_matcher instruction 430 jump inverted | cases 89254 different 8573 exit 0
+limit_matcher instruction 442 jump inverted | cases 77219 different 6328 exit 0
+limit_matcher instruction 438 source register + 1 | cases 77243 different 488 exit 0
+limit_matcher instruction 397 source register + 1 | cases 77219 different 14249 exit 0
+limit_matcher instruction 444 source register + 1 | cases 77219 different 0 exit 0
+limit_matcher instruction 461 address +8 | cases 77243 different 0 exit 0
+limit_matcher instruction 419 constant xor 1 | cases 77219 different 4689 exit 0
+limit_matcher instruction 454 source register + 1 | cases 77219 different 4633 exit 0
+limit_matcher instruction 410 constant xor 1 | cases 77219 different 2539 exit 0
+limit_matcher instruction 398 address +8 | cases 77219 different 143 exit 0
+limit_matcher instruction 457 source register + 1 | cases 77219 different 4633 exit 0
+limit_matcher instruction 407 constant xor 1 | cases 77219 different 495 exit 0
+limit_matcher instruction 443 source register + 1 | cases 77219 different 0 exit 0
+limit_matcher instruction 441 constant xor 1 | cases 77243 different 0 exit 0
+limit_matcher instruction 404 constant xor 1 | cases 77219 different 4634 exit 0
+limit_matcher instruction 421 source register + 1 | cases 89254 different 11445 exit 0
+limit_matcher instruction 396 constant xor 1 | cases 77219 different 233 exit 0
+limit_matcher instruction 458 constant xor 1 | cases 77219 different 4633 exit 0
+limit_matcher instruction 435 constant xor 1 | cases 77219 different 0 exit 0
+limit_matcher instruction 462 constant xor 1 | cases 77150 different 4633 exit 0
+limit_matcher instruction 451 source register + 1 | cases 77219 different 4633 exit 0
+limit_matcher instruction 390 address +8 | cases 77219 different 15475 exit 0
+limit_matcher instruction 395 source register + 1 | cases 77219 different 14249 exit 0
+limit_matcher instruction 408 constant xor 1 | cases 77219 different 0 exit 0
+limit_matcher instruction 466 source register + 1 | cases 89254 different 19764 exit 0
+limit_matcher instruction 432 address +8 | cases 77219 different 4633 exit 0
+limit_matcher instruction 467 source register + 1 | cases 89254 different 19764 exit 0
+limit_matcher instruction 448 constant xor 1 | cases 77219 different 3 exit 0
+limit_matcher instruction 447 source register + 1 | cases 77358 different 4629 exit 0
+limit_matcher instruction 464 constant xor 1 | cases 77219 different 8002 exit 0
+limit_matcher instruction 439 source register + 1 | cases 77219 different 0 exit 0
+limit_matcher instruction 455 constant xor 1 | cases 77219 different 4601 exit 0
+reward_module old against old | cases 303988 different 0
+reward_module new against new | cases 304118 different 0
+reward_module instruction 2828 address +8 | cases 303988 different 10650 exit 0
+reward_module instruction 2831 address +8 | cases 304021 different 10626 exit 0
+reward_module instruction 2827 address +8 | cases 304118 different 10626 exit 0
+reward_module instruction 2837 address +8 | cases 303988 different 457 exit 0
+reward_module instruction 2830 address +8 | cases 304118 different 10626 exit 0
+reward_module instruction 2834 constant xor 1 | cases 304253 different 0 exit 0
+reward_module instruction 2833 address +8 | cases 304118 different 0 exit 0
+reward_module instruction 2836 address +8 | cases 304259 different 457 exit 0
+reward_module instruction 2829 address +8 | cases 304253 different 10625 exit 0
+reward_module instruction 2838 address +8 | cases 303988 different 457 exit 0
+governance_module old against old | cases 292845 different 0
+governance_module new against new | cases 295094 different 0
+governance_module instruction 282 constant xor 1 | cases 295566 different 7152 exit 0
+governance_module instruction 285 constant xor 1 | cases 295106 different 0 exit 0
+governance_module instruction 280 source register + 1 | cases 297603 different 7152 exit 0
+governance_module instruction 284 source register + 1 | cases 293003 different 7152 exit 0
+governance_module instruction 281 address +8 | cases 295075 different 7152 exit 0
+governance_module instruction 278 constant xor 1 | cases 296611 different 7152 exit 0
+governance_module instruction 287 source register + 1 | cases 297513 different 7152 exit 0
+governance_module instruction 288 address +8 | cases 294979 different 7152 exit 0
+governance_module instruction 277 address +8 | cases 295086 different 7152 exit 0
+percolator old against old | cases 138203 different 0
+percolator new against new | cases 138203 different 0
+percolator instruction 11212 jump inverted | cases 156386 different 67142 exit 0
+percolator instruction 11214 jump inverted | cases 156386 different 66088 exit 0
+percolator instruction 11217 jump inverted | cases 138307 different 628 exit 0
+percolator instruction 11225 jump inverted | cases 156386 different 75359 exit 0
+percolator instruction 11233 jump inverted | cases 156024 different 71254 exit 0
+percolator instruction 11236 jump inverted | cases 156937 different 65776 exit 0
+percolator instruction 11239 jump inverted | cases 156386 different 68525 exit 0
+percolator instruction 11241 jump inverted | cases 156386 different 63856 exit 0
+percolator instruction 11242 jump inverted | cases 156386 different 62906 exit 0
+percolator instruction 11245 jump inverted | cases 138217 different 564 exit 0
+percolator instruction 11253 jump inverted | cases 156386 different 69979 exit 0
+percolator instruction 11261 jump inverted | cases 156024 different 67113 exit 0
+percolator instruction 11263 jump inverted | cases 156386 different 62195 exit 0
+percolator instruction 11265 jump inverted | cases 156386 different 64869 exit 0
+percolator instruction 11267 jump inverted | cases 156589 different 61718 exit 0
+percolator instruction 11268 jump inverted | cases 156386 different 60449 exit 0
+percolator instruction 11271 jump inverted | cases 138703 different 494 exit 0
+percolator instruction 11279 jump inverted | cases 156386 different 65583 exit 0
+percolator instruction 11289 jump inverted | cases 156386 different 63834 exit 0
+percolator instruction 11291 jump inverted | cases 156386 different 60089 exit 0
+percolator instruction 11296 jump inverted | cases 156386 different 61610 exit 0
+percolator instruction 11298 jump inverted | cases 156386 different 59059 exit 0
+percolator instruction 11304 jump inverted | cases 156386 different 60697 exit 0
+percolator instruction 11306 jump inverted | cases 156937 different 58356 exit 0
+percolator instruction 11311 jump inverted | cases 156386 different 58912 exit 0
+percolator instruction 11318 jump inverted | cases 156386 different 57968 exit 0
+percolator instruction 11321 jump inverted | cases 156386 different 56847 exit 0
+percolator instruction 11323 jump inverted | cases 156386 different 56744 exit 0
+percolator instruction 11325 jump inverted | cases 156937 different 57233 exit 0
+percolator instruction 11327 jump inverted | cases 156386 different 56846 exit 0
+percolator instruction 11339 jump inverted | cases 156386 different 54305 exit 0
+percolator instruction 11345 jump inverted | cases 156038 different 54314 exit 0
+percolator instruction 11351 jump inverted | cases 156386 different 54312 exit 0
+percolator instruction 11358 jump inverted | cases 156386 different 51532 exit 0
+percolator instruction 11365 jump inverted | cases 156386 different 51516 exit 0
+percolator instruction 11369 jump inverted | cases 118588 different 3861 exit 0
+percolator instruction 11376 jump inverted | cases 156024 different 42665 exit 0
+percolator instruction 11389 jump inverted | cases 138203 different 493 exit 0
+percolator instruction 11405 jump inverted | cases 138203 different 20796 exit 0
+percolator instruction 11416 jump inverted | cases 138203 different 43601 exit 0
+DONE
