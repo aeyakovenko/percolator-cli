@@ -1,0 +1,48 @@
+percolator-lean 9935cc0d against d523fce8: the Incentives port (guards, reads and writes of Ops 0 to 8)
+LiteSVM only, 22 Dec 2026. Only incentives_module.so differs; the other 11 files are identical.
+  OLD 477182ff, 38,760 bytes     NEW 0ae0e804, 39,520 bytes (strict build, PROOF-EXIT=0)
+
+RESULT: no difference in return code, accounts, lamports, logs, return data or CPIs.
+  1,545,863 cases with upstream's tests loading the new files, 1,618,806 with the old ones (they share many cases). Upstream's 131 tests pass with both.
+  Two faults at once: about 110,000 pairs per run, and the same error wins in every one.
+
+CU ON SUCCESS, new minus old
+  Op 0 InitIncentives 0          Op 3 ClaimEpoch +5             Op 6 CloseReceiptCheckpoint +3
+  Op 1 InitEpochPool 0           Op 4 ApplyGovProposal -2 to +1   Op 7 CloseAppliedProposal +3
+  Op 2 SubmitReceipt +7 to +12   Op 5 AllocRecord +9            Op 8 VetoPendingActivation 0 to +17
+  A refusal costs between 11 less and 18 more. per-op.txt has every op with its error codes.
+
+WHAT WAS LOOKED AT (cases.txt gives the outcome of each group)
+  1. Short accounts. From one successful call per op and per kind (Op 2: receipt kinds 0, 1 and 2, each with a new and a used checkpoint; Ops 4 and 8: every action kind):
+     every length of every account from 0 to 8 above its size, and the lengths -1, -8 and 0 together with each other fault and with a second short account.
+  2. The same account twice. Up to 5 accounts: every way to fill the positions. 6 to 8 accounts (Ops 2 and 3): one or two positions changed.
+  3. Op 4 weight: activate 0, past, now, next, later; first and last slot of the grace window and the slots next to its edge; new weight below, at and above the effective one;
+     reserve after the call exactly 10,000 and 10,001. Also the same for the mint rate, AddTarget with count and maximum around 1,024, and the apply deadline -1, 0, +1.
+  4. Op 3: the same claim twice (808), another mint in the account (801), in the config (801) and in both (SPL error 3), other owners, last closed and first open slot,
+     cap reached exactly and by one too much.
+  5. Op 5: kinds 0 to 4 and 255. Address right, wrong, of another kind, with swapped seeds, with up to three lower bumps that are also valid (always 708), and the payer.
+     Each one empty and prefunded, also with data or another owner.
+  6. Ops 6, 7 and 8: rent to the owner, to every other account of the call, to a new account, to accounts of this and of another program, read-only, and with a sum of 2^64.
+     Veto in the last slot before activation, in the first slot after it, with another proposal id. Second call of the same op after a success for all ops.
+  Op 0 with 0 to 16 genesis targets, and 2.1 million random schedules for Ops 1 to 8 over both runs.
+
+WOULD THE KIT NOTICE? (planted.txt)
+  The same file on both sides: 0 differences for both files.
+  One broken instruction per copy, inside the changed code only: 70 of 70 conditional jumps noticed (of 151), 29 of 40 other instructions. I read the 11 misses. None can change a result:
+    139 to 143   clear stack that is zero already.
+    159          pointer to the bump seed. The syscall gets three seeds here and does not read the fourth.
+    98, 125      a read that is overwritten at once, and a result that nobody uses.
+    114          the reserve bound if no change is pending. Op 8 has already refused that case.
+    121          overflow exit of reserve - old + active. The sum cannot exceed the old reserve.
+    3166         first of two comparisons for min(epoch end, request slot). The second one corrects it, or no slot is counted either way.
+
+NOT COVERED
+  Devnet. Signer and writable flags inside CPIs. The 81 other conditional jumps of the changed code were not broken one by one.
+  The runtime always marks a repeated account as repeated. An unmarked repetition cannot be sent, so it was not run.
+  In a small part of the random schedules (slot 0) the program is not entered: about 2 % of the cases.
+  Upstream never calls Ops 6 and 7 with success, so their successful calls are mine, made from real claims and applies.
+
+RUN AGAIN
+  Copy this folder to a scratch place: export KIT=<that copy>, in it mkdir -p logs mut.
+  READ=<clone of percolator-lean> ./root.sh h 9935cc0d <folder with the new files>, the same with g d523fce8 <folder with the old files>, then ./build.sh h and ./build.sh g
+  NJ=70 NI=40 ./dsl.sh inc <old incentives_module.so> <new> h g       python3 cov.py diff-inc-*.jsonl shows the groups
