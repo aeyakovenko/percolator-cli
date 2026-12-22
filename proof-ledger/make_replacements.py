@@ -4897,6 +4897,41 @@ def resolve(n):
     raise SystemExit(f"cannot resolve replacement {n} at {REV}: {[d['name'] for d in c]}")
 
 
+# ---------------- 85faf3f..923aafc: rows that were SAME. The statement is word for word the same; only the program code it
+# reaches was ported or fixed. Review: proof-ledger/REVIEW-923aafc.md.
+for n in (
+    "Percolator.Verify.TypedTradeAndLiqSpecs.checkAllLegsFreshLoop_snapshot",
+    "Percolator.Verify.TypedCertifiedEwmaOracle.entry_ok_iff",
+    "Percolator.Verify.TypedCertifiedLimitMatcher.entry_ok_iff",
+    "Percolator.Verify.TypedCertifiedMatcher.entry_ok_iff",
+    "Percolator.Verify.TypedCertifiedOracleAdapter.entry_ok_iff",
+    "Percolator.Verify.TypedCertifiedOracleAmmMatcher.entry_ok_iff",
+    "Percolator.Verify.TypedGovernanceSpecs.gov_unlock_owner_only_and_disjoint_from_voting",
+    "Percolator.Verify.TypedTradeAndLiqSpecs.handleRefreshLeg_spec",
+    "Percolator.Verify.TypedOracleAmmSpecs.oracleAmm_match_bounds_and_return_header",
+    "Percolator.Verify.TypedCompanionFixes.percolatorVault_depositVault_enforces_ix_len",
+    "Percolator.Verify.TypedCompanionFixes.percolatorVault_initVault_enforces_minDeposit_le_depositCap",
+    "Percolator.Verify.TypedOracleAmmSpecs.quoteBody_risk_and_header",
+    "Percolator.Verify.TypedTradeAndLiqSpecs.requirePortfolioIm_header",
+):
+    add(n, [n], "EQUIVALENT",
+        "923aafc review (REVIEW-923aafc.md): statement word for word unchanged; the program code it reaches was ported to the DSL "
+        "or fixed (#363, #366, #367, #372, #373, #375; #270, #273, #274, #275), and it is proved again")
+
+
+# f57f66fb (#332, #333, #334): lost pool, claim and redemption promises are back (REVIEW-923aafc.md).
+add('Percolator.Verify.TypedWithdrawQueueNi.protected_payout_never_shrinks', ['Percolator.Verify.InsPoolRuns.protected_payout_never_shrinks'], 'EQUIVALENT',
+    "923aafc review (REVIEW-923aafc.md): RESTORED by f57f66fb: other users' deposits, requests, cancels and withdrawals, in any order, never lower a waiting payout; same claim over the program's own mint and payout formulas")
+add('Percolator.Verify.TypedMigrationBounty.bounty_pv_sequential_redemptions', ['Percolator.Verify.VaultRedemptions.bounty_pv_sequential_redemptions'], 'EQUIVALENT',
+    "923aafc review (REVIEW-923aafc.md): RESTORED by f57f66fb: any run of vault redemptions that leaves the dead shares pays at most the vault's capital")
+add('Percolator.Verify.TypedBufferNavAndBounty.insPoolTrace_nav_nondecreasing', ['Percolator.Verify.InsPoolNav.insPoolTrace_nav_nondecreasing'], 'STRONGER',
+    '923aafc review (REVIEW-923aafc.md): RESTORED by f57f66fb: value per share never falls over any run while the market is not resolved')
+add('Percolator.Verify.TypedResolveWinnerHaircut.resolve_winner_haircut_bound', ['Percolator.Verify.ResolveWinnerHaircut.resolve_winner_haircut_bound'], 'EQUIVALENT',
+    "923aafc review (REVIEW-923aafc.md): RESTORED by f57f66fb: a winner's haircut at resolve is at most the uncovered loss")
+add('Percolator.Verify.TypedLiqSameMktMath.adlDust_jump_boundary', ['Percolator.Verify.AdlDustBoundary.adlDust_jump_boundary'], 'STRONGER',
+    '923aafc review (REVIEW-923aafc.md): RESTORED by f57f66fb: the one-atom margin jump at the first auto-deleveraged unit')
+
+
 R = list({r[0]: r for r in R}.values())  # a later add() for the same row overrides an earlier one (re-reviews)
 with open(os.path.join(HERE, "replacements.tsv"), "w", encoding="utf-8") as fh:
     sha = pl.git("rev-parse", "--short=7", REV).decode().strip()
