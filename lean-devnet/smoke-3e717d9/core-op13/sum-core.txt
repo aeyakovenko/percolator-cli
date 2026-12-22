@@ -1,0 +1,88 @@
+diff-core.jsonl cases 574709 different 0 entered on both 559607 abort 16 | calls taken from tests 11141 | with fault set 104
+  direct  op 0: test calls ok 130 / err 6, fault sets 0+4, cases 2584 (success 279), different 0; CU of test calls 5344..7306, change 0..0; all cases CU change 0..0; successes: mean 5874 CU, change 0..0 mean +0.0
+      results: 1:41 103:425 109:148 120:10 129:8 ExternalAccountLamportSpend:14 IllegalOwner:84 InvalidAccountData:217 InvalidArgument:10 InvalidInstructionData:47 MissingRequiredSignature:4 NotEnoughAccountKeys:28 OK:279 PrivilegeEscalation:11 ProgramFailedToComplete:6
+  direct  op 1: test calls ok 0 / err 1, fault sets 0+1, cases 463 (success 0), different 0; all cases CU change 0..0
+      results: 123:145
+  direct  op 10: test calls ok 321 / err 29, fault sets 0+4, cases 2022 (success 413), different 0; CU of test calls 770..1806, change 0..0; all cases CU change 0..0; successes: mean 1186 CU, change 0..0 mean +0.0
+      results: 100:2 103:58 107:6 109:36 116:3 125:64 IllegalOwner:76 InvalidAccountData:146 NotEnoughAccountKeys:12 OK:413
+  direct  op 11: test calls ok 449 / err 34, fault sets 0+4, cases 3687 (success 794), different 0; CU of test calls 2766..13725, change 0..0; all cases CU change 0..0; successes: mean 4149 CU, change 0..0 mean +0.0
+      results: 101:288 103:235 106:16 107:38 108:22 109:127 111:38 114:108 121:1 122:1 125:6 130:347 IllegalOwner:164 InvalidAccountData:196 InvalidInstructionData:44 MissingRequiredSignature:12 NotEnoughAccountKeys:28 OK:794
+  direct  op 12: test calls ok 59 / err 35, fault sets 0+4, cases 2854 (success 309), different 0; CU of test calls 2640..7973, change 0..0; all cases CU change 0..0; successes: mean 5614 CU, change 0..0 mean +0.0
+      results: 100:3 103:259 106:20 107:2 109:217 111:6 112:17 113:17 115:3 116:168 120:99 122:5 125:4 ExternalAccountDataModified:22 IllegalOwner:173 InvalidAccountData:222 MissingRequiredSignature:2 NotEnoughAccountKeys:41 OK:309 PrivilegeEscalation:10
+  direct  op 13: test calls ok 81 / err 7, fault sets 1+7, cases 496211 (success 209789), different 0; CU of test calls 1309..2544, change 24..28; all cases CU change -2..30; successes: mean 1761 CU, change 20..30 mean +25.7
+      results: 100:35238 101:25769 109:28226 110:5800 118:3179 121:1684 122:5500 125:5777 127:19516 ArithmeticOverflow:5419 IllegalOwner:30841 InvalidAccountData:89600 NotEnoughAccountKeys:15843 OK:209789
+  direct  op 14: test calls ok 30 / err 8, fault sets 0+3, cases 1196 (success 93), different 0; CU of test calls 319..319, change 0..0; all cases CU change 0..0; successes: mean 319 CU, change 0..0 mean +0.0
+      results: 101:61 105:62 IllegalOwner:20 InvalidAccountData:39 NotEnoughAccountKeys:3 OK:93
+  direct  op 15: test calls ok 0 / err 2, fault sets 0+1, cases 446 (success 0), different 0; all cases CU change 0..0
+      results: 123:143
+  direct  op 16: test calls ok 41 / err 0, fault sets 0+1, cases 427 (success 81), different 0; CU of test calls 452..474, change 0..0; all cases CU change 0..0; successes: mean 470 CU, change 0..0 mean +0.0
+      results: 109:3 IllegalOwner:13 InvalidAccountData:24 NotEnoughAccountKeys:3 OK:81
+  direct  op 17: test calls ok 36 / err 5, fault sets 0+3, cases 1280 (success 122), different 0; CU of test calls 651..732, change 0..0; all cases CU change 0..0; successes: mean 686 CU, change 0..0 mean +0.0
+      results: 100:5 109:23 125:48 IllegalOwner:61 InvalidAccountData:100 NotEnoughAccountKeys:9 OK:122
+  direct  op 18: test calls ok 0 / err 7, fault sets 0+1, cases 370 (success 0), different 0; all cases CU change 0..0
+      results: 123:64
+  direct  op 19: test calls ok 20 / err 8, fault sets 0+4, cases 1652 (success 154), different 0; CU of test calls 686..1153, change 0..0; all cases CU change 0..0; successes: mean 875 CU, change 0..0 mean +0.0
+      results: 100:3 109:19 111:4 119:66 IllegalOwner:30 InvalidAccountData:143 MissingRequiredSignature:3 NotEnoughAccountKeys:16 OK:154
+  direct  op 2: test calls ok 226 / err 12, fault sets 0+4, cases 9818 (success 2045), different 0; CU of test calls 735..959, change 0..0; all cases CU change 0..0; successes: mean 913 CU, change 0..0 mean +0.0
+      results: 100:2 103:2452 109:64 112:11 AccountAlreadyInitialized:1782 IllegalOwner:84 InvalidAccountData:1858 InvalidInstructionData:333 NotEnoughAccountKeys:16 OK:2045
+  direct  op 20: test calls ok 0 / err 1, fault sets 0+1, cases 364 (success 0), different 0; all cases CU change 0..0
+      results: 123:57
+  direct  op 21: test calls ok 3 / err 1, fault sets 0+2, cases 1242 (success 104), different 0; CU of test calls 1871..1871, change 0..0; all cases CU change 0..0; successes: mean 1871 CU, change 0..0 mean +0.0
+      results: 100:2 102:194 103:25 109:96 112:3 113:1 120:23 ExternalAccountDataModified:9 IllegalOwner:44 InvalidAccountData:84 InvalidInstructionData:18 MissingRequiredSignature:2 NotEnoughAccountKeys:14 OK:104
+  direct  op 22: test calls ok 30 / err 0, fault sets 0+1, cases 443 (success 106), different 0; CU of test calls 218..218, change 0..0; all cases CU change 0..0; successes: mean 218 CU, change 0..0 mean +0.0
+      results: 109:9 111:3 IllegalOwner:9 InvalidAccountData:13 MissingRequiredSignature:2 NotEnoughAccountKeys:2 OK:106
+  direct  op 23: test calls ok 93 / err 40, fault sets 0+4, cases 3648 (success 462), different 0; CU of test calls 4939..13583, change 0..0; all cases CU change 0..0; successes: mean 6158 CU, change 0..0 mean +0.0
+      results: 100:1 103:548 106:11 107:1 109:167 111:23 121:1 125:1 127:1 130:216 131:80 301:337 302:1 303:3 600:3 601:1 603:1 604:6 605:1 606:2 609:2 IllegalOwner:167 InvalidAccountData:244 InvalidInstructionData:87 MissingRequiredSignature:4 NotEnoughAccountKeys:40 OK:462
+  direct  op 24: test calls ok 40 / err 1, fault sets 0+2, cases 1279 (success 138), different 0; CU of test calls 1778..1778, change 0..0; all cases CU change 0..0; successes: mean 1778 CU, change 0..0 mean +0.0
+      results: 1:20 101:163 103:2 109:92 112:6 113:4 120:44 4:3 ArithmeticOverflow:4 ExternalAccountDataModified:9 IllegalOwner:44 InvalidAccountData:84 InvalidInstructionData:20 MissingRequiredSignature:2 NotEnoughAccountKeys:20 OK:138
+  direct  op 25: test calls ok 4 / err 3, fault sets 0+3, cases 1864 (success 105), different 0; CU of test calls 1873..1873, change 0..0; all cases CU change 0..0; successes: mean 1873 CU, change 0..0 mean +0.0
+      results: 100:4 102:196 103:4 108:176 109:145 112:7 113:2 120:43 ExternalAccountDataModified:10 IllegalOwner:63 InvalidAccountData:115 InvalidInstructionData:26 MissingRequiredSignature:5 NotEnoughAccountKeys:25 OK:105
+  direct  op 3: test calls ok 0 / err 3, fault sets 0+2, cases 798 (success 0), different 0; all cases CU change 0..0
+      results: 123:186
+  direct  op 4: test calls ok 7135 / err 13, fault sets 0+3, cases 9155 (success 7327), different 0; CU of test calls 464..1026, change 0..0; all cases CU change 0..0; successes: mean 738 CU, change 0..0 mean +0.0
+      results: 100:1 102:9 103:256 104:471 109:11 126:10 IllegalOwner:21 InvalidAccountData:41 InvalidInstructionData:56 MissingRequiredSignature:6 NotEnoughAccountKeys:11 OK:7327
+  direct  op 5: test calls ok 449 / err 1, fault sets 0+2, cases 1276 (success 509), different 0; CU of test calls 1093..1093, change 0..0; all cases CU change 0..0; successes: mean 1093 CU, change 0..0 mean +0.0
+      results: 109:14 AccountAlreadyInitialized:68 IllegalOwner:32 InvalidAccountData:40 MissingRequiredSignature:1 NotEnoughAccountKeys:8 OK:509
+  direct  op 6: test calls ok 451 / err 7, fault sets 0+4, cases 2916 (success 676), different 0; CU of test calls 1755..4079, change 0..0; all cases CU change 0..0; successes: mean 2108 CU, change 0..0 mean +0.0
+      results: 1:70 100:2 103:124 109:418 112:9 113:12 120:67 17:1 4:7 ExternalAccountDataModified:9 IllegalOwner:69 IncorrectProgramId:10 InvalidAccountData:119 InvalidInstructionData:24 MissingRequiredSignature:3 NotEnoughAccountKeys:34 OK:676 PrivilegeEscalation:10
+  direct  op 7: test calls ok 69 / err 13, fault sets 0+4, cases 2604 (success 260), different 0; CU of test calls 2212..4351, change 0..0; all cases CU change 0..0; successes: mean 2432 CU, change 0..0 mean +0.0
+      results: 100:3 103:124 107:11 108:250 109:187 111:14 112:13 113:14 120:89 122:25 3:1 ExternalAccountDataModified:19 IllegalOwner:102 InvalidAccountData:154 InvalidInstructionData:36 MissingRequiredSignature:4 NotEnoughAccountKeys:31 OK:260 PrivilegeEscalation:8
+  direct  op 8: test calls ok 32 / err 1, fault sets 0+2, cases 1271 (success 130), different 0; CU of test calls 1765..1765, change 0..0; all cases CU change 0..0; successes: mean 1765 CU, change 0..0 mean +0.0
+      results: 1:24 101:163 103:2 109:96 112:6 113:2 120:44 4:3 ExternalAccountDataModified:9 IllegalOwner:42 InvalidAccountData:94 InvalidInstructionData:16 MissingRequiredSignature:2 NotEnoughAccountKeys:16 OK:130
+  direct  op 9: test calls ok 4 / err 4, fault sets 0+3, cases 1865 (success 99), different 0; CU of test calls 1860..1860, change 0..0; all cases CU change 0..0; successes: mean 1860 CU, change 0..0 mean +0.0
+      results: 102:198 103:5 108:185 109:140 112:6 113:2 120:44 ExternalAccountDataModified:9 IllegalOwner:62 InvalidAccountData:113 InvalidInstructionData:24 MissingRequiredSignature:3 NotEnoughAccountKeys:22 OK:99
+  inner as direct  op 12: test calls ok 0 / err 4, fault sets 0+1, cases 722 (success 1), different 0; all cases CU change 0..0; successes: mean 5936 CU, change 0..0 mean +0.0
+      results: 103:42 106:4 109:58 112:6 113:5 120:28 125:1 ExternalAccountDataModified:12 IllegalOwner:40 InvalidAccountData:66 MissingRequiredSignature:130 NotEnoughAccountKeys:10 OK:1 PrivilegeEscalation:4
+  inner as direct  op 21: test calls ok 0 / err 12, fault sets 0+1, cases 613 (success 1), different 0; all cases CU change 0..0; successes: mean 1872 CU, change 0..0 mean +0.0
+      results: 109:46 InvalidInstructionData:11 MissingRequiredSignature:235 NotEnoughAccountKeys:7 OK:1
+  inner as direct  op 22: test calls ok 0 / err 18, fault sets 0+1, cases 417 (success 1), different 0; all cases CU change 0..0; successes: mean 218 CU, change 0..0 mean +0.0
+      results: 100:1 109:7 IllegalOwner:6 InvalidAccountData:9 MissingRequiredSignature:89 NotEnoughAccountKeys:2 OK:1
+  inner as direct  op 24: test calls ok 9 / err 0, fault sets 0+1, cases 628 (success 107), different 0; CU of test calls 1778..1778, change 0..0; all cases CU change 0..0; successes: mean 1778 CU, change 0..0 mean +0.0
+      results: 1:20 103:2 109:46 112:3 113:2 120:22 4:3 ArithmeticOverflow:4 ExternalAccountDataModified:9 IllegalOwner:22 InvalidAccountData:55 InvalidInstructionData:10 MissingRequiredSignature:1 NotEnoughAccountKeys:10 OK:107
+  inner as direct  op 25: test calls ok 0 / err 1, fault sets 0+1, cases 620 (success 1), different 0; all cases CU change 0..0; successes: mean 1873 CU, change 0..0 mean +0.0
+      results: 109:48 InvalidInstructionData:8 MissingRequiredSignature:243 NotEnoughAccountKeys:9 OK:1
+  inner as direct  op 4: test calls ok 0 / err 398, fault sets 0+1, cases 1054 (success 1), different 0; all cases CU change 0..0; successes: mean 707 CU, change 0..0 mean +0.0
+      results: 100:1 109:3 IllegalOwner:6 InvalidAccountData:8 InvalidInstructionData:19 MissingRequiredSignature:698 NotEnoughAccountKeys:5 OK:1
+  inner as direct  op 5: test calls ok 0 / err 27, fault sets 0+1, cases 426 (success 1), different 0; all cases CU change 0..0; successes: mean 1093 CU, change 0..0 mean +0.0
+      results: 109:7 IllegalOwner:17 InvalidAccountData:16 MissingRequiredSignature:79 NotEnoughAccountKeys:3 OK:1
+  inner as direct  op 6: test calls ok 37 / err 4, fault sets 0+3, cases 1880 (success 241), different 0; CU of test calls 1755..3959, change 0..0; all cases CU change 0..0; successes: mean 2718 CU, change 0..0 mean +0.0
+      results: 1:39 100:1 103:3 109:142 112:6 113:6 120:44 4:7 ArithmeticOverflow:8 ExternalAccountDataModified:9 IllegalOwner:46 IncorrectProgramId:10 InvalidAccountData:91 InvalidInstructionData:26 MissingRequiredSignature:227 NotEnoughAccountKeys:22 OK:241 PrivilegeEscalation:8
+  inner as direct  op 7: test calls ok 0 / err 29, fault sets 0+2, cases 1370 (success 2), different 0; all cases CU change 0..0; successes: mean 3028 CU, change 0..0 mean +0.0
+      results: 109:99 InvalidInstructionData:16 MissingRequiredSignature:617 NotEnoughAccountKeys:15 OK:2
+  inner as direct  op 8: test calls ok 37 / err 0, fault sets 0+2, cases 1275 (success 229), different 0; CU of test calls 1765..3969, change 0..0; all cases CU change 0..0; successes: mean 2768 CU, change 0..0 mean +0.0
+      results: 1:52 103:4 109:96 112:6 113:2 120:44 4:6 ArithmeticOverflow:4 ExternalAccountDataModified:9 IllegalOwner:41 IncorrectProgramId:11 InvalidAccountData:110 InvalidInstructionData:18 MissingRequiredSignature:2 NotEnoughAccountKeys:15 OK:229
+  inner as direct  op 9: test calls ok 0 / err 24, fault sets 0+1, cases 643 (success 1), different 0; all cases CU change 0..0; successes: mean 1860 CU, change 0..0 mean +0.0
+      results: 109:42 InvalidInstructionData:9 MissingRequiredSignature:263 NotEnoughAccountKeys:7 OK:1
+  through CPI Vault/other op 0: test calls ok 27 / err 0, fault sets 0+2, cases 2707 (success 844), different 0; CU of test calls 1093..1093, change 0..0; all cases CU change 0..0; successes: mean 1093 CU, change 0..0 mean +0.0
+      results: IllegalOwner:21 InvalidAccountData:16 OK:844
+  through CPI Vault/other op 1: test calls ok 473 / err 1, fault sets 0+3, cases 2320 (success 607), different 0; CU of test calls 218..3969, change 0..0; all cases CU change 0..0; successes: mean 925 CU, change 0..0 mean +0.0
+      results: 1:32 113:2 120:37 4:2 408:68 ExternalAccountDataModified:12 IllegalOwner:23 InvalidAccountData:67 OK:607
+  through CPI Vault/other op 2: test calls ok 62 / err 0, fault sets 0+2, cases 1765 (success 316), different 0; CU of test calls 1755..3959, change 0..0; all cases CU change 0..0; successes: mean 1861 CU, change 0..0 mean +0.0
+      results: 113:2 120:49 3:1 ExternalAccountDataModified:24 IllegalOwner:23 InvalidAccountData:72 OK:316
+  through CPI Vault/other op 3: test calls ok 27 / err 1, fault sets 0+3, cases 3101 (success 274), different 0; CU of test calls 2212..4256, change 0..0; all cases CU change 0..0; successes: mean 3002 CU, change 0..0 mean +0.0
+      results: 107:1 112:7 113:3 120:100 3:1 510:101 ExternalAccountDataModified:52 IllegalOwner:47 InvalidAccountData:100 OK:274
+  through CPI Vault/other op 4: test calls ok 2 / err 2, fault sets 0+3, cases 2725 (success 173), different 0; CU of test calls 7691..8047, change 0..0; all cases CU change 0..0; successes: mean 7855 CU, change 0..0 mean +0.0
+      results: 100:2 103:41 112:6 113:3 120:92 510:126 ExternalAccountDataModified:47 IllegalOwner:42 InvalidAccountData:81 OK:173
+  through CPI Vault/other op 9: test calls ok 1 / err 0, fault sets 0+1, cases 708 (success 88), different 0; CU of test calls 2212..2212, change 0..0; all cases CU change 0..0; successes: mean 2212 CU, change 0..0 mean +0.0
+      results: 112:2 113:1 120:26 IllegalOwner:14 InvalidAccountData:20 OK:88
+  groups: {'base': 11245, 'duplicate': 4030, 'ix byte': 4712, 'ix length': 2114, 'opcode': 26624, 'other key': 1851, 'owner': 5324, 'random mix': 8800, 'readonly': 617, 'shape': 721, 'signer': 1234, 'size': 4112, 'slot': 2545, 'timestamp': 3169, 'ix word': 11880, 'account byte': 209608, 'account word': 9604, 'header fault': 5450, 'header pair': 226365, 'state matrix': 28512, 'status byte': 1536, 'fault pair': 4656}

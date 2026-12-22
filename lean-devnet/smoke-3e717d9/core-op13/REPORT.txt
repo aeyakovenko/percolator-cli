@@ -1,0 +1,39 @@
+Core, Op 13 ClearDeadLeg header on the DSL (commit 9d41c2f8): old against new
+OLD percolator.so 967f218b (656b67c)   NEW percolator.so cbe0bbb7 (9d41c2f8)   LiteSVM only, 22 Dec 2026
+
+RESULT: no difference. 574,709 cases, plus 299,582 with upstream's tests loading the new file, plus 164,385 in a third run that adds 13,056 cases
+  for the position of the leg. Same return code, accounts, lamports, logs, return data and CPIs in all of them. Upstream's 104 tests pass on the new file.
+
+CU
+  Op 13 in upstream's own calls: 1,309 to 2,544, new minus old +24 to +28 (the commit's 1,355 -> 1,379 is confirmed). All successful cases: +20 to +30, mean +25.7.
+  Failing calls: -2 to +30. Every other op: 0 in every case.
+  The file has 16,439 instructions instead of 16,396. All changes are in one block, old 8504-8964, new 8504-9007, which is Op 13.
+
+WHAT OP 13 WAS GIVEN (496,211 direct cases, 209,789 of them succeed)
+  Each header check wrong alone and in pairs (226,365 pairs, so the order of the checks is compared too); every account in every other position (duplicates);
+  read-only, signer, owner, size and magic faults; every byte of the three accounts changed in two ways; all 256 status bytes.
+  Market states: active and wind-down clear; resolved, 3, and 4 or more fail (101). Capital, mark price, entry K, open interest, time and insurance/buffer varied.
+  Real clears, by what they did (28,512 states, 5,571 clears):
+    gain or no change; loss paid by capital in part; loss that uses up all capital;
+    loss larger than capital, with a buffer: the buffer pays and "bad debt paid" goes up; without a buffer: the rest is written off;
+    in an active market some of these also change the market status, the same way in both files.
+  The leg in each of the 8 slots, with the other slots empty or open on another market, or holding a second leg of the same market.
+
+THE OTHER OPS (light pass)
+  All other opcodes, called directly and through the vault and the matcher: 0 differences, 0 CU change.
+  Opcodes 1, 3, 15, 18 and 20 never succeed, in upstream's tests or here. The repo's table lists 21 live ops, and those are the other 21 of 0-25.
+
+WOULD THE KIT NOTICE?
+  Same file twice: 0 differences (old/old 299,792 cases, new/new 299,582).
+  One jump inverted inside the changed block, 40 copies: 36 caught at once. The other 4 were in the search for the leg in slots 2 to 7, which no case used. I
+    added the leg-position cases (slotctl.sh); all 4 are caught now (1,288 to 4,543 cases differ). Seeds can pick the same jump twice.
+  One jump inverted anywhere in the file, 20 copies: 19 caught. The missed one (instruction 11771) is the same slot search in another op, in unchanged code.
+
+NOT COVERED
+  Devnet. Signer and writable flags inside CPIs. A shortfall clear with further legs whose markets are passed as extra accounts and are fresh.
+  Most states are planted in account data, not reached by a series of trades. The ops other than 13 had only a light pass, on purpose.
+
+RUN AGAIN FOR THE NEXT CORE PORT (kit files one folder up)
+  ./build.sh n; ./core.sh <old.so> <new.so> <ops to test in depth, e.g. 5,13> <label>
+  ./corectl.sh <old.so> <new.so> <ops> <test copy that loads the new file> <first> <last changed instruction>      code.py prints where the code changed
+  Op 13 has its own state matrix (clear_dead_leg in diff.rs). A new op gets the generic faults, and needs its own matrix for its states.

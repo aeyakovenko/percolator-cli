@@ -1,0 +1,64 @@
+old against old | cases 299792 different 0
+new against new | cases 299582 different 0
+tests loading the new file | diff-core-r.jsonl cases 299582 different 0 entered on both 287914 abort 15 | calls taken from tests 11141 | with fault set 104 | test result: ok. 106 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.97s
+changed code, seed 1 jumps 80 changed instruction 8600 | cases 132785 different 38716 exit 0
+changed code, seed 2 jumps 80 changed instruction 8551 | cases 132879 different 47447 exit 0
+changed code, seed 3 jumps 80 changed instruction 8685 | cases 151252 different 4 exit 0
+changed code, seed 4 jumps 80 changed instruction 8685 | cases 151356 different 4 exit 0
+changed code, seed 5 jumps 80 changed instruction 8974 | cases 150797 different 32940 exit 0
+changed code, seed 6 jumps 80 changed instruction 8910 | cases 151199 different 8496 exit 0
+changed code, seed 7 jumps 80 changed instruction 8739 | cases 151158 different 0 exit 0
+changed code, seed 8 jumps 80 changed instruction 8679 | cases 150244 different 3 exit 0
+changed code, seed 9 jumps 80 changed instruction 8842 | cases 151252 different 1278 exit 0
+changed code, seed 10 jumps 80 changed instruction 8910 | cases 151105 different 8496 exit 0
+changed code, seed 11 jumps 80 changed instruction 8834 | cases 151209 different 29961 exit 0
+changed code, seed 12 jumps 80 changed instruction 8860 | cases 151065 different 12079 exit 0
+changed code, seed 13 jumps 80 changed instruction 8715 | cases 151065 different 34272 exit 0
+changed code, seed 14 jumps 80 changed instruction 8579 | cases 132785 different 42332 exit 0
+changed code, seed 15 jumps 80 changed instruction 8657 | cases 132889 different 28774 exit 0
+changed code, seed 16 jumps 80 changed instruction 8755 | cases 150046 different 0 exit 0
+changed code, seed 17 jumps 80 changed instruction 8881 | cases 151252 different 13610 exit 0
+changed code, seed 18 jumps 80 changed instruction 8645 | cases 151184 different 3662 exit 0
+changed code, seed 19 jumps 80 changed instruction 8539 | cases 132879 different 46267 exit 0
+changed code, seed 20 jumps 80 changed instruction 8606 | cases 153599 different 27462 exit 0
+changed code, seed 21 jumps 80 changed instruction 8623 | cases 153692 different 40476 exit 0
+changed code, seed 22 jumps 80 changed instruction 8600 | cases 132785 different 38716 exit 0
+changed code, seed 23 jumps 80 changed instruction 8727 | cases 151252 different 0 exit 0
+changed code, seed 24 jumps 80 changed instruction 8789 | cases 151356 different 1857 exit 0
+changed code, seed 25 jumps 80 changed instruction 8783 | cases 151165 different 33430 exit 0
+changed code, seed 26 jumps 80 changed instruction 8651 | cases 151065 different 20710 exit 0
+changed code, seed 27 jumps 80 changed instruction 8862 | cases 151252 different 1278 exit 0
+changed code, seed 28 jumps 80 changed instruction 8581 | cases 132785 different 41621 exit 0
+changed code, seed 29 jumps 80 changed instruction 8899 | cases 151065 different 32855 exit 0
+changed code, seed 30 jumps 80 changed instruction 8890 | cases 151252 different 13630 exit 0
+changed code, seed 31 jumps 80 changed instruction 8530 | cases 132983 different 52160 exit 0
+changed code, seed 32 jumps 80 changed instruction 8560 | cases 132785 different 44605 exit 0
+changed code, seed 33 jumps 80 changed instruction 8910 | cases 151303 different 8496 exit 0
+changed code, seed 34 jumps 80 changed instruction 8885 | cases 151356 different 13610 exit 0
+changed code, seed 35 jumps 80 changed instruction 8899 | cases 150019 different 32301 exit 0
+changed code, seed 36 jumps 80 changed instruction 8743 | cases 150140 different 0 exit 0
+changed code, seed 37 jumps 80 changed instruction 8943 | cases 150046 different 32301 exit 0
+changed code, seed 38 jumps 80 changed instruction 8815 | cases 151306 different 26 exit 0
+changed code, seed 39 jumps 80 changed instruction 8657 | cases 132785 different 28773 exit 0
+changed code, seed 40 jumps 80 changed instruction 8837 | cases 151199 different 11341 exit 0
+anywhere, seed 1 jumps 1911 changed instruction 2576 | cases 151262 different 3885 exit 0
+anywhere, seed 2 jumps 1911 changed instruction 14827 | cases 150046 different 2148 exit 0
+anywhere, seed 3 jumps 1911 changed instruction 4242 | cases 150113 different 63 exit 0
+anywhere, seed 4 jumps 1911 changed instruction 4222 | cases 150046 different 68 exit 0
+anywhere, seed 5 jumps 1911 changed instruction 10811 | cases 150298 different 739 exit 0
+anywhere, seed 6 jumps 1911 changed instruction 13981 | cases 151252 different 93 exit 0
+anywhere, seed 7 jumps 1911 changed instruction 6012 | cases 150046 different 1005 exit 0
+anywhere, seed 8 jumps 1911 changed instruction 4081 | cases 150843 different 20 exit 0
+anywhere, seed 9 jumps 1911 changed instruction 8161 | cases 150100 different 7 exit 0
+anywhere, seed 10 jumps 1911 changed instruction 10055 | cases 150533 different 1420 exit 0
+anywhere, seed 11 jumps 1911 changed instruction 8054 | cases 151356 different 8 exit 0
+anywhere, seed 12 jumps 1911 changed instruction 8431 | cases 150140 different 221 exit 0
+anywhere, seed 13 jumps 1911 changed instruction 4725 | cases 151215 different 1126 exit 0
+anywhere, seed 14 jumps 1911 changed instruction 2084 | cases 151159 different 8935 exit 0
+anywhere, seed 15 jumps 1911 changed instruction 3789 | cases 151158 different 1 exit 0
+anywhere, seed 16 jumps 1911 changed instruction 6670 | cases 151252 different 162 exit 0
+anywhere, seed 17 jumps 1911 changed instruction 9163 | cases 150429 different 1686 exit 0
+anywhere, seed 18 jumps 1911 changed instruction 3368 | cases 151165 different 16632 exit 0
+anywhere, seed 19 jumps 1911 changed instruction 11771 | cases 151252 different 0 exit 0
+anywhere, seed 20 jumps 1911 changed instruction 15854 | cases 151356 different 121 exit 0
+DONE

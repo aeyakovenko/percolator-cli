@@ -1,0 +1,6 @@
+old against new | cases 164385 different 0 | 'leg slot': 13056
+changed code, seed 7 jumps 80 changed instruction 8739 | cases 164308 different 3208
+changed code, seed 16 jumps 80 changed instruction 8755 | cases 164308 different 1288
+changed code, seed 23 jumps 80 changed instruction 8727 | cases 164412 different 4543
+changed code, seed 36 jumps 80 changed instruction 8743 | cases 164308 different 1288
+DONE
