@@ -29,3 +29,4 @@ export * from "./percolator-vault.js";
 export * from "./incentives-module.js";
 export * from "./governance-module.js";
 export * from "./errors.js";
+export * from "./price-demand.js";

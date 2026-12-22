@@ -133,6 +133,12 @@ export interface QuoteKeeperOptions {
   /** BUDGET GOVERNOR hook (src/lean/spend-budget.ts): `multiplier` (>= 1) scales thresholdBps for this decision;
    *  `exhausted` acts like the hourly brake (liveness pushes only). Must be cheap and must not throw. */
   governor?: () => { multiplier: number; exhausted: boolean; hardStop?: boolean };
+  /** PUSH ON DEMAND (src/lean/price-demand.ts): while `want` is false only liveness pushes are sent (no gap, catch-up or
+   *  feed-age push); while it is true the keeper pushes as usual and the hourly brake does not hold it back (the spend
+   *  budget still does). Absent = always as usual. A hook that throws counts as `want`. */
+  demand?: () => { want: boolean; why: string };
+  /** the trusted price of every tick that has one (for whoever decides `demand`). Must be cheap; errors are ignored. */
+  onSpot?: (spot: bigint, nowMs: number) => void;
   /** called once per UpdateOracle transaction SENT by this class (operator path), with its signature count */
   onTx?: (i: { sig: string; signatures: number; atMs: number }) => void;
   config?: Partial<QuoteKeeperConfig>;
@@ -189,6 +195,8 @@ export class QuoteKeeper {
   private lastAdapterErr = { msg: "", atMs: 0 };
   private budgetOff = false;
   private feedAgeStop = false;
+  /** last answer of the demand hook (null = none yet) */
+  private demanded: boolean | null = null;
   private lastFeedAgeS: number | null = null;
   /** publish time of the price account at its last successful read (null = no account yet; undefined = never read) */
   private lastFeedPubS: bigint | null | undefined = undefined;
@@ -214,7 +222,7 @@ export class QuoteKeeper {
     let feed: { feedAgeS: number | null; feedAgeStop: boolean } | null = null, feedBad = false;
     if (this.cfg.feedMaxAgeS > 0 && this.lastFeedPubS !== undefined) {
       const ageS = this.lastFeedPubS === null ? Infinity : this.now() / 1000 - Number(this.lastFeedPubS);
-      feedBad = this.feedAgeStop || ageS > this.cfg.feedMaxAgeS;
+      feedBad = this.demanded !== false && (this.feedAgeStop || ageS > this.cfg.feedMaxAgeS);   // idle on demand: an old price account is intended
       feed = { feedAgeS: Number.isFinite(ageS) ? Math.round(ageS) : null, feedAgeStop: this.feedAgeStop };
       if (feedBad && !this.feedAgeBadLogged) { this.feedAgeBadLogged = true; if (this.worstHealth < 1) this.worstHealth = 1; this.log(`ALARM the Pyth price account is ${feed.feedAgeS === null ? "missing" : `${feed.feedAgeS}s old`} (FEED_MAX_AGE_S ${this.cfg.feedMaxAgeS})${this.feedAgeStop ? " and the spend budget is used up" : ""}: health degraded — the OracleAmm rejects every fill (300) once the account is older than its maxFeedAge`); }
       if (!feedBad && this.feedAgeBadLogged) { this.feedAgeBadLogged = false; this.log(`the Pyth price account is fresh again (${feed.feedAgeS}s)`); }
@@ -401,13 +409,22 @@ export class QuoteKeeper {
       if (g > this.periodMaxGap) this.periodMaxGap = g;
     }
 
+    if (v.spot !== null && this.o.onSpot) { try { this.o.onSpot(v.spot, nowMs); } catch { /* the reader falls back to "push" */ } }
+
+    // ---- demand
+    let need: { want: boolean; why: string } | null = null;
+    if (this.o.demand) { try { need = this.o.demand(); } catch { need = { want: true, why: "the demand hook failed" }; } }
+    const idle = need !== null && !need.want;
+    if (need && need.want !== this.demanded) { this.demanded = need.want; this.log(need.want ? `price pushes ON: ${need.why}` : "price pushes OFF: no liquidation needs them, only liveness pushes"); }
+    if (idle) this.catchUp = false;
+
     // ---- brake
     let gov: { multiplier: number; exhausted: boolean; hardStop?: boolean } = { multiplier: 1, exhausted: false };
     try { if (this.o.governor) gov = this.o.governor(); } catch { /* a broken governor never stops the oracle */ }
     const govMult = Number.isFinite(gov.multiplier) && gov.multiplier >= 1 ? gov.multiplier : 1;
     if (gov.exhausted !== this.budgetOff) { this.budgetOff = gov.exhausted; this.log(gov.exhausted ? "ALARM BUDGET: exhausted -> only liveness pushes of the mark until the budget refills" : "budget is back: price pushes resume"); }
-    const hourly = this.pushTimes.length >= this.cfg.maxPushesPerHour;
-    const brake = hourly || gov.exhausted;
+    const hourly = this.pushTimes.length >= this.cfg.maxPushesPerHour && !need;
+    const brake = hourly || gov.exhausted || idle;
     if (hourly && !this.braking) { s.brakeHits++; this.log(`ALARM BRAKE: ${this.pushTimes.length} price pushes in the last hour >= MAX_PUSHES_PER_HOUR ${this.cfg.maxPushesPerHour}; only liveness pushes until the window clears`); }
     if (!hourly && this.braking) this.log("brake released");
     this.braking = hourly;
@@ -424,7 +441,7 @@ export class QuoteKeeper {
     //      out anyway is turned into a posting one once the account is due.
     let ageDue = false;
     const hook = this.o.adapter;
-    if (viaAdapter && hook?.feedPublishTime && this.cfg.feedMaxAgeS > 0 && v.spot !== null) {
+    if (viaAdapter && hook?.feedPublishTime && this.cfg.feedMaxAgeS > 0 && v.spot !== null && !idle) {
       let pub: bigint | null | undefined;
       try { pub = await withTimeout(hook.feedPublishTime(), this.cfg.rpcTimeoutMs, "price account read"); } catch { pub = undefined; }
       if (pub !== undefined) {

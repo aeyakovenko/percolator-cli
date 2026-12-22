@@ -48,6 +48,11 @@
  *          from the transactions' actual fees. When spend runs ahead THRESHOLD_BPS is multiplied by up to
  *          BUDGET_MAX_MULT (default 4); with the budget exhausted only liveness pushes and feed-age posts are sent.
  *          BUDGET_BURST_FRAC=0.15, SOL_USD=71 (display only).
+ *  PUSH_ON_DEMAND=1 (src/lean/price-demand.ts): push only for liveness (use HEARTBEAT_FRACTION=0.5 for two pushes per
+ *          maxStaleness) and while the liquidator says that a liquidation needs this market's price. Traders who need a
+ *          fresh price put the Pyth post + adapter Crank in front of their own trade. Without a word from the
+ *          liquidator for 60 s the keeper pushes as without this mode. The mark is far from the price on purpose here, so
+ *          the "price too far from the mark" check is off (MAX_MARK_GAP_BPS 1000000); it would stop the liveness pushes too. DEMAND_DIR: where the two processes meet.
  *  --spot-file: TEST HOOK. Replaces the real exchange sources with a JSON file {"coinbase": 59500.1, "kraken": null, ...}
  *          re-read every poll. Refused with --live unless the RPC is devnet. */
 import { errText } from "../src/lean/mask.js";
@@ -61,7 +66,7 @@ import {
   DEFAULT_KEEPER_CONFIG, DEFAULT_SPOT_GUARD, DEFAULT_FEED_MAX_AGE_S, DEFAULT_FEED_AGE_LEAD_S, type SpotSource,
   pythCheckedSource, PythAdapterPusher, DEFAULT_PYTH_DISAGREE_BPS, DEFAULT_PYTH_SHARD_ID, type PythCheckedSource,
   SpendLedger, FeeSettler, DEFAULT_BUDGET_CONFIG, LAMPORTS_PER_SIGNATURE, parseMarket, MARKET_SIZE,
-  assertCluster, manifestCluster, assertManifestAbi,
+  assertCluster, manifestCluster, assertManifestAbi, demandDir, readDemand, writePrice,
 } from "../src/lean/index.js";
 import { detectLeanCode, liveManifestPath } from "./_lean-lib.js";
 
@@ -195,7 +200,7 @@ async function main() {
       agreeBps: envNum("AGREE_BPS", DEFAULT_SPOT_GUARD.agreeBps, 1, 1_000),
       singleSourceMaxGapBps: envNum("SINGLE_SOURCE_MAX_GAP_BPS", DEFAULT_SPOT_GUARD.singleSourceMaxGapBps, 0, 1_000),
       jumpBps: envNum("JUMP_BPS", DEFAULT_SPOT_GUARD.jumpBps, 1, 10_000),
-      maxMarkGapBps: envNum("MAX_MARK_GAP_BPS", DEFAULT_SPOT_GUARD.maxMarkGapBps, 1, 10_000),
+      maxMarkGapBps: envNum("MAX_MARK_GAP_BPS", process.env.PUSH_ON_DEMAND === "1" ? 1_000_000 : DEFAULT_SPOT_GUARD.maxMarkGapBps, 1, 1_000_000),
       holdDriftBps: envNum("HOLD_DRIFT_BPS", DEFAULT_SPOT_GUARD.holdDriftBps, 0, 10_000),
       maxHoldMs: envNum("MAX_HOLD_MS", DEFAULT_SPOT_GUARD.maxHoldMs, 0, 86_400_000),
       ...(spotSymbol === "BTC" ? {} : spotSanityBand(spotSymbol)),   // per-symbol plausibility band (BTC keeps its historical defaults)
@@ -300,8 +305,15 @@ async function main() {
     if (Date.now() - lastFeedStats >= cfg.statsMs) { lastFeedStats = Date.now(); if (pusher) log(`heartbeat: ${pusher.costLine()}; pyth source ${JSON.stringify(pythSrc?.stats)}`); extraStats(); ledger?.flush(true); }
   };
   if (pusher && live) await pusher.sweep().catch((e) => log(`WARNING could not sweep the Pyth scratch account: ${errText(e).slice(0, 160)}`));
+  if (process.env.PUSH_ON_DEMAND === "1" && !usePyth) throw new Error("PUSH_ON_DEMAND=1 needs ORACLE_SOURCE=pyth (its price is cross-checked with the exchanges, not with the mark)");
+  // PUSH_ON_DEMAND=1: liveness pushes only, and full pushing while the liquidator asks for this market's price
+  const onDemand = process.env.PUSH_ON_DEMAND === "1" ? (() => {
+    const dir = process.env.DEMAND_DIR ?? demandDir(HOME, programId.toBase58()), mk = market.toBase58();
+    log(`PUSH_ON_DEMAND: liveness pushes only (oracle age ${(cfg.heartbeatFraction * 100).toFixed(0)}% of maxStaleness) and pushes while a liquidation needs the price; files in ${dir}`);
+    return { demand: () => readDemand(dir, mk, Date.now()), onSpot: (p: bigint, ms: number) => { if (live) writePrice(dir, mk, p, ms); } };
+  })() : {};
   const keeper = new QuoteKeeper({ conn, programId, market, oracle, funder, sources, afterTick, adapter: pusher ?? undefined, config: cfg, log,
-    governor, onTx: (t) => spent("mark-oracle", t.sig, t.signatures, t.atMs) });
+    governor, ...onDemand, onTx: (t) => spent("mark-oracle", t.sig, t.signatures, t.atMs) });
   const ac = new AbortController();
   let lastHealthWrite = 0, lastCode = -1;
   const writeHealth = (force = false) => {

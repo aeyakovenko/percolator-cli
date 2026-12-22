@@ -148,6 +148,7 @@ import {
   leanErrorName, SpendLedger, LAMPORTS_PER_SIGNATURE, MAX_LEGS, SIDE, STATUS, MAGIC, PORTFOLIO_SIZE, assertManifestAbi,
   marketState, portfolioState, evaluatePortfolio, planTick, decideLiquidation, portfolioLegFilters, portfolioDexFilters, DEFAULT_LIQUIDATOR_POLICY,
   planTakeoverSlice, planUnload, legClosableQty, unloadOwnQty, unloadFillsPerTick, replanAfterLiquidation, simSettleLeg, readOracleFeed, oracleAmmTradeFresh, parseOracleAmmCtx,
+  priceDemand, readPrice, writeDemand, demandDir,
   type MktState, type PflState, type LegEval, type LiquidatorPolicy, type PlannedLiquidation, type PlannedRefresh, type VaultAccounts, type ClusterName, type TakeoverSlicePlan, type CapitalRow,
 } from "../src/lean/index.js";
 import { sendTx, customCode, detectLeanCode, liveManifestPath } from "./_lean-lib.js";
@@ -210,6 +211,7 @@ async function main() {
   const targets = want.length ? mkts.filter((m) => want.includes(m.symbol)) : mkts;
   if (!targets.length) throw new Error(`manifest ${maniPath} has no market${want.length ? ` for LEAN_SYMBOLS=${want.join(",")}` : ""}`);
   const targetSet = new Set(targets.map((m) => m.key.toBase58()));
+  const demandPath = process.env.DEMAND_DIR ?? demandDir(HOME, P.toBase58());   // where the keepers read whether to push
   const symOf = new Map(mkts.map((m) => [m.key.toBase58(), m.symbol]));
   const sym = (k: string) => symOf.get(k) ?? short(k);
 
@@ -992,6 +994,13 @@ async function main() {
     const curSlot = snap.slot + 1n;   // the transaction lands in a later slot than the one we read
     const evals: LegEval[] = [];
     for (const p of snap.pfls) evals.push(...evaluatePortfolio(p, snap.markets, curSlot, targetSet));
+    // which markets need a price push for a liquidation (the keepers with PUSH_ON_DEMAND=1 read it; no file = they push)
+    if (live) try {
+      const now = Date.now(), prices = new Map<string, bigint>();
+      for (const k of targetSet) { const p = readPrice(demandPath, k, now); if (p !== null) prices.set(k, p); }
+      const need = priceDemand(snap.pfls, snap.markets, prices, curSlot, { targets: targetSet }, snap.liqPfls);
+      for (const k of targetSet) writeDemand(demandPath, k, { want: need.has(k), why: need.get(k) ?? "" }, now);
+    } catch (e) { sayOnce("demand", `WARNING cannot work out the price demand (the keepers push as usual): ${errText(e).slice(0, 160)}`); }
     const plan = planTick(evals, snap.markets, policy, (x) => canServe(x, snap));
     stats.portfolios = snap.pfls.length; stats.legs = plan.legs; stats.atRisk = plan.atRisk; stats.skipped = plan.skipped.length; stats.unserved = 0;
     for (const t of targets) {
