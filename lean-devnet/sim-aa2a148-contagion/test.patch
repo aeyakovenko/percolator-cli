@@ -1,0 +1,49 @@
+--- a/svm-runner/src/main.rs
++++ b/svm-runner/src/main.rs
+@@ -5481,6 +5481,46 @@
+         assert_eq!(leg_locked_mm_for_mkt(&svm, &p_atk, x_atk_mid), 50 * POS_SCALE);
+         assert_eq!(pfl_free_capital(&svm, &p_atk), 100 * POS_SCALE);
+ 
++        if let Ok(btc_to) = std::env::var("EXP_BTC") {
++            let btc_to: u64 = btc_to.parse().unwrap();
++            let tot = |svm: &LiteSVM| (pfl_total_capital(svm, &p_atk), pfl_total_capital(svm, &p_scam_l), pfl_total_capital(svm, &p_btc_s));
++            println!("EXP start            attacker long/btc={:?} scam-long={:?} honest-short={:?}", tot(&svm).0, tot(&svm).1, tot(&svm).2);
++            step_oracle(&mut svm, prog_id, x_atk_mkt, &x_atk_orc, 120 * POS_SCALE, &payer);
++            let sl = get_slot(&svm) + 1; set_slot(&mut svm, sl);
++            send_ok(&mut svm, ix_update_oracle(prog_id, x_btc_mkt, x_btc_orc.pubkey(), 100 * POS_SCALE, 0, 0), &payer, &[&payer, &x_btc_orc]);
++            println!("EXP liq M_atk mode0  {:?}", send_ixs_try(&mut svm, &[ix_refresh_leg(prog_id, x_dex, x_btc_mkt, p_atk, false),
++                with_trailing_markets(ix_liquidate(prog_id, x_dex, x_atk_mkt, p_atk, keeper_tok, mint, x_vault, TOKEN_PROGRAM_ID), &[x_btc_mkt])], &payer, &[&payer]).is_ok());
++            println!("EXP M_atk status {} btcLock {} free {} legs {}", read_u8(&svm, &x_atk_mkt, MKT_STATUS), leg_locked_mm_for_mkt(&svm, &p_atk, x_btc_mid), pfl_free_capital(&svm, &p_atk), count_active_legs(&svm, &p_atk));
++            println!("EXP refresh scam-long {:?}", send_ixs_try(&mut svm, &[ix_refresh_leg(prog_id, x_dex, x_atk_mkt, p_scam_l, false)], &payer, &[&payer]).is_ok());
++            if read_u8(&svm, &x_atk_mkt, MKT_STATUS) == 1 {
++                println!("EXP clear/resolve/claim {:?} {:?} {:?}", send_ixs_try(&mut svm, &[ix_clear_dead_leg(prog_id, x_dex, x_atk_mkt, p_scam_l)], &payer, &[&payer]).is_ok(),
++                    send_ixs_try(&mut svm, &[ix_resolve_market(prog_id, x_dex, x_atk_mkt)], &payer, &[&payer]).is_ok(),
++                    send_ixs_try(&mut svm, &[ix_claim_resolved(prog_id, x_dex, x_atk_mkt, p_scam_l)], &payer, &[&payer]).is_ok());
++            }
++            let t0 = token_amount(&svm, &p_scam_l_tok);
++            for keep in [0u64, 10 * POS_SCALE] {
++                let w = pfl_free_capital(&svm, &p_scam_l).saturating_sub(keep);
++                if token_amount(&svm, &p_scam_l_tok) > t0 { break; }
++                let ixs = (if count_active_legs(&svm, &p_scam_l) > 0 { vec![ix_refresh_leg(prog_id, x_dex, x_atk_mkt, p_scam_l, false)] } else { vec![] }).into_iter().chain([with_trailing_markets(ix_withdraw_collateral(prog_id, x_dex, p_scam_l, p_scam_l_kp.pubkey(), p_scam_l_tok, mint, x_vault, TOKEN_PROGRAM_ID, w), &[x_atk_mkt])]).collect::<Vec<_>>();
++                let r = send_ixs_try(&mut svm, &ixs, &payer, &[&payer, &p_scam_l_kp]);
++                println!("EXP withdraw scam-long {} legs {} -> {}", w, count_active_legs(&svm, &p_scam_l), format!("{:?}", r).chars().take(160).collect::<String>());
++            }
++            let out = token_amount(&svm, &p_scam_l_tok) - t0;
++            println!("EXP after drain      attacker wallet+capital={} (out {}), honest-short={}", out + tot(&svm).0 + tot(&svm).1, out, tot(&svm).2);
++            step_oracle(&mut svm, prog_id, x_btc_mkt, &x_btc_orc, btc_to * POS_SCALE, &payer);
++            let up = btc_to > 100;
++            let order = if up { [p_btc_s, p_atk] } else { [p_atk, p_btc_s] };
++            for p in order { println!("EXP refresh BTC {}", send_ixs_try(&mut svm, &[ix_refresh_leg(prog_id, x_dex, x_btc_mkt, p, false)], &payer, &[&payer]).is_ok()); }
++            if !up { println!("EXP liq BTC mode0 {}", send_ixs_try(&mut svm, &[ix_liquidate(prog_id, x_dex, x_btc_mkt, p_atk, keeper_tok, mint, x_vault, TOKEN_PROGRAM_ID)], &payer, &[&payer]).is_ok()); }
++            println!("EXP refresh honest {}", send_ixs_try(&mut svm, &[ix_refresh_leg(prog_id, x_dex, x_btc_mkt, p_btc_s, false)], &payer, &[&payer]).is_ok());
++            if read_u8(&svm, &x_btc_mkt, MKT_STATUS) == 1 {
++                for p in [p_atk, p_btc_s] { let _ = send_ixs_try(&mut svm, &[ix_clear_dead_leg(prog_id, x_dex, x_btc_mkt, p)], &payer, &[&payer]); }
++                println!("EXP BTC resolve {}", send_ixs_try(&mut svm, &[ix_resolve_market(prog_id, x_dex, x_btc_mkt)], &payer, &[&payer]).is_ok());
++                println!("EXP BTC claim honest {}", send_ixs_try(&mut svm, &[ix_claim_resolved(prog_id, x_dex, x_btc_mkt, p_btc_s)], &payer, &[&payer]).is_ok());
++            }
++            println!("EXP END btc={} BTC-status={} attacker={} honest-short={} I_BTC={} pool={}", btc_to, read_u8(&svm, &x_btc_mkt, MKT_STATUS), out + tot(&svm).0 + tot(&svm).1, tot(&svm).2, read_u64(&svm, &x_btc_mkt, MKT_INSURANCE), read_u64(&svm, &x_btc_mkt, MKT_REALIZED_POOL));
++            std::process::exit(0);
++        }
+         // Attacker pumps M_atk +25% ($100 -> $125, -$250 loss on P_atk) & refreshes/liquidates M_atk!
+         step_oracle(&mut svm, prog_id, x_atk_mkt, &x_atk_orc, 125 * POS_SCALE, &payer);
+         let sl_16a = get_slot(&svm) + 1;

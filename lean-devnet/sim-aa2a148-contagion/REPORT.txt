@@ -1,0 +1,18 @@
+Core Op 12 Mode 0 after #336 (aa2a148): one trader strips the margin of an honest market's leg through a market they created.
+Local simulator (LiteSVM), upstream's Suite 16A setup, not devnet. test.patch is against svm-runner/src/main.rs at aa2a148;
+the old Core runs the same code inserted in the svm-runner of 0406e88 (its earlier suites expect the old behaviour).
+Cores: old 0406e88 a162bb5c38723c24..., new aa2a148 53d87fe28e02ec76... (rebuilt from source with --certify-strict).
+
+Attacker owns two portfolios ($200 and $1,000) and the oracle of M_atk. Portfolio 1: long $1,000 BTC and short $1,000 M_atk.
+Portfolio 2: long $1,000 M_atk. An honest trader is short the BTC. M_atk is moved from 100 to 120, portfolio 1 is liquidated
+on M_atk (Mode 0), portfolio 2 withdraws. Then BTC moves once.
+
+                                        old Core            new Core
+BTC leg's locked margin afterwards      $50                 $0 (leg still open)
+withdrawn from portfolio 2              $1,150              $1,200 (all but 1 atom)
+BTC to 95: attacker                     -$50                $0
+BTC to 95: honest short                 +$50                $0, and the BTC market is forced into WINDDOWN and resolved
+BTC to 105: attacker / honest short     +$50 / -$50         +$50 / -$50
+
+The BTC market has no buffer in this run. $500 of BTC insurance is not touched.
+Not run: a third party taking the bare leg over (Mode 1) between the drain and the BTC move; a BTC market with a buffer.

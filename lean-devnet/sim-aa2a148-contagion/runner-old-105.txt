@@ -1,0 +1,11 @@
+EXP start            attacker long/btc=200000000 scam-long=1000000000 honest-short=1000000000
+EXP liq M_atk mode0  true
+EXP M_atk status 1 btcLock 50000000 free 0 legs 1
+EXP refresh scam-long true
+EXP clear/resolve/claim true true true
+EXP withdraw scam-long 1150000000 legs 0 -> Ok(2237)
+EXP after drain      attacker wallet+capital=1200000000 (out 1150000000), honest-short=1000000000
+EXP refresh BTC true
+EXP refresh BTC true
+EXP refresh honest true
+EXP END btc=105 BTC-status=0 attacker=1250000000 honest-short=950000000 I_BTC=500000000 pool=0
