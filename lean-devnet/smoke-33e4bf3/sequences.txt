@@ -1,0 +1,77 @@
+DIFFERENT old close, refill with the rent, nothing | OK | record 10000000 lamports, magic "DEAD", claimed 0, last epoch 0, score 0; pool score 1
+          new close, refill with the rent, nothing | OK | record 10000000 lamports, magic "DEAD", claimed 0, last epoch 0, score 1; pool score 1
+DIFFERENT old close, refill with the rent; later Op 2, same epoch | (0, Custom(818)) | record 10000000 lamports, magic "DEAD", claimed 0, last epoch 0, score 0; pool score 1
+          new close, refill with the rent; later Op 2, same epoch | (0, Custom(818)) | record 10000000 lamports, magic "DEAD", claimed 0, last epoch 0, score 1; pool score 1
+DIFFERENT old close, refill with the rent; later Op 3 | (0, Custom(701)) | record 10000000 lamports, magic "DEAD", claimed 0, last epoch 0, score 0; pool score 1
+          new close, refill with the rent; later Op 3 | (0, Custom(701)) | record 10000000 lamports, magic "DEAD", claimed 0, last epoch 0, score 1; pool score 1
+DIFFERENT old close, refill with the rent; later Op 5 | (0, Custom(0)) | record 10000000 lamports, magic "DEAD", claimed 0, last epoch 0, score 0; pool score 1
+          new close, refill with the rent; later Op 5 | (0, Custom(0)) | record 10000000 lamports, magic "DEAD", claimed 0, last epoch 0, score 1; pool score 1
+DIFFERENT old close, refill with the rent; later Op 6 | (0, Custom(701)) | record 10000000 lamports, magic "DEAD", claimed 0, last epoch 0, score 0; pool score 1
+          new close, refill with the rent; later Op 6 | (0, InvalidAccountData) | record 10000000 lamports, magic "DEAD", claimed 0, last epoch 0, score 1; pool score 1
+same      close, refill with the rent, Op 2, same epoch | (2, Custom(818)) | record 10000000 lamports, magic "INCK", claimed 0, last epoch 0, score 1; pool score 1
+same      close, refill with the rent, Op 2, next epoch | (2, Custom(806)) | record 10000000 lamports, magic "INCK", claimed 0, last epoch 0, score 1; pool score 1
+same      close, refill with the rent, Op 3 | (2, Custom(701)) | record 10000000 lamports, magic "INCK", claimed 0, last epoch 0, score 1; pool score 1
+same      close, refill with the rent, Op 5 | (2, Custom(0)) | record 10000000 lamports, magic "INCK", claimed 0, last epoch 0, score 1; pool score 1
+DIFFERENT old close, refill with the rent, Op 6 | (2, Custom(701)) | record 10000000 lamports, magic "INCK", claimed 0, last epoch 0, score 1; pool score 1
+          new close, refill with the rent, Op 6 | (2, InvalidAccountData) | record 10000000 lamports, magic "INCK", claimed 0, last epoch 0, score 1; pool score 1
+same      close, refill below the rent, nothing | InsufficientFundsForRent { account_index: 2 } | record 10000000 lamports, magic "INCK", claimed 0, last epoch 0, score 1; pool score 1
+same      close, refill below the rent; later Op 2, same epoch | (0, Custom(818)) | record 10000000 lamports, magic "INCK", claimed 0, last epoch 0, score 1; pool score 1
+same      close, refill below the rent; later Op 3 | OK | record 10000000 lamports, magic "INCK", claimed 1, last epoch 0, score 1; pool score 1
+same      close, refill below the rent; later Op 5 | (0, Custom(0)) | record 10000000 lamports, magic "INCK", claimed 1, last epoch 0, score 1; pool score 1
+same      close, refill below the rent; later Op 6 | OK | no record; pool score 1
+same      close, refill below the rent, Op 2, same epoch | (2, Custom(818)) | record 10000000 lamports, magic "INCK", claimed 0, last epoch 0, score 1; pool score 1
+same      close, refill below the rent, Op 2, next epoch | (2, Custom(806)) | record 10000000 lamports, magic "INCK", claimed 0, last epoch 0, score 1; pool score 1
+same      close, refill below the rent, Op 3 | (2, Custom(701)) | record 10000000 lamports, magic "INCK", claimed 0, last epoch 0, score 1; pool score 1
+same      close, refill below the rent, Op 5 | (2, Custom(0)) | record 10000000 lamports, magic "INCK", claimed 0, last epoch 0, score 1; pool score 1
+DIFFERENT old close, refill below the rent, Op 6 | (2, Custom(701)) | record 10000000 lamports, magic "INCK", claimed 0, last epoch 0, score 1; pool score 1
+          new close, refill below the rent, Op 6 | (2, InvalidAccountData) | record 10000000 lamports, magic "INCK", claimed 0, last epoch 0, score 1; pool score 1
+same      claim slot -1: close, create, submit the same epoch in one transaction | (0, Custom(809)) | record 10000000 lamports, magic "INCK", claimed 0, last epoch 0, score 1; pool score 1
+same      claim slot -1: close and create in one transaction | (0, Custom(809)) | record 10000000 lamports, magic "INCK", claimed 0, last epoch 0, score 1; pool score 1
+same      claim slot -1: close | (0, Custom(809)) | record 10000000 lamports, magic "INCK", claimed 0, last epoch 0, score 1; pool score 1
+same      claim slot -1: then create | (0, Custom(0)) | record 10000000 lamports, magic "INCK", claimed 0, last epoch 0, score 1; pool score 1
+same      claim slot -1: then submit the same epoch | OK | record 10000000 lamports, magic "INCK", claimed 0, last epoch 0, score 1; pool score 1
+same      claim slot -1: pool of epoch 1 | OK | record 10000000 lamports, magic "INCK", claimed 0, last epoch 0, score 1; pool score 1
+same      claim slot -1: first submit for epoch 1, its pool score 0 | (0, Custom(807)) | record 10000000 lamports, magic "INCK", claimed 0, last epoch 0, score 1; pool score 1
+same      claim slot -1: second submit for epoch 1, its pool score 0 | (0, Custom(807)) | record 10000000 lamports, magic "INCK", claimed 0, last epoch 0, score 1; pool score 1
+same      claim slot -1: slot 249 close after epoch 1 | OK | no record; pool score 1
+same      claim slot -1: slot 249 create | OK | record 2004480 lamports, magic "\0\0\0\0", claimed 0, last epoch 0, score 0; pool score 1
+same      claim slot -1: slot 249 submit for epoch 1 again, its pool score 1 | OK | record 2004480 lamports, magic "INCK", claimed 0, last epoch 1, score 1; pool score 1
+same      claim slot -1: slot 250 close after epoch 1 | OK | no record; pool score 1
+same      claim slot -1: slot 250 create | OK | record 2004480 lamports, magic "\0\0\0\0", claimed 0, last epoch 0, score 0; pool score 1
+same      claim slot -1: slot 250 submit for epoch 1 again, its pool score 1 | (0, Custom(818)) | record 2004480 lamports, magic "\0\0\0\0", claimed 0, last epoch 0, score 0; pool score 1
+same      claim slot +0: close, create, submit the same epoch in one transaction | (1, Custom(0)) | record 10000000 lamports, magic "INCK", claimed 0, last epoch 0, score 1; pool score 1
+same      claim slot +0: close and create in one transaction | (1, Custom(0)) | record 10000000 lamports, magic "INCK", claimed 0, last epoch 0, score 1; pool score 1
+same      claim slot +0: close | OK | no record; pool score 1
+same      claim slot +0: then create | OK | record 2004480 lamports, magic "\0\0\0\0", claimed 0, last epoch 0, score 0; pool score 1
+same      claim slot +0: then submit the same epoch | (0, Custom(818)) | record 2004480 lamports, magic "\0\0\0\0", claimed 0, last epoch 0, score 0; pool score 1
+same      claim slot +0: pool of epoch 1 | OK | record 2004480 lamports, magic "\0\0\0\0", claimed 0, last epoch 0, score 0; pool score 1
+same      claim slot +0: first submit for epoch 1, its pool score 1 | OK | record 2004480 lamports, magic "INCK", claimed 0, last epoch 1, score 1; pool score 1
+same      claim slot +0: second submit for epoch 1, its pool score 1 | OK | record 2004480 lamports, magic "INCK", claimed 0, last epoch 1, score 1; pool score 1
+same      claim slot +0: slot 249 close after epoch 1 | (0, Custom(809)) | record 2004480 lamports, magic "INCK", claimed 0, last epoch 1, score 1; pool score 1
+same      claim slot +0: slot 249 create | (0, Custom(0)) | record 2004480 lamports, magic "INCK", claimed 0, last epoch 1, score 1; pool score 1
+same      claim slot +0: slot 249 submit for epoch 1 again, its pool score 1 | OK | record 2004480 lamports, magic "INCK", claimed 0, last epoch 1, score 1; pool score 1
+same      claim slot +0: slot 250 close after epoch 1 | OK | no record; pool score 1
+same      claim slot +0: slot 250 create | OK | record 2004480 lamports, magic "\0\0\0\0", claimed 0, last epoch 0, score 0; pool score 1
+same      claim slot +0: slot 250 submit for epoch 1 again, its pool score 1 | (0, Custom(818)) | record 2004480 lamports, magic "\0\0\0\0", claimed 0, last epoch 0, score 0; pool score 1
+same      claim slot +1: close, create, submit the same epoch in one transaction | (1, Custom(0)) | record 10000000 lamports, magic "INCK", claimed 0, last epoch 0, score 1; pool score 1
+same      claim slot +1: close and create in one transaction | (1, Custom(0)) | record 10000000 lamports, magic "INCK", claimed 0, last epoch 0, score 1; pool score 1
+same      claim slot +1: close | OK | no record; pool score 1
+same      claim slot +1: then create | OK | record 2004480 lamports, magic "\0\0\0\0", claimed 0, last epoch 0, score 0; pool score 1
+same      claim slot +1: then submit the same epoch | (0, Custom(818)) | record 2004480 lamports, magic "\0\0\0\0", claimed 0, last epoch 0, score 0; pool score 1
+same      claim slot +1: pool of epoch 1 | OK | record 2004480 lamports, magic "\0\0\0\0", claimed 0, last epoch 0, score 0; pool score 1
+same      claim slot +1: first submit for epoch 1, its pool score 1 | OK | record 2004480 lamports, magic "INCK", claimed 0, last epoch 1, score 1; pool score 1
+same      claim slot +1: second submit for epoch 1, its pool score 1 | OK | record 2004480 lamports, magic "INCK", claimed 0, last epoch 1, score 1; pool score 1
+same      claim slot +1: slot 249 close after epoch 1 | (0, Custom(809)) | record 2004480 lamports, magic "INCK", claimed 0, last epoch 1, score 1; pool score 1
+same      claim slot +1: slot 249 create | (0, Custom(0)) | record 2004480 lamports, magic "INCK", claimed 0, last epoch 1, score 1; pool score 1
+same      claim slot +1: slot 249 submit for epoch 1 again, its pool score 1 | OK | record 2004480 lamports, magic "INCK", claimed 0, last epoch 1, score 1; pool score 1
+same      claim slot +1: slot 250 close after epoch 1 | OK | no record; pool score 1
+same      claim slot +1: slot 250 create | OK | record 2004480 lamports, magic "\0\0\0\0", claimed 0, last epoch 0, score 0; pool score 1
+same      claim slot +1: slot 250 submit for epoch 1 again, its pool score 1 | (0, Custom(818)) | record 2004480 lamports, magic "\0\0\0\0", claimed 0, last epoch 0, score 0; pool score 1
+same      unclaimed, byte 0 | (0, Custom(810)) | record 10000000 lamports, magic "INCK", claimed 0, last epoch 0, score 1; pool score 1
+same      claim, close, claim | (2, Custom(701)) | record 10000000 lamports, magic "INCK", claimed 0, last epoch 0, score 1; pool score 1
+DIFFERENT old claim, close, close | (2, Custom(701)) | record 10000000 lamports, magic "INCK", claimed 0, last epoch 0, score 1; pool score 1
+          new claim, close, close | (2, InvalidAccountData) | record 10000000 lamports, magic "INCK", claimed 0, last epoch 0, score 1; pool score 1
+same      claim, close | OK | no record; pool score 1
+same      claim after the close | (0, IllegalOwner) | no record; pool score 1
+same      close after the close | (0, IllegalOwner) | no record; pool score 1
+sequences: 68 steps, 8 different

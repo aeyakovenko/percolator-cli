@@ -1,0 +1,1196 @@
+case groups: schedule matrix 1020000, random mix 162000, grid 63754, fault pair (order) 58069, ix word 46836, repeated accounts 42030, account word 31064, again 27572, fault pair 25785, short + second fault 25355, opcode 19456, account byte 15288, every length 14548, genesis targets 13362, ix byte 11336, timestamp 6573, slot 6118, ix length 3518, op 6 window 3200, size 2360, owner 2236, two short 1531, duplicate 1212, other key 978, op 6 owner 720, signer 652, shape 402, readonly 326, base 192, op 6 size 88
+OP6 both refuse, other code | cases | 700 -> 80 | P6 both refuse, other code | cases | 700 -> 800:19
+OP6 both refuse, other code | cases | 701 -> 80 | P6 both refuse, other code | cases | 701 -> 800:10
+OP6 both refuse, other code | cases | 701 -> InvalidAccountDat | P6 both refuse, other code | cases | 701 -> InvalidAccountData:177
+OP6 both refuse, other code | cases | 809 -> 81 | P6 both refuse, other code | cases | 809 -> 810:13286
+OP6 both refuse, other code | cases | 809 -> InvalidAccountDat | P6 both refuse, other code | cases | 809 -> InvalidAccountData:1
+OP6 both refuse, other code | cases | 809 -> InvalidInstructionDat | P6 both refuse, other code | cases | 809 -> InvalidInstructionData:28765
+OP6 both refuse, other code | cases | 810 -> InvalidInstructionDat | P6 both refuse, other code | cases | 810 -> InvalidInstructionData:3767
+OP6 both refuse, other code | cases | 816 -> InvalidAccountDat | P6 both refuse, other code | cases | 816 -> InvalidAccountData:47
+OP6 both refuse, other code | cases | 816 -> InvalidInstructionDat | P6 both refuse, other code | cases | 816 -> InvalidInstructionData:1
+OP6 both refuse, other code | cases | ArithmeticOverflow -> 81 | P6 both refuse, other code | cases | ArithmeticOverflow -> 810:1316
+OP6 both refuse, other code | cases | ArithmeticOverflow -> InvalidInstructionDat | P6 both refuse, other code | cases | ArithmeticOverflow -> InvalidInstructionData:2221
+OP6 both refuse, other code | cases | IllegalOwner -> 80 | P6 both refuse, other code | cases | IllegalOwner -> 800:109
+OP6 both refuse, other code | cases | IllegalOwner -> InvalidAccountDat | P6 both refuse, other code | cases | IllegalOwner -> InvalidAccountData:15
+OP6 both refuse, other code | cases | IllegalOwner -> InvalidInstructionDat | P6 both refuse, other code | cases | IllegalOwner -> InvalidInstructionData:46
+OP6 both refuse, other code | cases | InvalidAccountData -> 80 | P6 both refuse, other code | cases | InvalidAccountData -> 800:52, P6 both refuse, other code | cases | InvalidAccountData -> 809:6
+OP6 both refuse, other code | cases | InvalidAccountData -> 81 | P6 both refuse, other code | cases | InvalidAccountData -> 816:6
+OP6 both refuse, other code | cases | InvalidAccountData -> InvalidInstructionDat | P6 both refuse, other code | cases | InvalidAccountData -> InvalidInstructionData:3
+OP6 both refuse, other code | cases | InvalidAccountData -> MissingRequiredSignatur | P6 both refuse, other code | cases | InvalidAccountData -> MissingRequiredSignature:6
+OP6 both refuse, other code | cases | MissingRequiredSignature -> InvalidAccountDat | P6 both refuse, other code | cases | MissingRequiredSignature -> InvalidAccountData:90
+OP6 both refuse, other code | cases | MissingRequiredSignature -> InvalidInstructionDat | P6 both refuse, other code | cases | MissingRequiredSignature -> InvalidInstructionData:1
+OP6 both refuse, other code | several checks | 700 -> 80 | P6 both refuse, other code | several checks | 700 -> 800:85
+OP6 both refuse, other code | several checks | 701 -> 80 | P6 both refuse, other code | several checks | 701 -> 800:144
+OP6 both refuse, other code | several checks | 701 -> InvalidAccountDat | P6 both refuse, other code | several checks | 701 -> InvalidAccountData:1336
+OP6 both refuse, other code | several checks | 701 -> InvalidInstructionDat | P6 both refuse, other code | several checks | 701 -> InvalidInstructionData:50
+OP6 both refuse, other code | several checks | 802 -> InvalidAccountDat | P6 both refuse, other code | several checks | 802 -> InvalidAccountData:21
+OP6 both refuse, other code | several checks | 802 -> InvalidInstructionDat | P6 both refuse, other code | several checks | 802 -> InvalidInstructionData:35
+OP6 both refuse, other code | several checks | 809 -> 81 | P6 both refuse, other code | several checks | 809 -> 810:7
+OP6 both refuse, other code | several checks | 809 -> InvalidAccountDat | P6 both refuse, other code | several checks | 809 -> InvalidAccountData:15
+OP6 both refuse, other code | several checks | 809 -> InvalidInstructionDat | P6 both refuse, other code | several checks | 809 -> InvalidInstructionData:35
+OP6 both refuse, other code | several checks | 810 -> InvalidAccountDat | P6 both refuse, other code | several checks | 810 -> InvalidAccountData:2
+OP6 both refuse, other code | several checks | 810 -> InvalidInstructionDat | P6 both refuse, other code | several checks | 810 -> InvalidInstructionData:4
+OP6 both refuse, other code | several checks | 816 -> InvalidAccountDat | P6 both refuse, other code | several checks | 816 -> InvalidAccountData:90
+OP6 both refuse, other code | several checks | 816 -> InvalidInstructionDat | P6 both refuse, other code | several checks | 816 -> InvalidInstructionData:69
+OP6 both refuse, other code | several checks | ArithmeticOverflow -> InvalidAccountDat | P6 both refuse, other code | several checks | ArithmeticOverflow -> InvalidAccountData:3
+OP6 both refuse, other code | several checks | ArithmeticOverflow -> InvalidInstructionDat | P6 both refuse, other code | several checks | ArithmeticOverflow -> InvalidInstructionData:1
+OP6 both refuse, other code | several checks | IllegalOwner -> 80 | P6 both refuse, other code | several checks | IllegalOwner -> 800:573
+OP6 both refuse, other code | several checks | IllegalOwner -> InvalidAccountDat | P6 both refuse, other code | several checks | IllegalOwner -> InvalidAccountData:138
+OP6 both refuse, other code | several checks | IllegalOwner -> InvalidInstructionDat | P6 both refuse, other code | several checks | IllegalOwner -> InvalidInstructionData:220
+OP6 both refuse, other code | several checks | InvalidAccountData -> 80 | P6 both refuse, other code | several checks | InvalidAccountData -> 800:536, P6 both refuse, other code | several checks | InvalidAccountData -> 802:6, P6 both refuse, other code | several checks | InvalidAccountData -> 809:13
+OP6 both refuse, other code | several checks | InvalidAccountData -> 81 | P6 both refuse, other code | several checks | InvalidAccountData -> 816:31
+OP6 both refuse, other code | several checks | InvalidAccountData -> IllegalOwne | P6 both refuse, other code | several checks | InvalidAccountData -> IllegalOwner:8
+OP6 both refuse, other code | several checks | InvalidAccountData -> InvalidInstructionDat | P6 both refuse, other code | several checks | InvalidAccountData -> InvalidInstructionData:94
+OP6 both refuse, other code | several checks | InvalidAccountData -> MissingRequiredSignatur | P6 both refuse, other code | several checks | InvalidAccountData -> MissingRequiredSignature:20
+OP6 both refuse, other code | several checks | MissingRequiredSignature -> InvalidAccountDat | P6 both refuse, other code | several checks | MissingRequiredSignature -> InvalidAccountData:36
+OP6 both refuse, other code | several checks | MissingRequiredSignature -> InvalidInstructionDat | P6 both refuse, other code | several checks | MissingRequiredSignature -> InvalidInstructionData:34
+OP6 both refuse, same code | cases | 800 -> 80 | P6 both refuse, same code | cases | 800 -> 800:448
+OP6 both refuse, same code | cases | 802 -> 80 | P6 both refuse, same code | cases | 802 -> 802:396
+OP6 both refuse, same code | cases | 809 -> 80 | P6 both refuse, same code | cases | 809 -> 809:44860
+OP6 both refuse, same code | cases | 810 -> 81 | P6 both refuse, same code | cases | 810 -> 810:4066
+OP6 both refuse, same code | cases | 816 -> 81 | P6 both refuse, same code | cases | 816 -> 816:746
+OP6 both refuse, same code | cases | ArithmeticOverflow -> ArithmeticOverflo | P6 both refuse, same code | cases | ArithmeticOverflow -> ArithmeticOverflow:4076
+OP6 both refuse, same code | cases | IllegalOwner -> IllegalOwne | P6 both refuse, same code | cases | IllegalOwner -> IllegalOwner:303
+OP6 both refuse, same code | cases | InsufficientFundsForRent { account_index: 1 } -> InsufficientFundsForRent { account_index | 1 }:3
+OP6 both refuse, same code | cases | InvalidAccountData -> InvalidAccountDat | P6 both refuse, same code | cases | InvalidAccountData -> InvalidAccountData:587
+OP6 both refuse, same code | cases | MissingRequiredSignature -> MissingRequiredSignatur | P6 both refuse, same code | cases | MissingRequiredSignature -> MissingRequiredSignature:430
+OP6 both refuse, same code | cases | NotEnoughAccountKeys -> NotEnoughAccountKey | P6 both refuse, same code | cases | NotEnoughAccountKeys -> NotEnoughAccountKeys:21
+OP6 both refuse, same code | cases | UnsupportedProgramId -> UnsupportedProgramI | P6 both refuse, same code | cases | UnsupportedProgramId -> UnsupportedProgramId:3850
+OP6 both refuse, same code | several checks | 800 -> 80 | P6 both refuse, same code | several checks | 800 -> 800:1008
+OP6 both refuse, same code | several checks | 802 -> 80 | P6 both refuse, same code | several checks | 802 -> 802:1305
+OP6 both refuse, same code | several checks | 809 -> 80 | P6 both refuse, same code | several checks | 809 -> 809:909
+OP6 both refuse, same code | several checks | 810 -> 81 | P6 both refuse, same code | several checks | 810 -> 810:43
+OP6 both refuse, same code | several checks | 816 -> 81 | P6 both refuse, same code | several checks | 816 -> 816:1684
+OP6 both refuse, same code | several checks | ArithmeticOverflow -> ArithmeticOverflo | P6 both refuse, same code | several checks | ArithmeticOverflow -> ArithmeticOverflow:47
+OP6 both refuse, same code | several checks | IllegalOwner -> IllegalOwne | P6 both refuse, same code | several checks | IllegalOwner -> IllegalOwner:1604
+OP6 both refuse, same code | several checks | InvalidAccountData -> InvalidAccountDat | P6 both refuse, same code | several checks | InvalidAccountData -> InvalidAccountData:1904
+OP6 both refuse, same code | several checks | MissingRequiredSignature -> MissingRequiredSignatur | P6 both refuse, same code | several checks | MissingRequiredSignature -> MissingRequiredSignature:825
+OP6 both refuse, same code | several checks | NotEnoughAccountKeys -> NotEnoughAccountKey | P6 both refuse, same code | several checks | NotEnoughAccountKeys -> NotEnoughAccountKeys:620
+OP6 both succeed | cases | OK -> O | P6 both succeed | cases | OK -> OK:19093
+OP6 both succeed | several checks | OK -> O | P6 both succeed | several checks | OK -> OK:5489
+OP6 closed record keeps claimed flag or score in the new file (until the account is removed | P6 closed record keeps claimed flag or score in the new file (until the account is removed):9254
+OP6 only the new accepts | a record longer than its size | cases | InvalidAccountData -> OK:42, a record longer than its size | several checks | InvalidAccountData -> OK:92
+OP6 only the old accepts | no forfeit byte | cases | OK -> InvalidInstructionData:4316, no forfeit byte | several checks | OK -> InvalidInstructionData:313
+deep op 0 account 0 length -1 | InvalidAccountData:1
+deep op 0 account 0 length -8 | InvalidAccountData:1
+deep op 0 account 0 length 0 | InvalidAccountData:1
+deep op 0 account 1 length -1 | 703:1
+deep op 0 account 1 length -8 | 703:1
+deep op 0 account 1 length 0 | 703:1
+deep op 0 account 3 length -1 | InvalidAccountData:1
+deep op 0 account 3 length -8 | InvalidAccountData:1
+deep op 0 account 3 length 0 | InvalidAccountData:1
+deep op 0 repeated | 700:7, 703:4, 800:28, IllegalOwner:128, IncorrectProgramId:24, InvalidAccountData:64, OK:1
+deep op 0 same call twice | 701:1
+deep op 1 account 0 length -1 | InvalidAccountData:1
+deep op 1 account 0 length -8 | InvalidAccountData:1
+deep op 1 account 0 length 0 | InvalidAccountData:1
+deep op 1 account 1 length -1 | InvalidAccountData:1
+deep op 1 account 1 length -8 | InvalidAccountData:1
+deep op 1 account 1 length 0 | InvalidAccountData:1
+deep op 1 account 99 length -1 | OK:1
+deep op 1 account 99 length -8 | OK:1
+deep op 1 account 99 length 0 | OK:1
+deep op 1 repeated | 700:5, InvalidAccountData:21, OK:1
+deep op 1 same call twice | AccountAlreadyInitialized:1
+deep op 2 receipt kind 0 new checkpoint account 0 length -1 | InvalidAccountData:1
+deep op 2 receipt kind 0 new checkpoint account 0 length -8 | InvalidAccountData:1
+deep op 2 receipt kind 0 new checkpoint account 0 length 0 | InvalidAccountData:1
+deep op 2 receipt kind 0 new checkpoint account 1 length -1 | InvalidAccountData:1
+deep op 2 receipt kind 0 new checkpoint account 1 length -8 | InvalidAccountData:1
+deep op 2 receipt kind 0 new checkpoint account 1 length 0 | InvalidAccountData:1
+deep op 2 receipt kind 0 new checkpoint account 2 length -1 | InvalidAccountData:1
+deep op 2 receipt kind 0 new checkpoint account 2 length -8 | InvalidAccountData:1
+deep op 2 receipt kind 0 new checkpoint account 2 length 0 | InvalidAccountData:1
+deep op 2 receipt kind 0 new checkpoint account 3 length -1 | InvalidAccountData:1
+deep op 2 receipt kind 0 new checkpoint account 3 length -8 | InvalidAccountData:1
+deep op 2 receipt kind 0 new checkpoint account 3 length 0 | InvalidAccountData:1
+deep op 2 receipt kind 0 new checkpoint account 4 length -1 | 804:1
+deep op 2 receipt kind 0 new checkpoint account 4 length -8 | 804:1
+deep op 2 receipt kind 0 new checkpoint account 4 length 0 | 804:1
+deep op 2 receipt kind 0 new checkpoint repeated | 700:86, 804:30, 816:5, IllegalOwner:148, InvalidAccountData:136
+deep op 2 receipt kind 0 new checkpoint same call twice | OK:1
+deep op 2 receipt kind 0 used checkpoint account 0 length -1 | InvalidAccountData:1
+deep op 2 receipt kind 0 used checkpoint account 0 length -8 | InvalidAccountData:1
+deep op 2 receipt kind 0 used checkpoint account 0 length 0 | InvalidAccountData:1
+deep op 2 receipt kind 0 used checkpoint account 1 length -1 | InvalidAccountData:1
+deep op 2 receipt kind 0 used checkpoint account 1 length -8 | InvalidAccountData:1
+deep op 2 receipt kind 0 used checkpoint account 1 length 0 | InvalidAccountData:1
+deep op 2 receipt kind 0 used checkpoint account 2 length -1 | InvalidAccountData:1
+deep op 2 receipt kind 0 used checkpoint account 2 length -8 | InvalidAccountData:1
+deep op 2 receipt kind 0 used checkpoint account 2 length 0 | InvalidAccountData:1
+deep op 2 receipt kind 0 used checkpoint account 3 length -1 | InvalidAccountData:1
+deep op 2 receipt kind 0 used checkpoint account 3 length -8 | InvalidAccountData:1
+deep op 2 receipt kind 0 used checkpoint account 3 length 0 | InvalidAccountData:1
+deep op 2 receipt kind 0 used checkpoint account 4 length -1 | 804:1
+deep op 2 receipt kind 0 used checkpoint account 4 length -8 | 804:1
+deep op 2 receipt kind 0 used checkpoint account 4 length 0 | 804:1
+deep op 2 receipt kind 0 used checkpoint repeated | 700:86, 804:30, 816:5, IllegalOwner:148, InvalidAccountData:136
+deep op 2 receipt kind 0 used checkpoint same call twice | OK:1
+deep op 2 receipt kind 1 new checkpoint account 0 length -1 | InvalidAccountData:1
+deep op 2 receipt kind 1 new checkpoint account 0 length -8 | InvalidAccountData:1
+deep op 2 receipt kind 1 new checkpoint account 0 length 0 | InvalidAccountData:1
+deep op 2 receipt kind 1 new checkpoint account 1 length -1 | InvalidAccountData:1
+deep op 2 receipt kind 1 new checkpoint account 1 length -8 | InvalidAccountData:1
+deep op 2 receipt kind 1 new checkpoint account 1 length 0 | InvalidAccountData:1
+deep op 2 receipt kind 1 new checkpoint account 2 length -1 | InvalidAccountData:1
+deep op 2 receipt kind 1 new checkpoint account 2 length -8 | InvalidAccountData:1
+deep op 2 receipt kind 1 new checkpoint account 2 length 0 | InvalidAccountData:1
+deep op 2 receipt kind 1 new checkpoint account 3 length -1 | InvalidAccountData:1
+deep op 2 receipt kind 1 new checkpoint account 3 length -8 | InvalidAccountData:1
+deep op 2 receipt kind 1 new checkpoint account 3 length 0 | InvalidAccountData:1
+deep op 2 receipt kind 1 new checkpoint account 4 length -1 | 804:1
+deep op 2 receipt kind 1 new checkpoint account 4 length -8 | 804:1
+deep op 2 receipt kind 1 new checkpoint account 4 length 0 | 804:1
+deep op 2 receipt kind 1 new checkpoint repeated | 700:86, 804:30, 816:5, IllegalOwner:148, InvalidAccountData:136
+deep op 2 receipt kind 1 new checkpoint same call twice | OK:1
+deep op 2 receipt kind 1 used checkpoint account 0 length -1 | InvalidAccountData:1
+deep op 2 receipt kind 1 used checkpoint account 0 length -8 | InvalidAccountData:1
+deep op 2 receipt kind 1 used checkpoint account 0 length 0 | InvalidAccountData:1
+deep op 2 receipt kind 1 used checkpoint account 1 length -1 | InvalidAccountData:1
+deep op 2 receipt kind 1 used checkpoint account 1 length -8 | InvalidAccountData:1
+deep op 2 receipt kind 1 used checkpoint account 1 length 0 | InvalidAccountData:1
+deep op 2 receipt kind 1 used checkpoint account 2 length -1 | InvalidAccountData:1
+deep op 2 receipt kind 1 used checkpoint account 2 length -8 | InvalidAccountData:1
+deep op 2 receipt kind 1 used checkpoint account 2 length 0 | InvalidAccountData:1
+deep op 2 receipt kind 1 used checkpoint account 3 length -1 | InvalidAccountData:1
+deep op 2 receipt kind 1 used checkpoint account 3 length -8 | InvalidAccountData:1
+deep op 2 receipt kind 1 used checkpoint account 3 length 0 | InvalidAccountData:1
+deep op 2 receipt kind 1 used checkpoint account 4 length -1 | 804:1
+deep op 2 receipt kind 1 used checkpoint account 4 length -8 | 804:1
+deep op 2 receipt kind 1 used checkpoint account 4 length 0 | 804:1
+deep op 2 receipt kind 1 used checkpoint repeated | 700:86, 804:30, 816:5, IllegalOwner:148, InvalidAccountData:136
+deep op 2 receipt kind 1 used checkpoint same call twice | OK:1
+deep op 2 receipt kind 2 new checkpoint account 0 length -1 | InvalidAccountData:1
+deep op 2 receipt kind 2 new checkpoint account 0 length -8 | InvalidAccountData:1
+deep op 2 receipt kind 2 new checkpoint account 0 length 0 | InvalidAccountData:1
+deep op 2 receipt kind 2 new checkpoint account 1 length -1 | InvalidAccountData:1
+deep op 2 receipt kind 2 new checkpoint account 1 length -8 | InvalidAccountData:1
+deep op 2 receipt kind 2 new checkpoint account 1 length 0 | InvalidAccountData:1
+deep op 2 receipt kind 2 new checkpoint account 2 length -1 | InvalidAccountData:1
+deep op 2 receipt kind 2 new checkpoint account 2 length -8 | InvalidAccountData:1
+deep op 2 receipt kind 2 new checkpoint account 2 length 0 | InvalidAccountData:1
+deep op 2 receipt kind 2 new checkpoint account 3 length -1 | InvalidAccountData:1
+deep op 2 receipt kind 2 new checkpoint account 3 length -8 | InvalidAccountData:1
+deep op 2 receipt kind 2 new checkpoint account 3 length 0 | InvalidAccountData:1
+deep op 2 receipt kind 2 new checkpoint account 4 length -1 | 804:1
+deep op 2 receipt kind 2 new checkpoint account 4 length -8 | 804:1
+deep op 2 receipt kind 2 new checkpoint account 4 length 0 | 804:1
+deep op 2 receipt kind 2 new checkpoint repeated | 700:86, 804:30, 816:5, IllegalOwner:148, InvalidAccountData:136
+deep op 2 receipt kind 2 new checkpoint same call twice | OK:1
+deep op 2 receipt kind 2 used checkpoint account 0 length -1 | InvalidAccountData:1
+deep op 2 receipt kind 2 used checkpoint account 0 length -8 | InvalidAccountData:1
+deep op 2 receipt kind 2 used checkpoint account 0 length 0 | InvalidAccountData:1
+deep op 2 receipt kind 2 used checkpoint account 1 length -1 | InvalidAccountData:1
+deep op 2 receipt kind 2 used checkpoint account 1 length -8 | InvalidAccountData:1
+deep op 2 receipt kind 2 used checkpoint account 1 length 0 | InvalidAccountData:1
+deep op 2 receipt kind 2 used checkpoint account 2 length -1 | InvalidAccountData:1
+deep op 2 receipt kind 2 used checkpoint account 2 length -8 | InvalidAccountData:1
+deep op 2 receipt kind 2 used checkpoint account 2 length 0 | InvalidAccountData:1
+deep op 2 receipt kind 2 used checkpoint account 3 length -1 | InvalidAccountData:1
+deep op 2 receipt kind 2 used checkpoint account 3 length -8 | InvalidAccountData:1
+deep op 2 receipt kind 2 used checkpoint account 3 length 0 | InvalidAccountData:1
+deep op 2 receipt kind 2 used checkpoint account 4 length -1 | 804:1
+deep op 2 receipt kind 2 used checkpoint account 4 length -8 | 804:1
+deep op 2 receipt kind 2 used checkpoint account 4 length 0 | 804:1
+deep op 2 receipt kind 2 used checkpoint repeated | 700:86, 804:30, 816:5, IllegalOwner:148, InvalidAccountData:136
+deep op 2 receipt kind 2 used checkpoint same call twice | OK:1
+deep op 3 account 0 length -1 | InvalidAccountData:1
+deep op 3 account 0 length -8 | InvalidAccountData:1
+deep op 3 account 0 length 0 | InvalidAccountData:1
+deep op 3 account 1 length -1 | InvalidAccountData:1
+deep op 3 account 1 length -8 | InvalidAccountData:1
+deep op 3 account 1 length 0 | InvalidAccountData:1
+deep op 3 account 2 length -1 | InvalidAccountData:1
+deep op 3 account 2 length -8 | InvalidAccountData:1
+deep op 3 account 2 length 0 | InvalidAccountData:1
+deep op 3 account 4 length -1 | InvalidAccountData:1
+deep op 3 account 4 length -8 | InvalidAccountData:1
+deep op 3 account 4 length 0 | InvalidAccountData:1
+deep op 3 account 5 length -1 | InvalidAccountData:1
+deep op 3 account 5 length -8 | InvalidAccountData:1
+deep op 3 account 5 length 0 | InvalidAccountData:1
+deep op 3 repeated | 700:115, 800:515, 801:2, 816:3, IllegalOwner:645, IncorrectProgramId:4, InvalidAccountData:143, PrivilegeEscalation:1
+deep op 3 same call twice | 808:1
+deep op 4 kind 0 account 0 length -1 | InvalidAccountData:1
+deep op 4 kind 0 account 0 length -8 | InvalidAccountData:1
+deep op 4 kind 0 account 0 length 0 | InvalidAccountData:1
+deep op 4 kind 0 account 1 length -1 | 812:1
+deep op 4 kind 0 account 1 length -8 | 812:1
+deep op 4 kind 0 account 1 length 0 | 812:1
+deep op 4 kind 0 account 2 length -1 | InvalidAccountData:1
+deep op 4 kind 0 account 2 length -8 | InvalidAccountData:1
+deep op 4 kind 0 account 2 length 0 | InvalidAccountData:1
+deep op 4 kind 0 account 99 length -1 | OK:1
+deep op 4 kind 0 account 99 length -8 | OK:1
+deep op 4 kind 0 account 99 length 0 | OK:1
+deep op 4 kind 0 repeated | 700:24, 708:3, 812:20, IllegalOwner:72, InvalidAccountData:136, OK:1
+deep op 4 kind 0 same call twice | 814:1
+deep op 4 kind 1 account 0 length -1 | InvalidAccountData:1
+deep op 4 kind 1 account 0 length -8 | InvalidAccountData:1
+deep op 4 kind 1 account 0 length 0 | InvalidAccountData:1
+deep op 4 kind 1 account 1 length -1 | 812:1
+deep op 4 kind 1 account 1 length -8 | 812:1
+deep op 4 kind 1 account 1 length 0 | 812:1
+deep op 4 kind 1 account 2 length -1 | InvalidAccountData:1
+deep op 4 kind 1 account 2 length -8 | InvalidAccountData:1
+deep op 4 kind 1 account 2 length 0 | InvalidAccountData:1
+deep op 4 kind 1 account 99 length -1 | OK:1
+deep op 4 kind 1 account 99 length -8 | OK:1
+deep op 4 kind 1 account 99 length 0 | OK:1
+deep op 4 kind 1 repeated | 700:27, 812:20, IllegalOwner:72, InvalidAccountData:136, OK:1
+deep op 4 kind 1 same call twice | 814:1
+deep op 4 kind 2 account 0 length -1 | InvalidAccountData:1
+deep op 4 kind 2 account 0 length -8 | InvalidAccountData:1
+deep op 4 kind 2 account 0 length 0 | InvalidAccountData:1
+deep op 4 kind 2 account 1 length -1 | 812:1
+deep op 4 kind 2 account 1 length -8 | 812:1
+deep op 4 kind 2 account 1 length 0 | 812:1
+deep op 4 kind 2 account 2 length -1 | InvalidAccountData:1
+deep op 4 kind 2 account 2 length -8 | InvalidAccountData:1
+deep op 4 kind 2 account 2 length 0 | InvalidAccountData:1
+deep op 4 kind 2 account 3 length -1 | OK:1
+deep op 4 kind 2 account 3 length -8 | OK:1
+deep op 4 kind 2 account 3 length 0 | OK:1
+deep op 4 kind 2 repeated | 700:24, 812:20, IllegalOwner:72, InvalidAccountData:136, OK:4
+deep op 4 kind 2 same call twice | 814:1
+deep op 5 repeated | 708:1, 800:21, IncorrectProgramId:4, OK:1
+deep op 5 same call twice | 0:1
+deep op 6 account 0 length -1 | InvalidAccountData:1
+deep op 6 account 0 length -8 | InvalidAccountData:1
+deep op 6 account 0 length 0 | InvalidAccountData:1
+deep op 6 account 1 length -1 | InvalidAccountData:1
+deep op 6 account 1 length -8 | InvalidAccountData:1
+deep op 6 account 1 length 0 | InvalidAccountData:1
+deep op 6 account 99 length -1 | OK:1
+deep op 6 account 99 length -8 | OK:1
+deep op 6 account 99 length 0 | OK:1
+deep op 6 repeated | 800:21, IllegalOwner:3, InvalidAccountData:2, OK:1
+deep op 6 same call twice | OK:1
+deep op 7 kind 0 account 0 length -1 | InvalidAccountData:1
+deep op 7 kind 0 account 0 length -8 | InvalidAccountData:1
+deep op 7 kind 0 account 0 length 0 | InvalidAccountData:1
+deep op 7 kind 0 account 1 length -1 | 812:1
+deep op 7 kind 0 account 1 length -8 | 812:1
+deep op 7 kind 0 account 1 length 0 | 812:1
+deep op 7 kind 0 account 2 length -1 | InvalidAccountData:1
+deep op 7 kind 0 account 2 length -8 | InvalidAccountData:1
+deep op 7 kind 0 account 2 length 0 | InvalidAccountData:1
+deep op 7 kind 0 account 99 length -1 | OK:1
+deep op 7 kind 0 account 99 length -8 | OK:1
+deep op 7 kind 0 account 99 length 0 | OK:1
+deep op 7 kind 0 repeated | 700:24, 800:3, 812:20, IllegalOwner:144, InvalidAccountData:64, OK:1
+deep op 7 kind 0 same call twice | IllegalOwner:1
+deep op 7 kind 1 account 0 length -1 | InvalidAccountData:1
+deep op 7 kind 1 account 0 length -8 | InvalidAccountData:1
+deep op 7 kind 1 account 0 length 0 | InvalidAccountData:1
+deep op 7 kind 1 account 1 length -1 | 812:1
+deep op 7 kind 1 account 1 length -8 | 812:1
+deep op 7 kind 1 account 1 length 0 | 812:1
+deep op 7 kind 1 account 2 length -1 | InvalidAccountData:1
+deep op 7 kind 1 account 2 length -8 | InvalidAccountData:1
+deep op 7 kind 1 account 2 length 0 | InvalidAccountData:1
+deep op 7 kind 1 account 99 length -1 | OK:1
+deep op 7 kind 1 account 99 length -8 | OK:1
+deep op 7 kind 1 account 99 length 0 | OK:1
+deep op 7 kind 1 repeated | 700:24, 800:3, 812:20, IllegalOwner:144, InvalidAccountData:64, OK:1
+deep op 7 kind 1 same call twice | IllegalOwner:1
+deep op 7 kind 2 account 0 length -1 | InvalidAccountData:1
+deep op 7 kind 2 account 0 length -8 | InvalidAccountData:1
+deep op 7 kind 2 account 0 length 0 | InvalidAccountData:1
+deep op 7 kind 2 account 1 length -1 | 812:1
+deep op 7 kind 2 account 1 length -8 | 812:1
+deep op 7 kind 2 account 1 length 0 | 812:1
+deep op 7 kind 2 account 2 length -1 | InvalidAccountData:1
+deep op 7 kind 2 account 2 length -8 | InvalidAccountData:1
+deep op 7 kind 2 account 2 length 0 | InvalidAccountData:1
+deep op 7 kind 2 account 99 length -1 | OK:1
+deep op 7 kind 2 account 99 length -8 | OK:1
+deep op 7 kind 2 account 99 length 0 | OK:1
+deep op 7 kind 2 repeated | 700:24, 800:3, 812:20, IllegalOwner:144, InvalidAccountData:64, OK:1
+deep op 7 kind 2 same call twice | IllegalOwner:1
+deep op 7 kind 255 account 0 length -1 | InvalidAccountData:1
+deep op 7 kind 255 account 0 length -8 | InvalidAccountData:1
+deep op 7 kind 255 account 0 length 0 | InvalidAccountData:1
+deep op 7 kind 255 account 1 length -1 | 812:1
+deep op 7 kind 255 account 1 length -8 | 812:1
+deep op 7 kind 255 account 1 length 0 | 812:1
+deep op 7 kind 255 account 2 length -1 | InvalidAccountData:1
+deep op 7 kind 255 account 2 length -8 | InvalidAccountData:1
+deep op 7 kind 255 account 2 length 0 | InvalidAccountData:1
+deep op 7 kind 255 account 99 length -1 | OK:1
+deep op 7 kind 255 account 99 length -8 | OK:1
+deep op 7 kind 255 account 99 length 0 | OK:1
+deep op 7 kind 255 repeated | 700:24, 800:3, 812:20, IllegalOwner:144, InvalidAccountData:64, OK:1
+deep op 7 kind 255 same call twice | IllegalOwner:1
+deep op 7 kind 3 account 0 length -1 | InvalidAccountData:1
+deep op 7 kind 3 account 0 length -8 | InvalidAccountData:1
+deep op 7 kind 3 account 0 length 0 | InvalidAccountData:1
+deep op 7 kind 3 account 1 length -1 | 812:1
+deep op 7 kind 3 account 1 length -8 | 812:1
+deep op 7 kind 3 account 1 length 0 | 812:1
+deep op 7 kind 3 account 2 length -1 | InvalidAccountData:1
+deep op 7 kind 3 account 2 length -8 | InvalidAccountData:1
+deep op 7 kind 3 account 2 length 0 | InvalidAccountData:1
+deep op 7 kind 3 account 99 length -1 | OK:1
+deep op 7 kind 3 account 99 length -8 | OK:1
+deep op 7 kind 3 account 99 length 0 | OK:1
+deep op 7 kind 3 repeated | 700:24, 800:3, 812:20, IllegalOwner:144, InvalidAccountData:64, OK:1
+deep op 7 kind 3 same call twice | IllegalOwner:1
+deep op 8 kind 0 account 0 length -1 | InvalidAccountData:1
+deep op 8 kind 0 account 0 length -8 | InvalidAccountData:1
+deep op 8 kind 0 account 0 length 0 | InvalidAccountData:1
+deep op 8 kind 0 account 1 length -1 | 812:1
+deep op 8 kind 0 account 1 length -8 | 812:1
+deep op 8 kind 0 account 1 length 0 | 812:1
+deep op 8 kind 0 account 99 length -1 | OK:1
+deep op 8 kind 0 account 99 length -8 | OK:1
+deep op 8 kind 0 account 99 length 0 | OK:1
+deep op 8 kind 0 repeated | 700:2, 812:6, IllegalOwner:9, InvalidAccountData:9, OK:1
+deep op 8 kind 0 same call twice | 701:1
+deep op 8 kind 1 account 0 length -1 | InvalidAccountData:1
+deep op 8 kind 1 account 0 length -8 | InvalidAccountData:1
+deep op 8 kind 1 account 0 length 0 | InvalidAccountData:1
+deep op 8 kind 1 account 1 length -1 | 812:1
+deep op 8 kind 1 account 1 length -8 | 812:1
+deep op 8 kind 1 account 1 length 0 | 812:1
+deep op 8 kind 1 account 99 length -1 | OK:1
+deep op 8 kind 1 account 99 length -8 | OK:1
+deep op 8 kind 1 account 99 length 0 | OK:1
+deep op 8 kind 1 repeated | 700:2, 812:6, IllegalOwner:9, InvalidAccountData:9, OK:1
+deep op 8 kind 1 same call twice | 800:1
+deep op 8 kind 2 account 0 length -1 | InvalidAccountData:1
+deep op 8 kind 2 account 0 length -8 | InvalidAccountData:1
+deep op 8 kind 2 account 0 length 0 | InvalidAccountData:1
+deep op 8 kind 2 account 1 length -1 | 812:1
+deep op 8 kind 2 account 1 length -8 | 812:1
+deep op 8 kind 2 account 1 length 0 | 812:1
+deep op 8 kind 2 account 2 length -1 | OK:1
+deep op 8 kind 2 account 2 length -8 | OK:1
+deep op 8 kind 2 account 2 length 0 | OK:1
+deep op 8 kind 2 repeated | 812:6, IllegalOwner:9, InvalidAccountData:9, OK:3
+deep op 8 kind 2 same call twice | 800:1
+genesis 0 targets | Custom(800)):30, InvalidInstructionData):9, OK:3
+genesis 1 targets | AccountAlreadyInitialized):3, Custom(700)):9, Custom(708)):3, Custom(800)):39, IllegalOwner):3, InvalidAccountData):9, NotEnoughAccountKeys):3, OK:36
+genesis 10 targets | AccountAlreadyInitialized):30, Custom(700)):225, Custom(708)):165, Custom(800)):231, Custom(815)):6, IllegalOwner):30, InvalidAccountData):90, NotEnoughAccountKeys):30, OK:135
+genesis 11 targets | AccountAlreadyInitialized):33, Custom(700)):264, Custom(708)):198, Custom(800)):252, Custom(815)):6, IllegalOwner):33, InvalidAccountData):99, NotEnoughAccountKeys):33, OK:147
+genesis 12 targets | AccountAlreadyInitialized):36, Custom(700)):306, Custom(708)):234, Custom(800)):273, Custom(815)):6, IllegalOwner):36, InvalidAccountData):108, NotEnoughAccountKeys):36, OK:159
+genesis 13 targets | AccountAlreadyInitialized):39, Custom(700)):351, Custom(708)):273, Custom(800)):294, Custom(815)):6, IllegalOwner):39, InvalidAccountData):117, NotEnoughAccountKeys):39, OK:171
+genesis 14 targets | AccountAlreadyInitialized):42, Custom(700)):399, Custom(708)):315, Custom(800)):315, Custom(815)):6, IllegalOwner):42, InvalidAccountData):126, NotEnoughAccountKeys):42, OK:183
+genesis 15 targets | AccountAlreadyInitialized):45, Custom(700)):450, Custom(708)):360, Custom(800)):336, Custom(815)):6, IllegalOwner):45, InvalidAccountData):135, NotEnoughAccountKeys):45, OK:195
+genesis 16 targets | Custom(800)):1770
+genesis 2 targets | AccountAlreadyInitialized):6, Custom(700)):21, Custom(708)):9, Custom(800)):63, Custom(815)):6, IllegalOwner):6, InvalidAccountData):18, NotEnoughAccountKeys):6, OK:39
+genesis 3 targets | AccountAlreadyInitialized):9, Custom(700)):36, Custom(708)):18, Custom(800)):84, Custom(815)):6, IllegalOwner):9, InvalidAccountData):27, NotEnoughAccountKeys):9, OK:51
+genesis 4 targets | AccountAlreadyInitialized):12, Custom(700)):54, Custom(708)):30, Custom(800)):105, Custom(815)):6, IllegalOwner):12, InvalidAccountData):36, NotEnoughAccountKeys):12, OK:63
+genesis 5 targets | AccountAlreadyInitialized):15, Custom(700)):75, Custom(708)):45, Custom(800)):126, Custom(815)):6, IllegalOwner):15, InvalidAccountData):45, NotEnoughAccountKeys):15, OK:75
+genesis 6 targets | AccountAlreadyInitialized):18, Custom(700)):99, Custom(708)):63, Custom(800)):147, Custom(815)):6, IllegalOwner):18, InvalidAccountData):54, NotEnoughAccountKeys):18, OK:87
+genesis 7 targets | AccountAlreadyInitialized):21, Custom(700)):126, Custom(708)):84, Custom(800)):168, Custom(815)):6, IllegalOwner):21, InvalidAccountData):63, NotEnoughAccountKeys):21, OK:99
+genesis 8 targets | AccountAlreadyInitialized):24, Custom(700)):156, Custom(708)):108, Custom(800)):189, Custom(815)):6, IllegalOwner):24, InvalidAccountData):72, NotEnoughAccountKeys):24, OK:111
+genesis 9 targets | AccountAlreadyInitialized):27, Custom(700)):189, Custom(708)):135, Custom(800)):210, Custom(815)):6, IllegalOwner):27, InvalidAccountData):81, NotEnoughAccountKeys):27, OK:123
+grid op 3 | 808:5040, 809:2835, 810:390, 811:152, ArithmeticOverflow:24, OK:64
+grid op 3 other mint account | 801:1
+grid op 3 other mint both | 3:1
+grid op 3 other mint config | 801:1
+grid op 4 add | 800:3312, 815:2880, AccountAlreadyInitialized:1440, ArithmeticOverflow:144, OK:624
+grid op 4 kind 0 deadline | 800:24, 803:8, 820:13, ArithmeticOverflow:108, OK:26, UnsupportedProgramId:1
+grid op 4 kind 1 deadline | 800:34, 803:8, 820:13, ArithmeticOverflow:108, OK:16, UnsupportedProgramId:1
+grid op 4 kind 2 deadline | 800:24, 803:8, 820:13, ArithmeticOverflow:108, OK:26, UnsupportedProgramId:1
+grid op 4 rate, pending later, in the grace window | 800:100, OK:600
+grid op 4 rate, pending later, past the grace window | 800:100, OK:600
+grid op 4 rate, pending none, in the grace window | 800:50, OK:300
+grid op 4 rate, pending none, past the grace window | 800:50, OK:300
+grid op 4 rate, pending now, in the grace window | 800:50, 819:300
+grid op 4 rate, pending now, past the grace window | 800:50, OK:300
+grid op 4 rate, pending past, in the grace window | 800:50, OK:300
+grid op 4 rate, pending past, past the grace window | 800:50, OK:300
+grid op 4 weight, pending later, in the grace window, new above the effective weight, reserve after < 10000 | OK:360
+grid op 4 weight, pending later, in the grace window, new above the effective weight, reserve after = 10000 | OK:340
+grid op 4 weight, pending later, in the grace window, new above the effective weight, reserve after = 10001 | 800:460
+grid op 4 weight, pending later, in the grace window, new above the effective weight, reserve after > 10001 | 800:312, ArithmeticOverflow:180
+grid op 4 weight, pending later, in the grace window, new above the effective weight, reserve after underflow | 800:508
+grid op 4 weight, pending later, in the grace window, new below the effective weight, reserve after < 10000 | OK:280
+grid op 4 weight, pending later, in the grace window, new below the effective weight, reserve after = 10000 | OK:340
+grid op 4 weight, pending later, in the grace window, new below the effective weight, reserve after = 10001 | 800:240
+grid op 4 weight, pending later, in the grace window, new below the effective weight, reserve after > 10001 | 800:240
+grid op 4 weight, pending later, in the grace window, new below the effective weight, reserve after underflow | 800:340
+grid op 4 weight, pending later, in the grace window, new equals the effective weight, reserve after < 10000 | OK:160
+grid op 4 weight, pending later, in the grace window, new equals the effective weight, reserve after = 10000 | OK:120
+grid op 4 weight, pending later, in the grace window, new equals the effective weight, reserve after = 10001 | 800:100
+grid op 4 weight, pending later, in the grace window, new equals the effective weight, reserve after > 10001 | 800:104
+grid op 4 weight, pending later, in the grace window, new equals the effective weight, reserve after underflow | 800:116
+grid op 4 weight, pending later, past the grace window, new above the effective weight, reserve after < 10000 | OK:360
+grid op 4 weight, pending later, past the grace window, new above the effective weight, reserve after = 10000 | OK:340
+grid op 4 weight, pending later, past the grace window, new above the effective weight, reserve after = 10001 | 800:460
+grid op 4 weight, pending later, past the grace window, new above the effective weight, reserve after > 10001 | 800:312, ArithmeticOverflow:180
+grid op 4 weight, pending later, past the grace window, new above the effective weight, reserve after underflow | 800:508
+grid op 4 weight, pending later, past the grace window, new below the effective weight, reserve after < 10000 | OK:280
+grid op 4 weight, pending later, past the grace window, new below the effective weight, reserve after = 10000 | OK:340
+grid op 4 weight, pending later, past the grace window, new below the effective weight, reserve after = 10001 | 800:240
+grid op 4 weight, pending later, past the grace window, new below the effective weight, reserve after > 10001 | 800:240
+grid op 4 weight, pending later, past the grace window, new below the effective weight, reserve after underflow | 800:340
+grid op 4 weight, pending later, past the grace window, new equals the effective weight, reserve after < 10000 | OK:160
+grid op 4 weight, pending later, past the grace window, new equals the effective weight, reserve after = 10000 | OK:120
+grid op 4 weight, pending later, past the grace window, new equals the effective weight, reserve after = 10001 | 800:100
+grid op 4 weight, pending later, past the grace window, new equals the effective weight, reserve after > 10001 | 800:104
+grid op 4 weight, pending later, past the grace window, new equals the effective weight, reserve after underflow | 800:116
+grid op 4 weight, pending none, in the grace window, new above the effective weight, reserve after < 10000 | OK:180
+grid op 4 weight, pending none, in the grace window, new above the effective weight, reserve after = 10000 | OK:170
+grid op 4 weight, pending none, in the grace window, new above the effective weight, reserve after = 10001 | 800:230
+grid op 4 weight, pending none, in the grace window, new above the effective weight, reserve after > 10001 | 800:120, ArithmeticOverflow:190
+grid op 4 weight, pending none, in the grace window, new above the effective weight, reserve after underflow | 800:190
+grid op 4 weight, pending none, in the grace window, new below the effective weight, reserve after < 10000 | OK:140
+grid op 4 weight, pending none, in the grace window, new below the effective weight, reserve after = 10000 | OK:170
+grid op 4 weight, pending none, in the grace window, new below the effective weight, reserve after = 10001 | 800:120
+grid op 4 weight, pending none, in the grace window, new below the effective weight, reserve after > 10001 | 800:120
+grid op 4 weight, pending none, in the grace window, new below the effective weight, reserve after underflow | 800:170
+grid op 4 weight, pending none, in the grace window, new equals the effective weight, reserve after < 10000 | OK:80
+grid op 4 weight, pending none, in the grace window, new equals the effective weight, reserve after = 10000 | OK:60
+grid op 4 weight, pending none, in the grace window, new equals the effective weight, reserve after = 10001 | 800:50
+grid op 4 weight, pending none, in the grace window, new equals the effective weight, reserve after > 10001 | 800:60
+grid op 4 weight, pending none, in the grace window, new equals the effective weight, reserve after underflow | 800:50
+grid op 4 weight, pending none, past the grace window, new above the effective weight, reserve after < 10000 | OK:180
+grid op 4 weight, pending none, past the grace window, new above the effective weight, reserve after = 10000 | OK:170
+grid op 4 weight, pending none, past the grace window, new above the effective weight, reserve after = 10001 | 800:230
+grid op 4 weight, pending none, past the grace window, new above the effective weight, reserve after > 10001 | 800:120, ArithmeticOverflow:190
+grid op 4 weight, pending none, past the grace window, new above the effective weight, reserve after underflow | 800:190
+grid op 4 weight, pending none, past the grace window, new below the effective weight, reserve after < 10000 | OK:140
+grid op 4 weight, pending none, past the grace window, new below the effective weight, reserve after = 10000 | OK:170
+grid op 4 weight, pending none, past the grace window, new below the effective weight, reserve after = 10001 | 800:120
+grid op 4 weight, pending none, past the grace window, new below the effective weight, reserve after > 10001 | 800:120
+grid op 4 weight, pending none, past the grace window, new below the effective weight, reserve after underflow | 800:170
+grid op 4 weight, pending none, past the grace window, new equals the effective weight, reserve after < 10000 | OK:80
+grid op 4 weight, pending none, past the grace window, new equals the effective weight, reserve after = 10000 | OK:60
+grid op 4 weight, pending none, past the grace window, new equals the effective weight, reserve after = 10001 | 800:50
+grid op 4 weight, pending none, past the grace window, new equals the effective weight, reserve after > 10001 | 800:60
+grid op 4 weight, pending none, past the grace window, new equals the effective weight, reserve after underflow | 800:50
+grid op 4 weight, pending now, in the grace window, new above the effective weight, reserve after < 10000 | 819:180
+grid op 4 weight, pending now, in the grace window, new above the effective weight, reserve after = 10000 | 819:170
+grid op 4 weight, pending now, in the grace window, new above the effective weight, reserve after = 10001 | 800:100, 819:130
+grid op 4 weight, pending now, in the grace window, new above the effective weight, reserve after > 10001 | 800:104, 819:142
+grid op 4 weight, pending now, in the grace window, new above the effective weight, reserve after underflow | 800:96, 819:158
+grid op 4 weight, pending now, in the grace window, new below the effective weight, reserve after < 10000 | 819:140
+grid op 4 weight, pending now, in the grace window, new below the effective weight, reserve after = 10000 | 819:170
+grid op 4 weight, pending now, in the grace window, new below the effective weight, reserve after = 10001 | 819:120
+grid op 4 weight, pending now, in the grace window, new below the effective weight, reserve after > 10001 | 819:120
+grid op 4 weight, pending now, in the grace window, new below the effective weight, reserve after underflow | 819:170
+grid op 4 weight, pending now, in the grace window, new equals the effective weight, reserve after < 10000 | 819:80
+grid op 4 weight, pending now, in the grace window, new equals the effective weight, reserve after = 10000 | 819:60
+grid op 4 weight, pending now, in the grace window, new equals the effective weight, reserve after = 10001 | 819:50
+grid op 4 weight, pending now, in the grace window, new equals the effective weight, reserve after > 10001 | 819:52
+grid op 4 weight, pending now, in the grace window, new equals the effective weight, reserve after underflow | 819:58
+grid op 4 weight, pending now, past the grace window, new above the effective weight, reserve after < 10000 | OK:180
+grid op 4 weight, pending now, past the grace window, new above the effective weight, reserve after = 10000 | OK:170
+grid op 4 weight, pending now, past the grace window, new above the effective weight, reserve after = 10001 | 800:230
+grid op 4 weight, pending now, past the grace window, new above the effective weight, reserve after > 10001 | 800:156, ArithmeticOverflow:90
+grid op 4 weight, pending now, past the grace window, new above the effective weight, reserve after underflow | 800:254
+grid op 4 weight, pending now, past the grace window, new below the effective weight, reserve after < 10000 | OK:140
+grid op 4 weight, pending now, past the grace window, new below the effective weight, reserve after = 10000 | OK:170
+grid op 4 weight, pending now, past the grace window, new below the effective weight, reserve after = 10001 | 800:120
+grid op 4 weight, pending now, past the grace window, new below the effective weight, reserve after > 10001 | 800:120
+grid op 4 weight, pending now, past the grace window, new below the effective weight, reserve after underflow | 800:170
+grid op 4 weight, pending now, past the grace window, new equals the effective weight, reserve after < 10000 | OK:80
+grid op 4 weight, pending now, past the grace window, new equals the effective weight, reserve after = 10000 | OK:60
+grid op 4 weight, pending now, past the grace window, new equals the effective weight, reserve after = 10001 | 800:50
+grid op 4 weight, pending now, past the grace window, new equals the effective weight, reserve after > 10001 | 800:52
+grid op 4 weight, pending now, past the grace window, new equals the effective weight, reserve after underflow | 800:58
+grid op 4 weight, pending past, in the grace window, new above the effective weight, reserve after < 10000 | OK:180
+grid op 4 weight, pending past, in the grace window, new above the effective weight, reserve after = 10000 | OK:170
+grid op 4 weight, pending past, in the grace window, new above the effective weight, reserve after = 10001 | 800:230
+grid op 4 weight, pending past, in the grace window, new above the effective weight, reserve after > 10001 | 800:156, ArithmeticOverflow:90
+grid op 4 weight, pending past, in the grace window, new above the effective weight, reserve after underflow | 800:254
+grid op 4 weight, pending past, in the grace window, new below the effective weight, reserve after < 10000 | OK:140
+grid op 4 weight, pending past, in the grace window, new below the effective weight, reserve after = 10000 | OK:170
+grid op 4 weight, pending past, in the grace window, new below the effective weight, reserve after = 10001 | 800:120
+grid op 4 weight, pending past, in the grace window, new below the effective weight, reserve after > 10001 | 800:120
+grid op 4 weight, pending past, in the grace window, new below the effective weight, reserve after underflow | 800:170
+grid op 4 weight, pending past, in the grace window, new equals the effective weight, reserve after < 10000 | OK:80
+grid op 4 weight, pending past, in the grace window, new equals the effective weight, reserve after = 10000 | OK:60
+grid op 4 weight, pending past, in the grace window, new equals the effective weight, reserve after = 10001 | 800:50
+grid op 4 weight, pending past, in the grace window, new equals the effective weight, reserve after > 10001 | 800:52
+grid op 4 weight, pending past, in the grace window, new equals the effective weight, reserve after underflow | 800:58
+grid op 4 weight, pending past, past the grace window, new above the effective weight, reserve after < 10000 | OK:180
+grid op 4 weight, pending past, past the grace window, new above the effective weight, reserve after = 10000 | OK:170
+grid op 4 weight, pending past, past the grace window, new above the effective weight, reserve after = 10001 | 800:230
+grid op 4 weight, pending past, past the grace window, new above the effective weight, reserve after > 10001 | 800:156, ArithmeticOverflow:90
+grid op 4 weight, pending past, past the grace window, new above the effective weight, reserve after underflow | 800:254
+grid op 4 weight, pending past, past the grace window, new below the effective weight, reserve after < 10000 | OK:140
+grid op 4 weight, pending past, past the grace window, new below the effective weight, reserve after = 10000 | OK:170
+grid op 4 weight, pending past, past the grace window, new below the effective weight, reserve after = 10001 | 800:120
+grid op 4 weight, pending past, past the grace window, new below the effective weight, reserve after > 10001 | 800:120
+grid op 4 weight, pending past, past the grace window, new below the effective weight, reserve after underflow | 800:170
+grid op 4 weight, pending past, past the grace window, new equals the effective weight, reserve after < 10000 | OK:80
+grid op 4 weight, pending past, past the grace window, new equals the effective weight, reserve after = 10000 | OK:60
+grid op 4 weight, pending past, past the grace window, new equals the effective weight, reserve after = 10001 | 800:50
+grid op 4 weight, pending past, past the grace window, new equals the effective weight, reserve after > 10001 | 800:52
+grid op 4 weight, pending past, past the grace window, new equals the effective weight, reserve after underflow | 800:58
+grid op 5 kind 0 address kind 1 own length, empty | 708:4
+grid op 5 kind 0 address kind 1 own length, prefunded, data | 708:5
+grid op 5 kind 0 address kind 1 own length, prefunded, empty | 708:20
+grid op 5 kind 0 address kind 1 own length, prefunded, foreign | 708:5
+grid op 5 kind 0 address kind 1 own length, prefunded, ours | 708:5
+grid op 5 kind 0 address kind 1 own length, prefunded, ours with data | 708:5
+grid op 5 kind 0 address kind 1, empty | 708:4
+grid op 5 kind 0 address kind 1, prefunded, data | 708:5
+grid op 5 kind 0 address kind 1, prefunded, empty | 708:20
+grid op 5 kind 0 address kind 1, prefunded, foreign | 708:5
+grid op 5 kind 0 address kind 1, prefunded, ours | 708:5
+grid op 5 kind 0 address kind 1, prefunded, ours with data | 708:5
+grid op 5 kind 0 address kind 2 own length, empty | 708:4
+grid op 5 kind 0 address kind 2 own length, prefunded, data | 708:5
+grid op 5 kind 0 address kind 2 own length, prefunded, empty | 708:20
+grid op 5 kind 0 address kind 2 own length, prefunded, foreign | 708:5
+grid op 5 kind 0 address kind 2 own length, prefunded, ours | 708:5
+grid op 5 kind 0 address kind 2 own length, prefunded, ours with data | 708:5
+grid op 5 kind 0 address kind 2, empty | 708:4
+grid op 5 kind 0 address kind 2, prefunded, data | 708:5
+grid op 5 kind 0 address kind 2, prefunded, empty | 708:20
+grid op 5 kind 0 address kind 2, prefunded, foreign | 708:5
+grid op 5 kind 0 address kind 2, prefunded, ours | 708:5
+grid op 5 kind 0 address kind 2, prefunded, ours with data | 708:5
+grid op 5 kind 0 address kind 3 own length, empty | 708:4
+grid op 5 kind 0 address kind 3 own length, prefunded, data | 708:5
+grid op 5 kind 0 address kind 3 own length, prefunded, empty | 708:20
+grid op 5 kind 0 address kind 3 own length, prefunded, foreign | 708:5
+grid op 5 kind 0 address kind 3 own length, prefunded, ours | 708:5
+grid op 5 kind 0 address kind 3 own length, prefunded, ours with data | 708:5
+grid op 5 kind 0 address kind 3, empty | 708:4
+grid op 5 kind 0 address kind 3, prefunded, data | 708:5
+grid op 5 kind 0 address kind 3, prefunded, empty | 708:20
+grid op 5 kind 0 address kind 3, prefunded, foreign | 708:5
+grid op 5 kind 0 address kind 3, prefunded, ours | 708:5
+grid op 5 kind 0 address kind 3, prefunded, ours with data | 708:5
+grid op 5 kind 0 address lower bump, empty | 708:12
+grid op 5 kind 0 address lower bump, prefunded, data | 708:15
+grid op 5 kind 0 address lower bump, prefunded, empty | 708:60
+grid op 5 kind 0 address lower bump, prefunded, foreign | 708:15
+grid op 5 kind 0 address lower bump, prefunded, ours | 708:15
+grid op 5 kind 0 address lower bump, prefunded, ours with data | 708:15
+grid op 5 kind 0 address other seed length, empty | 708:4
+grid op 5 kind 0 address other seed length, prefunded, data | 708:5
+grid op 5 kind 0 address other seed length, prefunded, empty | 708:20
+grid op 5 kind 0 address other seed length, prefunded, foreign | 708:5
+grid op 5 kind 0 address other seed length, prefunded, ours | 708:5
+grid op 5 kind 0 address other seed length, prefunded, ours with data | 708:5
+grid op 5 kind 0 address payer, empty | 800:4
+grid op 5 kind 0 address payer, prefunded, data | 800:5
+grid op 5 kind 0 address payer, prefunded, empty | 800:20
+grid op 5 kind 0 address payer, prefunded, foreign | 800:5
+grid op 5 kind 0 address payer, prefunded, ours | 800:5
+grid op 5 kind 0 address payer, prefunded, ours with data | 800:5
+grid op 5 kind 0 address right, empty | 1:1, InsufficientFundsForRent { account_index: 2 }:1, OK:2
+grid op 5 kind 0 address right, prefunded, data | 0:5
+grid op 5 kind 0 address right, prefunded, empty | 1:5, InsufficientFundsForRent { account_index: 2 }:2, OK:13
+grid op 5 kind 0 address right, prefunded, foreign | 0:5
+grid op 5 kind 0 address right, prefunded, ours | 0:5
+grid op 5 kind 0 address right, prefunded, ours with data | 0:5
+grid op 5 kind 0 address swapped seeds, empty | 708:4
+grid op 5 kind 0 address swapped seeds, prefunded, data | 708:5
+grid op 5 kind 0 address swapped seeds, prefunded, empty | 708:20
+grid op 5 kind 0 address swapped seeds, prefunded, foreign | 708:5
+grid op 5 kind 0 address swapped seeds, prefunded, ours | 708:5
+grid op 5 kind 0 address swapped seeds, prefunded, ours with data | 708:5
+grid op 5 kind 0 address wrong, empty | 708:4
+grid op 5 kind 0 address wrong, prefunded, data | 708:5
+grid op 5 kind 0 address wrong, prefunded, empty | 708:20
+grid op 5 kind 0 address wrong, prefunded, foreign | 708:5
+grid op 5 kind 0 address wrong, prefunded, ours | 708:5
+grid op 5 kind 0 address wrong, prefunded, ours with data | 708:5
+grid op 5 kind 1 address kind 0 own length, empty | 708:4
+grid op 5 kind 1 address kind 0 own length, prefunded, data | 708:5
+grid op 5 kind 1 address kind 0 own length, prefunded, empty | 708:20
+grid op 5 kind 1 address kind 0 own length, prefunded, foreign | 708:5
+grid op 5 kind 1 address kind 0 own length, prefunded, ours | 708:5
+grid op 5 kind 1 address kind 0 own length, prefunded, ours with data | 708:5
+grid op 5 kind 1 address kind 0, empty | 708:4
+grid op 5 kind 1 address kind 0, prefunded, data | 708:5
+grid op 5 kind 1 address kind 0, prefunded, empty | 708:20
+grid op 5 kind 1 address kind 0, prefunded, foreign | 708:5
+grid op 5 kind 1 address kind 0, prefunded, ours | 708:5
+grid op 5 kind 1 address kind 0, prefunded, ours with data | 708:5
+grid op 5 kind 1 address kind 2 own length, empty | 708:4
+grid op 5 kind 1 address kind 2 own length, prefunded, data | 708:5
+grid op 5 kind 1 address kind 2 own length, prefunded, empty | 708:20
+grid op 5 kind 1 address kind 2 own length, prefunded, foreign | 708:5
+grid op 5 kind 1 address kind 2 own length, prefunded, ours | 708:5
+grid op 5 kind 1 address kind 2 own length, prefunded, ours with data | 708:5
+grid op 5 kind 1 address kind 2, empty | 708:4
+grid op 5 kind 1 address kind 2, prefunded, data | 708:5
+grid op 5 kind 1 address kind 2, prefunded, empty | 708:20
+grid op 5 kind 1 address kind 2, prefunded, foreign | 708:5
+grid op 5 kind 1 address kind 2, prefunded, ours | 708:5
+grid op 5 kind 1 address kind 2, prefunded, ours with data | 708:5
+grid op 5 kind 1 address kind 3 own length, empty | 708:4
+grid op 5 kind 1 address kind 3 own length, prefunded, data | 708:5
+grid op 5 kind 1 address kind 3 own length, prefunded, empty | 708:20
+grid op 5 kind 1 address kind 3 own length, prefunded, foreign | 708:5
+grid op 5 kind 1 address kind 3 own length, prefunded, ours | 708:5
+grid op 5 kind 1 address kind 3 own length, prefunded, ours with data | 708:5
+grid op 5 kind 1 address kind 3, empty | 708:4
+grid op 5 kind 1 address kind 3, prefunded, data | 708:5
+grid op 5 kind 1 address kind 3, prefunded, empty | 708:20
+grid op 5 kind 1 address kind 3, prefunded, foreign | 708:5
+grid op 5 kind 1 address kind 3, prefunded, ours | 708:5
+grid op 5 kind 1 address kind 3, prefunded, ours with data | 708:5
+grid op 5 kind 1 address lower bump, empty | 708:12
+grid op 5 kind 1 address lower bump, prefunded, data | 708:15
+grid op 5 kind 1 address lower bump, prefunded, empty | 708:60
+grid op 5 kind 1 address lower bump, prefunded, foreign | 708:15
+grid op 5 kind 1 address lower bump, prefunded, ours | 708:15
+grid op 5 kind 1 address lower bump, prefunded, ours with data | 708:15
+grid op 5 kind 1 address other seed length, empty | 708:4
+grid op 5 kind 1 address other seed length, prefunded, data | 708:5
+grid op 5 kind 1 address other seed length, prefunded, empty | 708:20
+grid op 5 kind 1 address other seed length, prefunded, foreign | 708:5
+grid op 5 kind 1 address other seed length, prefunded, ours | 708:5
+grid op 5 kind 1 address other seed length, prefunded, ours with data | 708:5
+grid op 5 kind 1 address payer, empty | 800:4
+grid op 5 kind 1 address payer, prefunded, data | 800:5
+grid op 5 kind 1 address payer, prefunded, empty | 800:20
+grid op 5 kind 1 address payer, prefunded, foreign | 800:5
+grid op 5 kind 1 address payer, prefunded, ours | 800:5
+grid op 5 kind 1 address payer, prefunded, ours with data | 800:5
+grid op 5 kind 1 address right, empty | 1:1, InsufficientFundsForRent { account_index: 2 }:1, OK:2
+grid op 5 kind 1 address right, prefunded, data | 0:5
+grid op 5 kind 1 address right, prefunded, empty | 1:5, InsufficientFundsForRent { account_index: 2 }:2, OK:13
+grid op 5 kind 1 address right, prefunded, foreign | 0:5
+grid op 5 kind 1 address right, prefunded, ours | 0:5
+grid op 5 kind 1 address right, prefunded, ours with data | 0:5
+grid op 5 kind 1 address swapped seeds, empty | 708:4
+grid op 5 kind 1 address swapped seeds, prefunded, data | 708:5
+grid op 5 kind 1 address swapped seeds, prefunded, empty | 708:20
+grid op 5 kind 1 address swapped seeds, prefunded, foreign | 708:5
+grid op 5 kind 1 address swapped seeds, prefunded, ours | 708:5
+grid op 5 kind 1 address swapped seeds, prefunded, ours with data | 708:5
+grid op 5 kind 1 address wrong, empty | 708:4
+grid op 5 kind 1 address wrong, prefunded, data | 708:5
+grid op 5 kind 1 address wrong, prefunded, empty | 708:20
+grid op 5 kind 1 address wrong, prefunded, foreign | 708:5
+grid op 5 kind 1 address wrong, prefunded, ours | 708:5
+grid op 5 kind 1 address wrong, prefunded, ours with data | 708:5
+grid op 5 kind 2 address kind 0 own length, empty | 708:4
+grid op 5 kind 2 address kind 0 own length, prefunded, data | 708:5
+grid op 5 kind 2 address kind 0 own length, prefunded, empty | 708:20
+grid op 5 kind 2 address kind 0 own length, prefunded, foreign | 708:5
+grid op 5 kind 2 address kind 0 own length, prefunded, ours | 708:5
+grid op 5 kind 2 address kind 0 own length, prefunded, ours with data | 708:5
+grid op 5 kind 2 address kind 0, empty | 708:4
+grid op 5 kind 2 address kind 0, prefunded, data | 708:5
+grid op 5 kind 2 address kind 0, prefunded, empty | 708:20
+grid op 5 kind 2 address kind 0, prefunded, foreign | 708:5
+grid op 5 kind 2 address kind 0, prefunded, ours | 708:5
+grid op 5 kind 2 address kind 0, prefunded, ours with data | 708:5
+grid op 5 kind 2 address kind 1 own length, empty | 708:4
+grid op 5 kind 2 address kind 1 own length, prefunded, data | 708:5
+grid op 5 kind 2 address kind 1 own length, prefunded, empty | 708:20
+grid op 5 kind 2 address kind 1 own length, prefunded, foreign | 708:5
+grid op 5 kind 2 address kind 1 own length, prefunded, ours | 708:5
+grid op 5 kind 2 address kind 1 own length, prefunded, ours with data | 708:5
+grid op 5 kind 2 address kind 1, empty | 708:4
+grid op 5 kind 2 address kind 1, prefunded, data | 708:5
+grid op 5 kind 2 address kind 1, prefunded, empty | 708:20
+grid op 5 kind 2 address kind 1, prefunded, foreign | 708:5
+grid op 5 kind 2 address kind 1, prefunded, ours | 708:5
+grid op 5 kind 2 address kind 1, prefunded, ours with data | 708:5
+grid op 5 kind 2 address kind 3 own length, empty | 708:4
+grid op 5 kind 2 address kind 3 own length, prefunded, data | 708:5
+grid op 5 kind 2 address kind 3 own length, prefunded, empty | 708:20
+grid op 5 kind 2 address kind 3 own length, prefunded, foreign | 708:5
+grid op 5 kind 2 address kind 3 own length, prefunded, ours | 708:5
+grid op 5 kind 2 address kind 3 own length, prefunded, ours with data | 708:5
+grid op 5 kind 2 address kind 3, empty | 708:4
+grid op 5 kind 2 address kind 3, prefunded, data | 708:5
+grid op 5 kind 2 address kind 3, prefunded, empty | 708:20
+grid op 5 kind 2 address kind 3, prefunded, foreign | 708:5
+grid op 5 kind 2 address kind 3, prefunded, ours | 708:5
+grid op 5 kind 2 address kind 3, prefunded, ours with data | 708:5
+grid op 5 kind 2 address lower bump, empty | 708:12
+grid op 5 kind 2 address lower bump, prefunded, data | 708:15
+grid op 5 kind 2 address lower bump, prefunded, empty | 708:60
+grid op 5 kind 2 address lower bump, prefunded, foreign | 708:15
+grid op 5 kind 2 address lower bump, prefunded, ours | 708:15
+grid op 5 kind 2 address lower bump, prefunded, ours with data | 708:15
+grid op 5 kind 2 address other seed length, empty | 708:4
+grid op 5 kind 2 address other seed length, prefunded, data | 708:5
+grid op 5 kind 2 address other seed length, prefunded, empty | 708:20
+grid op 5 kind 2 address other seed length, prefunded, foreign | 708:5
+grid op 5 kind 2 address other seed length, prefunded, ours | 708:5
+grid op 5 kind 2 address other seed length, prefunded, ours with data | 708:5
+grid op 5 kind 2 address payer, empty | 800:4
+grid op 5 kind 2 address payer, prefunded, data | 800:5
+grid op 5 kind 2 address payer, prefunded, empty | 800:20
+grid op 5 kind 2 address payer, prefunded, foreign | 800:5
+grid op 5 kind 2 address payer, prefunded, ours | 800:5
+grid op 5 kind 2 address payer, prefunded, ours with data | 800:5
+grid op 5 kind 2 address right, empty | 1:1, InsufficientFundsForRent { account_index: 2 }:1, OK:2
+grid op 5 kind 2 address right, prefunded, data | 0:5
+grid op 5 kind 2 address right, prefunded, empty | 1:5, InsufficientFundsForRent { account_index: 2 }:2, OK:13
+grid op 5 kind 2 address right, prefunded, foreign | 0:5
+grid op 5 kind 2 address right, prefunded, ours | 0:5
+grid op 5 kind 2 address right, prefunded, ours with data | 0:5
+grid op 5 kind 2 address swapped seeds, empty | 708:4
+grid op 5 kind 2 address swapped seeds, prefunded, data | 708:5
+grid op 5 kind 2 address swapped seeds, prefunded, empty | 708:20
+grid op 5 kind 2 address swapped seeds, prefunded, foreign | 708:5
+grid op 5 kind 2 address swapped seeds, prefunded, ours | 708:5
+grid op 5 kind 2 address swapped seeds, prefunded, ours with data | 708:5
+grid op 5 kind 2 address wrong, empty | 708:4
+grid op 5 kind 2 address wrong, prefunded, data | 708:5
+grid op 5 kind 2 address wrong, prefunded, empty | 708:20
+grid op 5 kind 2 address wrong, prefunded, foreign | 708:5
+grid op 5 kind 2 address wrong, prefunded, ours | 708:5
+grid op 5 kind 2 address wrong, prefunded, ours with data | 708:5
+grid op 5 kind 255 address kind 0 own length, empty | 800:4
+grid op 5 kind 255 address kind 0 own length, prefunded, data | 800:5
+grid op 5 kind 255 address kind 0 own length, prefunded, empty | 800:20
+grid op 5 kind 255 address kind 0 own length, prefunded, foreign | 800:5
+grid op 5 kind 255 address kind 0 own length, prefunded, ours | 800:5
+grid op 5 kind 255 address kind 0 own length, prefunded, ours with data | 800:5
+grid op 5 kind 255 address kind 0, empty | 800:4
+grid op 5 kind 255 address kind 0, prefunded, data | 800:5
+grid op 5 kind 255 address kind 0, prefunded, empty | 800:20
+grid op 5 kind 255 address kind 0, prefunded, foreign | 800:5
+grid op 5 kind 255 address kind 0, prefunded, ours | 800:5
+grid op 5 kind 255 address kind 0, prefunded, ours with data | 800:5
+grid op 5 kind 255 address kind 1 own length, empty | 800:4
+grid op 5 kind 255 address kind 1 own length, prefunded, data | 800:5
+grid op 5 kind 255 address kind 1 own length, prefunded, empty | 800:20
+grid op 5 kind 255 address kind 1 own length, prefunded, foreign | 800:5
+grid op 5 kind 255 address kind 1 own length, prefunded, ours | 800:5
+grid op 5 kind 255 address kind 1 own length, prefunded, ours with data | 800:5
+grid op 5 kind 255 address kind 1, empty | 800:4
+grid op 5 kind 255 address kind 1, prefunded, data | 800:5
+grid op 5 kind 255 address kind 1, prefunded, empty | 800:20
+grid op 5 kind 255 address kind 1, prefunded, foreign | 800:5
+grid op 5 kind 255 address kind 1, prefunded, ours | 800:5
+grid op 5 kind 255 address kind 1, prefunded, ours with data | 800:5
+grid op 5 kind 255 address kind 2 own length, empty | 800:4
+grid op 5 kind 255 address kind 2 own length, prefunded, data | 800:5
+grid op 5 kind 255 address kind 2 own length, prefunded, empty | 800:20
+grid op 5 kind 255 address kind 2 own length, prefunded, foreign | 800:5
+grid op 5 kind 255 address kind 2 own length, prefunded, ours | 800:5
+grid op 5 kind 255 address kind 2 own length, prefunded, ours with data | 800:5
+grid op 5 kind 255 address kind 2, empty | 800:4
+grid op 5 kind 255 address kind 2, prefunded, data | 800:5
+grid op 5 kind 255 address kind 2, prefunded, empty | 800:20
+grid op 5 kind 255 address kind 2, prefunded, foreign | 800:5
+grid op 5 kind 255 address kind 2, prefunded, ours | 800:5
+grid op 5 kind 255 address kind 2, prefunded, ours with data | 800:5
+grid op 5 kind 255 address lower bump, empty | 800:12
+grid op 5 kind 255 address lower bump, prefunded, data | 800:15
+grid op 5 kind 255 address lower bump, prefunded, empty | 800:60
+grid op 5 kind 255 address lower bump, prefunded, foreign | 800:15
+grid op 5 kind 255 address lower bump, prefunded, ours | 800:15
+grid op 5 kind 255 address lower bump, prefunded, ours with data | 800:15
+grid op 5 kind 255 address other seed length, empty | 800:4
+grid op 5 kind 255 address other seed length, prefunded, data | 800:5
+grid op 5 kind 255 address other seed length, prefunded, empty | 800:20
+grid op 5 kind 255 address other seed length, prefunded, foreign | 800:5
+grid op 5 kind 255 address other seed length, prefunded, ours | 800:5
+grid op 5 kind 255 address other seed length, prefunded, ours with data | 800:5
+grid op 5 kind 255 address payer, empty | 800:4
+grid op 5 kind 255 address payer, prefunded, data | 800:5
+grid op 5 kind 255 address payer, prefunded, empty | 800:20
+grid op 5 kind 255 address payer, prefunded, foreign | 800:5
+grid op 5 kind 255 address payer, prefunded, ours | 800:5
+grid op 5 kind 255 address payer, prefunded, ours with data | 800:5
+grid op 5 kind 255 address right, empty | 800:4
+grid op 5 kind 255 address right, prefunded, data | 800:5
+grid op 5 kind 255 address right, prefunded, empty | 800:20
+grid op 5 kind 255 address right, prefunded, foreign | 800:5
+grid op 5 kind 255 address right, prefunded, ours | 800:5
+grid op 5 kind 255 address right, prefunded, ours with data | 800:5
+grid op 5 kind 255 address swapped seeds, empty | 800:4
+grid op 5 kind 255 address swapped seeds, prefunded, data | 800:5
+grid op 5 kind 255 address swapped seeds, prefunded, empty | 800:20
+grid op 5 kind 255 address swapped seeds, prefunded, foreign | 800:5
+grid op 5 kind 255 address swapped seeds, prefunded, ours | 800:5
+grid op 5 kind 255 address swapped seeds, prefunded, ours with data | 800:5
+grid op 5 kind 255 address wrong, empty | 800:4
+grid op 5 kind 255 address wrong, prefunded, data | 800:5
+grid op 5 kind 255 address wrong, prefunded, empty | 800:20
+grid op 5 kind 255 address wrong, prefunded, foreign | 800:5
+grid op 5 kind 255 address wrong, prefunded, ours | 800:5
+grid op 5 kind 255 address wrong, prefunded, ours with data | 800:5
+grid op 5 kind 3 address kind 0 own length, empty | 708:4
+grid op 5 kind 3 address kind 0 own length, prefunded, data | 708:5
+grid op 5 kind 3 address kind 0 own length, prefunded, empty | 708:20
+grid op 5 kind 3 address kind 0 own length, prefunded, foreign | 708:5
+grid op 5 kind 3 address kind 0 own length, prefunded, ours | 708:5
+grid op 5 kind 3 address kind 0 own length, prefunded, ours with data | 708:5
+grid op 5 kind 3 address kind 0, empty | 708:4
+grid op 5 kind 3 address kind 0, prefunded, data | 708:5
+grid op 5 kind 3 address kind 0, prefunded, empty | 708:20
+grid op 5 kind 3 address kind 0, prefunded, foreign | 708:5
+grid op 5 kind 3 address kind 0, prefunded, ours | 708:5
+grid op 5 kind 3 address kind 0, prefunded, ours with data | 708:5
+grid op 5 kind 3 address kind 1 own length, empty | 708:4
+grid op 5 kind 3 address kind 1 own length, prefunded, data | 708:5
+grid op 5 kind 3 address kind 1 own length, prefunded, empty | 708:20
+grid op 5 kind 3 address kind 1 own length, prefunded, foreign | 708:5
+grid op 5 kind 3 address kind 1 own length, prefunded, ours | 708:5
+grid op 5 kind 3 address kind 1 own length, prefunded, ours with data | 708:5
+grid op 5 kind 3 address kind 1, empty | 708:4
+grid op 5 kind 3 address kind 1, prefunded, data | 708:5
+grid op 5 kind 3 address kind 1, prefunded, empty | 708:20
+grid op 5 kind 3 address kind 1, prefunded, foreign | 708:5
+grid op 5 kind 3 address kind 1, prefunded, ours | 708:5
+grid op 5 kind 3 address kind 1, prefunded, ours with data | 708:5
+grid op 5 kind 3 address kind 2 own length, empty | 708:4
+grid op 5 kind 3 address kind 2 own length, prefunded, data | 708:5
+grid op 5 kind 3 address kind 2 own length, prefunded, empty | 708:20
+grid op 5 kind 3 address kind 2 own length, prefunded, foreign | 708:5
+grid op 5 kind 3 address kind 2 own length, prefunded, ours | 708:5
+grid op 5 kind 3 address kind 2 own length, prefunded, ours with data | 708:5
+grid op 5 kind 3 address kind 2, empty | 708:4
+grid op 5 kind 3 address kind 2, prefunded, data | 708:5
+grid op 5 kind 3 address kind 2, prefunded, empty | 708:20
+grid op 5 kind 3 address kind 2, prefunded, foreign | 708:5
+grid op 5 kind 3 address kind 2, prefunded, ours | 708:5
+grid op 5 kind 3 address kind 2, prefunded, ours with data | 708:5
+grid op 5 kind 3 address lower bump, empty | 708:12
+grid op 5 kind 3 address lower bump, prefunded, data | 708:15
+grid op 5 kind 3 address lower bump, prefunded, empty | 708:60
+grid op 5 kind 3 address lower bump, prefunded, foreign | 708:15
+grid op 5 kind 3 address lower bump, prefunded, ours | 708:15
+grid op 5 kind 3 address lower bump, prefunded, ours with data | 708:15
+grid op 5 kind 3 address other seed length, empty | 708:4
+grid op 5 kind 3 address other seed length, prefunded, data | 708:5
+grid op 5 kind 3 address other seed length, prefunded, empty | 708:20
+grid op 5 kind 3 address other seed length, prefunded, foreign | 708:5
+grid op 5 kind 3 address other seed length, prefunded, ours | 708:5
+grid op 5 kind 3 address other seed length, prefunded, ours with data | 708:5
+grid op 5 kind 3 address payer, empty | 800:4
+grid op 5 kind 3 address payer, prefunded, data | 800:5
+grid op 5 kind 3 address payer, prefunded, empty | 800:20
+grid op 5 kind 3 address payer, prefunded, foreign | 800:5
+grid op 5 kind 3 address payer, prefunded, ours | 800:5
+grid op 5 kind 3 address payer, prefunded, ours with data | 800:5
+grid op 5 kind 3 address right, empty | 1:1, InsufficientFundsForRent { account_index: 2 }:1, OK:2
+grid op 5 kind 3 address right, prefunded, data | 0:5
+grid op 5 kind 3 address right, prefunded, empty | 1:5, InsufficientFundsForRent { account_index: 2 }:2, OK:13
+grid op 5 kind 3 address right, prefunded, foreign | 0:5
+grid op 5 kind 3 address right, prefunded, ours | 0:5
+grid op 5 kind 3 address right, prefunded, ours with data | 0:5
+grid op 5 kind 3 address swapped seeds, empty | 708:4
+grid op 5 kind 3 address swapped seeds, prefunded, data | 708:5
+grid op 5 kind 3 address swapped seeds, prefunded, empty | 708:20
+grid op 5 kind 3 address swapped seeds, prefunded, foreign | 708:5
+grid op 5 kind 3 address swapped seeds, prefunded, ours | 708:5
+grid op 5 kind 3 address swapped seeds, prefunded, ours with data | 708:5
+grid op 5 kind 3 address wrong, empty | 708:4
+grid op 5 kind 3 address wrong, prefunded, data | 708:5
+grid op 5 kind 3 address wrong, prefunded, empty | 708:20
+grid op 5 kind 3 address wrong, prefunded, foreign | 708:5
+grid op 5 kind 3 address wrong, prefunded, ours | 708:5
+grid op 5 kind 3 address wrong, prefunded, ours with data | 708:5
+grid op 5 kind 4 address kind 0 own length, empty | 800:4
+grid op 5 kind 4 address kind 0 own length, prefunded, data | 800:5
+grid op 5 kind 4 address kind 0 own length, prefunded, empty | 800:20
+grid op 5 kind 4 address kind 0 own length, prefunded, foreign | 800:5
+grid op 5 kind 4 address kind 0 own length, prefunded, ours | 800:5
+grid op 5 kind 4 address kind 0 own length, prefunded, ours with data | 800:5
+grid op 5 kind 4 address kind 0, empty | 800:4
+grid op 5 kind 4 address kind 0, prefunded, data | 800:5
+grid op 5 kind 4 address kind 0, prefunded, empty | 800:20
+grid op 5 kind 4 address kind 0, prefunded, foreign | 800:5
+grid op 5 kind 4 address kind 0, prefunded, ours | 800:5
+grid op 5 kind 4 address kind 0, prefunded, ours with data | 800:5
+grid op 5 kind 4 address kind 1 own length, empty | 800:4
+grid op 5 kind 4 address kind 1 own length, prefunded, data | 800:5
+grid op 5 kind 4 address kind 1 own length, prefunded, empty | 800:20
+grid op 5 kind 4 address kind 1 own length, prefunded, foreign | 800:5
+grid op 5 kind 4 address kind 1 own length, prefunded, ours | 800:5
+grid op 5 kind 4 address kind 1 own length, prefunded, ours with data | 800:5
+grid op 5 kind 4 address kind 1, empty | 800:4
+grid op 5 kind 4 address kind 1, prefunded, data | 800:5
+grid op 5 kind 4 address kind 1, prefunded, empty | 800:20
+grid op 5 kind 4 address kind 1, prefunded, foreign | 800:5
+grid op 5 kind 4 address kind 1, prefunded, ours | 800:5
+grid op 5 kind 4 address kind 1, prefunded, ours with data | 800:5
+grid op 5 kind 4 address kind 2 own length, empty | 800:4
+grid op 5 kind 4 address kind 2 own length, prefunded, data | 800:5
+grid op 5 kind 4 address kind 2 own length, prefunded, empty | 800:20
+grid op 5 kind 4 address kind 2 own length, prefunded, foreign | 800:5
+grid op 5 kind 4 address kind 2 own length, prefunded, ours | 800:5
+grid op 5 kind 4 address kind 2 own length, prefunded, ours with data | 800:5
+grid op 5 kind 4 address kind 2, empty | 800:4
+grid op 5 kind 4 address kind 2, prefunded, data | 800:5
+grid op 5 kind 4 address kind 2, prefunded, empty | 800:20
+grid op 5 kind 4 address kind 2, prefunded, foreign | 800:5
+grid op 5 kind 4 address kind 2, prefunded, ours | 800:5
+grid op 5 kind 4 address kind 2, prefunded, ours with data | 800:5
+grid op 5 kind 4 address lower bump, empty | 800:12
+grid op 5 kind 4 address lower bump, prefunded, data | 800:15
+grid op 5 kind 4 address lower bump, prefunded, empty | 800:60
+grid op 5 kind 4 address lower bump, prefunded, foreign | 800:15
+grid op 5 kind 4 address lower bump, prefunded, ours | 800:15
+grid op 5 kind 4 address lower bump, prefunded, ours with data | 800:15
+grid op 5 kind 4 address other seed length, empty | 800:4
+grid op 5 kind 4 address other seed length, prefunded, data | 800:5
+grid op 5 kind 4 address other seed length, prefunded, empty | 800:20
+grid op 5 kind 4 address other seed length, prefunded, foreign | 800:5
+grid op 5 kind 4 address other seed length, prefunded, ours | 800:5
+grid op 5 kind 4 address other seed length, prefunded, ours with data | 800:5
+grid op 5 kind 4 address payer, empty | 800:4
+grid op 5 kind 4 address payer, prefunded, data | 800:5
+grid op 5 kind 4 address payer, prefunded, empty | 800:20
+grid op 5 kind 4 address payer, prefunded, foreign | 800:5
+grid op 5 kind 4 address payer, prefunded, ours | 800:5
+grid op 5 kind 4 address payer, prefunded, ours with data | 800:5
+grid op 5 kind 4 address right, empty | 800:4
+grid op 5 kind 4 address right, prefunded, data | 800:5
+grid op 5 kind 4 address right, prefunded, empty | 800:20
+grid op 5 kind 4 address right, prefunded, foreign | 800:5
+grid op 5 kind 4 address right, prefunded, ours | 800:5
+grid op 5 kind 4 address right, prefunded, ours with data | 800:5
+grid op 5 kind 4 address swapped seeds, empty | 800:4
+grid op 5 kind 4 address swapped seeds, prefunded, data | 800:5
+grid op 5 kind 4 address swapped seeds, prefunded, empty | 800:20
+grid op 5 kind 4 address swapped seeds, prefunded, foreign | 800:5
+grid op 5 kind 4 address swapped seeds, prefunded, ours | 800:5
+grid op 5 kind 4 address swapped seeds, prefunded, ours with data | 800:5
+grid op 5 kind 4 address wrong, empty | 800:4
+grid op 5 kind 4 address wrong, prefunded, data | 800:5
+grid op 5 kind 4 address wrong, prefunded, empty | 800:20
+grid op 5 kind 4 address wrong, prefunded, foreign | 800:5
+grid op 5 kind 4 address wrong, prefunded, ours | 800:5
+grid op 5 kind 4 address wrong, prefunded, ours with data | 800:5
+grid op 7 deadline | 800:380, ArithmeticOverflow:700, OK:160, UnsupportedProgramId:10
+grid op 7 rent to absent | IllegalOwner:10, InsufficientFundsForRent { account_index: 1 }:5, InsufficientFundsForRent { account_index: 2 }:5, OK:10
+grid op 7 rent to absent (read-only) | IllegalOwner:10, InvalidAccountData:20
+grid op 7 rent to account 0 | 800:20, IllegalOwner:10
+grid op 7 rent to account 0 (read-only) | 800:20, IllegalOwner:10
+grid op 7 rent to account 1 | 800:20, IllegalOwner:10
+grid op 7 rent to account 1 (read-only) | 800:20, IllegalOwner:10
+grid op 7 rent to account 2 | 800:20, IllegalOwner:10
+grid op 7 rent to account 2 (read-only) | 800:20, IllegalOwner:10
+grid op 7 rent to account 3 | IllegalOwner:10, OK:20
+grid op 7 rent to account 3 (read-only) | IllegalOwner:10, InvalidAccountData:20
+grid op 7 rent to of another program with data | IllegalOwner:10, OK:20
+grid op 7 rent to of another program with data (read-only) | IllegalOwner:10, InvalidAccountData:20
+grid op 7 rent to of this program | IllegalOwner:10, OK:20
+grid op 7 rent to of this program (read-only) | IllegalOwner:10, InvalidAccountData:20
+grid op 7 rent to one lamport | IllegalOwner:10, OK:20
+grid op 7 rent to one lamport (read-only) | IllegalOwner:10, InvalidAccountData:20
+grid op 7 rent to other signer | IllegalOwner:10, OK:20
+grid op 7 rent to other signer (read-only) | IllegalOwner:10, OK:20
+grid op 7 rent to sum = 2^64 | ArithmeticOverflow:10, IllegalOwner:10, OK:10
+grid op 7 rent to sum = 2^64 (read-only) | IllegalOwner:10, InvalidAccountData:20
+grid op 7 rent to sum = 2^64-1 | IllegalOwner:10, OK:20
+grid op 7 rent to sum = 2^64-1 (read-only) | IllegalOwner:10, InvalidAccountData:20
+grid op 8 kind 0, in time | 800:1328, OK:112
+grid op 8 kind 0, too late or before genesis | 800:2340, 803:1620
+grid op 8 kind 1, in time | 800:1056, OK:384
+grid op 8 kind 1, too late or before genesis | 800:2340, 803:1620
+grid op 8 kind 2, in time | 800:960, OK:480
+grid op 8 kind 2, too late or before genesis | 800:2340, 803:1620
+matrix op 1  | Custom(800)):62658, Custom(803)):31674, OK:79743, UnsupportedProgramId):5925
+matrix op 2 receipt kind 0  | ArithmeticOverflow):2949, Custom(800)):4713, Custom(802)):1575, Custom(806)):7455, Custom(807)):1836, Custom(808)):7023, Custom(818)):11406, OK:20358, UnsupportedProgramId):1962
+matrix op 2 receipt kind 1  | ArithmeticOverflow):3276, Custom(800)):4905, Custom(802)):1632, Custom(806)):7770, Custom(807)):1989, Custom(808)):7047, Custom(818)):11577, OK:20607, UnsupportedProgramId):1965
+matrix op 2 receipt kind 2  | ArithmeticOverflow):2235, Custom(800)):3066, Custom(802)):1095, Custom(806)):5010, Custom(807)):1332, Custom(808)):4746, Custom(818)):7620, OK:13800, UnsupportedProgramId):1302
+matrix op 2 receipt kind 3  | Custom(805)):19131, UnsupportedProgramId):618
+matrix op 3  | ArithmeticOverflow):4458, Custom(808)):28784, Custom(809)):14429, Custom(810)):4395, Custom(811)):4711, OK:2568, UnsupportedProgramId):655
+matrix op 4 kind 0  | AccountAlreadyInitialized):2815, ArithmeticOverflow):6959, Custom(800)):22665, Custom(803)):2798, Custom(814)):5153, Custom(815)):8089, Custom(820)):609, OK:3186, UnsupportedProgramId):1794
+matrix op 4 kind 1  | ArithmeticOverflow):6960, Custom(800)):32102, Custom(803)):2786, Custom(814)):4903, Custom(819)):1658, Custom(820)):620, OK:3113, UnsupportedProgramId):1819
+matrix op 4 kind 2  | ArithmeticOverflow):6553, Custom(800)):14398, Custom(803)):2851, Custom(814)):5040, Custom(819)):1700, Custom(820)):693, OK:21012, UnsupportedProgramId):1832
+matrix op 4 kind 255  | ArithmeticOverflow):1059, Custom(800)):6140, Custom(803)):467, Custom(814)):865, Custom(820)):81, UnsupportedProgramId):296
+matrix op 4 kind 3  | ArithmeticOverflow):1004, Custom(800)):6114, Custom(803)):466, Custom(814)):948, Custom(820)):130, UnsupportedProgramId):322
+matrix op 6  | ArithmeticOverflow):3273, Custom(809)):43894, Custom(810)):17720, InvalidInstructionData):38664, OK:12599, UnsupportedProgramId):3850
+matrix op 7 kind 0  | ArithmeticOverflow):4340, Custom(800)):29544, OK:860, UnsupportedProgramId):1226
+matrix op 7 kind 1  | ArithmeticOverflow):4352, Custom(800)):29636, OK:848, UnsupportedProgramId):1196
+matrix op 7 kind 2  | ArithmeticOverflow):4388, Custom(800)):29890, OK:812, UnsupportedProgramId):1172
+matrix op 7 kind 255  | ArithmeticOverflow):640, Custom(800)):4850, OK:140, UnsupportedProgramId):164
+matrix op 7 kind 3  | ArithmeticOverflow):690, Custom(800)):4914, OK:142, UnsupportedProgramId):196
+matrix op 8 kind 0  | Custom(800)):43649, Custom(803)):3711, OK:4784, UnsupportedProgramId):1748
+matrix op 8 kind 1  | Custom(800)):43304, Custom(803)):3742, OK:5185, UnsupportedProgramId):1811
+matrix op 8 kind 2  | Custom(800)):34429, Custom(803)):3658, OK:14376, UnsupportedProgramId):1747
+matrix op 8 kind 255  | Custom(800)):8133, Custom(803)):609, UnsupportedProgramId):311
+matrix op 8 kind 3  | Custom(800)):7913, Custom(803)):606, UnsupportedProgramId):284
+op 6 before the claim slot, score 0, claimed false, data length 1 | InvalidInstructionData:18
+op 6 before the claim slot, score 0, claimed false, data length 2 byte 0 | 809:18
+op 6 before the claim slot, score 0, claimed false, data length 2 byte 1 | 809:18
+op 6 before the claim slot, score 0, claimed false, data length 2 byte 2 | 809:18
+op 6 before the claim slot, score 0, claimed false, data length 2 byte 255 | 809:18
+op 6 before the claim slot, score 0, claimed false, data length 3 byte 0 | 809:18
+op 6 before the claim slot, score 0, claimed false, data length 3 byte 1 | 809:18
+op 6 before the claim slot, score 0, claimed false, data length 4 byte 1 | 809:18
+op 6 before the claim slot, score 0, claimed true, data length 1 | InvalidInstructionData:6
+op 6 before the claim slot, score 0, claimed true, data length 2 byte 0 | 809:6
+op 6 before the claim slot, score 0, claimed true, data length 2 byte 1 | 809:6
+op 6 before the claim slot, score 0, claimed true, data length 2 byte 2 | 809:6
+op 6 before the claim slot, score 0, claimed true, data length 2 byte 255 | 809:6
+op 6 before the claim slot, score 0, claimed true, data length 3 byte 0 | 809:6
+op 6 before the claim slot, score 0, claimed true, data length 3 byte 1 | 809:6
+op 6 before the claim slot, score 0, claimed true, data length 4 byte 1 | 809:6
+op 6 before the claim slot, score > 0, claimed false, data length 1 | InvalidInstructionData:54
+op 6 before the claim slot, score > 0, claimed false, data length 2 byte 0 | 810:54
+op 6 before the claim slot, score > 0, claimed false, data length 2 byte 1 | 809:54
+op 6 before the claim slot, score > 0, claimed false, data length 2 byte 2 | 810:54
+op 6 before the claim slot, score > 0, claimed false, data length 2 byte 255 | 810:54
+op 6 before the claim slot, score > 0, claimed false, data length 3 byte 0 | 810:54
+op 6 before the claim slot, score > 0, claimed false, data length 3 byte 1 | 809:54
+op 6 before the claim slot, score > 0, claimed false, data length 4 byte 1 | 809:54
+op 6 before the claim slot, score > 0, claimed true, data length 1 | InvalidInstructionData:18
+op 6 before the claim slot, score > 0, claimed true, data length 2 byte 0 | 809:18
+op 6 before the claim slot, score > 0, claimed true, data length 2 byte 1 | 809:18
+op 6 before the claim slot, score > 0, claimed true, data length 2 byte 2 | 809:18
+op 6 before the claim slot, score > 0, claimed true, data length 2 byte 255 | 809:18
+op 6 before the claim slot, score > 0, claimed true, data length 3 byte 0 | 809:18
+op 6 before the claim slot, score > 0, claimed true, data length 3 byte 1 | 809:18
+op 6 before the claim slot, score > 0, claimed true, data length 4 byte 1 | 809:18
+op 6 checkpoint exact, magic right | OK:1
+op 6 checkpoint exact, magic wrong | InvalidAccountData:3
+op 6 checkpoint long, magic right | OK:4
+op 6 checkpoint long, magic wrong | InvalidAccountData:12
+op 6 checkpoint short, magic right | InvalidAccountData:6
+op 6 checkpoint short, magic wrong | InvalidAccountData:18
+op 6 config exact, magic right | OK:1
+op 6 config exact, magic wrong | InvalidAccountData:3
+op 6 config long, magic right | OK:4
+op 6 config long, magic wrong | InvalidAccountData:12
+op 6 config short, magic right | InvalidAccountData:6
+op 6 config short, magic wrong | InvalidAccountData:18
+op 6 from the claim slot, score 0, claimed false, data length 1 | InvalidInstructionData:27
+op 6 from the claim slot, score 0, claimed false, data length 2 byte 0 | OK:27
+op 6 from the claim slot, score 0, claimed false, data length 2 byte 1 | OK:27
+op 6 from the claim slot, score 0, claimed false, data length 2 byte 2 | OK:27
+op 6 from the claim slot, score 0, claimed false, data length 2 byte 255 | OK:27
+op 6 from the claim slot, score 0, claimed false, data length 3 byte 0 | OK:27
+op 6 from the claim slot, score 0, claimed false, data length 3 byte 1 | OK:27
+op 6 from the claim slot, score 0, claimed false, data length 4 byte 1 | OK:27
+op 6 from the claim slot, score 0, claimed true, data length 1 | InvalidInstructionData:9
+op 6 from the claim slot, score 0, claimed true, data length 2 byte 0 | OK:9
+op 6 from the claim slot, score 0, claimed true, data length 2 byte 1 | OK:9
+op 6 from the claim slot, score 0, claimed true, data length 2 byte 2 | OK:9
+op 6 from the claim slot, score 0, claimed true, data length 2 byte 255 | OK:9
+op 6 from the claim slot, score 0, claimed true, data length 3 byte 0 | OK:9
+op 6 from the claim slot, score 0, claimed true, data length 3 byte 1 | OK:9
+op 6 from the claim slot, score 0, claimed true, data length 4 byte 1 | OK:9
+op 6 from the claim slot, score > 0, claimed false, data length 1 | InvalidInstructionData:81
+op 6 from the claim slot, score > 0, claimed false, data length 2 byte 0 | 810:81
+op 6 from the claim slot, score > 0, claimed false, data length 2 byte 1 | OK:81
+op 6 from the claim slot, score > 0, claimed false, data length 2 byte 2 | 810:81
+op 6 from the claim slot, score > 0, claimed false, data length 2 byte 255 | 810:81
+op 6 from the claim slot, score > 0, claimed false, data length 3 byte 0 | 810:81
+op 6 from the claim slot, score > 0, claimed false, data length 3 byte 1 | OK:81
+op 6 from the claim slot, score > 0, claimed false, data length 4 byte 1 | OK:81
+op 6 from the claim slot, score > 0, claimed true, data length 1 | InvalidInstructionData:27
+op 6 from the claim slot, score > 0, claimed true, data length 2 byte 0 | OK:27
+op 6 from the claim slot, score > 0, claimed true, data length 2 byte 1 | OK:27
+op 6 from the claim slot, score > 0, claimed true, data length 2 byte 2 | OK:27
+op 6 from the claim slot, score > 0, claimed true, data length 2 byte 255 | OK:27
+op 6 from the claim slot, score > 0, claimed true, data length 3 byte 0 | OK:27
+op 6 from the claim slot, score > 0, claimed true, data length 3 byte 1 | OK:27
+op 6 from the claim slot, score > 0, claimed true, data length 4 byte 1 | OK:27
+op 6 overflow of the claim slot, score 0, claimed false, data length 1 | InvalidInstructionData:30
+op 6 overflow of the claim slot, score 0, claimed false, data length 2 byte 0 | ArithmeticOverflow:30
+op 6 overflow of the claim slot, score 0, claimed false, data length 2 byte 1 | ArithmeticOverflow:30
+op 6 overflow of the claim slot, score 0, claimed false, data length 2 byte 2 | ArithmeticOverflow:30
+op 6 overflow of the claim slot, score 0, claimed false, data length 2 byte 255 | ArithmeticOverflow:30
+op 6 overflow of the claim slot, score 0, claimed false, data length 3 byte 0 | ArithmeticOverflow:30
+op 6 overflow of the claim slot, score 0, claimed false, data length 3 byte 1 | ArithmeticOverflow:30
+op 6 overflow of the claim slot, score 0, claimed false, data length 4 byte 1 | ArithmeticOverflow:30
+op 6 overflow of the claim slot, score 0, claimed true, data length 1 | InvalidInstructionData:10
+op 6 overflow of the claim slot, score 0, claimed true, data length 2 byte 0 | ArithmeticOverflow:10
+op 6 overflow of the claim slot, score 0, claimed true, data length 2 byte 1 | ArithmeticOverflow:10
+op 6 overflow of the claim slot, score 0, claimed true, data length 2 byte 2 | ArithmeticOverflow:10
+op 6 overflow of the claim slot, score 0, claimed true, data length 2 byte 255 | ArithmeticOverflow:10
+op 6 overflow of the claim slot, score 0, claimed true, data length 3 byte 0 | ArithmeticOverflow:10
+op 6 overflow of the claim slot, score 0, claimed true, data length 3 byte 1 | ArithmeticOverflow:10
+op 6 overflow of the claim slot, score 0, claimed true, data length 4 byte 1 | ArithmeticOverflow:10
+op 6 overflow of the claim slot, score > 0, claimed false, data length 1 | InvalidInstructionData:90
+op 6 overflow of the claim slot, score > 0, claimed false, data length 2 byte 0 | 810:90
+op 6 overflow of the claim slot, score > 0, claimed false, data length 2 byte 1 | ArithmeticOverflow:90
+op 6 overflow of the claim slot, score > 0, claimed false, data length 2 byte 2 | 810:90
+op 6 overflow of the claim slot, score > 0, claimed false, data length 2 byte 255 | 810:90
+op 6 overflow of the claim slot, score > 0, claimed false, data length 3 byte 0 | 810:90
+op 6 overflow of the claim slot, score > 0, claimed false, data length 3 byte 1 | ArithmeticOverflow:90
+op 6 overflow of the claim slot, score > 0, claimed false, data length 4 byte 1 | ArithmeticOverflow:90
+op 6 overflow of the claim slot, score > 0, claimed true, data length 1 | InvalidInstructionData:30
+op 6 overflow of the claim slot, score > 0, claimed true, data length 2 byte 0 | ArithmeticOverflow:30
+op 6 overflow of the claim slot, score > 0, claimed true, data length 2 byte 1 | ArithmeticOverflow:30
+op 6 overflow of the claim slot, score > 0, claimed true, data length 2 byte 2 | ArithmeticOverflow:30
+op 6 overflow of the claim slot, score > 0, claimed true, data length 2 byte 255 | ArithmeticOverflow:30
+op 6 overflow of the claim slot, score > 0, claimed true, data length 3 byte 0 | ArithmeticOverflow:30
+op 6 overflow of the claim slot, score > 0, claimed true, data length 3 byte 1 | ArithmeticOverflow:30
+op 6 overflow of the claim slot, score > 0, claimed true, data length 4 byte 1 | ArithmeticOverflow:30
+op 6 owner is absent, named in the record | IllegalOwner:3, InsufficientFundsForRent { account_index: 1 }:3, OK:3
+op 6 owner is absent, named in the record, no signature | IllegalOwner:3, MissingRequiredSignature:6
+op 6 owner is absent, named in the record, read-only | IllegalOwner:3, InvalidAccountData:6
+op 6 owner is absent, named in the record, read-only, no signature | IllegalOwner:3, InvalidAccountData:6
+op 6 owner is absent, not named in the record | 816:6, IllegalOwner:3
+op 6 owner is absent, not named in the record, no signature | IllegalOwner:3, MissingRequiredSignature:6
+op 6 owner is absent, not named in the record, read-only | IllegalOwner:3, InvalidAccountData:6
+op 6 owner is absent, not named in the record, read-only, no signature | IllegalOwner:3, InvalidAccountData:6
+op 6 owner is one lamport, named in the record | IllegalOwner:3, OK:6
+op 6 owner is one lamport, named in the record, no signature | IllegalOwner:3, MissingRequiredSignature:6
+op 6 owner is one lamport, named in the record, read-only | IllegalOwner:3, InvalidAccountData:6
+op 6 owner is one lamport, named in the record, read-only, no signature | IllegalOwner:3, InvalidAccountData:6
+op 6 owner is one lamport, not named in the record | 816:6, IllegalOwner:3
+op 6 owner is one lamport, not named in the record, no signature | IllegalOwner:3, MissingRequiredSignature:6
+op 6 owner is one lamport, not named in the record, read-only | IllegalOwner:3, InvalidAccountData:6
+op 6 owner is one lamport, not named in the record, read-only, no signature | IllegalOwner:3, InvalidAccountData:6
+op 6 owner is owned by another program, named in the record | IllegalOwner:3, OK:6
+op 6 owner is owned by another program, named in the record, no signature | IllegalOwner:3, MissingRequiredSignature:6
+op 6 owner is owned by another program, named in the record, read-only | IllegalOwner:3, InvalidAccountData:6
+op 6 owner is owned by another program, named in the record, read-only, no signature | IllegalOwner:3, InvalidAccountData:6
+op 6 owner is owned by another program, not named in the record | 816:6, IllegalOwner:3
+op 6 owner is owned by another program, not named in the record, no signature | IllegalOwner:3, MissingRequiredSignature:6
+op 6 owner is owned by another program, not named in the record, read-only | IllegalOwner:3, InvalidAccountData:6
+op 6 owner is owned by another program, not named in the record, read-only, no signature | IllegalOwner:3, InvalidAccountData:6
+op 6 owner is owned by this program, named in the record | IllegalOwner:3, OK:6
+op 6 owner is owned by this program, named in the record, no signature | IllegalOwner:3, MissingRequiredSignature:6
+op 6 owner is owned by this program, named in the record, read-only | IllegalOwner:3, InvalidAccountData:6
+op 6 owner is owned by this program, named in the record, read-only, no signature | IllegalOwner:3, InvalidAccountData:6
+op 6 owner is owned by this program, not named in the record | 816:6, IllegalOwner:3
+op 6 owner is owned by this program, not named in the record, no signature | IllegalOwner:3, MissingRequiredSignature:6
+op 6 owner is owned by this program, not named in the record, read-only | IllegalOwner:3, InvalidAccountData:6
+op 6 owner is owned by this program, not named in the record, read-only, no signature | IllegalOwner:3, InvalidAccountData:6
+op 6 owner is owner, named in the record | IllegalOwner:3, OK:6
+op 6 owner is owner, named in the record, no signature | IllegalOwner:3, MissingRequiredSignature:6
+op 6 owner is owner, named in the record, read-only | IllegalOwner:3, InvalidAccountData:6
+op 6 owner is owner, named in the record, read-only, no signature | IllegalOwner:3, InvalidAccountData:6
+op 6 owner is owner, not named in the record | IllegalOwner:3, OK:6
+op 6 owner is owner, not named in the record, no signature | IllegalOwner:3, MissingRequiredSignature:6
+op 6 owner is owner, not named in the record, read-only | IllegalOwner:3, InvalidAccountData:6
+op 6 owner is owner, not named in the record, read-only, no signature | IllegalOwner:3, InvalidAccountData:6
+op 6 owner is sum = 2^64, named in the record | ArithmeticOverflow:3, IllegalOwner:3, OK:3
+op 6 owner is sum = 2^64, named in the record, no signature | IllegalOwner:3, MissingRequiredSignature:6
+op 6 owner is sum = 2^64, named in the record, read-only | IllegalOwner:3, InvalidAccountData:6
+op 6 owner is sum = 2^64, named in the record, read-only, no signature | IllegalOwner:3, InvalidAccountData:6
+op 6 owner is sum = 2^64, not named in the record | 816:6, IllegalOwner:3
+op 6 owner is sum = 2^64, not named in the record, no signature | IllegalOwner:3, MissingRequiredSignature:6
+op 6 owner is sum = 2^64, not named in the record, read-only | IllegalOwner:3, InvalidAccountData:6
+op 6 owner is sum = 2^64, not named in the record, read-only, no signature | IllegalOwner:3, InvalidAccountData:6
+op 6 owner is sum = 2^64-1, named in the record | IllegalOwner:3, OK:6
+op 6 owner is sum = 2^64-1, named in the record, no signature | IllegalOwner:3, MissingRequiredSignature:6
+op 6 owner is sum = 2^64-1, named in the record, read-only | IllegalOwner:3, InvalidAccountData:6
+op 6 owner is sum = 2^64-1, named in the record, read-only, no signature | IllegalOwner:3, InvalidAccountData:6
+op 6 owner is sum = 2^64-1, not named in the record | 816:6, IllegalOwner:3
+op 6 owner is sum = 2^64-1, not named in the record, no signature | IllegalOwner:3, MissingRequiredSignature:6
+op 6 owner is sum = 2^64-1, not named in the record, read-only | IllegalOwner:3, InvalidAccountData:6
+op 6 owner is sum = 2^64-1, not named in the record, read-only, no signature | IllegalOwner:3, InvalidAccountData:6
+op 6 owner is the checkpoint, named in the record | 800:9
+op 6 owner is the checkpoint, named in the record, no signature | 800:9
+op 6 owner is the checkpoint, named in the record, read-only | 800:9
+op 6 owner is the checkpoint, named in the record, read-only, no signature | 800:9
+op 6 owner is the checkpoint, not named in the record | 800:9
+op 6 owner is the checkpoint, not named in the record, no signature | 800:9
+op 6 owner is the checkpoint, not named in the record, read-only | 800:9
+op 6 owner is the checkpoint, not named in the record, read-only, no signature | 800:9
+op 6 owner is the config, named in the record | 800:9
+op 6 owner is the config, named in the record, no signature | 800:9
+op 6 owner is the config, named in the record, read-only | 800:9
+op 6 owner is the config, named in the record, read-only, no signature | 800:9
+op 6 owner is the config, not named in the record | 800:9
+op 6 owner is the config, not named in the record, no signature | 800:9
+op 6 owner is the config, not named in the record, read-only | 800:9
+op 6 owner is the config, not named in the record, read-only, no signature | 800:9
+op 6 owner is the fee payer, named in the record | IllegalOwner:3, OK:6
+op 6 owner is the fee payer, named in the record, no signature | IllegalOwner:3, OK:6
+op 6 owner is the fee payer, named in the record, read-only | IllegalOwner:3, OK:6
+op 6 owner is the fee payer, named in the record, read-only, no signature | IllegalOwner:3, OK:6
+op 6 owner is the fee payer, not named in the record | 816:6, IllegalOwner:3
+op 6 owner is the fee payer, not named in the record, no signature | 816:6, IllegalOwner:3
+op 6 owner is the fee payer, not named in the record, read-only | 816:6, IllegalOwner:3
+op 6 owner is the fee payer, not named in the record, read-only, no signature | 816:6, IllegalOwner:3

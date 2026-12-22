@@ -1,0 +1,88 @@
+same file on both sides | cases 474255 different 11009
+same file on both sides | cases 469377 different 0
+changed code: 185 instructions, 29 conditional jumps
+instruction 798 jump inverted | 798 if r1 == 0 goto 982 | cases 467086 different 10512
+instruction 892 jump inverted | 892 if r2 > r1 goto 908 | cases 473573 different 14600
+instruction 814 jump inverted | 814 if r1 != 1262702153 goto 952 | cases 463985 different 10661
+instruction 840 jump inverted | 840 if r1 == 0 goto 931 | cases 464185 different 11337
+instruction 872 jump inverted | 872 if r3 != r5 goto 874 | cases 470114 different 2951
+instruction 896 jump inverted | 896 if r2 <= r1 goto 902 | cases 469415 different 10383
+instruction 768 jump inverted | 768 if r2 != 255 goto 998 | cases 465851 different 10913
+instruction 787 jump inverted | 787 if r1 < 2 goto 987 | cases 469089 different 10383
+instruction 891 jump inverted | 891 if r3 > r2 goto 911 | cases 473154 different 10371
+instruction 818 jump inverted | 818 if r1 == 0 goto 942 | cases 466125 different 10541
+instruction 804 jump inverted | 804 if r1 == 0 goto 967 | cases 469211 different 10366
+instruction 887 jump inverted | 887 if r2 > r3 goto 916 | cases 469137 different 10383
+instruction 812 jump inverted | 812 if r1 < 160 goto 957 | cases 468393 different 10383
+instruction 866 jump inverted | 866 if r6 == 0 goto 870 | cases 474416 different 2908
+instruction 862 jump inverted | 862 if r6 == 0 goto 879 | cases 471256 different 9725
+instruction 772 jump inverted | 772 if r1 != 255 goto 995 | cases 468901 different 11009
+instruction 777 jump inverted | 777 if r1 != 255 goto 992 | cases 473108 different 11007
+instruction 846 jump inverted | 846 if r2 == 0 goto 851 | cases 469176 different 6300
+instruction 764 jump inverted | 764 if r0 < 3 goto 1001 | cases 469388 different 10968
+instruction 847 jump inverted | 847 if r3 == 1 goto 851 | cases 477333 different 4094
+instruction 827 jump inverted | 827 if r1 != 0 goto 937 | cases 468864 different 10386
+instruction 810 jump inverted | 810 if r1 == 0 goto 962 | cases 464039 different 10366
+instruction 883 jump inverted | 883 if r0 > r2 goto 921 | cases 464043 different 10408
+instruction 845 jump inverted | 845 if r1 == 1 goto 851 | cases 474861 different 3355
+instruction 816 jump inverted | 816 if r1 == 0 goto 947 | cases 472339 different 10383
+instruction 800 jump inverted | 800 if r1 < 208 goto 977 | cases 468991 different 10727
+instruction 802 jump inverted | 802 if r1 != 1195593289 goto 972 | cases 474235 different 10676
+instruction 834 jump inverted | 834 if r1 == 0 goto 934 | cases 469190 different 11147
+instruction 860 jump inverted | 860 if r1 != 0 goto 926 | cases 469473 different 10366
+instruction 999 constant xor 1 | 999 r0 = 1 opb7 | cases 468226 different 0
+instruction 780 source register + 1 | 780 r1 = r0 opbf | cases 469156 different 0
+instruction 829 constant xor 1 | 829 r1 += 96 op7 | cases 472070 different 10369
+instruction 782 constant xor 1 | 782 r2 += -3 op7 | cases 463844 different 11003
+instruction 788 address +8 | 788 r2 = [r10-48] op79 | cases 463925 different 10366
+instruction 771 address +8 | 771 r1 = [r9+0] op71 | cases 474197 different 11009
+instruction 786 address +8 | 786 r1 = [r1+0] op79 | cases 473452 different 10990
+instruction 794 constant xor 1 | 794 r1 += 48 op7 | cases 473376 different 10325
+instruction 776 address +8 | 776 r1 = [r8+0] op71 | cases 464138 different 10992
+instruction 790 source register + 1 | 790 r0 = r2 opbf | cases 468932 different 10366
+instruction 805 source register + 1 | 805 r1 = r9 opbf | cases 464251 different 10383
+instruction 781 address +8 | 781 r2 = [r10-48] op79 | cases 469878 different 11007
+instruction 793 source register + 1 | 793 r1 = r6 opbf | cases 467176 different 10383
+instruction 815 address +8 | 815 r1 = [r8+2] op71 | cases 469105 different 0
+instruction 785 address +8 | 785 r1 = [r10-48] op79 | cases 464021 different 11007
+instruction 797 source register + 1 | 797 r1 = r0 opbf | cases 463856 different 0
+instruction 770 source register + 1 | 770 r9 = r0 opbf | cases 469157 different 0
+instruction 791 source register + 1 | 791 r0 += r1 opf | cases 463220 different 10383
+instruction 767 address +8 | 767 r2 = [r6+8] op71 | cases 468863 different 11009
+instruction 969 address +8 | 969 [r7+8] = r5 op7b | cases 466857 different 0
+instruction 822 constant xor 1 | 822 r0 += 8 op7 | cases 468085 different 10386
+instruction 773 source register + 1 | 773 r1 = r9 opbf | cases 469149 different 0
+instruction 809 source register + 1 | 809 r1 = r0 opbf | cases 466985 different 0
+instruction 792 address +8 | 792 [r10-56] = r0 op7b | cases 468213 different 10366
+instruction 823 address +8 | 823 [r10-56] = r0 op7b | cases 470785 different 10386
+instruction 803 address +8 | 803 r1 = [r9+2] op71 | cases 466931 different 0
+instruction 826 source register + 1 | 826 r1 = r0 opbf | cases 474277 different 0
+instruction 801 address +8 | 801 r1 = [r6+96] op61 | cases 474975 different 10383
+instruction 789 constant xor 1 | 789 r2 += 8 op7 | cases 468572 different 10325
+instruction 811 address +8 | 811 r1 = [r9+80] op79 | cases 463875 different 0
+instruction 806 constant xor 1 | 806 r1 += 40 op7 | cases 474980 different 10383
+instruction 835 source register + 1 | 835 r1 = r9 opbf | cases 460837 different 10386
+instruction 795 address +8 | 795 r2 = [r10-56] op79 | cases 470948 different 10366
+instruction 807 address +8 | 807 r2 = [r10-56] op79 | cases 464348 different 10383
+instruction 765 source register + 1 | 765 r1 = r6 opbf | cases 460261 different 10992
+instruction 799 address +8 | 799 r1 = [r6+88] op79 | cases 470968 different 346
+instruction 820 constant xor 1 | 820 r1 += 8 op7 | cases 465236 different 0
+instruction 821 source register + 1 | 821 r0 = r8 opbf | cases 467754 different 10369
+instruction 813 address +8 | 813 r1 = [r9+88] op61 | cases 469313 different 10383
+instruction 824 address +8 | 824 r2 = [r10-56] op79 | cases 471977 different 0
+DONE
+--- the misses again, broken new file against the new file, both with the new layout (f2.sh)
+no fault | 0 r2 = r10 opbf | cases 466840 different 0
+instruction 999 constant xor 1 | 999 r0 = 1 opb7 | cases 462661 different 0
+instruction 780 source register + 1 | 780 r1 = r0 opbf | cases 464165 different 0
+instruction 815 address +8 | 815 r1 = [r8+2] op71 | cases 469352 different 399
+instruction 797 source register + 1 | 797 r1 = r0 opbf | cases 466310 different 0
+instruction 770 source register + 1 | 770 r9 = r0 opbf | cases 470090 different 0
+instruction 969 address +8 | 969 [r7+8] = r5 op7b | cases 473090 different 309
+instruction 773 source register + 1 | 773 r1 = r9 opbf | cases 469149 different 0
+instruction 809 source register + 1 | 809 r1 = r0 opbf | cases 468975 different 0
+instruction 803 address +8 | 803 r1 = [r9+2] op71 | cases 466073 different 255
+instruction 826 source register + 1 | 826 r1 = r0 opbf | cases 468290 different 0
+instruction 811 address +8 | 811 r1 = [r9+80] op79 | cases 463294 different 671
+instruction 820 constant xor 1 | 820 r1 += 8 op7 | cases 473722 different 0
+instruction 824 address +8 | 824 r2 = [r10-56] op79 | cases 469381 different 0

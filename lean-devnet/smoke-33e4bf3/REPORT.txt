@@ -1,0 +1,56 @@
+percolator-lean 33e4bf38 against d0b39c8a: Incentives Op 6 CloseReceiptCheckpoint, an interface changed on purpose
+LiteSVM only, 22 Dec 2026. Only incentives_module.so differs; the other 11 files are identical.
+  OLD 0ae0e804     NEW 5749d80d, 39,680 bytes (= the hash pinned at 7d294bbd; strict build of 7d294bbd, PROOF-EXIT=0)
+
+HOW OP 6 WAS COMPARED
+  Every case is written in the new layout `config, checkpoint, owner`, data `[6, forfeit]`. The old file gets the same call with the owner's slot repeated as the rent's destination.
+  Success or refusal must agree, and on success all lamports and all accounts, logs and CPIs. Every exception must be in the list below, or it is reported as a difference.
+
+RESULT: nothing outside the expected list.
+  1,606,561 cases with upstream's tests loading the new files (about 163,000 of them start from an Op 6 call), 1,495,657 with the old ones. They share many cases.
+  All other Incentives ops: no difference at all.
+
+CU ON SUCCESS, new minus old: Op 6 CloseReceiptCheckpoint -125 to -123 (about 580 before). All other ops 0.
+
+EXPECTED DIFFERENCES, all seen
+  Only the old file accepts: data `[6]` without the forfeit byte (now InvalidInstructionData).
+  Only the new file accepts: a config or a checkpoint longer than its record. No such record can be made: with the real calls Op 0 accepts a config of exactly 208 bytes and Op 2 a
+    checkpoint of exactly 160 (I tried every size from 0 to 64 bytes above, and a few up to 10,240), only these ops write the magic, and no op resizes an account.
+  Other code, one check broken: wrong magic of config or checkpoint 701 -> InvalidAccountData; checkpoint repeats config 700 -> 800.
+  Other code, several checks broken: the order is new. The forfeit check now comes before the window check, so an unclaimed score too early gives 810 and not 809, and a missing
+    forfeit byte wins over 809 and 810. cases.txt has every pair of codes (lines OP6).
+  A read-only owner is refused by both files here, because the old one gets it as the read-only destination.
+
+ONE MORE DIFFERENCE, harmless as far as I can see
+  The old file also cleared the claimed flag and the score of the closed record, the new one only writes DEAD over the magic. It matters only if someone refills the record in the same
+  transaction: then it stays on chain as DEAD with its old score. Ops 2, 3, 5 and 6 refuse it in that transaction and later (sequences.txt), so its score cannot be used.
+  As before, such a refilled record blocks its address for good: Op 5 cannot create it again. Only the owner can start this, the close needs his signature.
+
+SEQUENCES (sequences.txt, 68 steps with real instructions, both files; 8 steps differ, only by the points above)
+  Close, refill, then Op 2 (same and next epoch), Op 3, Op 5, Op 6 in one transaction, and the same ops later: all refused.
+  Close and create again: not possible in one transaction. In the next one Op 5 works, and the submit for the same epoch is refused with 818, one slot before the claim slot is the last
+  submit and the claim slot is the first close. So the same epoch cannot score twice. A new epoch scores once. Claim and close in one transaction works, a second claim or close does not.
+
+WHAT ELSE WAS LOOKED AT FOR OP 6 (cases.txt)
+  Window: one slot before, at and after the claim slot, last epoch 0, 1, 3 and at the overflow; flag 0, 1, 2, 255; score 0 and above; forfeit 0, 1, 2, 255 and longer data.
+  Owner: named and not named in the record, absent, with data, owned by another program, balance sum 2^64 - 1 and 2^64, the fee payer, the config, the checkpoint; each with and without signature
+  and writable flag. Every way to repeat the three accounts. Every length of each account. All pairs of faults. The call again on the state it left.
+
+WOULD THE KIT NOTICE? (planted.txt)
+  The same file on both sides: 0 differences for both files.
+  One broken instruction per copy, inside the changed code only (Op 6): all 29 conditional jumps noticed, 27 of 40 other instructions.
+  The comparison with the old file lets error codes differ, so I ran the 13 misses once more against the new file itself, codes included: 4 more noticed (803, 811, 815, 969).
+  I read the other 9. None can change a result:
+    770, 773, 780, 797, 809, 826   the other register holds the same value at that point.
+    820, 824                       compares the keys of checkpoint and owner. A repeated account has been refused before that.
+    999                            refusal for a repeated first account, and the first account is never marked as a repetition.
+
+NOT COVERED
+  Devnet. Signer and writable flags inside CPIs. An unmarked repeated account (the runtime always marks it).
+  In a small part of the random schedules (slot 0) the program is not entered.
+
+RUN AGAIN
+  Copy this folder to a scratch place: export KIT=<that copy>, in it mkdir -p logs mut.
+  READ=<clone of percolator-lean> ./root.sh t 33e4bf38 <folder with the new files>, python3 patch-test.py t, then the same root.sh with h 9935cc0d <folder with the old files>, ./build.sh t, ./build.sh h
+  H_OP6=1 NJ=60 NI=40 ./dsl.sh inc <old incentives_module.so> <new> t h        planted faults against the new file itself: ./f2.sh <new> t <instruction>...
+  H_CLOSESEQ=1 H_OLD=<old> H_NEW=<new> CARGO_MANIFEST_DIR=$KIT/t/svm-runner ./tests-t close_sequences --nocapture        the same with record_sizes
