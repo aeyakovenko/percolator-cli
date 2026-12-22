@@ -4932,6 +4932,22 @@ add('Percolator.Verify.TypedLiqSameMktMath.adlDust_jump_boundary', ['Percolator.
     '923aafc review (REVIEW-923aafc.md): RESTORED by f57f66fb: the one-atom margin jump at the first auto-deleveraged unit')
 
 
+# ---------------- 923aafc..d523fce (#342, #378, #274, #273). Review: proof-ledger/REVIEW-d523fce.md. 90 rows flagged: 88 with
+# the statement word for word unchanged (pinned again), 2 with a changed statement, both weaker by design.
+for _old, _why in [
+    ("TypedTradeAndLiqSpecs.tradeCore_openImChecks",
+     "WEAKER BY DESIGN (#342): an opening trade still runs a margin check on both sides, but the check is requireTradeIm, which "
+     "counts funded gains of sibling legs, no longer the strict requirePortfolioIm. Open risks: #380 (leverage), #381 (the same "
+     "gain counted twice). "),
+    ("TypedVaultCancelExists.vault_cancel_dispatch_exists",
+     "WEAKER BY DESIGN (#378): new premise pvCancelHeld = false. The owner of a queued exit can cancel, except when the request "
+     "was queued before the takeover was armed and other armed shares would remain (error 515). The exit itself is not affected. "),
+]:
+    _o, _n, _v, _r = [r for r in R if r[0] == V + _old][-1]
+    assert _v in ("EQUIVALENT", "STRONGER"), _old
+    add(_old, _n, "WEAKER", "d523fce review (REVIEW-d523fce.md): " + _why + "|| prior: " + _v + ": " + _r[:600])
+
+
 R = list({r[0]: r for r in R}.values())  # a later add() for the same row overrides an earlier one (re-reviews)
 with open(os.path.join(HERE, "replacements.tsv"), "w", encoding="utf-8") as fh:
     sha = pl.git("rev-parse", "--short=7", REV).decode().strip()
