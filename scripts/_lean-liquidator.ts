@@ -599,8 +599,11 @@ async function main() {
     return sent > 0;
   }
 
-  /** Returns the mode that LANDED (0 / 1), or null when nothing was sent. */
-  async function doLiquidation(x: PlannedLiquidation, snap: Snapshot): Promise<0 | 1 | null> {
+  /** Could `doLiquidation` send this one now? The same three gates, without their messages. */
+  const canServe = (x: PlannedLiquidation, snap: Snapshot) => !isBlocked(`liq:${x.eval.portfolio}:${x.eval.legIndex}`) && liquidationAllowed(x)
+    && (x.decision.mode === 0 || pickTakeover(x.eval, snap).problem === null);
+  /** Returns the mode that LANDED (0 / 1), or null when nothing was sent. `reportOnly`: only say why it cannot be served. */
+  async function doLiquidation(x: PlannedLiquidation, snap: Snapshot, reportOnly = false): Promise<0 | 1 | null> {
     const e = x.eval, m = snap.markets.get(e.market)!;
     const key = `liq:${e.portfolio}:${e.legIndex}`;
     const what = `${sym(e.market)} ${sideName(e.side)} ${e.rawBasis} of ${e.portfolio} (notional $${U(e.notional)}, eq $${U(e.liq.eq)} vs MM $${U(e.liq.mm)}, deficit $${U(e.liq.deficit)}, bad debt $${U(e.liq.settle.badDebt)})`;
@@ -618,6 +621,7 @@ async function main() {
         return null;
       }
     }
+    if (reportOnly) return null;
     // the market's buffer pays min(shortfall, buffer); a charge that empties it ENDS the market in this instruction
     const bufNote = ` bufferPaid $${U(e.liq.settle.bufferPaid)}${e.liq.settle.windDownTriggered ? " -> buffer EMPTY: this liquidation puts the market into WINDDOWN" : ""}`;
     // a slice is a different instruction than the whole-leg evaluation of this tick: its own prediction
@@ -988,7 +992,7 @@ async function main() {
     const curSlot = snap.slot + 1n;   // the transaction lands in a later slot than the one we read
     const evals: LegEval[] = [];
     for (const p of snap.pfls) evals.push(...evaluatePortfolio(p, snap.markets, curSlot, targetSet));
-    const plan = planTick(evals, snap.markets, policy);
+    const plan = planTick(evals, snap.markets, policy, (x) => canServe(x, snap));
     stats.portfolios = snap.pfls.length; stats.legs = plan.legs; stats.atRisk = plan.atRisk; stats.skipped = plan.skipped.length; stats.unserved = 0;
     for (const t of targets) {
       const m = snap.markets.get(t.key.toBase58())!;
@@ -1013,6 +1017,7 @@ async function main() {
       if (landed !== null) liqLanded = true;
       if (landed === 0 && todo.length) todo = await replanRest(todo, x.eval.market, snap);
     }
+    for (const x of plan.unserved) await doLiquidation(x, snap, true);   // ALARM + health 1, never a send
     if (!stopping && plan.refreshes.length) await doRefreshes(plan.refreshes, snap);
     // unload in the SAME tick as the takeover (the capital is free again for the next slice); otherwise retry what is held
     if (!stopping && (tookOver || snap.liqPfls.some((p) => p.legs.some((l) => l.side !== SIDE.FLAT)))) {

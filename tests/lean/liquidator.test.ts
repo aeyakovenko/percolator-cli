@@ -830,3 +830,18 @@ test("op 13 on an ACTIVE market (a653dcf, #192): a cap-0 dust leg left by a part
   // the keeper's dead-leg plan is unchanged: only legs of a side with oi == 0 are "dead"
   assert.equal(isDeadLeg(adlMkt(), dust), false);
 });
+
+// ---------------------------------------------------------------- issue #151
+test("per-tick cap: legs the keeper cannot serve use no slot, so a smaller one it can serve is planned", () => {
+  const m = mkt(), big = [1, 2, 3, 4].map((i) => pfl($(5), [leg(m, SIDE.LONG, E6, { entryK: m.kLong + BigInt(i) * E6 * K5 })])), small = pfl($(5), [leg(m, SIDE.LONG, E6)]);
+  const evals = [...big, small].flatMap((p) => evaluatePortfolio(p, mapOf(m), SLOT));
+  assert.equal(evals.filter((e) => e.liq.liquidatable).length, 5);
+  const pol = { ...POL, takeover: true, maxLiquidationsPerTick: 4 }, keys = (xs: { eval: { portfolio: string } }[]) => xs.map((x) => x.eval.portfolio);
+  const before = planTick(evals, mapOf(m), pol);
+  assert.equal(before.liquidations.length, 4); assert.ok(!keys(before.liquidations).includes(small.key)); assert.equal(before.unserved.length, 0);
+  const plan = planTick(evals, mapOf(m), pol, (x) => x.eval.portfolio === small.key);
+  assert.deepEqual(keys(plan.liquidations), [small.key]);
+  assert.deepEqual(new Set(keys(plan.unserved)), new Set(big.map((p) => p.key)));       // still reported, never dropped
+  assert.equal(plan.skipped.filter((x) => x.decision.reason === "per-tick cap").length, 0);
+  assert.equal(planTick(evals, mapOf(m), { ...pol, maxLiquidationsPerTick: 0 }, () => true).liquidations.length, 0);
+});

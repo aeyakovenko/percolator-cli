@@ -875,6 +875,8 @@ export interface TickPlan {
   /** oldest lastRefreshSlot first; grouped by market by the sender */
   refreshes: PlannedRefresh[];
   skipped: PlannedLiquidation[];
+  /** legs to liquidate that `canServe` refused (backing off, no takeover capital, ..): to be reported, they use no slot of the per-tick cap */
+  unserved: PlannedLiquidation[];
   /** legs with eq < MM or bad debt (whatever the decision) */
   atRisk: number;
   /** markets whose refreshes this tick repay insFronted */
@@ -887,14 +889,15 @@ export function marketNeedsRepay(m: Pick<MktState, "insFronted" | "realizedPool"
 
 /**
  * One tick's work from the evaluated legs.
- *  (a) liquidations: every leg `decideLiquidation` says to liquidate, bankrupt first, then largest deficit first;
+ *  (a) liquidations: every leg `decideLiquidation` says to liquidate, bankrupt first, then largest deficit first.
+ *      `canServe` says whether the keeper could act on one now; only those count against maxLiquidationsPerTick (#151);
  *  (b) refreshes: LOSING legs only (never a winner, never a leg being liquidated, never a leg whose refresh would
  *      revert), oldest refresh first, when
  *        - the unsettled loss >= refreshMinLoss, or
  *        - the market needs a repay (insFronted > 0 || realizedPool < totalPosPnl) and the loss >= repayMinLoss; for
  *          this trigger selection stops once the selected losses cover insFronted + (totalPosPnl - realizedPool);
  */
-export function planTick(evals: readonly LegEval[], markets: ReadonlyMap<string, MktState>, pol: LiquidatorPolicy): TickPlan {
+export function planTick(evals: readonly LegEval[], markets: ReadonlyMap<string, MktState>, pol: LiquidatorPolicy, canServe: (x: PlannedLiquidation) => boolean = () => true): TickPlan {
   const liquidations: PlannedLiquidation[] = [], skipped: PlannedLiquidation[] = [];
   let atRisk = 0;
   for (const e of evals) {
@@ -908,10 +911,12 @@ export function planTick(evals: readonly LegEval[], markets: ReadonlyMap<string,
   }
   liquidations.sort((a, b) => Number(b.decision.bankrupt) - Number(a.decision.bankrupt) || (b.urgency > a.urgency ? 1 : b.urgency < a.urgency ? -1 : 0));
   // one liquidation per portfolio per tick: the first one changes the shared capital the others were evaluated against
-  const seenPfl = new Set<string>(), liqNow: PlannedLiquidation[] = [], deferredLiq: PlannedLiquidation[] = [];
+  const seenPfl = new Set<string>(), liqNow: PlannedLiquidation[] = [], deferredLiq: PlannedLiquidation[] = [], unserved: PlannedLiquidation[] = [];
   for (const x of liquidations) {
-    if (liqNow.length < Math.max(0, pol.maxLiquidationsPerTick) && !seenPfl.has(x.eval.portfolio)) { seenPfl.add(x.eval.portfolio); liqNow.push(x); }
-    else deferredLiq.push(x);
+    if (liqNow.length < Math.max(0, pol.maxLiquidationsPerTick) && !seenPfl.has(x.eval.portfolio)) {
+      if (canServe(x)) { seenPfl.add(x.eval.portfolio); liqNow.push(x); }
+      else unserved.push(x);
+    } else deferredLiq.push(x);
   }
   const liqKeys = new Set(liqNow.map((x) => `${x.eval.portfolio}:${x.eval.legIndex}`));
   // a portfolio with a liquidation this tick is left alone by the refresher (its siblings are refreshed by the bundle)
@@ -962,7 +967,7 @@ export function planTick(evals: readonly LegEval[], markets: ReadonlyMap<string,
     }
     refreshes.unshift(...urgent);
   }
-  return { liquidations: liqNow, refreshes, skipped: [...skipped, ...deferredLiq.map((x) => ({ ...x, decision: { ...x.decision, action: "skip" as const, reason: "per-tick cap", detail: "deferred to the next tick" } }))],
+  return { liquidations: liqNow, unserved, refreshes, skipped: [...skipped, ...deferredLiq.map((x) => ({ ...x, decision: { ...x.decision, action: "skip" as const, reason: "per-tick cap", detail: "deferred to the next tick" } }))],
     atRisk, repayMarkets: [...repayMarkets], legs: evals.length };
 }
 

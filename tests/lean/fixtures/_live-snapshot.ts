@@ -64,7 +64,10 @@ export function liveSnapshot(state: LiveState): Record<string, any> {
     };
     put(`${tag} projectOracleK`, () => [...mk().values()].map((m) => [m.key, m.kLong, m.kShort, m.markPrice]));
     put(`${tag} evaluatePortfolio`, () => pfls().map((p) => L.evaluatePortfolio(p, mk(), slot + 1n)));
-    for (const t of [false, true]) put(`${tag} planTick takeover=${t}`, () => { const ms = mk(); return L.planTick(pfls().flatMap((p) => L.evaluatePortfolio(p, ms, slot + 1n)), ms, pol(t)); });
+    for (const t of [false, true]) put(`${tag} planTick takeover=${t}`, () => { const ms = mk(); 
+      // `unserved` came with #151, after the golden: without a `canServe` it is empty, and the rest is as recorded
+      const { unserved, ...plan } = L.planTick(pfls().flatMap((p) => L.evaluatePortfolio(p, ms, slot + 1n)), ms, pol(t));
+      return unserved.length ? { unserved, ...plan } : plan; });
     for (const p0 of pfls()) for (const l of p0.legs) {
       if (l.side === L.SIDE.FLAT) continue;
       const id = `${tag} ${p0.key.slice(0, 6)} leg${l.index}`;
