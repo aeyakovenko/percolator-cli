@@ -82,24 +82,40 @@ impl Diff {
             self.a.set_account(*k, acc.clone()).unwrap(); self.b.set_account(*k, acc.clone()).unwrap();
         }
         for s in [&mut self.a, &mut self.b] { let mut clk: Clock = s.get_sysvar(); clk.slot = c.slot; clk.unix_timestamp = c.ts; s.set_sysvar(&clk); }
-        let (x, y) = (self.sim(&self.a, c, group == "base"), self.sim(&self.b, c, false));
-        let tw = if self.plain || env("H_EXPECT", 1) == 0 { None } else { twin(c, self.prog) };
+        // Vault #367: the old file sees the vault without its 16 new bytes (and a wrong size stays a wrong size)
+        let vt = if is_vault() && !self.plain && env("H_EXPECT", 1) != 0 { Some(vault_twin(c, self.prog)) } else { None };
+        let (mut x, mut y) = (match &vt { None => self.sim(&self.a, c, group == "base"), Some((t, _)) => { for (k, acc) in &t.accs { self.a.set_account(*k, acc.clone()).unwrap(); } self.sim(&self.a, t, false) } }, self.sim(&self.b, c, false));
+        let mut why0: Vec<String> = vec![];
+        if let Some((t, bad)) = &vt {
+            for (k, a) in &c.accs { if a.owner != self.prog { continue; } let same = |p: Option<&(u64, Vec<u8>, Address, bool)>| p.map(|p| (p.0, &p.1, p.2) == (a.lamports, &a.data, a.owner)).unwrap_or(true);
+                if a.data.len() == 320 { let op = c.ix.data.first().cloned().unwrap_or(255);
+                    if op == 8 { if y.err.is_none() && !same(y.post.get(k)) { why0.push("Op 8 wrote the vault".into()); } x.post.remove(k); y.post.remove(k); }
+                    else if let Some(p) = y.post.get_mut(k) { if p.1.len() == 320 && y.err.is_none() { let (e, m) = (word(&p.1, 304), word(&p.1, 312)); let (e0, m0) = (word(&a.data, 304), word(&a.data, 312));
+                        match op { 0 if e != 0 || m != 0 => why0.push("Op 0 left the new fields set".into()), 7 if e != e0 + 1 || m != word(&p.1, 296) => why0.push("Op 7 snapshot".into()), 1 | 2 | 4 | 5 if (e, m) != (e0, m0) => why0.push("new fields changed by an op that must not".into()), 3 | 6 | 9 if e != e0 || m > m0 || m0 - m > word(&a.data, 296) - word(&p.1, 296) => why0.push("release".into()), _ => {} }
+                        p.1.truncate(304); } } }
+                if a.data.len() == 152 { if y.err.is_none() && c.ix.data.first() == Some(&5) { if let (Some(p), Some(v)) = (y.post.get(k), c.accs.iter().find(|v| v.1.data.len() == 320 && v.1.owner == self.prog)) { if p.1.len() == 152 && word(&p.1, 0) >> 32 != word(&v.1.data, 304) & 0xFFFF_FFFF { why0.push("Op 5 stamp".into()); } } }
+                    for q in [&mut x.post, &mut y.post] { if let Some(p) = q.get_mut(k) { if p.1.len() == 152 { p.1[4..8].fill(0); } } } } }
+            if let Some((b, code)) = bad { for (k, acc) in &t.accs { let _ = acc; if let Some(n) = b.accs.iter().find(|z| z.0 == *k) { self.a.set_account(*k, n.1.clone()).unwrap(); } } for (k, acc) in &b.accs { if !self.touched.iter().any(|z| z.0 == *k) { self.touched.push((*k, self.a.get_account(k))); } self.a.set_account(*k, acc.clone()).unwrap(); }
+                let q = self.sim(&self.a, b, false); if q.err != x.err || !x.cpi.is_empty() { let e = Some(format!("InstructionError({}, {code})", self.pre.len())); if y.err != e { why0.push(format!("must be {code} here, is {:?}", y.err)); }
+                    *self.ch.entry(format!("Op {} now {code}: before {}", c.ix.data[0], x.err.clone().unwrap_or("OK".into()))).or_default() += 1; let cu = y.cu; let cp = y.cpi.clone(); if y.err.is_some() && !cp.is_empty() { why0.push("refused after a CPI".into()); } y = Out { err: x.err.clone(), logs: x.logs.clone(), cu, ret: x.ret.clone(), post: x.post.clone(), calls: vec![], cpi: x.cpi.clone() }; self.op0.get_or_insert(c.ix.data.first().cloned()); } }
+        }
+        let tw = if self.plain || is_vault() || env("H_EXPECT", 1) == 0 { None } else { twin(c, self.prog) };
         let z = match &tw { None => None, Some(t) => { for (k, acc) in &t.accs { self.a.set_account(*k, acc.clone()).unwrap(); } Some(self.sim(&self.a, t, false)) } };
         self.n += 1; *self.groups.entry(group.into()).or_default() += 1;
         let calls = x.calls.clone(); let tag = x.err.clone().unwrap_or("OK".into());
         // a changed opcode byte runs another op: its CU must not be counted under this one
         let op = c.ix.data.first().cloned(); let base = *self.op0.get_or_insert(op); let tag = if op == base { tag } else { format!("other op: {tag}") };
         if tag.contains("FailedToComplete") || tag.contains("ComputationalBudget") || tag.contains("AccessViolation") { self.abort += 1; if self.aborts.len() < 3 { self.aborts.push(format!("{group}/{id}: {tag} {:?}", x.logs.iter().rev().take(2).collect::<Vec<_>>())); } }
-        let mut why = vec![];
+        let mut why = why0;
         let chg = x.err != y.err || x.post != y.post || x.cpi != y.cpi || x.ret != y.ret;
         let short = |e: &Option<String>| e.as_ref().map(|e| e.replace("InstructionError(", "").replace("Custom(", "").replace(")", "")).unwrap_or("OK".into());
         self.last = (x.err.clone(), y.err.clone()); if self.want { self.post = if x.err.is_none() { Some(x.post.clone()) } else { None }; }
         if chg { self.nchg += 1; }
         if let Some(t) = &self.tag { *self.ch.entry(format!("{t}: {} -> {}", short(&x.err), short(&y.err))).or_default() += 1; }
         else if tw.is_some() { *self.ch.entry(format!("meets the condition [{}]: {} -> {}", if group == "base" { "base" } else { "faults" }, short(&x.err), short(&y.err))).or_default() += 1; }
-        if !self.plain && env("H_EXPECT", 1) != 0 { why.extend(invariants(c, self.prog, &y)); }  // in a sequence the other instructions move lamports too
+        if !self.plain && !is_vault() && env("H_EXPECT", 1) != 0 { why.extend(invariants(c, self.prog, &y)); }  // in a sequence the other instructions move lamports too
         let plain = (x.cu, tag.clone()); let same = tw.is_none();
-        let mut x = z.unwrap_or(x); let mut y = y;
+        let mut x = z.unwrap_or(x);
         // the twin differs from the case in the changed accounts themselves: these must be untouched by B
         if let Some(t) = &tw { for (i, (k, acc)) in c.accs.iter().enumerate() { if t.accs[i].1 != *acc { let p = y.post.remove(k); x.post.remove(k);
             if let Some(p) = p { if (p.0, &p.1, p.2, p.3) != (acc.lamports, &acc.data, acc.owner, acc.executable) { why.push("B changed the account that decides the case".into()); } } } } }
@@ -130,6 +146,18 @@ impl Diff {
     }
 }
 fn put(d: &mut [u8], o: usize, v: &[u8]) { d[o..o + v.len()].copy_from_slice(v) }
+fn is_vault() -> bool { std::env::var("H_PROG").map(|x| x == "percolator_vault.so").unwrap_or(false) }
+/// the case for the old vault program, and, where a new check applies, a second one that the old program refuses at the spot of the new check, with the new code
+fn vault_twin(c: &Case, prog: Address) -> (Case, Option<(Case, &'static str)>) {
+    let mut t = c.clone(); let op = c.ix.data.first().cloned().unwrap_or(255);
+    for (_, a) in &mut t.accs { if a.owner == prog { if a.data.len() == 320 { if op == 8 { let m = a.data[312..320].to_vec(); a.data[296..304].copy_from_slice(&m); } a.data.truncate(304); } else if a.data.len() == 304 { a.data.resize(320, 0); } } }
+    if c.ix.program_id != prog { return (t, None); } let ac = |i: usize| c.ix.accounts.get(i).and_then(|m| c.accs.iter().position(|x| x.0 == m.pubkey)); let mut bad = None;
+    if op == 2 { if let (Some(i), Some(m)) = (ac(1), c.ix.accounts.get(2)) { let d = &c.accs[i].1.data; if d.len() == 152 && d[..4] == *b"PVLR" && word(d, 88) != 0 && d[40..72] == *m.pubkey.as_ref() { let mut b = t.clone(); b.accs[i].1.data[40] ^= 1; bad = Some((b, "Custom(515)")); } } }
+    if (op == 7 || op == 8) && c.ix.accounts.len() >= 5 { let ctx = c.ix.accounts[4].pubkey; if let (Some(v), Some(p)) = (ac(0), ac(1)) { let (vd, pd) = (&c.accs[v].1.data, &c.accs[p].1.data);
+        if pd.len() == 976 && pd[112..144] != *ctx.as_ref() { if c.ix.accounts[..4].iter().all(|m| m.pubkey != ctx) { let mut b = t.clone(); let f = Address::new_from_array([0x77; 32]); b.ix.accounts[4].pubkey = f; b.accs.push((f, Account { lamports: 1_000_000, owner: Address::new_from_array([9; 32]), ..Default::default() })); bad = Some((b, "Custom(507)")); } }
+        else if op == 7 && c.ix.accounts[4].is_writable { let mut b = t.clone(); b.ix.accounts[4].is_writable = false; let e = if !c.ix.accounts[0].is_writable { "InvalidAccountData" } else if vd.len() == 320 && word(vd, 312) != 0 { "Custom(515)" } else if vd.len() == 320 && word(vd, 304) >= 0xFFFF_FFFF { "Custom(502)" } else { "" }; if !e.is_empty() { bad = Some((b, e)); } } } }
+    (t, bad)
+}
 fn is_amm() -> bool { std::env::var("H_PROG").map(|x| x == "oracle_amm_matcher.so").unwrap_or(false) }
 fn is_gov() -> bool { std::env::var("H_PROG").map(|x| x == "governance_module.so").unwrap_or(false) }
 /// positions in c.accs of the adapters an InitOracleAmm would bind
@@ -270,12 +298,16 @@ fn clear_dead_leg(d: &mut Diff, c: &Case) {
     let ek = word(&c.accs[pf].1.data, leg + 56); for st in 0..=255u8 { d.run("status byte", &format!("status {st}"), &{ let mut x = c.clone(); x.accs[mk].1.data[MKT_STATUS] = st; x }); }
     for st in [0u8, 1, 2, 3, 4, 255] { for cap in [None, Some(0u64), Some(1)] { for (m, sh) in [(mark, 0i64), (mark / 2, 0), (0, 0), (mark, 1_000_000), (mark, -1_000_000), (mark, 50_000_000), (mark, -50_000_000), (mark, 1_000_000_000), (mark, -1_000_000_000), (mark, 1_000_000_000_000), (mark, -1_000_000_000_000)] { for flip in [false, true] { for ins in [None, Some(0u64), Some(5_000_000)] { for dt in [0u64, 100_000] { for dead in [false, true] {
         let mut x = c.clone(); x.slot += dt; { let y = &mut x.accs[mk].1.data; y[MKT_STATUS] = st; put(y, MKT_MARK_PRICE, &u(m)); if let Some(i) = ins { put(y, MKT_INSURANCE, &u(i)); put(y, MKT_BUFFER, &u(i)); } if dead { put(y, MKT_OI_LONG, &u(0)); put(y, MKT_OI_SHORT, &u(0)); } } { let y = &mut x.accs[pf].1.data; if let Some(v) = cap { put(y, 88, &u(v)); } put(y, leg + 56, &u(ek.wrapping_add(sh as u64))); if flip { y[leg + 1] ^= 3; } }
+        if let (Some(i), Some(dx)) = (ins, c.accs.iter().position(|q| q.0 == c.ix.accounts[0].pubkey)) { let y = &mut x.accs[dx].1.data; for o in [104usize, 128] { put(y, o, &u(i)); } }
         let c0 = word(&x.accs[pf].1.data, 88); d.want = true; let _ = d.run("state matrix", &format!("status {st} capital {cap:?} mark {m} entryK {sh:+} flip {flip} insurance and buffer {ins:?} later {dt} side without OI {dead}"), &x); d.want = false;
         let kind = match &d.post { None => format!("fails {}", d.last.0.clone().unwrap_or("?".into())), Some(p) => { let (q, k) = (&p[&x.accs[pf].0].1, &p[&x.accs[mk].0].1); let old = &x.accs[mk].1.data;
             let ch: Vec<&str> = [(MKT_INSURANCE, "insurance"), (MKT_BUFFER, "buffer"), (MKT_K_LONG, "K long"), (MKT_K_SHORT, "K short"), (MKT_REALIZED_POOL, "realized pool"), (MKT_TOTAL_POS_PNL, "total PnL"), (MKT_CUM_BAD_DEBT_PAID, "bad debt paid")].iter().filter(|(o, _)| word(k, *o) != word(old, *o)).map(|x| x.1).chain((k[MKT_STATUS] != old[MKT_STATUS]).then_some("status")).collect();
             format!("clears, capital {}{}, market changes {ch:?}", if word(q, 88) == 0 && c0 > 0 { "used up" } else if word(q, 88) < c0 { "down" } else if word(q, 88) > c0 { "up" } else { "same" }, if q[leg + 2] != x.accs[pf].1.data[leg + 2] { ", bankrupt mark" } else { "" }) } };
         let kind = format!("status {}: {kind}", if st < 4 { st.to_string() } else { "4 or more".into() }); *d.ch.entry(kind.clone()).or_default() += 1; if st < 4 && !deep.iter().any(|y| y.0 == kind) { deep.push((kind, x)); }
     } } } } } } }
+    // the leg in each of the 8 slots, the other slots empty, or open with another market, or a second copy of the same market
+    let body = c.accs[pf].1.data[leg..leg + LEG_STRIDE].to_vec(); for q in 0..8usize { for fill in 0..256u32 { for other in [id + 1, id] { for sh in [0i64, -1_000_000_000_000] { if other == id && fill % 17 != 0 { continue; } let mut x = c.clone(); { let y = &mut x.accs[pf].1.data; for j in 0..8 { let o = LEG_HEADER + j * LEG_STRIDE; y[o..o + LEG_STRIDE].fill(0);
+        if j == q { put(y, o, &body); put(y, o + 56, &u((ek as i64).wrapping_add(sh) as u64)); } else if fill >> j & 1 == 1 { put(y, o, &body); put(y, o + 8, &u(other)); } } } d.run("leg slot", &format!("slot {q} others {fill:08b} id {other} entryK {sh}"), &x); } } } }
     let k = |v: &[u8]| { let mut a = v.to_vec(); a[31] ^= 1; let mut b = v.to_vec(); b[0] ^= 1; vec![a, b, vec![0; 32]] }; let (dl, pl) = (c.accs[mk].1.data[16..48].to_vec(), c.accs[pf].1.data[24..56].to_vec());
     let links = vec![(1usize, 16usize, k(&dl)), (2, 24, k(&pl)), (1, MKT_STATUS, vec![vec![0], vec![1], vec![2], vec![3], vec![4], vec![255]]), (1, 8, vec![u(id + 1), u(0)]), (2, leg, vec![vec![0]]), (2, leg + 1, vec![vec![0], vec![3]]), (2, leg + 48, vec![u(0)]), (2, leg + 16, vec![vec![0; 32]]), (2, leg + 88, vec![u(0)])];
     for (kind, x) in deep.into_iter().filter(|x| x.0.contains("clears")).take(env("H_DEEP", 4) as usize) { core_header(d, &x, 3, &links, &kind); }
@@ -291,6 +323,20 @@ fn reward_made(c: &Case) -> Vec<Case> {
         _ => {}
     } v
 }
+/// Reward InitReward: Token-2022 mints with every extension type, alone, behind another one, and malformed
+fn reward_mints(d: &mut Diff, c: &Case) {
+    let at = |i: usize| c.ix.accounts.get(i).and_then(|m| c.accs.iter().position(|x| x.0 == m.pubkey));
+    for (mint, tok, acc) in [(6usize, 8usize, 7usize), (9, 11, 10)] { let (Some(mi), Some(ai)) = (at(mint), at(acc)) else { continue };
+        let mk = |tlv: &[u8]| { let mut x = c.clone(); x.ix.accounts[tok].pubkey = super::TOKEN_2022_PROGRAM_ID; x.accs[ai].1.owner = super::TOKEN_2022_PROGRAM_ID; let m = &mut x.accs[mi].1; m.owner = super::TOKEN_2022_PROGRAM_ID; m.data.truncate(82); m.data.resize(165, 0); m.data.push(1); m.data.extend(tlv); x };
+        let e = |t: u16, l: usize, by: u8| { let mut v = t.to_le_bytes().to_vec(); v.extend((l as u16).to_le_bytes()); v.extend(vec![by; l]); v };
+        d.run("mint extensions", "none", &mk(&[]));
+        for t in 0..64u16 { for l in [0usize, 1, 4, 8, 32, 33, 64, 65, 108, 129, 185] { for by in [0u8, 1, 0xff] { let id = format!("mint {mint} type {t} length {l} fill {by}"); let one = e(t, l, by);
+            d.run("mint extensions", &id, &mk(&one)); d.run("mint extensions", &format!("{id}, after a pointer"), &mk(&[e(18, 64, 0), one.clone()].concat())); if by == 0 { d.run("mint extensions", &format!("{id}, before a pointer"), &mk(&[one.clone(), e(18, 64, 0)].concat()));
+                for k in [1usize, 3] { if one.len() >= k { d.run("mint extensions", &format!("{id}, cut by {k}"), &mk(&one[..one.len() - k])); } } } } } }
+        for t in [255u16, 256, 65534, 65535] { d.run("mint extensions", &format!("type {t}"), &mk(&e(t, 32, 0))); }
+        let mut z = e(14, 64, 1); z[2..4].copy_from_slice(&60000u16.to_le_bytes()); d.run("mint extensions", "length beyond the account", &mk(&z));
+    }
+}
 /// Reward StartEpoch: live, resolved, closed and re-created market against pots around every limit
 fn reward_start(d: &mut Diff, c: &Case) {
     let at = |i: usize| c.accs.iter().position(|x| x.0 == c.ix.accounts[i].pubkey); let (Some(cf), Some(mk)) = (at(0), at(3)) else { return };
@@ -304,6 +350,67 @@ fn reward_start(d: &mut Diff, c: &Case) {
             d.run("start matrix", &format!("market {m} rate {rate:?} accrued {accrued} rollover {roll} id {id:?}"), &x);
         } } } } }
 }
+/// Incentives Op 0 with 0 to 16 genesis targets at their real addresses, and faults in each entry
+fn inc_init(d: &mut Diff, c: &Case) {
+    let mut b = c.clone(); if b.ix.data.len() < 113 || b.ix.accounts.len() < 3 { return; } b.ix.data.truncate(113); b.ix.accounts.truncate(3); let cf = b.ix.accounts[0].pubkey; put(&mut b.ix.data, 41, &u(20));
+    for cnt in 0..=16usize { let mut x = b.clone(); x.ix.data.push(cnt as u8); for j in 0..cnt { let key = Address::new_from_array([0x60 + j as u8; 32]); let (pda, _) = Address::find_program_address(&[b"inct", cf.as_ref(), key.as_ref()], &d.prog); x.ix.data.push((j % 5) as u8); x.ix.data.extend_from_slice(key.as_ref()); x.ix.data.extend_from_slice(&[0x33; 32]); x.ix.data.extend_from_slice(&u(600)); x.ix.accounts.push(AccountMeta::new(pda, false)); x.accs.push((pda, Account { lamports: 2_000_000, data: vec![0; 144], owner: d.prog, ..Default::default() })); }
+        let mut vs = vec![("ok".to_string(), x.clone())]; for m in [0u64, 1, cnt as u64, (cnt as u64).wrapping_sub(1), 1024, 1025, u64::MAX] { let mut y = x.clone(); put(&mut y.ix.data, 41, &u(m)); vs.push((format!("max targets {m}"), y)); } for n in [0usize, 1, 72, 73, 74] { let mut y = x.clone(); let l = y.ix.data.len(); y.ix.data.truncate(l.saturating_sub(n)); vs.push((format!("short {n}"), y)); } vs.push(("long".into(), { let mut y = x.clone(); y.ix.data.push(1); y }));
+        for j in 0..cnt { let e = 114 + 73 * j; for (o, v) in [(0usize, vec![4u8]), (0, vec![5]), (0, vec![255]), (1, vec![9]), (33, vec![9]), (65, u(0).to_vec()), (65, u(1).to_vec()), (65, u(10_000).to_vec()), (65, u(10_001).to_vec()), (65, u(10_000 - 600 * (cnt as u64 - 1).min(16)).to_vec()), (65, u(10_001 - 600 * (cnt as u64 - 1).min(16)).to_vec()), (65, u(u64::MAX).to_vec())] { let mut y = x.clone(); put(&mut y.ix.data, e + o, &v); vs.push((format!("entry {j} byte {o} = {v:?}"), y)); }
+            for f in [F::Cut(3 + j), F::Ro(3 + j)] { let mut y = x.clone(); apply(&mut y, &f); vs.push((format!("target {j} {f:?}"), y)); } for i in 0..x.ix.accounts.len() { if i != 3 + j { let mut y = x.clone(); y.ix.accounts[3 + j].pubkey = x.ix.accounts[i].pubkey; vs.push((format!("target {j} = account {i}"), y)); } }
+            let t = x.accs.len() - cnt + j; for (w, l) in [("magic set", 144usize), ("size", 143), ("size", 145)] { let mut y = x.clone(); y.accs[t].1.data.resize(l, 0); if l == 144 { y.accs[t].1.data[0] = 1; } vs.push((format!("target {j} {w} {l}"), y)); } let mut y = x.clone(); y.accs[t].1.owner = Address::default(); vs.push((format!("target {j} owner"), y)); }
+        for (n, y) in vs { d.run("genesis targets", &format!("{cnt} targets: {n}"), &y); let o = d.last.0.clone().map(|z| z.replace("InstructionError(1, ", "")).unwrap_or("OK".into()); *d.ch.entry(format!("genesis {cnt} targets: {o}")).or_default() += 1; } }
+}
+/// Incentives ops that upstream never calls with success: 6 (from a claim) and 7 (from an apply)
+fn inc_made(c: &Case) -> Vec<Case> {
+    let at = |i: usize| c.accs.iter().position(|x| x.0 == c.ix.accounts[i].pubkey); let dest = Address::new_from_array([0x44; 32]); let ro = |i: usize| AccountMeta::new_readonly(c.ix.accounts[i].pubkey, false); let mut v = vec![];
+    let mut x = c.clone(); if !x.accs.iter().any(|q| q.0 == dest) { x.accs.push((dest, Account { lamports: 1_000_000, ..Default::default() })); }
+    match c.ix.data[0] {
+        3 => { let k = at(2).unwrap(); x.accs[k].1.data[4] = 1; x.ix = Instruction { program_id: c.ix.program_id, accounts: vec![ro(0), AccountMeta::new(c.ix.accounts[2].pubkey, false), AccountMeta::new_readonly(c.ix.accounts[3].pubkey, true), AccountMeta::new(dest, false)], data: vec![6] }; v.push(x.clone());
+            x.ix.data = vec![6, 1]; x.accs[k].1.data[4] = 0; v.push(x.clone()); x.ix.data = vec![6, 0]; put(&mut x.accs[k].1.data, 152, &u(0)); v.push(x); }
+        4 => { let (cf, pr, ap) = (at(0).unwrap(), at(1).unwrap(), at(2).unwrap()); let (len, delay, end, id) = (word(&c.accs[cf].1.data, 128), word(&c.accs[cf].1.data, 144), word(&c.accs[pr].1.data, GP_END), word(&c.accs[pr].1.data, GP_ID)); let (ck, pk) = (c.ix.accounts[0].pubkey, c.ix.accounts[1].pubkey);
+            { let y = &mut x.accs[ap].1.data; put(y, 0, b"INCA"); y[4] = 1; put(y, 8, ck.as_ref()); put(y, 40, pk.as_ref()); put(y, 72, &u(id)); } x.slot = end + (delay + 2) * len; x.ix = Instruction { program_id: c.ix.program_id, accounts: vec![ro(0), ro(1), AccountMeta::new(c.ix.accounts[2].pubkey, false), AccountMeta::new(dest, false)], data: vec![7] }; v.push(x); }
+        _ => {}
+    } v
+}
+/// Incentives: Ops 2, 3, 4, 6, 7, 8 on real accounts with random schedules around every limit. Ops 4 and 8 are put into all three action kinds
+fn inc_matrix(d: &mut Diff, c: &Case, op: u8, n: u64) {
+    let at = |i: usize| c.ix.accounts.get(i).and_then(|m| c.accs.iter().position(|x| x.0 == m.pubkey)); let idx: Vec<usize> = (0..c.ix.accounts.len()).map(|i| at(i).unwrap_or(0)).collect(); let need = match op { 1 => 3, 2 => 5, 3 => 3, 4 => 4, 6 => 2, 7 => 3, 8 => 3, _ => return }; if (0..need).any(|i| at(i).is_none()) { return; } let a = |i: usize| idx[i];
+    let mut r = Rng(0x51_7c_c1_b7_27_22_0a_95 ^ ((op as u64) << 32) ^ c.slot); let big = [u64::MAX, u64::MAX - 1, 1 << 63, 1 << 32];
+    for q in 0..n { let mut x = c.clone(); let len = *r.pick(&[0u64, 1, 2, 3, 7, 100, 1000, 432_000, u64::MAX / 2, u64::MAX]); let len = if r.next() % 12 != 0 && (len == 0 || len > 1 << 40) { 100 } else { len }; let gen = *r.pick(&[0u64, 1, 50, 1000]); let gen = if r.next() % 40 == 0 { u64::MAX - 5 } else { gen };
+        let e = if r.next() % 40 == 0 { *r.pick(&big) } else { r.next() % 6 }; let st = gen.wrapping_add(e.wrapping_mul(len)); let en = st.wrapping_add(len); let open = en.wrapping_add(len >> 1);
+        let near = |r: &mut Rng| -> u64 { let b = *r.pick(&[st, en, open, gen, st.wrapping_add(len / 2)]); b.wrapping_add(*r.pick(&[0u64, 0, 1, 2, u64::MAX, u64::MAX - 1])) }; let val = |r: &mut Rng| -> u64 { match r.next() % 12 { 0 => 0, 1 => 1, 2 => *r.pick(&big), 3 => u64::MAX / 3, _ => r.next() % 1_000_000 } }; let ep = |r: &mut Rng| -> u64 { match r.next() % 8 { 0 => 0, 1 => e.wrapping_add(1), 2 => e.wrapping_sub(1), 3 => *r.pick(&big), _ => e } };
+        let bps = |r: &mut Rng| -> u64 { match r.next() % 8 { 0 => 0, 1 => 10_000, 2 => 10_001, 3 => *r.pick(&big), _ => r.next() % 10_001 } };
+        x.slot = near(&mut r); { let y = &mut x.accs[a(0)].1.data; put(y, 128, &u(len)); put(y, 136, &u(gen)); }
+        if op == 3 && r.next() % 3 > 0 { x.slot = open.wrapping_add(r.next() % 50); }
+        let mut tag = String::new();
+        match op {
+            1 => { let e = if q % 5 == 0 { e } else { x.slot.saturating_sub(gen) / len.max(1) }; let tk = c.ix.accounts[1].pubkey; let (pda, _) = Address::find_program_address(&[b"incp", tk.as_ref(), &u(e)], &d.prog); let mut p = x.accs[a(2)].1.clone(); p.data = vec![0; p.data.len()]; x.accs.push((pda, p)); x.ix.accounts[2].pubkey = pda; put(&mut x.ix.data, 1, &u(e));
+                { let i = val(&mut r); let t = i.saturating_add(val(&mut r)); let ramp = match r.next() % 5 { 0 => 0, 1 => 1, 2 => (t - i) / 3, 3 => t - i, _ => (t - i) / e.max(1) }; let y = &mut x.accs[a(0)].1.data; put(y, 104, &u(i)); put(y, 112, &u(ramp)); put(y, 120, &u(t)); put(y, 160, &u(bps(&mut r))); put(y, 168, &u(bps(&mut r))); put(y, 176, &u(*r.pick(&[0, e, e.wrapping_add(1), e.wrapping_sub(1)]))); }
+                let y = &mut x.accs[a(1)].1.data; put(y, 104, &u(bps(&mut r))); put(y, 112, &u(bps(&mut r))); put(y, 120, &u(*r.pick(&[0, e, e.wrapping_add(1), e.wrapping_sub(1)]))); }
+            2 => { let was = x.accs[a(1)].1.data[4]; let kind = match r.next() % 9 { 0..=2 => 0u8, 3..=5 => 1, 6 | 7 => 2, _ => 3 }; tag = format!("receipt kind {kind} ");
+                x.accs[a(1)].1.data[4] = kind; { let y = &mut x.accs[a(4)].1.data; let (k0, o0) = if was == 0 { (8, 40) } else { (16, 48) }; let (key, own) = (y[k0..k0 + 32].to_vec(), y[o0..o0 + 32].to_vec()); y.fill(0); if kind == 0 { y.resize(152, 0); put(y, 0, b"PVLR"); put(y, 8, &key); put(y, 40, &own); } else { y.resize(136, 0); put(y, 0, b"INSR"); put(y, 16, &key); put(y, 48, &own); } }
+                { let y = &mut x.accs[a(2)].1.data; put(y, 40, &u(e)); put(y, 48, &u(if r.next() % 10 == 0 { 0 } else { val(&mut r) })); let v = val(&mut r); put(y, 56, &u(v)); }
+                { let fresh = r.next() % 3; let y = &mut x.accs[a(3)].1.data; if fresh == 0 { y.fill(0); } else if y[0] == 0 { let (cf, tg, rc) = (c.ix.accounts[0].pubkey, c.ix.accounts[1].pubkey, c.ix.accounts[4].pubkey); put(y, 0, b"INCK"); put(y, 8, cf.as_ref()); put(y, 40, tg.as_ref()); put(y, 72, rc.as_ref()); }
+                  if fresh == 2 && r.next() % 9 == 0 { let o = *r.pick(&[0usize, 8, 40, 72]); y[o] ^= 1; } y[4] = *r.pick(&[0u8, 0, 1, 2]); put(y, 136, &u(ep(&mut r))); put(y, 144, &u(near(&mut r))); put(y, 152, &u(val(&mut r))); }
+                { let sh = val(&mut r); let y = &mut x.accs[a(4)].1.data; put(y, if kind == 0 { 72 } else { 8 }, &u(sh)); put(y, 88, &u(if r.next() % 2 == 0 { 0 } else { val(&mut r) })); put(y, 104, &u(near(&mut r))); put(y, 112, &u(if r.next() % 2 == 0 { 0 } else { near(&mut r) })); }
+                if x.ix.data.len() > 1 { x.ix.data[1] = *r.pick(&[0u8, 1, 1, 2]); } }
+            3 => { let cap = val(&mut r); let tot = val(&mut r); { let y = &mut x.accs[a(1)].1.data; put(y, 40, &u(e)); put(y, 48, &u(cap)); put(y, 56, &u(tot)); let m = match r.next() % 6 { 0 => cap, 1 => cap.wrapping_sub(1), 2 => u64::MAX, 3 => cap / 2, _ => 0 }; put(y, 64, &u(m)); }
+                put(&mut x.accs[a(0)].1.data, 120, &u(match r.next() % 6 { 0 => cap, 1 => cap.wrapping_sub(1), 2 => cap.wrapping_add(1), _ => u64::MAX })); let y = &mut x.accs[a(2)].1.data; y[4] = *r.pick(&[0u8, 0, 0, 1, 2]); put(y, 136, &u(ep(&mut r))); let s = match r.next() % 6 { 0 => tot, 1 => tot.wrapping_add(1), 2 => 0, 3 => val(&mut r), _ => r.next() % tot.max(1) }; put(y, 152, &u(s)); }
+            6 => { let y = &mut x.accs[a(1)].1.data; y[4] = *r.pick(&[0u8, 0, 1, 2]); put(y, 136, &u(e)); put(y, 152, &u(if r.next() % 3 == 0 { 0 } else { val(&mut r) })); match r.next() % 3 { 0 => x.ix.data.truncate(1), k => { x.ix.data.resize(2, 0); x.ix.data[1] = (k - 1) as u8; } } }
+            _ => { let k = (q % 4) as u8; let kind = if k == 3 { *r.pick(&[0u8, 1, 2, 3, 255]) } else { k }; tag = format!("kind {kind} "); let delay = *r.pick(&[0u64, 1, 1, 1, 2, 5]); let delay = if r.next() % 30 == 0 { *r.pick(&big) } else { delay }; let id = r.next() % 5; let act = |r: &mut Rng| match r.next() % 5 { 0 => 0, 1 => e, 2 => e.wrapping_add(1), 3 => e.wrapping_add(2), _ => e.wrapping_sub(1) };
+                let cnt = match r.next() % 6 { 0 => 0, 1 => 1024, _ => r.next() % 10 }; let vote = match r.next() % 4 { 0 => x.slot, 1 => x.slot.wrapping_sub(delay.wrapping_mul(len)), 2 => near(&mut r), _ => x.slot.wrapping_sub(1) };
+                { let mx = match r.next() % 5 { 0 => cnt, 1 => 1024, 2 => 1025, _ => cnt + 1 }; let y = &mut x.accs[a(0)].1.data; put(y, 144, &u(delay)); put(y, 152, &u(mx)); put(y, 160, &u(bps(&mut r))); put(y, 168, &u(bps(&mut r))); put(y, 176, &u(act(&mut r))); put(y, 184, &u(cnt)); put(y, 192, &u(if r.next() % 4 == 0 { id + 1 } else { id })); put(y, 200, &u(bps(&mut r))); }
+                { let y = &mut x.accs[a(1)].1.data; if r.next() % 12 != 0 { y[GP_PASSED] = if op == 8 { 2 } else { 1 }; } y[GP_ACTION] = kind; y[GP_KIND] = *r.pick(&[0u8, 1, 2, 4, 5]); put(y, GP_VALUE, &u(bps(&mut r))); put(y, GP_ID, &u(id)); put(y, GP_END, &u(vote)); }
+                if op == 7 { put(&mut x.accs[a(2)].1.data, 72, &u(if r.next() % 5 == 0 { id + 1 } else { id })); } else { let ti = if op == 4 { 3 } else { 2 }; if op == 4 { x.accs[a(2)].1.data[4] = (r.next() % 9 == 0) as u8; }
+                    let cf = c.ix.accounts[0].pubkey; let mut t = x.accs[a(ti)].1.clone(); let old = c.ix.accounts[ti].pubkey; if t.owner != d.prog || t.data.len() != 144 { t = Account { lamports: 2_000_000, data: vec![0; 144], owner: d.prog, ..Default::default() }; }
+                    let base = Address::new_from_array([0x3c; 32]); let (pda, _) = Address::find_program_address(&[b"inct", cf.as_ref(), base.as_ref()], &d.prog); let key = if kind == 0 { pda } else { Address::new_from_array([0x3d; 32]) }; let _ = old;
+                    if kind == 0 && op == 4 && r.next() % 8 != 0 { t.data.fill(0); } else { put(&mut t.data, 0, b"INCT"); put(&mut t.data, 8, cf.as_ref()); put(&mut t.data, 40, base.as_ref()); let z = if op == 8 && kind == 0 && r.next() % 5 != 0 { 0 } else { bps(&mut r) }; put(&mut t.data, 104, &u(z)); put(&mut t.data, 112, &u(bps(&mut r))); put(&mut t.data, 120, &u(act(&mut r))); put(&mut t.data, 136, &u(if r.next() % 4 == 0 { id + 1 } else { id })); }
+                    if kind < 2 { x.ix.accounts[ti].pubkey = key; x.ix.accounts[ti].is_writable = true; x.accs.push((key, t)); put(&mut x.accs[a(1)].1.data, GP_TARGET, if kind == 0 { base.as_ref() } else { key.as_ref() }); } } }
+        }
+        d.run("schedule matrix", &format!("op {op} {tag}{q}"), &x); let o = d.last.0.clone().map(|z| z.replace("InstructionError(1, ", "")).unwrap_or("OK".into()); *d.ch.entry(format!("matrix op {op} {tag}: {o}")).or_default() += 1;
+    }
+}
+const GP_PASSED: usize = 4; const GP_ACTION: usize = 5; const GP_KIND: usize = 6; const GP_VALUE: usize = 112; const GP_ID: usize = 40; const GP_END: usize = 120; const GP_TARGET: usize = 48;
 const R_BURN: usize = 5; const R_SINK: usize = 264; const R_MINBATCH: usize = 336; const R_RATE: usize = 344; const R_EPOCHID: usize = 352; const R_ROLL: usize = 368; const E_BIDS: usize = 64; const E_CLAIMEDBIDS: usize = 104; const B_AMT: usize = 112;
 const ESC: [u8; 4] = *b"GVES";
 struct Rng(u64);
@@ -479,6 +586,7 @@ fn harvest(svm: &LiteSVM, tx: &Transaction) {
                 if err.is_none() && how == "direct" && name == "insurance_module.so" && matches!(c.ix.data.first(), Some(0 | 1)) {
                     let kd = if c.ix.data[0] == 1 { c.accs[0].1.data[5] } else { 0 };
                     if take(&format!("ins {} {kd} {}", c.ix.data[0], c.ix.data[0] == 1 && word(&c.accs[0].1.data, 16) == 0), 3).is_some() { for y in ins_variants(&c, *t) { todo.push(("made up", y)); } } }
+                if err.is_none() && how == "direct" && name == "incentives_module.so" && matches!(c.ix.data.first(), Some(3 | 4)) && take(&format!("inc made {}", c.ix.data[0]), 3).is_some() { for y in inc_made(&c) { todo.push(("made up", y)); } }
                 if err.is_none() && how == "direct" && name == "reward_module.so" && matches!(c.ix.data.first(), Some(0 | 3)) && take(&format!("rew made {}", c.ix.data[0]), 2).is_some() { for y in reward_made(&c) { todo.push(("made up", y)); } }
                 // vault: the matured-withdrawal settlement (Op 9) of the same receipt, made from every successful withdrawal (upstream has none on a vault with an open position)
                 if err.is_none() && how == "direct" && name == "percolator_vault.so" && c.ix.data.first() == Some(&3) && take(&format!("settle {}", c.ix.accounts.len()), 6).is_some() {
@@ -500,6 +608,9 @@ fn harvest(svm: &LiteSVM, tx: &Transaction) {
                     ("matcher.so", 1) => format!("paused {}", i(1)), _ => format!("accounts {}", c.ix.accounts.len()) };
                 d.save(&format!("{label}|{e}|{var}"), "base");
                 // path key: outcome, shape, and a coarse CU bucket (another branch costs another amount)
+                if name == "incentives_module.so" && std::env::var("H_STAMP").is_ok() { for i in 0..c.accs.len() { if c.accs[i].1.data.len() == 152 && c.accs[i].1.data[..4] == *b"PVLR" { let k0 = c.accs[i].0; for s in [1u32, 2, 77, 1 << 31, u32::MAX] { let mut z = c.clone(); z.accs[i].1.data[4..8].copy_from_slice(&s.to_le_bytes());
+                    let mut e = Diff::new(&st, *t, pre.clone()); e.want = true; e.run("base", "base", &c); let (l0, mut p0) = (e.last.clone(), e.post.take()); e.run("base", "stamp", &z); let mut p1 = e.post.take(); for p in [&mut p0, &mut p1] { if let Some(p) = p { p.remove(&k0); } }
+                    println!("STAMP {label} {} stamp {s}: {}", l0.1.clone().unwrap_or("OK".into()), if l0 == e.last && p0 == p1 { "same" } else { "DIFFERENT" }); } } } }
                 let nk = c.ix.accounts.len(); let key = format!("{label}|{e}|{nk}|{var}|{}|{}", c.ix.data.len(), if err.is_none() { cu / 100 } else { 0 });
                 let capped = take(&key, 1).and_then(|_| take(&format!("{label}|{}", err.is_none()), if err.is_none() { env("H_CAP", 12) } else { env("H_CAPERR", 4) }));
                 let Some(k) = capped else { continue };
@@ -514,7 +625,10 @@ fn harvest(svm: &LiteSVM, tx: &Transaction) {
                 if how == "direct" && name == "governance_module.so" && op == 8 { if let Some(q) = take("gov matrix", env("H_MATRIX", 3)) { gov_matrix(&mut d, &c, q == 1); } }
                 if how == "direct" && err.is_none() && name == "governance_module.so" && env("H_ORDER", 0) > 0 && take(&format!("order {op}"), env("H_ORDER", 0)).is_some() { gov_order(&mut d, &c); }
                 if how == "direct" && err.is_none() && name == "percolator.so" && op == 13 && focus(13) && take(&format!("op13 {} {}", c.ix.accounts.len(), cu / 100), 1).is_some() { clear_dead_leg(&mut d, &c); }
+                if how != "through CPI" && err.is_none() && name == "reward_module.so" && op == 0 && take(&format!("mints {var}"), 1).is_some() { reward_mints(&mut d, &c); }
                 if how != "through CPI" && err.is_none() && name == "reward_module.so" && take(&format!("order {op} {var}"), 1).is_some() { reward_order(&mut d, &c); }
+                if how != "through CPI" && err.is_none() && name == "incentives_module.so" && env("H_INC", 0) > 0 && take(&format!("inc {op}"), 3).is_some() { inc_matrix(&mut d, &c, op as u8, env("H_INC", 0)); if op == 0 { inc_init(&mut d, &c); } }
+                if how != "through CPI" && err.is_none() && name == "incentives_module.so" && take(&format!("order {op} {var}"), 1).is_some() { reward_order(&mut d, &c); }
                 if how == "direct" && err.is_none() && name == "reward_module.so" && op == 1 && take(&format!("start {var}"), 1).is_some() { reward_start(&mut d, &c); }
                 let mut r = Rng(0x9e37_79b9_7f4a_7c15 ^ (k << 20) ^ op as u64);
                 for q in 0..if light { env("H_RAND", 2000) / 10 } else { env("H_RAND", 2000) } { let mut x = c.clone(); let mut id = String::new();

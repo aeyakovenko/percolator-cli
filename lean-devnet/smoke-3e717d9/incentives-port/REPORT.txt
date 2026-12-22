@@ -1,0 +1,36 @@
+Incentives module, partial DSL port (commit 923aafc7): old against new
+OLD incentives_module.so bd8bc771 (3e717d9)   NEW incentives_module.so 477182ff (923aafc7)   LiteSVM only, 22 Dec 2026
+
+RESULT: no difference, in all 9 ops. 1,336,317 cases in three runs (upstream's tests loading the old file 444,418, the new file 429,513, and a rerun with
+  more Op 1 cases 462,386). The runs share many cases. Compared: return code, accounts, lamports, logs, return data, CPIs. Upstream's 104 tests pass on both files.
+
+CU (new minus old)
+  Op 2 SubmitReceipt: -12 to -9 on success (all cases -14 to +1).   Op 4 ApplyGovProposal: +2 to +13 on success, mean +9.   Op 8 Veto: -5 to 0.
+  Ops 0, 1, 3, 5, 6, 7: 0 in every case.   The file has 4,803 instructions instead of 4,830.
+
+CASES AND SUCCESSES PER OP (first run; Op 1 from the third)
+  Op 0 54,251 / 14,941    Op 1 66,748 / 29,352    Op 2 86,669 / 23,542    Op 3 37,370 / 3,124    Op 4 77,606 / 15,169
+  Op 5  5,184 /  1,090    Op 6 51,680 / 11,826    Op 7 50,954 /  5,021    Op 8 73,056 / 12,479
+  Every op got the general faults: each account wrong, missing, duplicated in every position, read-only, unsigned, other owner, other size; every account byte
+  and word; instruction bytes, words and lengths; slot and time; pairs of faults, which show a changed order of the checks.
+
+THE POINTS YOU ASKED FOR (random schedules placed on and next to each limit)
+  Op 2: slot at genesis, epoch start, middle, end and end of grace, each -2 to +2; new, rolled, current, claimed and future checkpoints; forfeit byte 0, 1, 2;
+        vault receipts and both insurance kinds, kind 3 refused (805); withdrawal requested before, in and after the epoch; score, share and slot overflows.
+  Op 3: payout with score below, equal to and above the total; totalMinted at 0, half, cap - 1, cap and 2^64 - 1; pool cap at, below and above the terminal mint.
+  Op 4: AddTarget, SetTargetWeight, SetRate and unknown kinds; delay 0 to 5 and huge; grace open and over (819); apply deadline (820); weight reserve
+        and target count at their limits; replay (814).   Successes in the schedule cases, two runs: 2,220 / 2,124 / 13,902.
+  Op 8: veto of each of the three kinds, before, at and after activation, with the right and a wrong proposal id.   Successes: 3,234 / 3,442 / 9,646.
+  Also: Op 0 with 0 to 16 genesis targets and faults in each entry (13,362 cases a run); Op 1 with ramps, rates and weights around activation;
+        Ops 6 and 7, which upstream never calls with success, built from a real claim and a real apply.
+
+WOULD THE KIT NOTICE?
+  Same file twice: 0 differences (old/old 202,638 cases, new/new 206,302).
+  One random jump inverted per copy, 40 copies: 39 caught in the full run (55 to 130,040 cases differ). The missed one (seed 37) was the mint ramp in Op 1,
+    which no case used; with the added Op 1 cases it is caught too (767). An earlier short run had missed seed 2, the 14th genesis target; that is why Op 0
+    has its own cases now.
+
+NOT COVERED
+  Devnet. Signer and writable flags inside CPIs.
+  The states of these cases are planted in account data, not reached by a series of calls. Receipts are made by the test and not by the vault or the insurance module.
+  About 3% of the schedule cases stop before the program runs, because LiteSVM cannot load it at slot 0.

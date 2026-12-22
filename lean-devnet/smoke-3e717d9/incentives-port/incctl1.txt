@@ -1,0 +1,2 @@
+old against new | cases 462386 different 0
+seed 37 jumps 467 changed instruction 3454 | cases 216643 different 767
