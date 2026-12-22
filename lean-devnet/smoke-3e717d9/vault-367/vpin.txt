@@ -1,0 +1,66 @@
+
+running 2 tests
+test boring_tests::vault::vault_pin ... P1 smallest queue that lets anyone arm (holder has 99% of the vault)
+  slot   101 | equity  10000.00 IM     0.00 ( 0.00% of equity) | pending 0 armed 0 epoch 0 exit false | least queue 0.00% of the shares
+  slot   102 | equity  10001.00 IM    99.99 ( 1.00% of equity) | pending 0 armed 0 epoch 0 exit false | least queue 95.00% of the shares
+  slot   102 | equity  10002.50 IM   249.99 ( 2.50% of equity) | pending 0 armed 0 epoch 0 exit false | least queue 87.50% of the shares
+  slot   102 | equity  10005.00 IM   499.99 ( 5.00% of equity) | pending 0 armed 0 epoch 0 exit false | least queue 75.01% of the shares
+  slot   102 | equity  10007.50 IM   749.99 ( 7.49% of equity) | pending 0 armed 0 epoch 0 exit false | least queue 62.53% of the shares
+  slot   102 | equity  10010.00 IM   999.99 ( 9.99% of equity) | pending 0 armed 0 epoch 0 exit false | least queue 50.05% of the shares
+P2 a large holder leaves until the 20% gate stops him; then a holder of a few units
+  slot   102 | equity  10010.00 IM   999.99 ( 9.99% of equity) | pending 0 armed 0 epoch 0 exit false | AMM opens
+  slot   143 | equity   4999.96 IM   999.99 (20.00% of equity) | pending 0 armed 0 epoch 0 exit false | large holder took 5005.03 and cancelled the rest (OK), AMM refused 603
+  slot   143 | equity   4999.96 IM   999.99 (20.00% of equity) | pending 0 armed 0 epoch 0 exit false | least queue that arms: 1 shares
+  slot   143 | equity   4999.96 IM   999.99 (20.00% of equity) | pending 1 armed 1 epoch 1 exit true | small holder requests 1 and arms in one transaction: OK
+  slot   184 | equity   4999.96 IM   999.99 (20.00% of equity) | pending 1 armed 1 epoch 1 exit true | matured; a stranger settles it: 0, 510
+  slot   184 | equity   4999.96 IM   999.99 (20.00% of equity) | pending 1 armed 1 epoch 1 exit true | Op 8: 0, 515, AMM refused 600
+  slot 100184 | equity   4999.96 IM   999.99 (20.00% of equity) | pending 1 armed 1 epoch 1 exit true | 100,000 slots later, still the same position; settle: 0, 510
+  slot 100184 | equity   4999.96 IM   999.99 (20.00% of equity) | pending 0 armed 0 epoch 1 exit false | way out A: a stranger deposits 10 units OK, settles OK, Op 8 OK, AMM refused 603
+  slot 100184 | equity   4999.96 IM   999.99 (20.00% of equity) | pending 0 armed 0 epoch 1 exit false | again: least queue that arms now 10
+  slot 100185 | equity   5000.03 IM   989.99 (19.80% of equity) | pending 0 armed 0 epoch 1 exit false | way out B: the taker closes 1 unit OK, settle OK, Op 8 OK, AMM refused 609
+P3 a holder of 51% with a second receipt of 1 share: request both, arm, cancel the large one, all in one transaction; repeated (delay 40, cooldown 10)
+  slot   102 | equity  10009.70 IM   969.99 ( 9.69% of equity) | pending 0 armed 0 epoch 0 exit false | own 50%: 2, 517
+  slot   102 | equity  10009.70 IM   969.99 ( 9.69% of equity) | pending 1 armed 1 epoch 1 exit true | own 52%: OK
+  slot   142 | equity  10009.70 IM   969.99 ( 9.69% of equity) | pending 0 armed 0 epoch 1 exit false | matured: settle OK, Op 8 OK, AMM opens
+  slot   902 | equity  10009.70 IM   969.99 ( 9.69% of equity) | pending 0 armed 0 epoch 20 exit false | 20 arms: the AMM took new positions in 200 of 800 slots; dust shares used 20, paid out for them 20, big receipt still 5200000000 shares
+  slot   102 | equity  10009.70 IM   969.99 ( 9.69% of equity) | pending 1 armed 1 epoch 1 exit true | own 60%: OK
+  slot   142 | equity  10009.70 IM   969.99 ( 9.69% of equity) | pending 0 armed 0 epoch 1 exit false | matured: settle OK, Op 8 OK, AMM opens
+  slot   902 | equity  10009.70 IM   969.99 ( 9.69% of equity) | pending 0 armed 0 epoch 20 exit false | 20 arms: the AMM took new positions in 200 of 800 slots; dust shares used 20, paid out for them 20, big receipt still 6000000000 shares
+  slot   102 | equity  10005.00 IM   499.99 ( 5.00% of equity) | pending 1 armed 1 epoch 1 exit true | own 80%: OK
+  slot   142 | equity  10005.00 IM   499.99 ( 5.00% of equity) | pending 0 armed 0 epoch 1 exit false | matured: settle OK, Op 8 OK, AMM opens
+  slot   902 | equity  10005.00 IM   499.99 ( 5.00% of equity) | pending 0 armed 0 epoch 20 exit false | 20 arms: the AMM took new positions in 200 of 800 slots; dust shares used 20, paid out for them 20, big receipt still 8000000000 shares
+  slot   102 | equity  10009.70 IM   969.99 ( 9.69% of equity) | pending 0 armed 0 epoch 0 exit false | own 40%: 2, 517
+P3b can a newcomer do it with money he has for one transaction? vault 10,000 at 9.7% IM, he deposits F, requests all of it and arms
+  slot   102 | equity  10010.70 IM   969.99 ( 9.69% of equity) | pending 0 armed 0 epoch 0 exit false | F = 1: deposit OK, request + arm 1, 517
+  slot   102 | equity  20009.70 IM   969.99 ( 4.85% of equity) | pending 0 armed 0 epoch 0 exit false | F = 10000: deposit OK, request + arm 1, 517
+  slot   102 | equity 1010009.70 IM   969.99 ( 0.10% of equity) | pending 0 armed 0 epoch 0 exit false | F = 1000000: deposit OK, request + arm 1, 517
+  slot   102 | equity 100010009.70 IM   969.99 ( 0.00% of equity) | pending 0 armed 0 epoch 0 exit false | F = 100000000: deposit OK, request + arm 1, 517
+P4 shortfall ends early, dust not matured (delay 40, cooldown 0)
+  slot   102 | equity  10010.00 IM   999.99 ( 9.99% of equity) | pending 5999999001 armed 5999999001 epoch 1 exit true | large holder requests, dust joins, arm: OK
+  slot   103 | equity  10014.20 IM   399.99 ( 3.99% of equity) | pending 1 armed 1 epoch 1 exit true | large holder cancels OK, taker closes 60% OK: AMM refused 600
+  slot   103 | equity  10014.20 IM   399.99 ( 3.99% of equity) | pending 1 armed 1 epoch 1 exit true | Op 8 0, 515
+  slot   142 | equity  10014.20 IM   399.99 ( 3.99% of equity) | pending 0 armed 0 epoch 1 exit false | dust matured: settle OK, Op 8 OK, AMM opens
+  slot   142 | equity  10014.20 IM   399.99 ( 3.99% of equity) | pending 0 armed 0 epoch 1 exit false | dust again + arm: 1, 517
+P4b the same with lockup 100 and a receipt funded just before the arm (delay 40)
+  slot   103 | equity  10014.20 IM   399.99 ( 3.99% of equity) | pending 1 armed 1 epoch 1 exit true | deposit OK, arm OK, taker closes 60% OK
+  slot   202 | equity  10014.20 IM   399.99 ( 3.99% of equity) | pending 0 armed 0 epoch 1 exit false | settled after 99 more slots, Op 8 OK, AMM opens
+P5 a request made after the arm, and Op 8 by someone else
+  slot   102 | equity  10010.00 IM   999.99 ( 9.99% of equity) | pending 5999999000 armed 5999999000 epoch 1 exit true | holder 0 (60%) requests and arms: OK
+  slot   102 | equity  10010.00 IM   999.99 ( 9.99% of equity) | pending 9899999000 armed 5999999000 epoch 1 exit true | holder 1 (39%) requests after the arm: OK
+  slot   102 | equity  10010.00 IM   999.99 ( 9.99% of equity) | pending 3900000000 armed 0 epoch 1 exit false | holder 0 cancels and calls Op 8: OK, AMM opens
+  slot   102 | equity  10010.00 IM   999.99 ( 9.99% of equity) | pending 3900000000 armed 0 epoch 1 exit false | holder 1 arms: 0, 517
+  slot   102 | equity  10010.00 IM   999.99 ( 9.99% of equity) | pending 9899999000 armed 9899999000 epoch 2 exit true | holder 0 requests again and arms: OK
+  slot   102 | equity  10010.00 IM   999.99 ( 9.99% of equity) | pending 9899999000 armed 9899999000 epoch 2 exit true | holder 1 re-queues in one transaction with Op 8: 2, 515
+ok
+test boring_tests::vault::vault_unsettleable ... P6 ordinary wallet: settle OK | Op 8 OK
+P6 wallet with 0 lamports: settle OK | Op 8 OK
+P6 wallet became a token account: settle OK | Op 8 OK
+P6 wallet became a program (whole receipt queued): settle OK | Op 8 OK
+P6 wallet became a program (part queued): settle OK | Op 8 OK
+P6 wallet owned by another program, 10 MB of data: settle OK | Op 8 OK
+P6 wallet key is also the receipt's own rent payer (payer of the settle): settle OK | Op 8 OK
+P6 owner wallet passed read-only: settle 0, InvalidAccountData | Op 8 -
+ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 110 filtered out; finished in 1.73s
+

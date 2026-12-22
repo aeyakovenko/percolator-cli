@@ -1,0 +1,15 @@
+unchanged file | NOT caught 
+Op 7 does not bump the epoch | caught BREAK armed is not the sum of the queues with an old stamp   seed 300000 delay 0 cooldown 5 lockup 20 owners 5 receipts 6 
+Op 7 does not take the snapshot | caught BREAK Q2: Op 8 passed while a pre-arm request is unpaid   seed 200000 delay 0 cooldown 5 lockup 0 owners 5 receipts 6 
+Op 9 does not release | caught BREAK armed is not the sum of the queues with an old stamp   seed 300000 delay 0 cooldown 5 lockup 20 owners 5 receipts 6 
+Op 6 does not release | caught BREAK armed is not the sum of the queues with an old stamp   seed 300001 delay 0 cooldown 60 lockup 20 owners 4 receipts 9 
+Op 3 does not release | caught BREAK armed is not the sum of the queues with an old stamp   seed 300000 delay 0 cooldown 5 lockup 20 owners 5 receipts 6 
+release ignores the stamp (always releases) | caught BREAK armed is not the sum of the queues with an old stamp   seed 300000 delay 0 cooldown 5 lockup 20 owners 5 receipts 6 
+release never happens (stamp seen as new) | caught BREAK armed is not the sum of the queues with an old stamp   seed 300000 delay 0 cooldown 5 lockup 20 owners 5 receipts 6 
+stamp <= epoch instead of < | caught BREAK armed is not the sum of the queues with an old stamp   seed 300000 delay 0 cooldown 5 lockup 20 owners 5 receipts 6 
+Op 5 does not stamp | caught BREAK armed is not the sum of the queues with an old stamp   seed 300000 delay 0 cooldown 5 lockup 20 owners 5 receipts 6 
+Op 8 does not look at armed | caught BREAK Q2: Op 8 passed while a pre-arm request is unpaid   seed 100000 delay 0 cooldown 5 lockup 3 owners 5 receipts 6 
+Op 7 re-arms over unpaid requests | NOT caught 
+Op 7 snapshots all shares instead of the queued ones | caught BREAK armed is not the sum of the queues with an old stamp   seed 300000 delay 0 cooldown 5 lockup 20 owners 5 receipts 6 
+Op 2 accepts a top-up of a queued receipt | caught BREAK Op 2 topped up a receipt with a queue   seed 300000 delay 0 cooldown 5 lockup 20 owners 5 receipts 6 
+DONE

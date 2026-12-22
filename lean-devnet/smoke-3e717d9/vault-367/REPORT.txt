@@ -1,0 +1,68 @@
+VAULT #367: ARMED-EXIT COUNTER, fb781d85 + 1ca509f0                                         2026-12-22, LiteSVM 0.18.2, no devnet
+=================================================================================================================================
+RESULT
+  1. The counter is right. No break in 8,100 random sequences (1.2 million steps, 1,266,535 checks).
+       armed can always be brought to 0 by strangers once the position is gone, and Op 8 then reopens the AMM.
+       Op 8 never passed while a pre-arm request was unpaid (#189 is not back).
+  2. A small holder can no longer keep the AMM shut. To arm at all, the queue must be worth more than  equity - 5 x IM  (or more than the free capital).
+       While the AMM still takes new positions (IM up to 10% of equity) that is at least half of the vault.
+  3. A holder of about HALF the vault or more still can, almost for free (P3 below). This is the point to decide on.
+  4. Apart from the announced changes the program behaves like the old one: 0 differences in 552,025 cases.
+
+FILES   old 817249f7c212b3d5 (frozen-3e717d9), new 18894f03d2378f4b (frozen-1ca509f). All other programs from frozen-3e717d9.
+
+A. THE COUNTER (vault.rs, random.txt)
+  World: Core, Oracle Adapter, Oracle AMM, a vault with 3 to 5 owners and up to 3 receipts each, and a taker who opens and closes against the vault's AMM.
+  Steps: Ops 2, 3, 5, 6, 7, 8, 9; burns below, at and above the queue; receipts emptied and made again at the same address, also inside one transaction;
+  transactions with several ops (6+5, 8+7, 5+7+6, 5+7+6+8, 3+2, 9+2, 9+5+7, 9+9); price moves; delay 0/1/7/40, cooldown 0/5/60, lockup 0/3/20 slots.
+  The model knows which queues are older than the last arm from the history alone, not from the stamp. After every transaction:
+    armed = the model's pre-arm shares = the sum of the queues whose stamp is older than the epoch;  totalPending = the sum of all queues;
+    all receipts' shares + 1,000 = total shares;  a stranger's Op 8 is tried on a copy: 515 if armed > 0, success if the exit is on and armed = 0.
+  Arms: 3,478, at most 4 in one sequence.
+  Question 1, can armed stay above 0 for good?  At the end of each sequence with an exit still on (2,220 of them) the taker closed his position and
+    strangers settled everything with Op 9. armed reached 0 and Op 8 passed every time.
+    Only while the taker KEEPS his position can it stay above 0: Op 9 then fails with 510 (IM above 20% of equity). See P2.
+  Question 2, can Op 8 pass over an unpaid pre-arm request?  Never.
+  An owner cannot make his own queue impossible to settle (P6): wallet emptied, turned into a token account, into a program, into 10 MB of data, or paying
+    the fee of the settle himself. Op 9 and Op 8 work in all cases.
+
+   THE PIN (vpin.txt; vault of 10,000 units, delay 40, cooldown 10)
+  P1  Smallest queue that lets anyone arm:   IM 0%: impossible   1%: 95% of the shares   2.5%: 87.5%   5%: 75%   7.5%: 62.5%   10%: 50%
+  P2  Dust works only when IM is already near 20% of equity, for example after a large holder has left up to the 20% gate. Then 1 share arms, and it stays
+      armed for as long as the position does (100,000 slots tried): Op 9 gives 510, Op 8 gives 515. This costs the dust holder only the fee.
+      It does no extra harm: at that IM the AMM refuses new positions anyway (603/609, entry limit 10%). It ends as soon as the taker closes a little or
+      somebody deposits a little (10 base units were enough). After a deposit the dust holder needs a queue as large as that deposit to arm again.
+  P3  A holder with 52% of the vault at 9.7% IM (or 80% at 5% IM) and a second receipt with 1 share can, in ONE transaction: queue both, arm, cancel the
+      large one. Only the 1-share queue stays armed, for the whole withdraw delay. Then strangers settle it and reopen, and he does it again.
+      20 rounds: the AMM took new positions in 200 of 800 slots, i.e. it is shut for (delay - cooldown) out of every delay. His cost: 20 shares, which
+      were paid out, and the fees. His large receipt was free again at the end of each transaction. Holders of 50% and 40% could not arm.
+      Money borrowed for one transaction does not help: newcomers who deposited between 1 unit and 10,000 times the vault got 517, because his deposit lowers IM/equity.
+  P4  If the shortfall ends early, dust queued with it still keeps the AMM shut until it can be settled: until the delay has passed, or the lockup if that is
+      longer (delay 40, lockup 100, receipt funded just before the arm: 99 slots). After that, dust alone cannot arm again (517).
+  P5  The cooldown restart that the docs admit: a request made AFTER the arm does not hold Op 8. Its owner must arm again (which needs a shortfall at that
+      moment) and wait a new cooldown. Once he has armed, nobody can clear it again without paying him, so I found one restart per request, not a loop.
+  Many dust receipts: each must be settled by its own Op 9, but each also costs the attacker a deposit and a request. No multiplication.
+
+B. OLD AGAINST NEW WITHOUT AN ARM (vcmp.sh)
+  Every upstream vault call plus the fault set, 552,025 cases. The old file gets the same state without the 16 new bytes. 0 unexpected differences in payouts,
+  shares, errors, token flows, logs and CPIs. The announced differences, each checked to appear at its exact place in the order of checks:
+    Op 2 onto a queued receipt: 515.   Op 7 with a read-only vault: InvalidAccountData.   Ops 7 and 8 with an AMM context that is not the portfolio's: 507.
+    Op 7 with armed > 0: 515; with the epoch at 2^32 - 1: 502.   Op 8 looks at armed instead of totalPending.
+  Also checked: Op 0 leaves the new fields 0; Ops 1, 2, 4, 5 do not touch them; Op 5 stamps the receipt with the epoch; Op 7 adds 1 and takes the snapshot;
+    Ops 3, 6, 9 release at most what left the queue; Op 8 writes nothing to the vault.
+  Incentives: SubmitReceipt with a vault receipt stamped 1, 2, 77, 2^31 or 2^32-1 gives the same result as unstamped, 15 of 15 (stamp.txt).
+  Upstream's tests: 105 of 105 pass.
+  CU on success (new minus old): Op 0 +14   Op 1 0   Op 2 0 to +2   Op 3 +33 to +36   Op 4 0   Op 5 +6   Op 6 +29   Op 7 up to +50   Op 8 +26   Op 9 +22
+
+WOULD THE KIT NOTICE?
+  Sequences (vctl.txt): 13 hand-made mistakes in the counter code (no snapshot, no release in Op 3/6/9, stamp ignored, <= instead of <, Op 8 blind, top-up
+    allowed, ...): 12 caught. The other one removes Op 7's own "armed = 0" check; it changes nothing, because the matcher refuses the second arm anyway (607).
+  Comparison (vctl2.txt): one random jump inverted per copy, 15 copies (stopped there to save CPU): 12 caught (11,273 to 69,578 cases differ), 3 missed
+    (instructions 1674, 1725, 1737). All 3 are in the price-feed reader that takeover (Op 4) calls, on two paths no case reaches: a Pyth price with an exponent
+    of zero or more, and the program's own "FEED" account type. Instructions 79-2052, which hold that reader, are the same in the old and the new file.
+
+NOT COVERED
+  Op 4 with a "FEED"-type price account or a non-negative Pyth exponent (see the 3 missed copies above).
+  Devnet. Vaults with more than one market in the sequences and pins (the comparison has upstream's two-market vault). Takeover (Op 4) inside the sequences.
+  A market that is winding down or resolved while an exit is armed. Epochs near 2^32 other than as planted states.
+  The states in the sequences are real, except that receipt accounts and price feeds are planted by the test and not made by their programs.

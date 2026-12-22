@@ -1,0 +1,17 @@
+seed 1 jumps 944 changed instruction 1050 | cases 386017 different 69578 exit 0
+seed 2 jumps 944 changed instruction 8712 | cases 394175 different 16144 exit 0
+seed 3 jumps 944 changed instruction 1737 | cases 394175 different 0 exit 0
+seed 4 jumps 944 changed instruction 1725 | cases 394175 different 0 exit 0
+seed 5 jumps 944 changed instruction 6015 | cases 388115 different 37009 exit 0
+seed 6 jumps 944 changed instruction 7820 | cases 392687 different 26508 exit 0
+seed 7 jumps 944 changed instruction 2787 | cases 381251 different 49205 exit 0
+seed 8 jumps 944 changed instruction 1674 | cases 394175 different 0 exit 0
+seed 9 jumps 944 changed instruction 4369 | cases 394175 different 12949 exit 0
+seed 10 jumps 944 changed instruction 5245 | cases 387690 different 28018 exit 0
+seed 11 jumps 944 changed instruction 4285 | cases 386451 different 11273 exit 0
+seed 12 jumps 944 changed instruction 4584 | cases 388115 different 32458 exit 0
+seed 13 jumps 944 changed instruction 2021 | cases 393750 different 32410 exit 0
+seed 14 jumps 944 changed instruction 826 | cases 391334 different 33339 exit 0
+seed 15 jumps 944 changed instruction 1543 | cases 394175 different 12697 exit 0
+stopped by hand after seed 15
+DONE

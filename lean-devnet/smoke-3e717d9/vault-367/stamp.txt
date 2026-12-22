@@ -1,0 +1,15 @@
+      1 STAMP direct  op 2 InstructionError(1, Custom(816)) stamp 1: same
+      1 STAMP direct  op 2 InstructionError(1, Custom(816)) stamp 2147483648: same
+      1 STAMP direct  op 2 InstructionError(1, Custom(816)) stamp 2: same
+      1 STAMP direct  op 2 InstructionError(1, Custom(816)) stamp 4294967295: same
+      1 STAMP direct  op 2 InstructionError(1, Custom(816)) stamp 77: same
+      1 STAMP direct  op 2 InstructionError(1, MissingRequiredSignature) stamp 1: same
+      1 STAMP direct  op 2 InstructionError(1, MissingRequiredSignature) stamp 2147483648: same
+      1 STAMP direct  op 2 InstructionError(1, MissingRequiredSignature) stamp 2: same
+      1 STAMP direct  op 2 InstructionError(1, MissingRequiredSignature) stamp 4294967295: same
+      1 STAMP direct  op 2 InstructionError(1, MissingRequiredSignature) stamp 77: same
+      2 STAMP direct  op 2 OK stamp 1: same
+      2 STAMP direct  op 2 OK stamp 2147483648: same
+      2 STAMP direct  op 2 OK stamp 2: same
+      2 STAMP direct  op 2 OK stamp 4294967295: same
+      2 STAMP direct  op 2 OK stamp 77: same
