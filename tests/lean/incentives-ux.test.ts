@@ -221,3 +221,12 @@ test("#141.2 status: a PARTIAL withdrawal request does not hide the score of the
   const q = st(1_070n, chkBuf(1n, 0n, false, 1_050n), vaultReceipt(4_000n, 1n, 1_050n), pools([1n]));
   assert.equal(q.next, "queued");
 });
+
+test("#148 incSubmitFirst: lamports sent to the checkpoint PDA first do not hide that the checkpoint is missing", async () => {
+  const base: [PublicKey, Buffer][] = [[CFG, cfgBuf()], [deriveIncTarget(INC, CFG, VAULT), targetBuf(VAULT)], [RECEIPT, vaultReceipt()], [deriveIncPool(INC, TV, 1n), poolBuf(1n)]];
+  const a = { receipt: RECEIPT, targetKey: VAULT, owner: OWNER };
+  const without = await incSubmitFirst(chain(base, 1_070n), bind, a);
+  const dusted = await incSubmitFirst(chain([...base, [deriveIncCheckpoint(INC, CFG, RECEIPT), Buffer.alloc(0)]], 1_070n), bind, a);
+  assert.equal(without.status, "submit"); assert.ok(kinds(without.ixs).includes(`inc:${INC_IX.AllocRecord}`));
+  assert.deepEqual(kinds(dusted.ixs), kinds(without.ixs));
+});

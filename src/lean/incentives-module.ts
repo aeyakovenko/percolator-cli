@@ -381,7 +381,8 @@ export async function incSubmitFirst(rd: IncReader, inc: IncBinding | undefined,
   const isPool = (b: Buffer | null) => !!b && b.length === INC_POOL_SIZE && b.readUInt32LE(0) === MAGIC_INC_POOL;
   /** the cap of this target's pool of epoch `e`: frozen in the pool once opened, else what InitEpochPool would freeze now */
   const capOf = (b: Buffer | null, e: bigint) => (isPool(b) ? parseIncEpochPool(b!).epochMintCap : incTargetCap(cfg, tg, e));
-  if (!kb) ixs.push(incAllocRecord(I, { payer, kind: INC_RECORD.Checkpoint, record: chk, cfg: inc.cfg, key2: a.receipt.toBuffer(), lamports: BigInt(await rd.getRent(INC_CHECKPOINT_SIZE)) }));
+  // anybody can send lamports to the PDA first: only a real checkpoint counts as existing (#148; AllocRecord accepts a pre-funded PDA)
+  if (!hasChk) ixs.push(incAllocRecord(I, { payer, kind: INC_RECORD.Checkpoint, record: chk, cfg: inc.cfg, key2: a.receipt.toBuffer(), lamports: BigInt(await rd.getRent(INC_CHECKPOINT_SIZE)) }));
   // 1. an unclaimed score whose claims are open: claim it (or forfeit a worthless one) — it blocks every later submit
   let claimedOld = false, forfeitOld = false, oldWhy = "";
   if (stale && slot >= incEpochSlots(cfg, stale.lastEpoch).claimOpen) {

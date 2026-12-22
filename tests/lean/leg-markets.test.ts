@@ -150,3 +150,20 @@ test("#140.2 withLegRefresh: a leg OPENED earlier in the same list rides along a
   assert.deepEqual(refreshes(u.instructions), [`${b58(mA)}:${b58(L)}`, `${b58(mA)}:${b58(S)}`].sort());
   assert.ok(u.instructions.findIndex((i) => i.data[0] === IX.RefreshLeg) > 1, "the refreshes come after the oracle update");
 });
+
+test("#150 withLegRefresh: legs opened by a NETTED fill or taken over by a mode-1 Liquidate ride along too", async () => {
+  const mA = pk(), mB = pk(), L = pk(), S = pk(), lo = pk(), so = pk(), owner = pk(), victim = pk();
+  const conn = mockConn(new Map([[b58(L), pflBuf([])], [b58(S), pflBuf([])], [b58(victim), pflBuf([[mA, SIDE.LONG]])]]));
+  const w = withdrawCollateral(P, V, { portfolio: L, owner, destToken: tok, amount: 1n });
+  const netted = trade(P, { dex, market: mA, longPortfolio: L, longOwner: lo, shortPortfolio: S, shortOwner: so, mode: TRADE_MODE.NETTED, qty: 1n });
+  const r = await withLegRefresh(conn, [netted, w], opts);
+  assert.equal(r.added, 0); assert.deepEqual(trailing(r.instructions[1], 7), [ro(mA)]);
+  const twm = tradeWithMatcher(P, { dex, takerPortfolio: L, taker: lo, lpPortfolio: S, matcherProgram: M, matcherCtx: pk(), legs: [{ market: mA, mode: TRADE_MODE.NETTED, maxQty: 1n, limitPrice: 1n, takerIsLong: true }, { market: mB, mode: TRADE_MODE.CLOSE, maxQty: 1n, limitPrice: 1n, takerIsLong: true }] });
+  const t = await withLegRefresh(conn, [twm, w], opts);
+  assert.deepEqual(trailing(t.instructions[t.instructions.length - 1], 7), [ro(mA)], "the CLOSE leg's market is not appended");
+  // mode-1 Liquidate: keys 0 dex, 1 market, 2 victim, 7 = the taker's portfolio; mode 0 opens nothing for anybody
+  const liq = (mode: number) => new TransactionInstruction({ programId: P, data: Buffer.from([IX.Liquidate, mode, 0, 0, 0, 0, 0, 0, 0, 0]),
+    keys: [dex, mA, victim, pk(), pk(), pk(), pk(), L].map((pubkey) => ({ pubkey, isSigner: false, isWritable: true })) });
+  const last = async (mode: number) => { const x = await withLegRefresh(conn, [liq(mode), w], opts); return trailing(x.instructions[x.instructions.length - 1], 7); };
+  assert.deepEqual(await last(1), [ro(mA)]); assert.deepEqual(await last(0), []);
+});

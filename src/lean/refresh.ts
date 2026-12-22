@@ -136,20 +136,22 @@ export async function withLegRefresh(
         if (ix.programId.equals(perc)) ix = appendLegMarkets(ix, trailing);
       }
     }
-    // record the legs this instruction OPENS (mode OPEN only: a CLOSE never opens one, a NETTED fill may or may not),
+    // record the legs this instruction OPENS (OPEN, NETTED, and the taker of a mode-1 Liquidate; a CLOSE never opens one. A NETTED fill may end flat: the extra Market is harmless, #150),
     // fresh for the slot: the trade itself settles them
     if (ix.programId.equals(perc)) {
+      const opens = (mode: number) => mode === TRADE_MODE.OPEN || mode === TRADE_MODE.NETTED;
       const open = (pfl: PublicKey, market: PublicKey, dex: PublicKey) => {
         const m = opened.get(pfl.toBase58()) ?? new Map<string, { market: PublicKey; dex: PublicKey }>();
         m.set(market.toBase58(), { market, dex }); opened.set(pfl.toBase58(), m);
         seen.add(`${market.toBase58()}:${pfl.toBase58()}`);
       };
-      if (ix.data[0] === IX.Trade && ix.data[1] === TRADE_MODE.OPEN && ix.keys.length >= 6)
+      if (ix.data[0] === IX.Trade && opens(ix.data[1]) && ix.keys.length >= 6)
         for (const pfl of [ix.keys[2].pubkey, ix.keys[4].pubkey]) open(pfl, ix.keys[1].pubkey, ix.keys[0].pubkey);
+      if (ix.data[0] === IX.Liquidate && ix.data[1] === 1 && ix.keys.length >= 8) open(ix.keys[7].pubkey, ix.keys[1].pubkey, ix.keys[0].pubkey);
       if (ix.data[0] === IX.TradeWithMatcher && ix.data.length >= 2) {
         const k = ix.data[1];
         for (let i = 0; i < k && 2 + 18 * i < ix.data.length && 6 + i < ix.keys.length; i++)
-          if (ix.data[2 + 18 * i] === TRADE_MODE.OPEN) for (const pfl of [ix.keys[1].pubkey, ix.keys[3].pubkey]) open(pfl, ix.keys[6 + i].pubkey, ix.keys[0].pubkey);
+          if (opens(ix.data[2 + 18 * i])) for (const pfl of [ix.keys[1].pubkey, ix.keys[3].pubkey]) open(pfl, ix.keys[6 + i].pubkey, ix.keys[0].pubkey);
       }
     }
     out.push(ix);

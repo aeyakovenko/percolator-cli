@@ -258,6 +258,14 @@ test("PythAdapterPusher (dry): validates the cfg, predicts the crank, reuses a f
   // no cross-checked update -> refuse (the keeper must never crank blind)
   w.reading = false;
   await assert.rejects(p.push({ m, slot: 200n, dry: true }), /REFUSING to push: no cross-checked Pyth update/);
+  // #147: a LIVENESS HOLD posts nothing, so it works without any Hermes update, but only on a usable on-chain price near the target
+  w.feed = onchain;
+  const hold = { price: btcU.priceE6!, tolBps: 100n };
+  r = await p.push({ m, slot: 200n, dry: true, hold });
+  assert.deepEqual([r.posted, r.price, r.feedPrice], [false, btcU.priceE6, btcU.priceE6]);
+  await assert.rejects(p.push({ m, slot: 200n, dry: true, hold: { price: (btcU.priceE6! * 11n) / 10n, tolBps: 100n } }), /REFUSING the liveness hold: .* more than 100 bps/);
+  w.feed = old;
+  await assert.rejects(p.push({ m, slot: 200n, dry: true, hold }), /REFUSING the liveness hold: .* not usable/);
   w.reading = true;
   await assert.rejects(new PythAdapterPusher({ conn, payer: null, adapterProgram: adapter, adapterCfg: cfgKey, percolator: perc, market, feedId: BTC, source: { latest: () => ({ ...reading, fetchedMs: nowMs - 9_000 }) }, now: () => nowMs }).push({ m, slot: 200n, dry: true }), /9000 ms old/);
   // a cfg pinned to the wrong feed id / another market / not PythV2 is rejected at init

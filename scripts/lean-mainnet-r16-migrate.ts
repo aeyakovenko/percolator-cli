@@ -105,7 +105,7 @@ import * as os from "os";
 import * as path from "path";
 import { fileURLToPath } from "url";
 import {
-  LEAN_CODE, LEAN_PROGRAMS, LEAN_REV, assertCluster, maskSecrets, manifestAbi, TRADE_MODE, SIDE, STATUS, MARKET_SIZE, ADAPTER_CFG_SIZE, REWARD_CFG_SIZE, PORTFOLIO_SIZE, ORACLE_AMM_CTX_SIZE,
+  LEAN_CODE, LEAN_PROGRAMS, LEAN_REV, assertCluster, maskSecrets, manifestAbi, TRADE_MODE, SIDE, STATUS, MARKET_SIZE, ADAPTER_CFG_SIZE, REWARD_CFG_SIZE_PINNED, PORTFOLIO_SIZE, ORACLE_AMM_CTX_SIZE,
   INS_POOL_SIZE, MODULE_INS_RECEIPT_SIZE, MAGIC_INS_POOL, MAGIC_INS_RECEIPT, DEAD_INS_SHARES, INS_POOL_MIN_RENT_LAMPORTS,
   refreshLeg, clearDeadLeg, appendLegMarkets, withLegRefresh, initDex, withdrawCollateral, depositCollateral, withdrawBuffer, withdrawInsurance, snapshotDex, deriveDexVault, deriveOracleAuth, deriveRewAuth, initPortfolio, liquidate,
   deriveInsPool, insWithdraw, insDeposit, insRequestWithdraw, insCloseReceipt, parseInsPool, parseModuleInsReceipt, insShareValue, insDepositMint, insPoolView, insQueuedWithdrawProblem, insQueuedWithdrawPayout, insWithdrawPayout,
@@ -954,7 +954,7 @@ async function smoke(bed: SmokeBed, only: "multileg" | null = null): Promise<voi
   const oldDelay = [...[...OLD_POOLS.values()].map((p) => p.delay), ov?.delay ?? 0n].reduce((a, x) => (x > a ? x : a), 0n);
   say(`  WAITS at ${ms0.toFixed(0)} ms / slot: (1) the round-${OLD_ROUND} withdraw queues (requested together in step 3): ${oldDelay} slots = ~${((Number(oldDelay) * ms0) / 60_000).toFixed(1)} min; (2) the old vault's lockup ${ov?.lockup ?? 0n} slots after our last deposit: ${ourVaultRc.some((r) => w.slot < r.lastDeposit + (ov?.lockup ?? 0n)) ? "NOT yet passed" : "passed"}; (3) six program deploys (~${LEAN_PROGRAMS.reduce((a, p) => a + Math.ceil(LEAN_CODE[p].len / 1000), 0)} write transactions); (4) step 6: the $1 receipts wait ${INS_DELAY > BUF_DELAY ? INS_DELAY : BUF_DELAY} slots (pools) and ${VAULT_LOCKUP > VAULT_DELAY ? VAULT_LOCKUP : VAULT_DELAY} slots (vault), then --finish-smoke`);
   if (!EXIT_PROOF) {
-    const rents = await Promise.all([MARKET_SIZE, ADAPTER_CFG_SIZE, REWARD_CFG_SIZE, 165, MODULE_INS_RECEIPT_SIZE, ORACLE_AMM_CTX_SIZE, PORTFOLIO_SIZE, PV_VAULT_SIZE, PV_RECEIPT_SIZE, 136].map((n) => conn.getMinimumBalanceForRentExemption(n)));
+    const rents = await Promise.all([MARKET_SIZE, ADAPTER_CFG_SIZE, REWARD_CFG_SIZE_PINNED, 165, MODULE_INS_RECEIPT_SIZE, ORACLE_AMM_CTX_SIZE, PORTFOLIO_SIZE, PV_VAULT_SIZE, PV_RECEIPT_SIZE, 136].map((n) => conn.getMinimumBalanceForRentExemption(n)));
     const perMarket = rents[0] + rents[1] + rents[2] + 3 * rents[3] + 2 * rents[4] + 2 * Number(INS_POOL_MIN_RENT_LAMPORTS), newRent = 2 * perMarket + rents[5] + 4 * rents[6] + rents[7] + rents[3] + rents[8] + rents[9] + rents[3], smokeRent = 4 * rents[4] + rents[8] + rents[6];
     const spend = solNeed.programs + (done4 ? 0 : newRent) + 60_000_000, peak = spend + solNeed.maxBuf + (done4 ? 0 : smokeRent);
     st.solPlan = { programs: solNeed.programs, maxBuf: solNeed.maxBuf, newRent, smokeRent };

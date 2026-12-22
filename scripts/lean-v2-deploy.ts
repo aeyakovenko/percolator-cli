@@ -106,7 +106,7 @@ import * as fs from "fs";
 import * as path from "path";
 import { fileURLToPath } from "url";
 import {
-  LEAN_REV, LEAN_CODE, DEX_SIZE, MARKET_SIZE, ADAPTER_CFG_SIZE, ORACLE_AMM_CTX_SIZE, openSpreadCapBps, matcherBandBps, slotsToMoveBps, assertCluster, maskSecrets, writeSecretFile, PORTFOLIO_SIZE, REWARD_CFG_SIZE, FEED_TYPE, PYTH_FEED_IDS, DEFAULT_PYTH_SHARD_ID, POS_SCALE,
+  LEAN_REV, LEAN_CODE, DEX_SIZE, MARKET_SIZE, ADAPTER_CFG_SIZE, ORACLE_AMM_CTX_SIZE, openSpreadCapBps, matcherBandBps, slotsToMoveBps, assertCluster, maskSecrets, writeSecretFile, PORTFOLIO_SIZE, REWARD_CFG_SIZE_PINNED, FEED_TYPE, PYTH_FEED_IDS, DEFAULT_PYTH_SHARD_ID, POS_SCALE,
   initDex, createMarket, marketParamsProblem, adapterInit, rewardInit, oracleAmmInit, initPortfolio, depositCollateral, depositInsurance, depositBuffer, setPortfolioMatcher, deriveInsPool, insInitPool, insDeposit, parseInsPool, parseModuleInsReceipt, INS_POOL_SIZE, MODULE_INS_RECEIPT_SIZE, INS_MAX_COOLDOWN_SLOTS, INS_MAX_WITHDRAW_DELAY_SLOTS, INS_POOL_MIN_RENT_LAMPORTS, DEAD_INS_SHARES,
   deriveOracleAuth, deriveRewAuth, deriveDexVault, derivePythPriceFeedAccount, packFundingCap, parseDex, parseMarket, parsePortfolio, parseRewardCfg, parseOracleAmmCtx, parseAdapterConfig,
   oracleAmmMinHalfSpreadBps, type MarketParams, type VaultAccounts, type ClusterName, refreshLeg,
@@ -449,7 +449,7 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
     const bufAuth = BUF_AUTH_MODE === "wallet" ? O : BUF_AUTH_MODE === "module" ? bufPoolOf(mPub) : undefined;
     const bufInit = BUF_AUTH_MODE === "module" ? [insInitPool(INSM, { payer: O, market: mKp.publicKey, dex: DEX, quoteMint: mint, percolatorProgram: P, cooldownSlots: INS_COOLDOWN, withdrawDelaySlots: BUF_DELAY, poolKind: 1 })] : [];
     const params = marketParams(rd.priceE6, rewAuth, insAuth, bufAuth), like = rewardLike[s];
-    const rents = { market: await rent(MARKET_SIZE), cfg: await rent(ADAPTER_CFG_SIZE), rew: await rent(REWARD_CFG_SIZE), tok: vaultRent };
+    const rents = { market: await rent(MARKET_SIZE), cfg: await rent(ADAPTER_CFG_SIZE), rew: await rent(REWARD_CFG_SIZE_PINNED), tok: vaultRent };
     need.solRent += rents.market + rents.cfg + rents.rew + 3 * rents.tok;
     const tx1 = [
       SystemProgram.createAccount({ fromPubkey: O, newAccountPubkey: mKp.publicKey, lamports: rents.market, space: MARKET_SIZE, programId: P }),
@@ -474,12 +474,12 @@ const sha256File = (p: string) => crypto.createHash("sha256").update(fs.readFile
     if (BUF_AUTH_MODE === "module") { need.solRent += Number(INS_POOL_MIN_RENT_LAMPORTS) + (BUFFER > 0n ? await rent(MODULE_INS_RECEIPT_SIZE) : 0); if (!EXEC) say(`  PLAN ${s}: InsuranceModule InitPool kind 1 (buffer pool, 27 B data, withdraw delay ${BUF_DELAY} slots) ${bufInitOwnTx ? "in its OWN transaction right after the market's" : "in the market-birth transaction"} — bufferAuth ${bufAuth!.toBase58()}; our buffer $${U(BUFFER)} goes in through the pool (a ${MODULE_INS_RECEIPT_SIZE} B module receipt of the funder), never with core op 24`); }
     const tokAccts = [{ key: qv.publicKey, mint }, { key: te.publicKey, mint: like.targetMint }, ...(like.burnMode === 1 ? [{ key: bs.publicKey, mint: like.targetMint }] : [])];
     const tx2 = tokAccts.flatMap((t) => [SystemProgram.createAccount({ fromPubkey: O, newAccountPubkey: t.key, lamports: rents.tok, space: TOKEN_ACCOUNT_SIZE, programId: TOKEN_PROGRAM_ID }), createInitializeAccount3Instruction(t.key, t.mint, rewAuth)]);
-    const tx3 = [SystemProgram.createAccount({ fromPubkey: O, newAccountPubkey: rKp.publicKey, lamports: rents.rew, space: REWARD_CFG_SIZE, programId: RM }),
+    const tx3 = [SystemProgram.createAccount({ fromPubkey: O, newAccountPubkey: rKp.publicKey, lamports: rents.rew, space: REWARD_CFG_SIZE_PINNED, programId: RM }),
       rewardInit(RM, { cfg: rKp.publicKey, payer: O, percolator: P, dex: DEX, market: mKp.publicKey, quoteMint: mint, quoteVault: qv.publicKey, targetMint: like.targetMint, targetEscrow: te.publicKey,
         burnSink: like.burnMode === 1 ? bs.publicKey : undefined, burnMode: like.burnMode as 0 | 1, epochSlots: like.epochSlots, minBatchQuote: like.minBatchQuote, reserveRateE6: like.reserveRateE6 })];
     if (!EXEC) {
       say(`  PLAN ${s}: CreateMarket (${tx1[1].data.length} B data, ${tx1[1].keys.length} accounts) + InitAdapter${INS_AUTH_MODE === "module" ? ` + InsuranceModule InitPool (${INS_DELAY > 0n ? 26 : 18} B data, 7 accounts, cooldown ${INS_COOLDOWN} slots, withdraw delay ${INS_DELAY} slots, ${INS_POOL_SIZE} B pool, rent ${sol(INS_POOL_MIN_RENT_LAMPORTS)} SOL)` : ""} in ONE tx — insuranceAuth ${insAuth ? `${insAuth.toBase58()} (${INS_AUTH_MODE})` : "ZERO (donate-only)"}; Market ${MARKET_SIZE} B (${sol(rents.market)} SOL), adapter cfg ${ADAPTER_CFG_SIZE} B (${sol(rents.cfg)} SOL), Pyth feed ${feed.toBase58()} (shard ${DEFAULT_PYTH_SHARD_ID}), initPrice = cross-checked Pyth at send time (now $${U(rd.priceE6)})`);
-      say(`       reward cfg ${REWARD_CFG_SIZE} B (${sol(rents.rew)} SOL) + ${tokAccts.length} token accounts (${sol(tokAccts.length * rents.tok)} SOL): target mint ${like.targetMint.toBase58()}, burnMode ${like.burnMode}, epochSlots ${like.epochSlots}, minBatchQuote ${like.minBatchQuote}, reserveRateE6 ${like.reserveRateE6}; then the first real-Pyth crank`);
+      say(`       reward cfg ${REWARD_CFG_SIZE_PINNED} B (${sol(rents.rew)} SOL) + ${tokAccts.length} token accounts (${sol(tokAccts.length * rents.tok)} SOL): target mint ${like.targetMint.toBase58()}, burnMode ${like.burnMode}, epochSlots ${like.epochSlots}, minBatchQuote ${like.minBatchQuote}, reserveRateE6 ${like.reserveRateE6}; then the first real-Pyth crank`);
       mk[s] = { market: mKp.publicKey, marketId: BigInt(SYMS.indexOf(s) + 1), adapterCfg: aKp.publicKey, feed, feedId, price: rd.priceE6 };
       continue;
     }

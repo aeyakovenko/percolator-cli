@@ -392,8 +392,9 @@ export class PythAdapterPusher {
     const cfg = this.cfg ?? await this.init();
     const { conn, adapterProgram, adapterCfg, percolator, market } = this.o;
     const reading = this.o.source.latest();
-    if (!reading) throw new Error("REFUSING to push: no cross-checked Pyth update (Hermes down or Pyth disagrees with the exchanges)");
-    if (this.now() - reading.fetchedMs > (this.o.maxUpdateAgeMs ?? 8_000)) throw new Error(`REFUSING to push: the Pyth update is ${this.now() - reading.fetchedMs} ms old`);
+    // a liveness hold posts nothing and cranks at the price already on chain, so it needs no Hermes update (#147)
+    if (!a.hold && !reading) throw new Error("REFUSING to push: no cross-checked Pyth update (Hermes down or Pyth disagrees with the exchanges)");
+    if (!a.hold && reading && this.now() - reading.fetchedMs > (this.o.maxUpdateAgeMs ?? 8_000)) throw new Error(`REFUSING to push: the Pyth update is ${this.now() - reading.fetchedMs} ms old`);
 
     // what is on-chain right now? (the persistent price-feed account, and a scratch account stranded by a failed push)
     const scratch = this.o.payer ? await this.scratch() : null;
@@ -402,9 +403,9 @@ export class PythAdapterPusher {
     try { if (infos[0]) onchain = parsePriceUpdateV2(Buffer.from(infos[0].data)); } catch { onchain = null; }
     const nowSec = BigInt(Math.floor(this.now() / 1000)), margin = BigInt(this.o.reuseMarginSec ?? 15);
     const usable = onchain !== null && adapterPythReject(onchain, { unixTs: nowSec + margin, slot: a.slot, maxFeedAge: cfg.maxFeedAge, maxConfBps: cfg.maxConfBps, feedId: this.feedId }) === null;
-    const near = usable && (() => { const d = onchain!.priceE6! > reading.priceE6 ? onchain!.priceE6! - reading.priceE6 : reading.priceE6 - onchain!.priceE6!; return d * 10_000n <= reading.priceE6 * BigInt(this.o.reuseBps ?? 2); })();
-    const notNewer = onchain !== null && onchain.publishTime >= reading.feed.publishTime;   // update_price_feed would be a no-op / UpdatesNotMonotonic
-    if (notNewer && !usable) throw new Error("REFUSING to push: the on-chain Pyth feed is newer than Hermes' answer but not usable by the adapter");
+    const near = usable && reading !== null && (() => { const d = onchain!.priceE6! > reading.priceE6 ? onchain!.priceE6! - reading.priceE6 : reading.priceE6 - onchain!.priceE6!; return d * 10_000n <= reading.priceE6 * BigInt(this.o.reuseBps ?? 2); })();
+    const notNewer = onchain !== null && reading !== null && onchain.publishTime >= reading.feed.publishTime;   // update_price_feed would be a no-op / UpdatesNotMonotonic
+    if (!a.hold && notNewer && !usable) throw new Error("REFUSING to push: the on-chain Pyth feed is newer than Hermes' answer but not usable by the adapter");
     // forcePost (the keeper's FEED-AGE trigger): post even though the on-chain price is still close enough for a crank —
     // the point is the account's publish time. Nothing to post when Hermes has nothing newer than the account.
     let post = a.forcePost ? !notNewer : !(near || notNewer);
@@ -414,7 +415,7 @@ export class PythAdapterPusher {
       if (d * 10_000n > h * a.hold.tolBps) throw new Error(`REFUSING the liveness hold: the on-chain Pyth price ${usd(op)} is more than ${a.hold.tolBps} bps from the hold target ${usd(h)}`);
       post = false;
     }
-    const feedPrice = post ? reading.priceE6 : onchain!.priceE6!;
+    const feedPrice = post ? reading!.priceE6 : onchain!.priceE6!;
     const isEmpty = a.m.oiLong === 0n && a.m.oiShort === 0n && a.m.rawBasisLong === 0n && a.m.rawBasisShort === 0n;
     // funding: the adapter pays it only on a market WITH a cap, clamped to the core's cap
     const step = adapterCrankStep({ mark: a.m.markPrice, feedPrice, maxMoveBps: a.m.maxMoveBps, landingSlot: a.slot + 2n, lastOracleSlot: a.m.lastOracleSlot, isEmpty,
@@ -434,8 +435,8 @@ export class PythAdapterPusher {
     }
     let groups: TransactionInstruction[][], cu = PYTH_POST_CU.adapterCrank + 40_000 * (tail.length - 1);
     if (post) {
-      const g = await pythPostGroups({ payer, update: reading.update, feeds: [this.feedId], shardId: this.o.shardId, treasuryId: this.o.treasuryId ?? DEFAULT_PYTH_TREASURY_ID, seed: this.seed(), scratchState: st, tail,
-        rentLamports: await this.rentFor(ENCODED_VAA_HEADER + reading.update.vaa.length) });
+      const g = await pythPostGroups({ payer, update: reading!.update, feeds: [this.feedId], shardId: this.o.shardId, treasuryId: this.o.treasuryId ?? DEFAULT_PYTH_TREASURY_ID, seed: this.seed(), scratchState: st, tail,
+        rentLamports: await this.rentFor(ENCODED_VAA_HEADER + reading!.update.vaa.length) });
       groups = g.groups; cu += g.computeUnits;
     } else groups = packInOrder(payer, stranded ? [wormholeCloseEncodedVaa({ writeAuthority: payer, encodedVaa: scratch! }), ...tail] : tail);
     if (stranded) { this.stats.strandedClosed++; this.log(`closing the stranded encoded-VAA scratch account ${scratch!.toBase58()} (left by a failed push) in this push`); }

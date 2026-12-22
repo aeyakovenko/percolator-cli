@@ -68,6 +68,8 @@ export const FEED_SIZE = 32;
  *  mainnet r16 reward module (85709e4) keeps 400 B; parsers accept both, an account is CREATED at the size of the module it is for. */
 export const REWARD_CFG_SIZE = 408;
 export const REWARD_CFG_SIZE_V1 = 400;
+/** The size to CREATE a RewardCfg at for the reward module pinned in `LEAN_CODE` (abi.ts). Change it together with the pin (#149). */
+export const REWARD_CFG_SIZE_PINNED = REWARD_CFG_SIZE_V1;
 export const EPOCH_SIZE = 104;
 /** percolator-lean b8886ec+ (reward module after #98): EpochState grew to 112 B (+claimedBids u64 at 104). The frozen
  *  mainnet reward module keeps 104 B; parsers accept both, an account is CREATED at the size of the module it is for. */
