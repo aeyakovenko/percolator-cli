@@ -16,3 +16,8 @@ BTC to 105: attacker / honest short     +$50 / -$50         +$50 / -$50
 
 The BTC market has no buffer in this run. $500 of BTC insurance is not touched.
 Not run: a third party taking the bare leg over (Mode 1) between the drain and the BTC move; a BTC market with a buffer.
+
+AFTER THE FIX (656b67c, Core 967f218b3b726ae4..., rebuilt from source with --certify-strict; 2026-12-22)
+Same run, other programs from 0406e88. The new Core gives the same numbers as the old one before #336:
+BTC leg's locked margin afterwards $50; withdrawn from portfolio 2 $1,150; BTC to 95: attacker -$50, honest short +$50, BTC market ACTIVE;
+BTC to 105: attacker +$50, honest short -$50. Output: after-656b67c/.
