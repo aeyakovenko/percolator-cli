@@ -4948,6 +4948,9 @@ for _old, _why in [
     add(_old, _n, "WEAKER", "d523fce review (REVIEW-d523fce.md): " + _why + "|| prior: " + _v + ": " + _r[:600])
 
 
+# d523fce..9935cc0 (#275 Incentives Ops 0-8, partial port): 6 rows flagged, every statement word for word the same; only the
+# program code and the pinned size / hash of incentives_module.so changed. Pinned again, no verdict changed.
+
 R = list({r[0]: r for r in R}.values())  # a later add() for the same row overrides an earlier one (re-reviews)
 with open(os.path.join(HERE, "replacements.tsv"), "w", encoding="utf-8") as fh:
     sha = pl.git("rev-parse", "--short=7", REV).decode().strip()
