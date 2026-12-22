@@ -4951,6 +4951,9 @@ for _old, _why in [
 # d523fce..9935cc0 (#275 Incentives Ops 0-8, partial port): 6 rows flagged, every statement word for word the same; only the
 # program code and the pinned size / hash of incentives_module.so changed. Pinned again, no verdict changed.
 
+# 9935cc0..e62209c (#270 Core Ops 2, 12, 13, 23, partial port): 56 rows flagged, every statement word for word the same; only the
+# program code and the pinned size / hash of percolator.so changed. Pinned again, no verdict changed.
+
 R = list({r[0]: r for r in R}.values())  # a later add() for the same row overrides an earlier one (re-reviews)
 with open(os.path.join(HERE, "replacements.tsv"), "w", encoding="utf-8") as fh:
     sha = pl.git("rev-parse", "--short=7", REV).decode().strip()
