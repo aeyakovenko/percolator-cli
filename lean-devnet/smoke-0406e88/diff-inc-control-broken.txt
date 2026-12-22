@@ -1,0 +1,69 @@
+== Incentives Op 1
+A /home/ubuntu/build-tree/frozen-fb56c7c/incentives_module.so
+B /tmp/claude-1000/-home-ubuntu-percolator-cli/86a7f330-0131-4870-b7ed-781044ceeb98/scratchpad/smoke0406/inc-broken-803.so
+cases 81050 different 13516 (program entered on both sides: 80828)
+  group Op1 already-open: 1505
+  group Op1 before-genesis: 1505
+  group Op1 epoch3: 1505
+  group Op1 expected-bytes: 15
+  group Op1 fault-combos: 7770
+  group Op1 fault-combos-epoch3: 1225
+  group Op1 fresh: 1505
+  group Op1 fresh-filled: 1505
+  group Op1 other-target-pool: 1505
+  group Op1 random-values: 60000
+  group Op1 rolled: 1505
+  group Op1 wrong-epoch: 1505
+  Op1 InstructionError(0, AccountAlreadyInitialized): 2761 cases, CU B-A 14..16 mean 16.0
+  Op1 InstructionError(0, Custom(700)): 996 cases, CU B-A 0..0 mean 0.0
+  Op1 InstructionError(0, Custom(701)): 1031 cases, CU B-A 0..0 mean 0.0
+  Op1 InstructionError(0, Custom(708)): 2412 cases, CU B-A 14..16 mean 16.0
+  Op1 InstructionError(0, Custom(800)): 23547 cases, CU B-A 8..17 mean 11.9
+  Op1 InstructionError(0, Custom(802)): 945 cases, CU B-A -2..-2 mean -2.0
+  Op1 InstructionError(0, Custom(803)): 13516 cases, CU B-A 14..16 mean 15.2
+  Op1 InstructionError(0, Custom(817)): 16 cases, CU B-A 0..0 mean 0.0
+  Op1 InstructionError(0, IllegalOwner): 1773 cases, CU B-A 0..0 mean 0.0
+  Op1 InstructionError(0, InvalidAccountData): 2428 cases, CU B-A 0..0 mean 0.0
+  Op1 InstructionError(0, InvalidInstructionData): 2091 cases, CU B-A 0..0 mean 0.0
+  Op1 InstructionError(0, UnsupportedProgramId): 222 cases, CU B-A 0..0 mean 0.0
+  Op1 OK: 29312 cases, CU B-A 10..13 mean 11.3
+  DIFF Op1 fresh/Xor(0, 136, 128): err Some("InstructionError(0, Custom(803))") vs Some("InstructionError(0, Custom(804))"); logs
+  DIFF Op1 fresh/Xor(0, 136, 255): err Some("InstructionError(0, Custom(803))") vs Some("InstructionError(0, Custom(804))"); logs
+  DIFF Op1 fresh/Xor(0, 137, 1): err Some("InstructionError(0, Custom(803))") vs Some("InstructionError(0, Custom(804))"); logs
+  DIFF Op1 fresh/Xor(0, 137, 128): err Some("InstructionError(0, Custom(803))") vs Some("InstructionError(0, Custom(804))"); logs
+  DIFF Op1 fresh/Xor(0, 137, 255): err Some("InstructionError(0, Custom(803))") vs Some("InstructionError(0, Custom(804))"); logs
+  DIFF Op1 fresh/Xor(0, 138, 1): err Some("InstructionError(0, Custom(803))") vs Some("InstructionError(0, Custom(804))"); logs
+  DIFF Op1 fresh/Xor(0, 138, 128): err Some("InstructionError(0, Custom(803))") vs Some("InstructionError(0, Custom(804))"); logs
+  DIFF Op1 fresh/Xor(0, 138, 255): err Some("InstructionError(0, Custom(803))") vs Some("InstructionError(0, Custom(804))"); logs
+  DIFF Op1 fresh/Xor(0, 139, 1): err Some("InstructionError(0, Custom(803))") vs Some("InstructionError(0, Custom(804))"); logs
+  DIFF Op1 fresh/Xor(0, 139, 128): err Some("InstructionError(0, Custom(803))") vs Some("InstructionError(0, Custom(804))"); logs
+  DIFF Op1 fresh/Xor(0, 139, 255): err Some("InstructionError(0, Custom(803))") vs Some("InstructionError(0, Custom(804))"); logs
+  DIFF Op1 fresh/Xor(0, 140, 1): err Some("InstructionError(0, Custom(803))") vs Some("InstructionError(0, Custom(804))"); logs
+  DIFF Op1 fresh/Xor(0, 140, 128): err Some("InstructionError(0, Custom(803))") vs Some("InstructionError(0, Custom(804))"); logs
+  DIFF Op1 fresh/Xor(0, 140, 255): err Some("InstructionError(0, Custom(803))") vs Some("InstructionError(0, Custom(804))"); logs
+  DIFF Op1 fresh/Xor(0, 141, 1): err Some("InstructionError(0, Custom(803))") vs Some("InstructionError(0, Custom(804))"); logs
+  DIFF Op1 fresh/Xor(0, 141, 128): err Some("InstructionError(0, Custom(803))") vs Some("InstructionError(0, Custom(804))"); logs
+  DIFF Op1 fresh/Xor(0, 141, 255): err Some("InstructionError(0, Custom(803))") vs Some("InstructionError(0, Custom(804))"); logs
+  DIFF Op1 fresh/Xor(0, 142, 1): err Some("InstructionError(0, Custom(803))") vs Some("InstructionError(0, Custom(804))"); logs
+  DIFF Op1 fresh/Xor(0, 142, 128): err Some("InstructionError(0, Custom(803))") vs Some("InstructionError(0, Custom(804))"); logs
+  DIFF Op1 fresh/Xor(0, 142, 255): err Some("InstructionError(0, Custom(803))") vs Some("InstructionError(0, Custom(804))"); logs
+  DIFF Op1 fresh/Xor(0, 143, 1): err Some("InstructionError(0, Custom(803))") vs Some("InstructionError(0, Custom(804))"); logs
+  DIFF Op1 fresh/Xor(0, 143, 128): err Some("InstructionError(0, Custom(803))") vs Some("InstructionError(0, Custom(804))"); logs
+  DIFF Op1 fresh/Xor(0, 143, 255): err Some("InstructionError(0, Custom(803))") vs Some("InstructionError(0, Custom(804))"); logs
+  DIFF Op1 fresh-filled/Xor(0, 136, 128): err Some("InstructionError(0, Custom(803))") vs Some("InstructionError(0, Custom(804))"); logs
+  DIFF Op1 fresh-filled/Xor(0, 136, 255): err Some("InstructionError(0, Custom(803))") vs Some("InstructionError(0, Custom(804))"); logs
+  DIFF Op1 fresh-filled/Xor(0, 137, 1): err Some("InstructionError(0, Custom(803))") vs Some("InstructionError(0, Custom(804))"); logs
+  DIFF Op1 fresh-filled/Xor(0, 137, 128): err Some("InstructionError(0, Custom(803))") vs Some("InstructionError(0, Custom(804))"); logs
+  DIFF Op1 fresh-filled/Xor(0, 137, 255): err Some("InstructionError(0, Custom(803))") vs Some("InstructionError(0, Custom(804))"); logs
+  DIFF Op1 fresh-filled/Xor(0, 138, 1): err Some("InstructionError(0, Custom(803))") vs Some("InstructionError(0, Custom(804))"); logs
+  DIFF Op1 fresh-filled/Xor(0, 138, 128): err Some("InstructionError(0, Custom(803))") vs Some("InstructionError(0, Custom(804))"); logs
+  DIFF Op1 fresh-filled/Xor(0, 138, 255): err Some("InstructionError(0, Custom(803))") vs Some("InstructionError(0, Custom(804))"); logs
+  DIFF Op1 fresh-filled/Xor(0, 139, 1): err Some("InstructionError(0, Custom(803))") vs Some("InstructionError(0, Custom(804))"); logs
+  DIFF Op1 fresh-filled/Xor(0, 139, 128): err Some("InstructionError(0, Custom(803))") vs Some("InstructionError(0, Custom(804))"); logs
+  DIFF Op1 fresh-filled/Xor(0, 139, 255): err Some("InstructionError(0, Custom(803))") vs Some("InstructionError(0, Custom(804))"); logs
+  DIFF Op1 fresh-filled/Xor(0, 140, 1): err Some("InstructionError(0, Custom(803))") vs Some("InstructionError(0, Custom(804))"); logs
+  DIFF Op1 fresh-filled/Xor(0, 140, 128): err Some("InstructionError(0, Custom(803))") vs Some("InstructionError(0, Custom(804))"); logs
+  DIFF Op1 fresh-filled/Xor(0, 140, 255): err Some("InstructionError(0, Custom(803))") vs Some("InstructionError(0, Custom(804))"); logs
+  DIFF Op1 fresh-filled/Xor(0, 141, 1): err Some("InstructionError(0, Custom(803))") vs Some("InstructionError(0, Custom(804))"); logs
+  DIFF Op1 fresh-filled/Xor(0, 141, 128): err Some("InstructionError(0, Custom(803))") vs Some("InstructionError(0, Custom(804))"); logs
+  DIFF Op1 fresh-filled/Xor(0, 141, 255): err Some("InstructionError(0, Custom(803))") vs Some("InstructionError(0, Custom(804))"); logs

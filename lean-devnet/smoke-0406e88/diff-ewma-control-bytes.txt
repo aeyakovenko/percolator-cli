@@ -1,0 +1,225 @@
+== EWMA oracle Op 0-2
+A /home/ubuntu/build-tree/frozen-9a3309e/ewma_oracle.so
+B /tmp/claude-1000/-home-ubuntu-percolator-cli/86a7f330-0131-4870-b7ed-781044ceeb98/scratchpad/smoke0406/c4.so
+cases 200266 different 158841 (program entered on both sides: 200076)
+  group Op0 fault-combos: 12341
+  group Op0 kind0-mode0-5acc-136B: 1
+  group Op0 kind0-mode0-5acc-72B: 2927
+  group Op0 kind0-mode0-6acc-104B: 1
+  group Op0 kind0-mode0-6acc-136B: 1
+  group Op0 kind0-mode1-5acc-136B: 1
+  group Op0 kind0-mode1-5acc-72B: 1
+  group Op0 kind0-mode1-6acc-104B: 3077
+  group Op0 kind0-mode1-6acc-136B: 1
+  group Op0 kind1-mode0-5acc-136B: 3183
+  group Op0 kind1-mode0-5acc-72B: 1
+  group Op0 kind1-mode0-6acc-104B: 1
+  group Op0 kind1-mode0-6acc-136B: 1
+  group Op0 kind1-mode1-5acc-136B: 1
+  group Op0 kind1-mode1-5acc-72B: 1
+  group Op0 kind1-mode1-6acc-104B: 1
+  group Op0 kind1-mode1-6acc-136B: 3205
+  group Op0 kind2-mode0-5acc-136B: 1
+  group Op0 kind2-mode0-5acc-72B: 1
+  group Op0 kind2-mode0-6acc-104B: 1
+  group Op0 kind2-mode0-6acc-136B: 1
+  group Op0 kind2-mode1-5acc-136B: 1
+  group Op0 kind2-mode1-5acc-72B: 2927
+  group Op0 kind2-mode1-6acc-104B: 1
+  group Op0 kind2-mode1-6acc-136B: 1
+  group Op0 kind3-mode0-5acc-136B: 1
+  group Op0 kind3-mode0-5acc-72B: 1
+  group Op0 kind3-mode0-6acc-104B: 3077
+  group Op0 kind3-mode0-6acc-136B: 1
+  group Op0 kind3-mode1-5acc-136B: 3183
+  group Op0 kind3-mode1-5acc-72B: 1
+  group Op0 kind3-mode1-6acc-104B: 1
+  group Op0 kind3-mode1-6acc-136B: 1
+  group Op0 random-values: 20000
+  group Op1 bad-state: 1
+  group Op1 fault-combos-live: 12341
+  group Op1 fault-combos-settling: 1681
+  group Op1 fault-combos-stale: 1681
+  group Op1 live-empty-snap-kind0: 1
+  group Op1 live-empty-snap-kind1: 1
+  group Op1 live-empty-snap-kind2: 1
+  group Op1 live-empty-snap-kind3: 1
+  group Op1 live-far-down-kind0: 1
+  group Op1 live-far-down-kind1: 1
+  group Op1 live-far-down-kind2: 1
+  group Op1 live-far-down-kind3: 1
+  group Op1 live-far-up-kind0: 1
+  group Op1 live-far-up-kind1: 3056
+  group Op1 live-far-up-kind2: 1
+  group Op1 live-far-up-kind3: 1
+  group Op1 live-same-kind0: 1
+  group Op1 live-same-kind1: 1
+  group Op1 live-same-kind2: 1
+  group Op1 live-same-kind3: 1
+  group Op1 live-tiny-kind0: 1
+  group Op1 live-tiny-kind1: 1
+  group Op1 live-tiny-kind2: 1
+  group Op1 live-tiny-kind3: 1
+  group Op1 live-up-kind0: 2753
+  group Op1 live-up-kind1: 3056
+  group Op1 live-up-kind2: 3833
+  group Op1 live-up-kind3: 4508
+  group Op1 random-values: 40000
+  group Op1 settling-equal: 1
+  group Op1 settling-reach: 3056
+  group Op1 settling-step-down: 1
+  group Op1 settling-step-up: 3056
+  group Op1 stale-down-band-kind0: 1
+  group Op1 stale-down-band-kind1: 3056
+  group Op1 stale-down-band-kind2: 1
+  group Op1 stale-down-band-kind3: 1
+  group Op1 stale-down-kind0: 1
+  group Op1 stale-down-kind1: 1
+  group Op1 stale-down-kind2: 1
+  group Op1 stale-down-kind3: 1
+  group Op1 stale-empty-kind0: 1
+  group Op1 stale-empty-kind1: 1
+  group Op1 stale-empty-kind2: 1
+  group Op1 stale-empty-kind3: 1
+  group Op1 stale-flat-kind0: 1
+  group Op1 stale-flat-kind1: 1
+  group Op1 stale-flat-kind2: 1
+  group Op1 stale-flat-kind3: 1
+  group Op1 stale-up-band-kind0: 1
+  group Op1 stale-up-band-kind1: 1
+  group Op1 stale-up-band-kind2: 1
+  group Op1 stale-up-band-kind3: 1
+  group Op1 stale-up-band-tight-kind0: 1
+  group Op1 stale-up-band-tight-kind1: 1
+  group Op1 stale-up-band-tight-kind2: 1
+  group Op1 stale-up-band-tight-kind3: 1
+  group Op1 stale-up-kind0: 1
+  group Op1 stale-up-kind1: 3056
+  group Op1 stale-up-kind2: 1
+  group Op1 stale-up-kind3: 1
+  group Op1 terminated: 1
+  group Op2 fault-combos: 12341
+  group Op2 fault-combos-chainlink: 1681
+  group Op2 random-values: 30000
+  group Op2 settle-equal-mark-kind0: 1
+  group Op2 settle-equal-mark-kind1: 3036
+  group Op2 settle-equal-mark-kind2: 1
+  group Op2 settle-equal-mark-kind3: 1
+  group Op2 settle-no-kind0: 1
+  group Op2 settle-no-kind1: 1
+  group Op2 settle-no-kind2: 1
+  group Op2 settle-no-kind3: 1
+  group Op2 settle-out-of-range-kind0: 1
+  group Op2 settle-out-of-range-kind1: 1
+  group Op2 settle-out-of-range-kind2: 1
+  group Op2 settle-out-of-range-kind3: 1
+  group Op2 settle-yes-kind0: 2733
+  group Op2 settle-yes-kind1: 3036
+  group Op2 settle-yes-kind2: 3813
+  group Op2 settle-yes-kind3: 4488
+  Op0 InstructionError(0, AccountAlreadyInitialized): 677 cases, CU B-A 0..0 mean 0.0
+  Op0 InstructionError(0, Custom(100)): 324 cases, CU B-A 0..0 mean 0.0
+  Op0 InstructionError(0, Custom(101)): 233 cases, CU B-A 0..0 mean 0.0
+  Op0 InstructionError(0, Custom(102)): 864 cases, CU B-A 0..0 mean 0.0
+  Op0 InstructionError(0, Custom(103)): 14625 cases, CU B-A 0..0 mean 0.0
+  Op0 InstructionError(0, Custom(109)): 1088 cases, CU B-A 0..2 mean 0.1
+  Op0 InstructionError(0, Custom(123)): 14 cases, CU B-A 0..0 mean 0.0
+  Op0 InstructionError(0, Custom(304)): 269 cases, CU B-A 0..0 mean 0.0
+  Op0 InstructionError(0, Custom(704)): 1643 cases, CU B-A 0..3 mean 2.5
+  Op0 InstructionError(0, Custom(705)): 1515 cases, CU B-A 0..0 mean 0.0
+  Op0 InstructionError(0, IllegalOwner): 1439 cases, CU B-A 0..0 mean 0.0
+  Op0 InstructionError(0, InvalidAccountData): 1696 cases, CU B-A 0..0 mean 0.0
+  Op0 InstructionError(0, InvalidInstructionData): 1324 cases, CU B-A 0..0 mean 0.0
+  Op0 InstructionError(0, MissingRequiredSignature): 746 cases, CU B-A 0..0 mean 0.0
+  Op0 InstructionError(0, NotEnoughAccountKeys): 896 cases, CU B-A 0..0 mean 0.0
+  Op0 OK: 26592 cases, CU B-A 2..2 mean 2.0
+  Op1 InstructionError(0, AccountDataTooSmall): 464 cases, CU B-A -570..-390 mean -408.8
+  Op1 InstructionError(0, ArithmeticOverflow): 1773 cases, CU B-A -2689..-349 mean -613.1
+  Op1 InstructionError(0, Custom(100)): 2354 cases, CU B-A -392..0 mean -25.2
+  Op1 InstructionError(0, Custom(101)): 149 cases, CU B-A -1944..-1541 mean -1682.2
+  Op1 InstructionError(0, Custom(102)): 995 cases, CU B-A -1961..-1558 mean -1732.3
+  Op1 InstructionError(0, Custom(103)): 1467 cases, CU B-A -2682..-397 mean -1319.1
+  Op1 InstructionError(0, Custom(104)): 123 cases, CU B-A -2729..-1982 mean -2318.5
+  Op1 InstructionError(0, Custom(109)): 1194 cases, CU B-A 0..0 mean 0.0
+  Op1 InstructionError(0, Custom(110)): 2095 cases, CU B-A -59..-48 mean -50.0
+  Op1 InstructionError(0, Custom(114)): 344 cases, CU B-A -2605..-2075 mean -2297.1
+  Op1 InstructionError(0, Custom(123)): 18 cases, CU B-A 0..0 mean 0.0
+  Op1 InstructionError(0, Custom(126)): 1611 cases, CU B-A -2300..-1756 mean -1922.4
+  Op1 InstructionError(0, Custom(300)): 11949 cases, CU B-A -1567..-410 mean -497.6
+  Op1 InstructionError(0, Custom(302)): 1339 cases, CU B-A -525..-349 mean -357.6
+  Op1 InstructionError(0, Custom(303)): 2858 cases, CU B-A -34..-23 mean -24.6
+  Op1 InstructionError(0, Custom(304)): 1522 cases, CU B-A -637..-394 mean -432.0
+  Op1 InstructionError(0, Custom(305)): 935 cases, CU B-A -591..-415 mean -421.7
+  Op1 InstructionError(0, Custom(700)): 2073 cases, CU B-A -6..-6 mean -6.0
+  Op1 InstructionError(0, IllegalOwner): 2527 cases, CU B-A -549..0 mean -167.1
+  Op1 InstructionError(0, InvalidAccountData): 2362 cases, CU B-A -86..0 mean -19.2
+  Op1 InstructionError(0, InvalidInstructionData): 18 cases, CU B-A 0..0 mean 0.0
+  Op1 InstructionError(0, NotEnoughAccountKeys): 1068 cases, CU B-A 0..0 mean 0.0
+  Op1 InstructionError(0, PrivilegeEscalation): 499 cases, CU B-A -1790..-1387 mean -1534.6
+  Op1 InstructionError(0, ProgramFailedToComplete): 9 cases, CU B-A -1678..-1387 mean -1563.0
+  Op1 InstructionError(0, UnsupportedProgramId): 119 cases, CU B-A 0..0 mean 0.0
+  Op1 OK: 45317 cases, CU B-A -3396..-1906 mean -2305.7
+  Op2 InstructionError(0, AccountDataTooSmall): 311 cases, CU B-A -342..-336 mean -338.6
+  Op2 InstructionError(0, ArithmeticOverflow): 571 cases, CU B-A -544..-383 mean -462.7
+  Op2 InstructionError(0, Custom(100)): 2040 cases, CU B-A -337..0 mean -19.5
+  Op2 InstructionError(0, Custom(101)): 336 cases, CU B-A -89..-89 mean -89.0
+  Op2 InstructionError(0, Custom(103)): 967 cases, CU B-A -1469..-346 mean -716.8
+  Op2 InstructionError(0, Custom(109)): 1014 cases, CU B-A 0..0 mean 0.0
+  Op2 InstructionError(0, Custom(110)): 1408 cases, CU B-A -57..-48 mean -49.4
+  Op2 InstructionError(0, Custom(123)): 15 cases, CU B-A 0..0 mean 0.0
+  Op2 InstructionError(0, Custom(300)): 4995 cases, CU B-A -397..-342 mean -375.3
+  Op2 InstructionError(0, Custom(301)): 1079 cases, CU B-A -1498..-377 mean -462.4
+  Op2 InstructionError(0, Custom(302)): 1037 cases, CU B-A -303..-293 mean -295.7
+  Op2 InstructionError(0, Custom(303)): 2055 cases, CU B-A -32..-23 mean -23.9
+  Op2 InstructionError(0, Custom(304)): 846 cases, CU B-A -415..-338 mean -359.3
+  Op2 InstructionError(0, Custom(305)): 476 cases, CU B-A -369..-359 mean -363.2
+  Op2 InstructionError(0, Custom(701)): 1230 cases, CU B-A -4..-4 mean -4.0
+  Op2 InstructionError(0, Custom(702)): 4599 cases, CU B-A -468..-248 mean -278.6
+  Op2 InstructionError(0, Custom(703)): 6147 cases, CU B-A -1552..-389 mean -469.1
+  Op2 InstructionError(0, Custom(706)): 676 cases, CU B-A -2..-2 mean -2.0
+  Op2 InstructionError(0, IllegalOwner): 2221 cases, CU B-A -328..0 mean -152.3
+  Op2 InstructionError(0, InvalidAccountData): 2040 cases, CU B-A -84..0 mean -16.6
+  Op2 InstructionError(0, InvalidInstructionData): 5 cases, CU B-A 0..0 mean 0.0
+  Op2 InstructionError(0, NotEnoughAccountKeys): 921 cases, CU B-A 0..0 mean 0.0
+  Op2 InstructionError(0, UnsupportedProgramId): 71 cases, CU B-A 0..0 mean 0.0
+  Op2 OK: 26079 cases, CU B-A -673..-394 mean -475.2
+  DIFF Op0 kind0-mode0-5acc-72B/base: account state
+  DIFF Op0 kind0-mode0-5acc-72B/Key(0, 75hbt6uvDqjPZ9WgFtMhBnTeyHw7cinoHiz4FD2vEz2d): account state
+  DIFF Op0 kind0-mode0-5acc-72B/Sign(0): account state
+  DIFF Op0 kind0-mode0-5acc-72B/NoSign(1): account state
+  DIFF Op0 kind0-mode0-5acc-72B/Ro(1): account state
+  DIFF Op0 kind0-mode0-5acc-72B/Key(2, DvkUPdcYjD1mqZTPv6Q6YJB4WR38VwJue9dxXpTzeBTf): account state
+  DIFF Op0 kind0-mode0-5acc-72B/NoSign(2): account state
+  DIFF Op0 kind0-mode0-5acc-72B/Sign(2): account state
+  DIFF Op0 kind0-mode0-5acc-72B/Ro(2): account state
+  DIFF Op0 kind0-mode0-5acc-72B/NoSign(3): account state
+  DIFF Op0 kind0-mode0-5acc-72B/Sign(3): account state
+  DIFF Op0 kind0-mode0-5acc-72B/Ro(3): account state
+  DIFF Op0 kind0-mode0-5acc-72B/Key(4, 11111111111111111111111111111111): account state
+  DIFF Op0 kind0-mode0-5acc-72B/Key(4, US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx): account state
+  DIFF Op0 kind0-mode0-5acc-72B/Key(4, 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs): account state
+  DIFF Op0 kind0-mode0-5acc-72B/Key(4, 6QWeT6FpJrm8AF1btu6WH2k2Xhq6t5vbheKVfQavmeoZ): account state
+  DIFF Op0 kind0-mode0-5acc-72B/Key(4, EL4FGEtKz5ZCn7bkr6sTyURRFzus5jpqY3Qne9Mx1SRL): account state
+  DIFF Op0 kind0-mode0-5acc-72B/Key(4, 9cJ32NzzNPXfwXwJWLnEHiqwm35TK8fJkTtN8eyGsM7V): account state
+  DIFF Op0 kind0-mode0-5acc-72B/NoSign(4): account state
+  DIFF Op0 kind0-mode0-5acc-72B/Sign(4): account state
+  DIFF Op0 kind0-mode0-5acc-72B/Ro(4): account state
+  DIFF Op0 kind0-mode0-5acc-72B/IxLen(72): account state
+  DIFF Op0 kind0-mode0-5acc-72B/IxLen(73): account state
+  DIFF Op0 kind0-mode0-5acc-72B/IxLen(74): account state
+  DIFF Op0 kind0-mode0-5acc-72B/IxLen(75): account state
+  DIFF Op0 kind0-mode0-5acc-72B/IxLen(76): account state
+  DIFF Op0 kind0-mode0-5acc-72B/IxLen(77): account state
+  DIFF Op0 kind0-mode0-5acc-72B/IxLen(78): account state
+  DIFF Op0 kind0-mode0-5acc-72B/IxLen(79): account state
+  DIFF Op0 kind0-mode0-5acc-72B/IxLen(80): account state
+  DIFF Op0 kind0-mode0-5acc-72B/IxPut(2, [1]): account state
+  DIFF Op0 kind0-mode0-5acc-72B/IxPut(3, [1]): account state
+  DIFF Op0 kind0-mode0-5acc-72B/IxPut(4, [1]): account state
+  DIFF Op0 kind0-mode0-5acc-72B/IxPut(4, [128]): account state
+  DIFF Op0 kind0-mode0-5acc-72B/IxPut(4, [255]): account state
+  DIFF Op0 kind0-mode0-5acc-72B/IxPut(5, [1]): account state
+  DIFF Op0 kind0-mode0-5acc-72B/IxPut(5, [128]): account state
+  DIFF Op0 kind0-mode0-5acc-72B/IxPut(5, [255]): account state
+  DIFF Op0 kind0-mode0-5acc-72B/IxPut(6, [1]): account state
+  DIFF Op0 kind0-mode0-5acc-72B/IxPut(7, [1]): account state

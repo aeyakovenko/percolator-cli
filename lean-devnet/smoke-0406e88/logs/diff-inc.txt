@@ -1,0 +1,44 @@
+
+running 1 test
+  base Op1 fresh: None cu 5198 -> 5208
+  base Op1 fresh-filled: None cu 5198 -> 5208
+  base Op1 epoch3: None cu 2198 -> 2208
+  base Op1 already-open: Some("InstructionError(0, AccountAlreadyInitialized)") cu 5078 -> 5094
+  base Op1 rolled: Some("InstructionError(0, AccountAlreadyInitialized)") cu 5078 -> 5094
+  base Op1 before-genesis: Some("InstructionError(0, Custom(803))") cu 5081 -> 5097
+  base Op1 other-target-pool: Some("InstructionError(0, Custom(708))") cu 4922 -> 4938
+  base Op1 wrong-epoch: Some("InstructionError(0, Custom(803))") cu 5089 -> 5105
+== Incentives Op 1
+A /home/ubuntu/build-tree/frozen-fb56c7c/incentives_module.so
+B /home/ubuntu/build-tree/frozen-0406e88/incentives_module.so
+cases 81050 different 0 (program entered on both sides: 80828)
+  group Op1 already-open: 1505
+  group Op1 before-genesis: 1505
+  group Op1 epoch3: 1505
+  group Op1 expected-bytes: 15
+  group Op1 fault-combos: 7770
+  group Op1 fault-combos-epoch3: 1225
+  group Op1 fresh: 1505
+  group Op1 fresh-filled: 1505
+  group Op1 other-target-pool: 1505
+  group Op1 random-values: 60000
+  group Op1 rolled: 1505
+  group Op1 wrong-epoch: 1505
+  Op1 InstructionError(0, AccountAlreadyInitialized): 2761 cases, CU B-A 14..16 mean 16.0
+  Op1 InstructionError(0, Custom(700)): 996 cases, CU B-A 0..0 mean 0.0
+  Op1 InstructionError(0, Custom(701)): 1031 cases, CU B-A 0..0 mean 0.0
+  Op1 InstructionError(0, Custom(708)): 2412 cases, CU B-A 14..16 mean 16.0
+  Op1 InstructionError(0, Custom(800)): 23547 cases, CU B-A 8..17 mean 11.9
+  Op1 InstructionError(0, Custom(802)): 945 cases, CU B-A -2..-2 mean -2.0
+  Op1 InstructionError(0, Custom(803)): 13516 cases, CU B-A 14..16 mean 15.2
+  Op1 InstructionError(0, Custom(817)): 16 cases, CU B-A 0..0 mean 0.0
+  Op1 InstructionError(0, IllegalOwner): 1773 cases, CU B-A 0..0 mean 0.0
+  Op1 InstructionError(0, InvalidAccountData): 2428 cases, CU B-A 0..0 mean 0.0
+  Op1 InstructionError(0, InvalidInstructionData): 2091 cases, CU B-A 0..0 mean 0.0
+  Op1 InstructionError(0, UnsupportedProgramId): 222 cases, CU B-A 0..0 mean 0.0
+  Op1 OK: 29312 cases, CU B-A 10..13 mean 11.3
+
+test boring_tests::diff::diff_incentives_op1 ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 103 filtered out; finished in 4.23s
+

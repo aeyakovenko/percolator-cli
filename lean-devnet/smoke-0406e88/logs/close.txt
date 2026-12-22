@@ -1,0 +1,15 @@
+== 2026-12-22T06:29:49Z close inc-new
+
+Closed Program Id zhgTLpJetYmm7u6s139b8Gw2jBnspBFYxEKTa9B5TwW, 0.100808675 SOL reclaimed
+
+== 2026-12-22T06:29:50Z close inc-ctl
+
+Closed Program Id 8Px7cRSNMjbCMS2RA3dc79y1setxR4gFWmDGvJ83Eqvx, 0.100046475 SOL reclaimed
+
+
+Signature: 5d6kmDvdfF9fBFuMRhfRTekRpxCd3qNwWVbyAtfQ2w13K3pH7ivyw3APk5wZ5rDkLAkyrxjmKt12jRk4E6catvuW
+
+11.363131776 SOL
+0 SOL
+Error: Program zhgTLpJetYmm7u6s139b8Gw2jBnspBFYxEKTa9B5TwW has been closed
+Error: Program 8Px7cRSNMjbCMS2RA3dc79y1setxR4gFWmDGvJ83Eqvx has been closed

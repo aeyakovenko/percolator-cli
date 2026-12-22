@@ -1,0 +1,17 @@
+
+running 1 test
+
+thread 'boring_tests::diff::diff_incentives_op1' (2812041) panicked at src/boring_tests/diff.rs:155:162:
+assertion `left == right` failed: pool bytes of epoch 0
+  left: [74, 78, 67, 80, 0, 0, 0, 0, 132, 73, 92, 131, 166, 187, 55, 15, 169, 40, 108, 148, 121, 6, 211, 184, 94, 192, 232, 121, 17, 210, 233, 120, 212, 60, 214, 51, 46, 194, 119, 85, 0, 0, 0, 0, 0, 0, 0, 0, 192, 39, 9, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 176, 129, 219, 108, 246, 10, 10, 206, 126, 51, 157, 94, 160, 119, 242, 201, 162, 156, 205, 249, 66, 83, 166, 24, 85, 199, 158, 20, 79, 44, 78, 108]
+ right: [73, 78, 67, 80, 0, 0, 0, 0, 132, 73, 92, 131, 166, 187, 55, 15, 169, 40, 108, 148, 121, 6, 211, 184, 94, 192, 232, 121, 17, 210, 233, 120, 212, 60, 214, 51, 46, 194, 119, 85, 0, 0, 0, 0, 0, 0, 0, 0, 192, 39, 9, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 176, 129, 219, 108, 246, 10, 10, 206, 126, 51, 157, 94, 160, 119, 242, 201, 162, 156, 205, 249, 66, 83, 166, 24, 85, 199, 158, 20, 79, 44, 78, 108]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test boring_tests::diff::diff_incentives_op1 ... FAILED
+
+failures:
+
+failures:
+    boring_tests::diff::diff_incentives_op1
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 103 filtered out; finished in 0.01s
+

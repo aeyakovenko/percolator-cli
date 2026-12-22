@@ -1,0 +1,38 @@
+06:25:27.542 INC ctl: incentives 8Px7cRSNMjbCMS2RA3dc79y1setxR4gFWmDGvJ83Eqvx funder 9Lzrsimaqipg6qK6USV51nPN6wyPKnpwhpvDrYnmN4cC (1.099316225 SOL)
+06:25:27.621 PASS R0.code: on-chain incentives code sha256 == the local ELF, rest zero | expect 4fc407a4b1f345e4 | actual 4fc407a4b1f345e4 restZero=true
+06:25:27.679 PASS R0.receipts: both old receipts hold 1 share of one pool | expect 1 / 1 | actual 1 / 1
+06:25:30.440 info cfg: distributor QinNP9HWRhBMp9BFWhLrpuCuSvZ3jRtpnTL19t2Dn9e epoch 1000000000 slots
+06:25:31.356 info N.fresh: variants: 27
+06:25:31.960 info N.epoch1: variants, data epoch 1 and its own pool (epoch 0 is current): 27
+06:25:32.252 info N.otherTarget: variants, pool of the other target: 27
+06:25:32.832 info N.otherEpoch: variants, pool of another epoch: 27
+06:25:33.254 info N.unalloc: variants, pool address not allocated yet: 27
+06:25:34.529 PASS A.epoch1: InitEpochPool for epoch 1 while epoch 0 runs | expect Custom:803 custom:803 | actual Custom:803 custom:803 (ix#2) | 2MXyB6RLJ8ivqmPvs5jZdAgfLFYibD22Tg8LjJ6K8UMD1y1WTiRHEPAj4VBufvMtkLLYrG2g6VBEbNCctwsAJJrG
+06:25:35.756 PASS A.open: AllocRecord + InitEpochPool, target 0, epoch 0 | expect OK | actual OK | 4gix1egRKdU82wB3AbcbLP1nZgDSUv2hrwNQUV26fRUesRHfDd7F9fUVcYno18ZFmf6wRBXTxpKte7RfHEGVkn83
+06:25:36.873 PASS A.open1: InitEpochPool target 1, epoch 0 (own transaction) | expect OK | actual OK | RWwMzkYaWHCTnfyHytXLgdTrw5pvPg5Fxm35LK2Ng9sFpBwTANEM32YiERsNgmg8yQNCFi4gjySbNQmQDa42LuR
+06:25:36.890 PASS A.pool0: pool bytes: cfg @8 and target @72 are this side's own keys, cap 600000 | expect keys ok | actual keys true | word0 494e435000000000 epoch 0 cap 600000 score 0 minted 0
+06:25:36.907 PASS A.pool1: pool bytes: cfg @8 and target @72 are this side's own keys, cap 400000 | expect keys ok | actual keys true | word0 494e435000000000 epoch 0 cap 400000 score 0 minted 0
+06:25:37.360 info N.open: variants, pool already open: 27
+06:25:37.756 info N.openOther: variants, open pool of the other target: 27
+06:25:38.902 PASS A.again: InitEpochPool again on the open pool | expect AccountAlreadyInitialized | actual AccountAlreadyInitialized (ix#1) | 2VAMFFrVN1V9cLS4QUP9jJ5FWVYfiLbQb5mKxPXw9zC8wqabX2AwDNLL3Bx2tN59hENT862ytvmuBwcwwUXP6ZgE
+06:25:40.071 PASS A.otherTarget: pool of the other target (open) | expect Custom:708 custom:708 | actual Custom:708 custom:708 (ix#1) | 3YGoNMM69oMBjseFPuzYzmgrQ3z6uFXuFp7UVbQVUYxrHnf8ZsseUgJvUUWpFBPMXMRBPJVzQMH7eYZ5PLxg6uBc
+06:25:41.196 PASS A.otherEpoch: fresh pool of another epoch, data epoch 0 | expect Custom:708 custom:708 | actual Custom:708 custom:708 (ix#2) | 642zSkCNTyzfCHZCMeKPQVzKwBEgCnFKKR9bDgZ8unULJ4CpeCttEx13chVS8AGdkJv8SNyh5orwdmUpJunVZq9J
+06:25:41.229 PASS A.unchanged: pool 0 bytes unchanged by the refusals | expect same | actual diff none
+06:25:44.426 info cfg: distributor FBzhLRtFpaePZsUTFpFtkcq79UkWUfwF3nSgC9fi3ik epoch 300 slots
+06:25:45.505 PASS B.alloc: AllocRecord pool target 0 epoch 0 + pool target 1 epoch 0 + both checkpoints | expect OK | actual OK | 2Xgtj3jCdbWXbGiTnmxL17jrJ1sX4sUvh5nPyuwe2xGqDhfK4LPLvd54WxWtCk6V2KKWVmWMqusiUNzhNwa5U3HD
+06:25:46.609 PASS B.open: InitEpochPool alone in its transaction | expect OK | actual OK | s9KzovV6risxDegRvbWrs2dUBG4iaeCftvsVBzUyin7b2JNJwGRxrfnvFsfbEVa3Rq1A9cittDevnfvY8BZpj6b
+06:25:47.359 info N.submit: SubmitReceipt variants: 55
+06:26:58.061 PASS B.submit0: SubmitReceipt in the grace window (1 share, whole epoch) | expect OK | actual OK | ozFFZ9htEjo6VD8Fkfs7GqSTGzqJbg8EQeTTKKRfMEYcFEz2EzxmLygShnits45qWk95EcGsn7kXZ9rduzZb2bz
+06:26:59.130 PASS B.submit1: SubmitReceipt in the grace window (1 share, whole epoch) | expect OK | actual OK | 5TY7uLsYBv4vtdikV9UjqLAnpRwbzRwgMbgE4LgejUycsKA41ymeXDjnpz2S8ZCPSXNXJjaFiQqcn6ckRJFdYTFU
+06:27:00.264 PASS B.rolled-open: InitEpochPool on the open pool after its epoch ended (both faults) | expect AccountAlreadyInitialized | actual AccountAlreadyInitialized (ix#1) | 4DwSf8nne9KMBXZzCkT2bMitUzXr1FsxqTryz5CbWnrqqEgoaTtu8DaGko4zCCecGPQNLnKXYgZ5x8o44s3r373a
+06:27:01.391 PASS B.rolled-fresh: InitEpochPool of epoch 0 on a fresh pool after the epoch ended | expect Custom:803 custom:803 | actual Custom:803 custom:803 (ix#1) | 5acQjYHJoBiu6sF4GDDHVEjTP32eK6f4on1qEiHmFeiNtpVmuV1qZeG3drXmTEvVZzg1cjNWN192ekmY2WZaAbY3
+06:27:02.446 PASS B.epoch1: InitEpochPool of epoch 1 (ramp in force) | expect OK | actual OK | 3jQvsiLwZax13j6VAJYQAZucTtRJ1SCdDLt6VLhPwD5tzhdf8Tc5whLhFtZw6kB47JGmwmacZ4rLAsqRQX7djsia
+06:27:02.456 PASS B.pool1: pool bytes: cfg @8 and target @72 are this side's own keys, cap 600600 | expect keys ok | actual keys true | word0 494e435000000000 epoch 1 cap 600600 score 0 minted 0
+06:27:02.891 info N.rolled: variants, open pool after its epoch: 27
+06:27:35.008 info N.claim: ClaimEpoch variants: 88
+06:27:36.136 PASS B.claim0: ClaimEpoch | expect OK | actual OK | 2xpHWunqcDShMzAXD6HAvnwiomRrYq8cdjYXUg1GM1ssNgwmPEqZweUfNfMmYLY6yGXT7ND1T94vTA31uAnYKZdz
+06:27:37.224 PASS B.claim1: ClaimEpoch | expect OK | actual OK | 2cipkGCFpA1bXcYLDZn1ZX3TYn81PHhrZLPqGt5r5xwRZC1Z8cYzy7aDfAeVWycvh1Jnr93yPk9jtaLLv6xdB81Y
+06:27:38.364 PASS B.claim-again: ClaimEpoch twice | expect Custom:808 custom:808 | actual Custom:808 custom:808 (ix#1) | 4e6pcf5oJ79RTbHhWMwmcFQm835mRwJpcGWLnWa4YrWCtMnSGbKgwXVKmqxZeh2jNoxHoXFiEM6WHRtvFx6Pi68
+06:27:38.549 PASS B.paid: each receipt gets half of the cap | expect 300000 / 300000 | actual 300000 / 300000
+06:27:38.566 PASS B.pool0: pool after both claims | expect score 2 minted 600000 | actual word0 494e435000000000 score 2 minted 600000
+06:27:38.579 DONE ctl: 24 pass, 0 fail, 0 not run; funder 1.087573575 SOL

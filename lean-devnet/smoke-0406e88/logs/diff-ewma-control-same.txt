@@ -1,0 +1,472 @@
+
+running 1 test
+  base Op0 kind0-mode0-5acc-72B: None cu 1291 -> 1291
+  base Op0 kind0-mode0-6acc-104B: None cu 1351 -> 1351
+  base Op0 kind0-mode0-5acc-136B: None cu 1338 -> 1338
+  base Op0 kind0-mode0-6acc-136B: None cu 1375 -> 1375
+  base Op0 kind0-mode1-5acc-72B: None cu 1307 -> 1307
+  base Op0 kind0-mode1-6acc-104B: None cu 1367 -> 1367
+  base Op0 kind0-mode1-5acc-136B: None cu 1354 -> 1354
+  base Op0 kind0-mode1-6acc-136B: None cu 1391 -> 1391
+  base Op0 kind1-mode0-5acc-72B: None cu 1291 -> 1291
+  base Op0 kind1-mode0-6acc-104B: None cu 1351 -> 1351
+  base Op0 kind1-mode0-5acc-136B: None cu 1338 -> 1338
+  base Op0 kind1-mode0-6acc-136B: None cu 1375 -> 1375
+  base Op0 kind1-mode1-5acc-72B: None cu 1307 -> 1307
+  base Op0 kind1-mode1-6acc-104B: None cu 1367 -> 1367
+  base Op0 kind1-mode1-5acc-136B: None cu 1354 -> 1354
+  base Op0 kind1-mode1-6acc-136B: None cu 1391 -> 1391
+  base Op0 kind2-mode0-5acc-72B: None cu 1291 -> 1291
+  base Op0 kind2-mode0-6acc-104B: None cu 1351 -> 1351
+  base Op0 kind2-mode0-5acc-136B: None cu 1338 -> 1338
+  base Op0 kind2-mode0-6acc-136B: None cu 1375 -> 1375
+  base Op0 kind2-mode1-5acc-72B: None cu 1307 -> 1307
+  base Op0 kind2-mode1-6acc-104B: None cu 1367 -> 1367
+  base Op0 kind2-mode1-5acc-136B: None cu 1354 -> 1354
+  base Op0 kind2-mode1-6acc-136B: None cu 1391 -> 1391
+  base Op0 kind3-mode0-5acc-72B: None cu 1291 -> 1291
+  base Op0 kind3-mode0-6acc-104B: None cu 1351 -> 1351
+  base Op0 kind3-mode0-5acc-136B: None cu 1338 -> 1338
+  base Op0 kind3-mode0-6acc-136B: None cu 1375 -> 1375
+  base Op0 kind3-mode1-5acc-72B: None cu 1307 -> 1307
+  base Op0 kind3-mode1-6acc-104B: None cu 1367 -> 1367
+  base Op0 kind3-mode1-5acc-136B: None cu 1354 -> 1354
+  base Op0 kind3-mode1-6acc-136B: None cu 1391 -> 1391
+  base Op1 live-same-kind0: None cu 2451 -> 2451
+  base Op1 live-up-kind0: None cu 2544 -> 2544
+  ABORT on both: Op1 live-up-kind0/Xor(0, 5, 255) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  base Op1 live-far-up-kind0: None cu 2516 -> 2516
+  base Op1 live-far-down-kind0: None cu 2528 -> 2528
+  base Op1 live-tiny-kind0: None cu 2526 -> 2526
+  base Op1 stale-up-kind0: None cu 2591 -> 2591
+  base Op1 stale-down-kind0: None cu 2606 -> 2606
+  base Op1 stale-flat-kind0: Some("InstructionError(0, Custom(300))") cu 701 -> 701
+  base Op1 stale-up-band-kind0: None cu 2637 -> 2637
+  base Op1 stale-down-band-kind0: None cu 2653 -> 2653
+  base Op1 stale-up-band-tight-kind0: None cu 2640 -> 2640
+  base Op1 stale-empty-kind0: Some("InstructionError(0, Custom(300))") cu 699 -> 699
+  base Op1 live-empty-snap-kind0: None cu 2325 -> 2325
+  base Op1 live-same-kind1: None cu 2545 -> 2545
+  base Op1 live-up-kind1: None cu 2638 -> 2638
+  ABORT on both: Op1 live-up-kind1/Xor(0, 5, 255) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  base Op1 live-far-up-kind1: None cu 2610 -> 2610
+  ABORT on both: Op1 live-far-up-kind1/Xor(0, 5, 255) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  base Op1 live-far-down-kind1: None cu 2622 -> 2622
+  base Op1 live-tiny-kind1: None cu 2620 -> 2620
+  base Op1 stale-up-kind1: None cu 2638 -> 2638
+  ABORT on both: Op1 stale-up-kind1/Xor(0, 5, 255) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  base Op1 stale-down-kind1: None cu 2653 -> 2653
+  base Op1 stale-flat-kind1: Some("InstructionError(0, Custom(300))") cu 748 -> 748
+  base Op1 stale-up-band-kind1: None cu 2684 -> 2684
+  base Op1 stale-down-band-kind1: None cu 2700 -> 2700
+  ABORT on both: Op1 stale-down-band-kind1/Xor(0, 5, 255) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  base Op1 stale-up-band-tight-kind1: None cu 2687 -> 2687
+  base Op1 stale-empty-kind1: Some("InstructionError(0, Custom(300))") cu 746 -> 746
+  base Op1 live-empty-snap-kind1: None cu 2419 -> 2419
+  base Op1 live-same-kind2: None cu 2540 -> 2540
+  base Op1 live-up-kind2: None cu 2633 -> 2633
+  ABORT on both: Op1 live-up-kind2/Xor(0, 5, 255) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  base Op1 live-far-up-kind2: None cu 2605 -> 2605
+  base Op1 live-far-down-kind2: None cu 2617 -> 2617
+  base Op1 live-tiny-kind2: None cu 2615 -> 2615
+  base Op1 stale-up-kind2: None cu 2634 -> 2634
+  base Op1 stale-down-kind2: None cu 2649 -> 2649
+  base Op1 stale-flat-kind2: Some("InstructionError(0, Custom(300))") cu 744 -> 744
+  base Op1 stale-up-band-kind2: None cu 2680 -> 2680
+  base Op1 stale-down-band-kind2: None cu 2696 -> 2696
+  base Op1 stale-up-band-tight-kind2: None cu 2683 -> 2683
+  base Op1 stale-empty-kind2: Some("InstructionError(0, Custom(300))") cu 742 -> 742
+  base Op1 live-empty-snap-kind2: None cu 2414 -> 2414
+  base Op1 live-same-kind3: None cu 2522 -> 2522
+  base Op1 live-up-kind3: None cu 2615 -> 2615
+  ABORT on both: Op1 live-up-kind3/Xor(0, 5, 255) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  base Op1 live-far-up-kind3: None cu 2587 -> 2587
+  base Op1 live-far-down-kind3: None cu 2599 -> 2599
+  base Op1 live-tiny-kind3: None cu 2597 -> 2597
+  base Op1 stale-up-kind3: None cu 2611 -> 2611
+  base Op1 stale-down-kind3: None cu 2626 -> 2626
+  base Op1 stale-flat-kind3: Some("InstructionError(0, Custom(300))") cu 721 -> 721
+  base Op1 stale-up-band-kind3: None cu 2657 -> 2657
+  base Op1 stale-down-band-kind3: None cu 2673 -> 2673
+  base Op1 stale-up-band-tight-kind3: None cu 2660 -> 2660
+  base Op1 stale-empty-kind3: Some("InstructionError(0, Custom(300))") cu 719 -> 719
+  base Op1 live-empty-snap-kind3: None cu 2396 -> 2396
+  base Op1 settling-step-up: None cu 2370 -> 2370
+  ABORT on both: Op1 settling-step-up/Xor(0, 5, 255) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  base Op1 settling-step-down: None cu 2382 -> 2382
+  base Op1 settling-reach: None cu 2398 -> 2398
+  ABORT on both: Op1 settling-reach/Xor(0, 5, 255) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  base Op1 settling-equal: None cu 2305 -> 2305
+  base Op1 terminated: Some("InstructionError(0, Custom(700))") cu 280 -> 280
+  base Op1 bad-state: Some("InstructionError(0, Custom(700))") cu 280 -> 280
+  ABORT on both: Op1 fault-combos-live/Ro(1)+Sign(3)+Put(0, 5, [0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Ro(1)+Key(3, G8EigpYbEVuDXxjy2w8McHQ3GB1XKeZjLjX6ACZ8h4gm)+Put(0, 5, [0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Ro(1)+Put(0, 4, [1])+Put(0, 5, [0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Ro(1)+Put(0, 5, [0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Ro(1)+Put(0, 5, [0])+Put(0, 8, [1]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Ro(1)+Put(0, 5, [0])+Put(1, 4, [2]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Ro(1)+Put(0, 5, [0])+Put(1, 48, [0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Ro(1)+Put(0, 5, [0])+Put(1, 80, [255, 255, 255, 255, 255, 255, 255, 255]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Ro(1)+Put(0, 5, [0])+Slot(1130) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Ro(1)+Put(0, 5, [0])+Put(1, 352, [48, 117, 0, 0, 0, 0, 0, 64]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Ro(1)+Put(0, 5, [0])+Put(1, 208, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Sign(3)+Key(3, G8EigpYbEVuDXxjy2w8McHQ3GB1XKeZjLjX6ACZ8h4gm)+Put(0, 5, [0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Sign(3)+Put(0, 4, [1])+Put(0, 5, [0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Sign(3)+Put(0, 5, [0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Sign(3)+Put(0, 5, [0])+Put(0, 8, [1]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Sign(3)+Put(0, 5, [0])+Put(1, 4, [2]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Sign(3)+Put(0, 5, [0])+Put(1, 48, [0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Sign(3)+Put(0, 5, [0])+Put(1, 80, [255, 255, 255, 255, 255, 255, 255, 255]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Sign(3)+Put(0, 5, [0])+Slot(1130) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Sign(3)+Put(0, 5, [0])+Put(1, 352, [48, 117, 0, 0, 0, 0, 0, 64]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Sign(3)+Put(0, 5, [0])+Put(1, 208, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Key(2, 6QWeT6FpJrm8AF1btu6WH2k2Xhq6t5vbheKVfQavmeoZ)+Put(0, 4, [1])+Put(0, 5, [0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Key(3, G8EigpYbEVuDXxjy2w8McHQ3GB1XKeZjLjX6ACZ8h4gm)+Put(0, 4, [1])+Put(0, 5, [0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Key(3, G8EigpYbEVuDXxjy2w8McHQ3GB1XKeZjLjX6ACZ8h4gm)+Put(0, 5, [0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Key(3, G8EigpYbEVuDXxjy2w8McHQ3GB1XKeZjLjX6ACZ8h4gm)+Put(0, 5, [0])+Put(0, 8, [1]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Key(3, G8EigpYbEVuDXxjy2w8McHQ3GB1XKeZjLjX6ACZ8h4gm)+Put(0, 5, [0])+Put(1, 4, [2]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Key(3, G8EigpYbEVuDXxjy2w8McHQ3GB1XKeZjLjX6ACZ8h4gm)+Put(0, 5, [0])+Put(1, 48, [0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Key(3, G8EigpYbEVuDXxjy2w8McHQ3GB1XKeZjLjX6ACZ8h4gm)+Put(0, 5, [0])+Put(1, 80, [255, 255, 255, 255, 255, 255, 255, 255]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Key(3, G8EigpYbEVuDXxjy2w8McHQ3GB1XKeZjLjX6ACZ8h4gm)+Put(0, 5, [0])+Slot(1130) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Key(3, G8EigpYbEVuDXxjy2w8McHQ3GB1XKeZjLjX6ACZ8h4gm)+Put(0, 5, [0])+Put(1, 352, [48, 117, 0, 0, 0, 0, 0, 64]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Key(3, G8EigpYbEVuDXxjy2w8McHQ3GB1XKeZjLjX6ACZ8h4gm)+Put(0, 5, [0])+Put(1, 208, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Put(0, 4, [2])+Put(0, 4, [1])+Put(0, 5, [0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Put(0, 4, [1])+Put(0, 5, [0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Put(0, 4, [1])+Put(0, 5, [0])+Put(0, 6, [2]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Put(0, 4, [1])+Put(0, 5, [0])+Put(0, 6, [9]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Put(0, 4, [1])+Put(0, 5, [0])+Put(0, 8, [1]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Put(0, 4, [1])+Put(0, 5, [0])+Put(0, 80, [0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Put(0, 4, [1])+Put(0, 5, [0])+Put(0, 144, [0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Put(0, 4, [1])+Put(0, 5, [0])+Put(1, 4, [2]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Put(0, 4, [1])+Put(0, 5, [0])+Put(1, 48, [0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Put(0, 4, [1])+Put(0, 5, [0])+Put(1, 80, [255, 255, 255, 255, 255, 255, 255, 255]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Put(0, 4, [1])+Put(0, 5, [0])+Owner(2, US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Put(0, 4, [1])+Put(0, 5, [0])+Len(2, 100) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Put(0, 4, [1])+Put(0, 5, [0])+Put(2, 0, [0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Put(0, 4, [1])+Put(0, 5, [0])+Put(2, 81, [64, 66, 15, 0, 0, 0, 0, 0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Put(0, 4, [1])+Put(0, 5, [0])+Put(2, 73, [0, 0, 0, 0, 0, 0, 0, 0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Put(0, 4, [1])+Put(0, 5, [0])+Slot(1130) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Put(0, 4, [1])+Put(0, 5, [0])+Ts(1750000910) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Put(0, 4, [1])+Put(0, 5, [0])+Slot(201) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Put(0, 4, [1])+Put(0, 5, [0])+Put(1, 352, [48, 117, 0, 0, 0, 0, 0, 64]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Put(0, 4, [1])+Put(0, 5, [0])+Put(1, 208, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Put(0, 5, [0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Put(0, 5, [0])+Ro(1) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Put(0, 5, [0])+Sign(3) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Put(0, 5, [0])+Key(3, G8EigpYbEVuDXxjy2w8McHQ3GB1XKeZjLjX6ACZ8h4gm) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Put(0, 5, [0])+Put(0, 4, [1]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Put(0, 5, [0])+Put(0, 8, [1]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Put(0, 5, [0])+Put(0, 8, [1])+Put(1, 4, [2]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Put(0, 5, [0])+Put(0, 8, [1])+Put(1, 48, [0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Put(0, 5, [0])+Put(0, 8, [1])+Put(1, 80, [255, 255, 255, 255, 255, 255, 255, 255]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Put(0, 5, [0])+Put(0, 8, [1])+Slot(1130) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Put(0, 5, [0])+Put(0, 8, [1])+Put(1, 352, [48, 117, 0, 0, 0, 0, 0, 64]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Put(0, 5, [0])+Put(0, 8, [1])+Put(1, 208, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Put(0, 5, [0])+Put(1, 4, [2]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Put(0, 5, [0])+Put(1, 4, [2])+Put(1, 48, [0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Put(0, 5, [0])+Put(1, 4, [2])+Put(1, 80, [255, 255, 255, 255, 255, 255, 255, 255]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Put(0, 5, [0])+Put(1, 4, [2])+Slot(1130) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Put(0, 5, [0])+Put(1, 4, [2])+Put(1, 352, [48, 117, 0, 0, 0, 0, 0, 64]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Put(0, 5, [0])+Put(1, 4, [2])+Put(1, 208, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Put(0, 5, [0])+Put(1, 48, [0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Put(0, 5, [0])+Put(1, 48, [0])+Put(1, 80, [255, 255, 255, 255, 255, 255, 255, 255]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Put(0, 5, [0])+Put(1, 48, [0])+Slot(1130) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Put(0, 5, [0])+Put(1, 48, [0])+Put(1, 352, [48, 117, 0, 0, 0, 0, 0, 64]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Put(0, 5, [0])+Put(1, 48, [0])+Put(1, 208, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Put(0, 5, [0])+Put(1, 80, [255, 255, 255, 255, 255, 255, 255, 255]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Put(0, 5, [0])+Put(1, 80, [255, 255, 255, 255, 255, 255, 255, 255])+Slot(1130) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Put(0, 5, [0])+Put(1, 80, [255, 255, 255, 255, 255, 255, 255, 255])+Put(1, 352, [48, 117, 0, 0, 0, 0, 0, 64]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Put(0, 5, [0])+Put(1, 80, [255, 255, 255, 255, 255, 255, 255, 255])+Put(1, 208, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Put(0, 5, [0])+Put(2, 81, [64, 66, 15, 0, 0, 0, 0, 0])+Put(1, 352, [48, 117, 0, 0, 0, 0, 0, 64]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Put(0, 5, [0])+Slot(1130) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Put(0, 5, [0])+Slot(1130)+Put(1, 352, [48, 117, 0, 0, 0, 0, 0, 64]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Put(0, 5, [0])+Slot(1130)+Put(1, 208, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Put(0, 5, [0])+Ts(1750000910)+Put(1, 352, [48, 117, 0, 0, 0, 0, 0, 64]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Put(0, 5, [0])+Put(1, 352, [48, 117, 0, 0, 0, 0, 0, 64]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Put(0, 5, [0])+Put(1, 352, [48, 117, 0, 0, 0, 0, 0, 64])+Put(1, 208, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Put(0, 5, [0])+Put(1, 208, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Put(0, 8, [1])+Put(0, 5, [0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Put(1, 4, [2])+Put(0, 5, [0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Put(1, 48, [0])+Put(0, 5, [0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Put(1, 80, [255, 255, 255, 255, 255, 255, 255, 255])+Put(0, 5, [0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Slot(1130)+Put(0, 5, [0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Put(1, 352, [48, 117, 0, 0, 0, 0, 0, 64])+Put(0, 5, [0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-live/Put(1, 208, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])+Put(0, 5, [0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-stale/Ro(1)+Put(0, 5, [0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-stale/Sign(3)+Put(0, 5, [0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-stale/Key(3, G8EigpYbEVuDXxjy2w8McHQ3GB1XKeZjLjX6ACZ8h4gm)+Put(0, 5, [0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-stale/Put(0, 4, [1])+Put(0, 5, [0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-stale/Put(0, 5, [0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-stale/Put(0, 5, [0])+Ro(1) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-stale/Put(0, 5, [0])+Sign(3) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-stale/Put(0, 5, [0])+Key(3, G8EigpYbEVuDXxjy2w8McHQ3GB1XKeZjLjX6ACZ8h4gm) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-stale/Put(0, 5, [0])+Put(0, 4, [1]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-stale/Put(0, 5, [0])+Put(0, 8, [1]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-stale/Put(0, 5, [0])+Put(1, 4, [2]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-stale/Put(0, 5, [0])+Put(1, 48, [0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-stale/Put(0, 5, [0])+Put(2, 81, [64, 66, 15, 0, 0, 0, 0, 0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-stale/Put(0, 5, [0])+Slot(1130) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-stale/Put(0, 5, [0])+Ts(1750000910) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-stale/Put(0, 5, [0])+Slot(201) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-stale/Put(0, 5, [0])+Put(1, 352, [48, 117, 0, 0, 0, 0, 0, 64]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-stale/Put(0, 8, [1])+Put(0, 5, [0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-stale/Put(1, 4, [2])+Put(0, 5, [0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-stale/Put(1, 48, [0])+Put(0, 5, [0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-stale/Put(2, 81, [64, 66, 15, 0, 0, 0, 0, 0])+Put(0, 5, [0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-stale/Slot(1130)+Put(0, 5, [0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-stale/Ts(1750000910)+Put(0, 5, [0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-stale/Slot(201)+Put(0, 5, [0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-stale/Put(1, 352, [48, 117, 0, 0, 0, 0, 0, 64])+Put(0, 5, [0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-settling/Ro(1)+Put(0, 5, [0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-settling/Sign(3)+Put(0, 5, [0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-settling/Key(2, 6QWeT6FpJrm8AF1btu6WH2k2Xhq6t5vbheKVfQavmeoZ)+Put(0, 5, [0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-settling/Key(3, G8EigpYbEVuDXxjy2w8McHQ3GB1XKeZjLjX6ACZ8h4gm)+Put(0, 5, [0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-settling/Put(0, 4, [1])+Put(0, 5, [0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-settling/Put(0, 5, [0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-settling/Put(0, 5, [0])+Ro(1) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-settling/Put(0, 5, [0])+Sign(3) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-settling/Put(0, 5, [0])+Key(2, 6QWeT6FpJrm8AF1btu6WH2k2Xhq6t5vbheKVfQavmeoZ) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-settling/Put(0, 5, [0])+Key(3, G8EigpYbEVuDXxjy2w8McHQ3GB1XKeZjLjX6ACZ8h4gm) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-settling/Put(0, 5, [0])+Put(0, 4, [1]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-settling/Put(0, 5, [0])+Put(0, 6, [2]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-settling/Put(0, 5, [0])+Put(0, 6, [9]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-settling/Put(0, 5, [0])+Put(0, 8, [1]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-settling/Put(0, 5, [0])+Put(0, 80, [0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-settling/Put(0, 5, [0])+Put(0, 144, [0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-settling/Put(0, 5, [0])+Put(1, 4, [2]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-settling/Put(0, 5, [0])+Put(1, 48, [0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-settling/Put(0, 5, [0])+Put(1, 80, [255, 255, 255, 255, 255, 255, 255, 255]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-settling/Put(0, 5, [0])+Owner(2, US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-settling/Put(0, 5, [0])+Len(2, 100) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-settling/Put(0, 5, [0])+Put(2, 0, [0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-settling/Put(0, 5, [0])+Put(2, 81, [64, 66, 15, 0, 0, 0, 0, 0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-settling/Put(0, 5, [0])+Put(2, 73, [0, 0, 0, 0, 0, 0, 0, 0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-settling/Put(0, 5, [0])+Slot(1130) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-settling/Put(0, 5, [0])+Ts(1750000910) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-settling/Put(0, 5, [0])+Slot(201) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-settling/Put(0, 5, [0])+Put(1, 352, [48, 117, 0, 0, 0, 0, 0, 64]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-settling/Put(0, 5, [0])+Put(1, 208, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-settling/Put(0, 6, [2])+Put(0, 5, [0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-settling/Put(0, 6, [9])+Put(0, 5, [0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-settling/Put(0, 8, [1])+Put(0, 5, [0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-settling/Put(0, 80, [0])+Put(0, 5, [0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-settling/Put(0, 144, [0])+Put(0, 5, [0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-settling/Put(1, 4, [2])+Put(0, 5, [0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-settling/Put(1, 48, [0])+Put(0, 5, [0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-settling/Put(1, 80, [255, 255, 255, 255, 255, 255, 255, 255])+Put(0, 5, [0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-settling/Owner(2, US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx)+Put(0, 5, [0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-settling/Len(2, 100)+Put(0, 5, [0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-settling/Put(2, 0, [0])+Put(0, 5, [0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-settling/Put(2, 81, [64, 66, 15, 0, 0, 0, 0, 0])+Put(0, 5, [0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-settling/Put(2, 73, [0, 0, 0, 0, 0, 0, 0, 0])+Put(0, 5, [0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-settling/Slot(1130)+Put(0, 5, [0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-settling/Ts(1750000910)+Put(0, 5, [0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-settling/Slot(201)+Put(0, 5, [0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-settling/Put(1, 352, [48, 117, 0, 0, 0, 0, 0, 64])+Put(0, 5, [0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  ABORT on both: Op1 fault-combos-settling/Put(1, 208, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])+Put(0, 5, [0]) Some("Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Could not create program address with signer seeds: Provided seeds do not result in a valid address")
+  base Op2 settle-yes-kind0: None cu 636 -> 636
+  base Op2 settle-no-kind0: None cu 636 -> 636
+  base Op2 settle-equal-mark-kind0: None cu 636 -> 636
+  base Op2 settle-out-of-range-kind0: Some("InstructionError(0, Custom(703))") cu 632 -> 632
+  base Op2 settle-yes-kind1: None cu 747 -> 747
+  base Op2 settle-no-kind1: None cu 747 -> 747
+  base Op2 settle-equal-mark-kind1: None cu 747 -> 747
+  base Op2 settle-out-of-range-kind1: Some("InstructionError(0, Custom(703))") cu 743 -> 743
+  base Op2 settle-yes-kind2: None cu 743 -> 743
+  base Op2 settle-no-kind2: None cu 743 -> 743
+  base Op2 settle-equal-mark-kind2: None cu 743 -> 743
+  base Op2 settle-out-of-range-kind2: Some("InstructionError(0, Custom(703))") cu 739 -> 739
+  base Op2 settle-yes-kind3: None cu 713 -> 713
+  base Op2 settle-no-kind3: None cu 713 -> 713
+  base Op2 settle-equal-mark-kind3: None cu 713 -> 713
+  base Op2 settle-out-of-range-kind3: Some("InstructionError(0, Custom(703))") cu 709 -> 709
+== EWMA oracle Op 0-2
+A /home/ubuntu/build-tree/frozen-9a3309e/ewma_oracle.so
+B /home/ubuntu/build-tree/frozen-9a3309e/ewma_oracle.so
+cases 200266 different 0 (program entered on both sides: 200076)
+  group Op0 fault-combos: 12341
+  group Op0 kind0-mode0-5acc-136B: 1
+  group Op0 kind0-mode0-5acc-72B: 2927
+  group Op0 kind0-mode0-6acc-104B: 1
+  group Op0 kind0-mode0-6acc-136B: 1
+  group Op0 kind0-mode1-5acc-136B: 1
+  group Op0 kind0-mode1-5acc-72B: 1
+  group Op0 kind0-mode1-6acc-104B: 3077
+  group Op0 kind0-mode1-6acc-136B: 1
+  group Op0 kind1-mode0-5acc-136B: 3183
+  group Op0 kind1-mode0-5acc-72B: 1
+  group Op0 kind1-mode0-6acc-104B: 1
+  group Op0 kind1-mode0-6acc-136B: 1
+  group Op0 kind1-mode1-5acc-136B: 1
+  group Op0 kind1-mode1-5acc-72B: 1
+  group Op0 kind1-mode1-6acc-104B: 1
+  group Op0 kind1-mode1-6acc-136B: 3205
+  group Op0 kind2-mode0-5acc-136B: 1
+  group Op0 kind2-mode0-5acc-72B: 1
+  group Op0 kind2-mode0-6acc-104B: 1
+  group Op0 kind2-mode0-6acc-136B: 1
+  group Op0 kind2-mode1-5acc-136B: 1
+  group Op0 kind2-mode1-5acc-72B: 2927
+  group Op0 kind2-mode1-6acc-104B: 1
+  group Op0 kind2-mode1-6acc-136B: 1
+  group Op0 kind3-mode0-5acc-136B: 1
+  group Op0 kind3-mode0-5acc-72B: 1
+  group Op0 kind3-mode0-6acc-104B: 3077
+  group Op0 kind3-mode0-6acc-136B: 1
+  group Op0 kind3-mode1-5acc-136B: 3183
+  group Op0 kind3-mode1-5acc-72B: 1
+  group Op0 kind3-mode1-6acc-104B: 1
+  group Op0 kind3-mode1-6acc-136B: 1
+  group Op0 random-values: 20000
+  group Op1 bad-state: 1
+  group Op1 fault-combos-live: 12341
+  group Op1 fault-combos-settling: 1681
+  group Op1 fault-combos-stale: 1681
+  group Op1 live-empty-snap-kind0: 1
+  group Op1 live-empty-snap-kind1: 1
+  group Op1 live-empty-snap-kind2: 1
+  group Op1 live-empty-snap-kind3: 1
+  group Op1 live-far-down-kind0: 1
+  group Op1 live-far-down-kind1: 1
+  group Op1 live-far-down-kind2: 1
+  group Op1 live-far-down-kind3: 1
+  group Op1 live-far-up-kind0: 1
+  group Op1 live-far-up-kind1: 3056
+  group Op1 live-far-up-kind2: 1
+  group Op1 live-far-up-kind3: 1
+  group Op1 live-same-kind0: 1
+  group Op1 live-same-kind1: 1
+  group Op1 live-same-kind2: 1
+  group Op1 live-same-kind3: 1
+  group Op1 live-tiny-kind0: 1
+  group Op1 live-tiny-kind1: 1
+  group Op1 live-tiny-kind2: 1
+  group Op1 live-tiny-kind3: 1
+  group Op1 live-up-kind0: 2753
+  group Op1 live-up-kind1: 3056
+  group Op1 live-up-kind2: 3833
+  group Op1 live-up-kind3: 4508
+  group Op1 random-values: 40000
+  group Op1 settling-equal: 1
+  group Op1 settling-reach: 3056
+  group Op1 settling-step-down: 1
+  group Op1 settling-step-up: 3056
+  group Op1 stale-down-band-kind0: 1
+  group Op1 stale-down-band-kind1: 3056
+  group Op1 stale-down-band-kind2: 1
+  group Op1 stale-down-band-kind3: 1
+  group Op1 stale-down-kind0: 1
+  group Op1 stale-down-kind1: 1
+  group Op1 stale-down-kind2: 1
+  group Op1 stale-down-kind3: 1
+  group Op1 stale-empty-kind0: 1
+  group Op1 stale-empty-kind1: 1
+  group Op1 stale-empty-kind2: 1
+  group Op1 stale-empty-kind3: 1
+  group Op1 stale-flat-kind0: 1
+  group Op1 stale-flat-kind1: 1
+  group Op1 stale-flat-kind2: 1
+  group Op1 stale-flat-kind3: 1
+  group Op1 stale-up-band-kind0: 1
+  group Op1 stale-up-band-kind1: 1
+  group Op1 stale-up-band-kind2: 1
+  group Op1 stale-up-band-kind3: 1
+  group Op1 stale-up-band-tight-kind0: 1
+  group Op1 stale-up-band-tight-kind1: 1
+  group Op1 stale-up-band-tight-kind2: 1
+  group Op1 stale-up-band-tight-kind3: 1
+  group Op1 stale-up-kind0: 1
+  group Op1 stale-up-kind1: 3056
+  group Op1 stale-up-kind2: 1
+  group Op1 stale-up-kind3: 1
+  group Op1 terminated: 1
+  group Op2 fault-combos: 12341
+  group Op2 fault-combos-chainlink: 1681
+  group Op2 random-values: 30000
+  group Op2 settle-equal-mark-kind0: 1
+  group Op2 settle-equal-mark-kind1: 3036
+  group Op2 settle-equal-mark-kind2: 1
+  group Op2 settle-equal-mark-kind3: 1
+  group Op2 settle-no-kind0: 1
+  group Op2 settle-no-kind1: 1
+  group Op2 settle-no-kind2: 1
+  group Op2 settle-no-kind3: 1
+  group Op2 settle-out-of-range-kind0: 1
+  group Op2 settle-out-of-range-kind1: 1
+  group Op2 settle-out-of-range-kind2: 1
+  group Op2 settle-out-of-range-kind3: 1
+  group Op2 settle-yes-kind0: 2733
+  group Op2 settle-yes-kind1: 3036
+  group Op2 settle-yes-kind2: 3813
+  group Op2 settle-yes-kind3: 4488
+  Op0 InstructionError(0, AccountAlreadyInitialized): 677 cases, CU B-A 0..0 mean 0.0
+  Op0 InstructionError(0, Custom(100)): 324 cases, CU B-A 0..0 mean 0.0
+  Op0 InstructionError(0, Custom(101)): 233 cases, CU B-A 0..0 mean 0.0
+  Op0 InstructionError(0, Custom(102)): 864 cases, CU B-A 0..0 mean 0.0
+  Op0 InstructionError(0, Custom(103)): 14625 cases, CU B-A 0..0 mean 0.0
+  Op0 InstructionError(0, Custom(109)): 1088 cases, CU B-A 0..0 mean 0.0
+  Op0 InstructionError(0, Custom(123)): 14 cases, CU B-A 0..0 mean 0.0
+  Op0 InstructionError(0, Custom(304)): 269 cases, CU B-A 0..0 mean 0.0
+  Op0 InstructionError(0, Custom(704)): 1643 cases, CU B-A 0..0 mean 0.0
+  Op0 InstructionError(0, Custom(705)): 1515 cases, CU B-A 0..0 mean 0.0
+  Op0 InstructionError(0, IllegalOwner): 1439 cases, CU B-A 0..0 mean 0.0
+  Op0 InstructionError(0, InvalidAccountData): 1696 cases, CU B-A 0..0 mean 0.0
+  Op0 InstructionError(0, InvalidInstructionData): 1324 cases, CU B-A 0..0 mean 0.0
+  Op0 InstructionError(0, MissingRequiredSignature): 746 cases, CU B-A 0..0 mean 0.0
+  Op0 InstructionError(0, NotEnoughAccountKeys): 896 cases, CU B-A 0..0 mean 0.0
+  Op0 OK: 26592 cases, CU B-A 0..0 mean 0.0
+  Op1 InstructionError(0, AccountDataTooSmall): 464 cases, CU B-A 0..0 mean 0.0
+  Op1 InstructionError(0, ArithmeticOverflow): 1773 cases, CU B-A 0..0 mean 0.0
+  Op1 InstructionError(0, Custom(100)): 2354 cases, CU B-A 0..0 mean 0.0
+  Op1 InstructionError(0, Custom(101)): 148 cases, CU B-A 0..0 mean 0.0
+  Op1 InstructionError(0, Custom(102)): 993 cases, CU B-A 0..0 mean 0.0
+  Op1 InstructionError(0, Custom(103)): 1466 cases, CU B-A 0..0 mean 0.0
+  Op1 InstructionError(0, Custom(104)): 123 cases, CU B-A 0..0 mean 0.0
+  Op1 InstructionError(0, Custom(109)): 1194 cases, CU B-A 0..0 mean 0.0
+  Op1 InstructionError(0, Custom(110)): 2095 cases, CU B-A 0..0 mean 0.0
+  Op1 InstructionError(0, Custom(114)): 344 cases, CU B-A 0..0 mean 0.0
+  Op1 InstructionError(0, Custom(123)): 18 cases, CU B-A 0..0 mean 0.0
+  Op1 InstructionError(0, Custom(126)): 1611 cases, CU B-A 0..0 mean 0.0
+  Op1 InstructionError(0, Custom(300)): 11949 cases, CU B-A 0..0 mean 0.0
+  Op1 InstructionError(0, Custom(302)): 1339 cases, CU B-A 0..0 mean 0.0
+  Op1 InstructionError(0, Custom(303)): 2858 cases, CU B-A 0..0 mean 0.0
+  Op1 InstructionError(0, Custom(304)): 1522 cases, CU B-A 0..0 mean 0.0
+  Op1 InstructionError(0, Custom(305)): 935 cases, CU B-A 0..0 mean 0.0
+  Op1 InstructionError(0, Custom(700)): 2073 cases, CU B-A 0..0 mean 0.0
+  Op1 InstructionError(0, IllegalOwner): 2527 cases, CU B-A 0..0 mean 0.0
+  Op1 InstructionError(0, InvalidAccountData): 2362 cases, CU B-A 0..0 mean 0.0
+  Op1 InstructionError(0, InvalidInstructionData): 18 cases, CU B-A 0..0 mean 0.0
+  Op1 InstructionError(0, NotEnoughAccountKeys): 1068 cases, CU B-A 0..0 mean 0.0
+  Op1 InstructionError(0, PrivilegeEscalation): 349 cases, CU B-A 0..0 mean 0.0
+  Op1 InstructionError(0, ProgramFailedToComplete): 174 cases, CU B-A 0..0 mean 0.0
+  Op1 InstructionError(0, UnsupportedProgramId): 119 cases, CU B-A 0..0 mean 0.0
+  Op1 OK: 45306 cases, CU B-A 0..0 mean 0.0
+  Op2 InstructionError(0, AccountDataTooSmall): 311 cases, CU B-A 0..0 mean 0.0
+  Op2 InstructionError(0, ArithmeticOverflow): 571 cases, CU B-A 0..0 mean 0.0
+  Op2 InstructionError(0, Custom(100)): 2040 cases, CU B-A 0..0 mean 0.0
+  Op2 InstructionError(0, Custom(101)): 336 cases, CU B-A 0..0 mean 0.0
+  Op2 InstructionError(0, Custom(103)): 967 cases, CU B-A 0..0 mean 0.0
+  Op2 InstructionError(0, Custom(109)): 1014 cases, CU B-A 0..0 mean 0.0
+  Op2 InstructionError(0, Custom(110)): 1408 cases, CU B-A 0..0 mean 0.0
+  Op2 InstructionError(0, Custom(123)): 15 cases, CU B-A 0..0 mean 0.0
+  Op2 InstructionError(0, Custom(300)): 4995 cases, CU B-A 0..0 mean 0.0
+  Op2 InstructionError(0, Custom(301)): 1079 cases, CU B-A 0..0 mean 0.0
+  Op2 InstructionError(0, Custom(302)): 1037 cases, CU B-A 0..0 mean 0.0
+  Op2 InstructionError(0, Custom(303)): 2055 cases, CU B-A 0..0 mean 0.0
+  Op2 InstructionError(0, Custom(304)): 846 cases, CU B-A 0..0 mean 0.0
+  Op2 InstructionError(0, Custom(305)): 476 cases, CU B-A 0..0 mean 0.0
+  Op2 InstructionError(0, Custom(701)): 1230 cases, CU B-A 0..0 mean 0.0
+  Op2 InstructionError(0, Custom(702)): 4599 cases, CU B-A 0..0 mean 0.0
+  Op2 InstructionError(0, Custom(703)): 6147 cases, CU B-A 0..0 mean 0.0
+  Op2 InstructionError(0, Custom(706)): 676 cases, CU B-A 0..0 mean 0.0
+  Op2 InstructionError(0, IllegalOwner): 2221 cases, CU B-A 0..0 mean 0.0
+  Op2 InstructionError(0, InvalidAccountData): 2040 cases, CU B-A 0..0 mean 0.0
+  Op2 InstructionError(0, InvalidInstructionData): 5 cases, CU B-A 0..0 mean 0.0
+  Op2 InstructionError(0, NotEnoughAccountKeys): 921 cases, CU B-A 0..0 mean 0.0
+  Op2 InstructionError(0, UnsupportedProgramId): 71 cases, CU B-A 0..0 mean 0.0
+  Op2 OK: 26079 cases, CU B-A 0..0 mean 0.0
+
+test boring_tests::diff::diff_ewma ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 103 filtered out; finished in 9.70s
+

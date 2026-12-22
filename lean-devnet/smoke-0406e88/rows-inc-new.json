@@ -1,0 +1,307 @@
+[
+ {
+  "id": "R0.code",
+  "ok": true,
+  "what": "on-chain incentives code sha256 == the local ELF, rest zero",
+  "expect": "bd8bc77198694e2c",
+  "actual": "bd8bc77198694e2c restZero=true",
+  "sig": null
+ },
+ {
+  "id": "R0.receipts",
+  "ok": true,
+  "what": "both old receipts hold 1 share of one pool",
+  "expect": "1 / 1",
+  "actual": "1 / 1",
+  "sig": null
+ },
+ {
+  "id": "cfg",
+  "ok": null,
+  "what": "distributor BEV6JkuNwfrB7ZVSjNtKwj246ZYaYGA9tshSDcCg2JPN epoch 1000000000 slots",
+  "actual": "distributor BEV6JkuNwfrB7ZVSjNtKwj246ZYaYGA9tshSDcCg2JPN epoch 1000000000 slots",
+  "sig": null
+ },
+ {
+  "id": "N.fresh",
+  "ok": null,
+  "what": "variants: 27",
+  "actual": "variants: 27",
+  "sig": null
+ },
+ {
+  "id": "N.epoch1",
+  "ok": null,
+  "what": "variants, data epoch 1 and its own pool (epoch 0 is current): 27",
+  "actual": "variants, data epoch 1 and its own pool (epoch 0 is current): 27",
+  "sig": null
+ },
+ {
+  "id": "N.otherTarget",
+  "ok": null,
+  "what": "variants, pool of the other target: 27",
+  "actual": "variants, pool of the other target: 27",
+  "sig": null
+ },
+ {
+  "id": "N.otherEpoch",
+  "ok": null,
+  "what": "variants, pool of another epoch: 27",
+  "actual": "variants, pool of another epoch: 27",
+  "sig": null
+ },
+ {
+  "id": "N.unalloc",
+  "ok": null,
+  "what": "variants, pool address not allocated yet: 27",
+  "actual": "variants, pool address not allocated yet: 27",
+  "sig": null
+ },
+ {
+  "id": "A.epoch1",
+  "ok": true,
+  "what": "InitEpochPool for epoch 1 while epoch 0 runs",
+  "expect": "Custom:803 custom:803",
+  "actual": "Custom:803 custom:803 (ix#2)",
+  "sig": "3pUAfe1vrkgFiYbbTxoqzypU7Yquo3aW1W4TF96mpdz6zEyAjbK5vs4Xmtb2ZFuC335u8tctWxLpp1jyaav6ZTYq",
+  "tag": "Custom:803"
+ },
+ {
+  "id": "A.open",
+  "ok": true,
+  "what": "AllocRecord + InitEpochPool, target 0, epoch 0",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "4T8WiVCu14wFnnXEdAonuDGwUw4X4fjwhp3q8TsVbAeWpmxTgVY9QrZd3ghLphnsoEjbke953miRiexJDELkm2vj",
+  "tag": "OK"
+ },
+ {
+  "id": "A.open1",
+  "ok": true,
+  "what": "InitEpochPool target 1, epoch 0 (own transaction)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "A4PXhdfziFTTg6teXw1558LPia8xqcqcRKbZDsSPqRDvRGRmmWP9fic3WNo8dfahRKFgcBTzoRnknzCDZEY9azj",
+  "tag": "OK"
+ },
+ {
+  "id": "A.pool0",
+  "ok": true,
+  "what": "pool bytes: cfg @8 and target @72 are this side's own keys, cap 600000",
+  "expect": "keys ok",
+  "actual": "keys true | word0 494e435000000000 epoch 0 cap 600000 score 0 minted 0",
+  "sig": null,
+  "norm": "494e435000000000aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa0000000000000000c02709000000000000000000000000000000000000000000bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+ },
+ {
+  "id": "A.pool1",
+  "ok": true,
+  "what": "pool bytes: cfg @8 and target @72 are this side's own keys, cap 400000",
+  "expect": "keys ok",
+  "actual": "keys true | word0 494e435000000000 epoch 0 cap 400000 score 0 minted 0",
+  "sig": null,
+  "norm": "494e435000000000aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa0000000000000000801a06000000000000000000000000000000000000000000bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+ },
+ {
+  "id": "N.open",
+  "ok": null,
+  "what": "variants, pool already open: 27",
+  "actual": "variants, pool already open: 27",
+  "sig": null
+ },
+ {
+  "id": "N.openOther",
+  "ok": null,
+  "what": "variants, open pool of the other target: 27",
+  "actual": "variants, open pool of the other target: 27",
+  "sig": null
+ },
+ {
+  "id": "A.again",
+  "ok": true,
+  "what": "InitEpochPool again on the open pool",
+  "expect": "AccountAlreadyInitialized",
+  "actual": "AccountAlreadyInitialized (ix#1)",
+  "sig": "4GfT6178qNBVYo1KzuevLxbUnH7Y9avjys5CStYCHEryhBWRAeqjuWYpEbPKatTsL1JDBP1uUNwaqcbzMdUdmub2",
+  "tag": "AccountAlreadyInitialized",
+  "cu": 2094
+ },
+ {
+  "id": "A.otherTarget",
+  "ok": true,
+  "what": "pool of the other target (open)",
+  "expect": "Custom:708 custom:708",
+  "actual": "Custom:708 custom:708 (ix#1)",
+  "sig": "HksCeLUYmumLUUiokjoE6rRdxwrjf6uMMCfCYs24Y6iee5sBa7oJzr4HDkWf27RWwtCZEfFBoGJVgut1yCG9NzV",
+  "tag": "Custom:708",
+  "cu": 1938
+ },
+ {
+  "id": "A.otherEpoch",
+  "ok": true,
+  "what": "fresh pool of another epoch, data epoch 0",
+  "expect": "Custom:708 custom:708",
+  "actual": "Custom:708 custom:708 (ix#2)",
+  "sig": "54VdRHXbtyzTUwwGSJhcEME4XdQxS7u6dB45VJ9jjh4kAFjE2ByuKZsB5dkWAfmgFeeDaD7iWEEcq6BgU8VXUbe9",
+  "tag": "Custom:708"
+ },
+ {
+  "id": "A.unchanged",
+  "ok": true,
+  "what": "pool 0 bytes unchanged by the refusals",
+  "expect": "same",
+  "actual": "diff none",
+  "sig": null
+ },
+ {
+  "id": "cfg",
+  "ok": null,
+  "what": "distributor 8f1nhEq8eG8a8FkJYArNNxjQ62PsNeYFJE8kwJyeegPW epoch 300 slots",
+  "actual": "distributor 8f1nhEq8eG8a8FkJYArNNxjQ62PsNeYFJE8kwJyeegPW epoch 300 slots",
+  "sig": null
+ },
+ {
+  "id": "B.alloc",
+  "ok": true,
+  "what": "AllocRecord pool target 0 epoch 0 + pool target 1 epoch 0 + both checkpoints",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "4h9cUht7R3Wucp9zwoxGu13Zqrhvrz22rSUKYLeoDsQGZTNiFbzU55WKeBpU5gUM5EpvgUHBSaS5gAmEF1XfuQ3K",
+  "tag": "OK"
+ },
+ {
+  "id": "B.open",
+  "ok": true,
+  "what": "InitEpochPool alone in its transaction",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "34Y68ssVVLZYcHVuBEELeJfUp1fPTGEwrpHwnwpPwMsdtpkqedAefsGHDx24Viy1ZtE7Vh8ZHwsYEiR9bEjVBm12",
+  "tag": "OK",
+  "cu": 2208
+ },
+ {
+  "id": "N.submit",
+  "ok": null,
+  "what": "SubmitReceipt variants: 55",
+  "actual": "SubmitReceipt variants: 55",
+  "sig": null
+ },
+ {
+  "id": "B.submit0",
+  "ok": true,
+  "what": "SubmitReceipt in the grace window (1 share, whole epoch)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "3jTGo14QG3bqAVNuLeAMF2cHH7jTqLcAerT2vhErKJTEtDBgmkbVo78dVpjtHwpikSYtscN7bgsv1xje1Sewh112",
+  "tag": "OK",
+  "cu": 4210
+ },
+ {
+  "id": "B.submit1",
+  "ok": true,
+  "what": "SubmitReceipt in the grace window (1 share, whole epoch)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "21Az24NBbdPh8nFp4xQPxEybZ1tKGpDvEHP6djY2BYYUkGLbfwG7AkuE8BshXiT7ducGwXMRbuEX9kQ3fJumVL34",
+  "tag": "OK",
+  "cu": 4210
+ },
+ {
+  "id": "B.rolled-open",
+  "ok": true,
+  "what": "InitEpochPool on the open pool after its epoch ended (both faults)",
+  "expect": "AccountAlreadyInitialized",
+  "actual": "AccountAlreadyInitialized (ix#1)",
+  "sig": "2iEHR7SJEF68C59mDkPTrt6RQA47cie6t8qbKXi5jgpnrdoZZxv6amULoujpYxD7nGKhWGsRYqqVr27rVY6mFTME",
+  "tag": "AccountAlreadyInitialized",
+  "cu": 2094
+ },
+ {
+  "id": "B.rolled-fresh",
+  "ok": true,
+  "what": "InitEpochPool of epoch 0 on a fresh pool after the epoch ended",
+  "expect": "Custom:803 custom:803",
+  "actual": "Custom:803 custom:803 (ix#1)",
+  "sig": "5QuCTs9vwzGeuT5RL33qaBgmhcmeJ5TuUAViqSeZCMduF9Y7gheN6M1zb7BuVcBaxbGuJDw8Lwkvv4MdDPXyV4Bu",
+  "tag": "Custom:803",
+  "cu": 2105
+ },
+ {
+  "id": "B.epoch1",
+  "ok": true,
+  "what": "InitEpochPool of epoch 1 (ramp in force)",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "3KJPAqy3Sg9UnictKDu1aWeS7fjo969gaMPUwBQWJFBhcXQ6cmCTtpZfTLUVc949t9EcijoVDHTRWmgqiEpHt85C",
+  "tag": "OK"
+ },
+ {
+  "id": "B.pool1",
+  "ok": true,
+  "what": "pool bytes: cfg @8 and target @72 are this side's own keys, cap 600600",
+  "expect": "keys ok",
+  "actual": "keys true | word0 494e435000000000 epoch 1 cap 600600 score 0 minted 0",
+  "sig": null,
+  "norm": "494e435000000000aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa0100000000000000182a09000000000000000000000000000000000000000000bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+ },
+ {
+  "id": "N.rolled",
+  "ok": null,
+  "what": "variants, open pool after its epoch: 27",
+  "actual": "variants, open pool after its epoch: 27",
+  "sig": null
+ },
+ {
+  "id": "N.claim",
+  "ok": null,
+  "what": "ClaimEpoch variants: 88",
+  "actual": "ClaimEpoch variants: 88",
+  "sig": null
+ },
+ {
+  "id": "B.claim0",
+  "ok": true,
+  "what": "ClaimEpoch",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "J6KneKmgirfz1o7GqGLYjYidWmfLTeKfA7jcEhVMuTcrM2UU2EvMwWBmsGDJabiuPYg8FRhhofCLTPCQNhRpSDx",
+  "tag": "OK",
+  "cu": 2124
+ },
+ {
+  "id": "B.claim1",
+  "ok": true,
+  "what": "ClaimEpoch",
+  "expect": "OK",
+  "actual": "OK",
+  "sig": "2PLDDGb1yrKzdug5AsR7ESDBvSiPK8JMGPUHiKZGTa7FR7UAU1en5wu9fkwqGs687LaPRnsEBEXcRmAMKqvFLvGv",
+  "tag": "OK",
+  "cu": 2124
+ },
+ {
+  "id": "B.claim-again",
+  "ok": true,
+  "what": "ClaimEpoch twice",
+  "expect": "Custom:808 custom:808",
+  "actual": "Custom:808 custom:808 (ix#1)",
+  "sig": "3dRnuAZqfykyxEQmFjcPXPrjcr3S95ZkY5JSN2y5kUnXdN238iyMTPTPD9L9amGVFr6L4uzdankoEhSQ4s9uX4S6",
+  "tag": "Custom:808",
+  "cu": 846
+ },
+ {
+  "id": "B.paid",
+  "ok": true,
+  "what": "each receipt gets half of the cap",
+  "expect": "300000 / 300000",
+  "actual": "300000 / 300000",
+  "sig": null
+ },
+ {
+  "id": "B.pool0",
+  "ok": true,
+  "what": "pool after both claims",
+  "expect": "score 2 minted 600000",
+  "actual": "word0 494e435000000000 score 2 minted 600000",
+  "sig": null
+ }
+]

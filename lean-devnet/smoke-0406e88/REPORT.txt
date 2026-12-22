@@ -1,0 +1,54 @@
+SMOKE of two DSL ports (percolator-lean 0406e88: EWMA oracle f9023b04 all 3 ops, Incentives 3b766ccd Op 1 only), 2026-12-22.
+DEVNET ONLY for transactions (Helius devnet RPC, genesis hash checked), LiteSVM for the rest.
+INCENTIVES  NEW bd8bc77198694e2c (38,976 B)   CONTROL 4fc407a4b1f345e4 (38,680 B)
+EWMA        NEW d6247893d2476e67              CONTROL 299097d7b1e76558
+Core, insurance, governance and the rest: frozen-0406e88 on both sides. All four sha256 matched and are checked again by the scripts.
+
+VERDICT: PASS for both programs. No difference in behaviour found. Only CU changed (slightly up).
+
+INCENTIVES Op 1 InitEpochPool
+- Devnet (inc.ts): 24/24 on both. On-chain code sha == local ELF. Opened pools have the same bytes on both sides: cfg @8 and target @72 were
+  first checked against that side's own keys, then masked; word 0 = 494e435000000000 raw. Also ran after Op 1: SubmitReceipt x2 (grace window),
+  ClaimEpoch x2 (300000 each), double claim 808. Two old 1-share insurance receipts of the 14ab47d devnet bed were used.
+- Devnet rejections, same on both: already open (AccountAlreadyInitialized), wrong epoch 803, epoch ended 803, pool of another target 708,
+  pool of another epoch 708, already open + epoch ended (AccountAlreadyInitialized first).
+- Devnet variants (_neg.ts, unchanged, simulated): 359 per program, 0 different (Op 1: 8 states x 27 = 216, Op 2: 55, Op 3: 88).
+- LiteSVM old vs new (diff.rs, same address, same accounts): 81,050 cases, 0 different in error, account bytes, logs, return data
+  (29,312 of them successes). Contains every single fault, every byte of data and accounts changed, 7,770 double / triple faults (order of checks),
+  60,000 random field values (ramp, pending rate / weight, over 10000 bps, init > terminal), and "before genesis" (803).
+- Bytes 4..7 of the pool: kept. Checked against a full expected 104-byte pool with bytes 4..7 = 00, A5 and FF, at epochs 0, 1, 3 and 50.
+  LiteSVM only: on chain no instruction writes these bytes, so a non-zero value cannot be produced.
+- CU: success +10 (2198 -> 2208, devnet and LiteSVM), up to +13 on other arithmetic paths; rejections -2 to +17. Op 2 and Op 3: +0.
+
+EWMA ORACLE Op 0-2 (LiteSVM only)
+- Old vs new (diff.rs): 200,266 cases, 0 different (Op 0 53,945, Op 1 85,182, Op 2 61,139; successes 26,592 / 45,317 / 26,079).
+  All four feed kinds (custom, Pyth, Chainlink, Switchboard), both modes, 5 / 6 accounts, 72 / 104 / 136 B data; crank live, stale with premium
+  up / down, with and without band, empty market, settling step, reaching the target, terminated; settle up / down / equal to the mark.
+- CU of a successful call: Op 0 +2; Op 1 +1 to +8 (live +3, stale +8, settling +1, last step +5); Op 2 +14 to +23 (Pyth 747 -> 762).
+
+UPSTREAM LiteSVM TESTS (boring_tests.rs of 0406e88, unmodified): 12/12 with the new files and 12/12 with the old files
+  (EWMA 41 64 67 70 71 76 89, incentives 78 79 83 84 86).
+
+IS THE COMPARISON ITSELF SOUND
+- old vs old: 0 different and CU delta 0 everywhere. old vs new: CU differs, so both files really ran.
+- old vs a deliberately broken copy of the new file (break.py): one error code changed -> 13,516 (incentives 803) and 6,147 (EWMA 703)
+  differences. Magic changed -> EWMA: reported as "account state"; incentives: stopped by the expected-bytes check (so that run ends in a panic).
+- Every base case is asserted to reach its intended result. This caught two fixture mistakes of mine (EWMA crank stopped at 102; "before genesis"
+  never entered the program); both fixed and rerun, the numbers above are from the final run. 222 / 190 cases did not enter the program (wrong
+  clock or account list for the loader) and test nothing.
+
+NOT COVERED
+- EWMA was not run on devnet, and not with real Pyth / Chainlink / Switchboard accounts: the feeds are synthetic.
+- Incentives Ops 0 and 4-8: not ported; no old-vs-new variants. Op 0 and Op 5 ran as setup, governance ops only in upstream 78 / 79 / 84.
+- Run in LiteSVM only, on edited account bytes, not on devnet: before genesis, non-zero bytes 4..7, scheduled (pending) rate and weight,
+  values over 10000 bps, init > terminal, damaged config / target accounts. Devnet used rate 10000 and weights 6000 / 4000 at epochs 0 and 1.
+- No arithmetic overflow error was reached in Incentives Op 1 (the bps limits come first).
+- The byte-by-byte single faults ran on a selection of the EWMA base cases (list in diff-ewma.txt) and skip bytes 481-2255 of the Switchboard feed.
+- Only compared by running; no new proof for Incentives Op 1.
+- LiteSVM used upstream's feature set (mainnet_svm of svm-runner).
+
+NOTED: the EWMA crank aborts (ProgramFailedToComplete) if the stored pdaBump is damaged; same on both files, and no instruction can damage it.
+
+FILES: inc.ts, _neg.ts, run.sh (devnet); diff.rs, diff.sh, break.py, upstream.sh (LiteSVM); neg-*.json, rows-inc-*.json, diff-*.txt, logs/.
+To rebuild: export svm-runner of 0406e88, copy diff.rs to src/boring_tests/diff.rs, add "#[cfg(test)] mod diff;" to boring_tests.rs, cargo test --release --no-run.
+Both devnet programs closed, SOL returned to the funder (11.388 -> 11.363 SOL; the rest is fees and rent of cfg / target / pool / checkpoint accounts).

@@ -1,0 +1,225 @@
+== EWMA oracle Op 0-2
+A /home/ubuntu/build-tree/frozen-9a3309e/ewma_oracle.so
+B /tmp/claude-1000/-home-ubuntu-percolator-cli/86a7f330-0131-4870-b7ed-781044ceeb98/scratchpad/smoke0406/ewma-broken-703.so
+cases 200266 different 6147 (program entered on both sides: 200076)
+  group Op0 fault-combos: 12341
+  group Op0 kind0-mode0-5acc-136B: 1
+  group Op0 kind0-mode0-5acc-72B: 2927
+  group Op0 kind0-mode0-6acc-104B: 1
+  group Op0 kind0-mode0-6acc-136B: 1
+  group Op0 kind0-mode1-5acc-136B: 1
+  group Op0 kind0-mode1-5acc-72B: 1
+  group Op0 kind0-mode1-6acc-104B: 3077
+  group Op0 kind0-mode1-6acc-136B: 1
+  group Op0 kind1-mode0-5acc-136B: 3183
+  group Op0 kind1-mode0-5acc-72B: 1
+  group Op0 kind1-mode0-6acc-104B: 1
+  group Op0 kind1-mode0-6acc-136B: 1
+  group Op0 kind1-mode1-5acc-136B: 1
+  group Op0 kind1-mode1-5acc-72B: 1
+  group Op0 kind1-mode1-6acc-104B: 1
+  group Op0 kind1-mode1-6acc-136B: 3205
+  group Op0 kind2-mode0-5acc-136B: 1
+  group Op0 kind2-mode0-5acc-72B: 1
+  group Op0 kind2-mode0-6acc-104B: 1
+  group Op0 kind2-mode0-6acc-136B: 1
+  group Op0 kind2-mode1-5acc-136B: 1
+  group Op0 kind2-mode1-5acc-72B: 2927
+  group Op0 kind2-mode1-6acc-104B: 1
+  group Op0 kind2-mode1-6acc-136B: 1
+  group Op0 kind3-mode0-5acc-136B: 1
+  group Op0 kind3-mode0-5acc-72B: 1
+  group Op0 kind3-mode0-6acc-104B: 3077
+  group Op0 kind3-mode0-6acc-136B: 1
+  group Op0 kind3-mode1-5acc-136B: 3183
+  group Op0 kind3-mode1-5acc-72B: 1
+  group Op0 kind3-mode1-6acc-104B: 1
+  group Op0 kind3-mode1-6acc-136B: 1
+  group Op0 random-values: 20000
+  group Op1 bad-state: 1
+  group Op1 fault-combos-live: 12341
+  group Op1 fault-combos-settling: 1681
+  group Op1 fault-combos-stale: 1681
+  group Op1 live-empty-snap-kind0: 1
+  group Op1 live-empty-snap-kind1: 1
+  group Op1 live-empty-snap-kind2: 1
+  group Op1 live-empty-snap-kind3: 1
+  group Op1 live-far-down-kind0: 1
+  group Op1 live-far-down-kind1: 1
+  group Op1 live-far-down-kind2: 1
+  group Op1 live-far-down-kind3: 1
+  group Op1 live-far-up-kind0: 1
+  group Op1 live-far-up-kind1: 3056
+  group Op1 live-far-up-kind2: 1
+  group Op1 live-far-up-kind3: 1
+  group Op1 live-same-kind0: 1
+  group Op1 live-same-kind1: 1
+  group Op1 live-same-kind2: 1
+  group Op1 live-same-kind3: 1
+  group Op1 live-tiny-kind0: 1
+  group Op1 live-tiny-kind1: 1
+  group Op1 live-tiny-kind2: 1
+  group Op1 live-tiny-kind3: 1
+  group Op1 live-up-kind0: 2753
+  group Op1 live-up-kind1: 3056
+  group Op1 live-up-kind2: 3833
+  group Op1 live-up-kind3: 4508
+  group Op1 random-values: 40000
+  group Op1 settling-equal: 1
+  group Op1 settling-reach: 3056
+  group Op1 settling-step-down: 1
+  group Op1 settling-step-up: 3056
+  group Op1 stale-down-band-kind0: 1
+  group Op1 stale-down-band-kind1: 3056
+  group Op1 stale-down-band-kind2: 1
+  group Op1 stale-down-band-kind3: 1
+  group Op1 stale-down-kind0: 1
+  group Op1 stale-down-kind1: 1
+  group Op1 stale-down-kind2: 1
+  group Op1 stale-down-kind3: 1
+  group Op1 stale-empty-kind0: 1
+  group Op1 stale-empty-kind1: 1
+  group Op1 stale-empty-kind2: 1
+  group Op1 stale-empty-kind3: 1
+  group Op1 stale-flat-kind0: 1
+  group Op1 stale-flat-kind1: 1
+  group Op1 stale-flat-kind2: 1
+  group Op1 stale-flat-kind3: 1
+  group Op1 stale-up-band-kind0: 1
+  group Op1 stale-up-band-kind1: 1
+  group Op1 stale-up-band-kind2: 1
+  group Op1 stale-up-band-kind3: 1
+  group Op1 stale-up-band-tight-kind0: 1
+  group Op1 stale-up-band-tight-kind1: 1
+  group Op1 stale-up-band-tight-kind2: 1
+  group Op1 stale-up-band-tight-kind3: 1
+  group Op1 stale-up-kind0: 1
+  group Op1 stale-up-kind1: 3056
+  group Op1 stale-up-kind2: 1
+  group Op1 stale-up-kind3: 1
+  group Op1 terminated: 1
+  group Op2 fault-combos: 12341
+  group Op2 fault-combos-chainlink: 1681
+  group Op2 random-values: 30000
+  group Op2 settle-equal-mark-kind0: 1
+  group Op2 settle-equal-mark-kind1: 3036
+  group Op2 settle-equal-mark-kind2: 1
+  group Op2 settle-equal-mark-kind3: 1
+  group Op2 settle-no-kind0: 1
+  group Op2 settle-no-kind1: 1
+  group Op2 settle-no-kind2: 1
+  group Op2 settle-no-kind3: 1
+  group Op2 settle-out-of-range-kind0: 1
+  group Op2 settle-out-of-range-kind1: 1
+  group Op2 settle-out-of-range-kind2: 1
+  group Op2 settle-out-of-range-kind3: 1
+  group Op2 settle-yes-kind0: 2733
+  group Op2 settle-yes-kind1: 3036
+  group Op2 settle-yes-kind2: 3813
+  group Op2 settle-yes-kind3: 4488
+  Op0 InstructionError(0, AccountAlreadyInitialized): 677 cases, CU B-A 0..0 mean 0.0
+  Op0 InstructionError(0, Custom(100)): 324 cases, CU B-A 0..0 mean 0.0
+  Op0 InstructionError(0, Custom(101)): 233 cases, CU B-A 0..0 mean 0.0
+  Op0 InstructionError(0, Custom(102)): 864 cases, CU B-A 0..0 mean 0.0
+  Op0 InstructionError(0, Custom(103)): 14625 cases, CU B-A 0..0 mean 0.0
+  Op0 InstructionError(0, Custom(109)): 1088 cases, CU B-A 0..2 mean 0.1
+  Op0 InstructionError(0, Custom(123)): 14 cases, CU B-A 0..0 mean 0.0
+  Op0 InstructionError(0, Custom(304)): 269 cases, CU B-A 0..0 mean 0.0
+  Op0 InstructionError(0, Custom(704)): 1643 cases, CU B-A 0..3 mean 2.5
+  Op0 InstructionError(0, Custom(705)): 1515 cases, CU B-A 0..0 mean 0.0
+  Op0 InstructionError(0, IllegalOwner): 1439 cases, CU B-A 0..0 mean 0.0
+  Op0 InstructionError(0, InvalidAccountData): 1696 cases, CU B-A 0..0 mean 0.0
+  Op0 InstructionError(0, InvalidInstructionData): 1324 cases, CU B-A 0..0 mean 0.0
+  Op0 InstructionError(0, MissingRequiredSignature): 746 cases, CU B-A 0..0 mean 0.0
+  Op0 InstructionError(0, NotEnoughAccountKeys): 896 cases, CU B-A 0..0 mean 0.0
+  Op0 OK: 26592 cases, CU B-A 2..2 mean 2.0
+  Op1 InstructionError(0, AccountDataTooSmall): 464 cases, CU B-A 0..0 mean 0.0
+  Op1 InstructionError(0, ArithmeticOverflow): 1773 cases, CU B-A 0..0 mean 0.0
+  Op1 InstructionError(0, Custom(100)): 2354 cases, CU B-A 0..0 mean 0.0
+  Op1 InstructionError(0, Custom(101)): 148 cases, CU B-A 0..0 mean 0.0
+  Op1 InstructionError(0, Custom(102)): 993 cases, CU B-A 0..0 mean 0.0
+  Op1 InstructionError(0, Custom(103)): 1466 cases, CU B-A 0..0 mean 0.0
+  Op1 InstructionError(0, Custom(104)): 123 cases, CU B-A 0..0 mean 0.0
+  Op1 InstructionError(0, Custom(109)): 1194 cases, CU B-A 0..0 mean 0.0
+  Op1 InstructionError(0, Custom(110)): 2095 cases, CU B-A 0..0 mean 0.0
+  Op1 InstructionError(0, Custom(114)): 344 cases, CU B-A 0..0 mean 0.0
+  Op1 InstructionError(0, Custom(123)): 18 cases, CU B-A 0..0 mean 0.0
+  Op1 InstructionError(0, Custom(126)): 1611 cases, CU B-A 0..0 mean 0.0
+  Op1 InstructionError(0, Custom(300)): 11949 cases, CU B-A 0..0 mean 0.0
+  Op1 InstructionError(0, Custom(302)): 1339 cases, CU B-A 0..0 mean 0.0
+  Op1 InstructionError(0, Custom(303)): 2858 cases, CU B-A 0..0 mean 0.0
+  Op1 InstructionError(0, Custom(304)): 1522 cases, CU B-A 0..0 mean 0.0
+  Op1 InstructionError(0, Custom(305)): 935 cases, CU B-A 0..0 mean 0.0
+  Op1 InstructionError(0, Custom(700)): 2073 cases, CU B-A 0..0 mean 0.0
+  Op1 InstructionError(0, IllegalOwner): 2527 cases, CU B-A 0..0 mean 0.0
+  Op1 InstructionError(0, InvalidAccountData): 2362 cases, CU B-A 0..0 mean 0.0
+  Op1 InstructionError(0, InvalidInstructionData): 18 cases, CU B-A 0..0 mean 0.0
+  Op1 InstructionError(0, NotEnoughAccountKeys): 1068 cases, CU B-A 0..0 mean 0.0
+  Op1 InstructionError(0, PrivilegeEscalation): 331 cases, CU B-A 0..0 mean 0.0
+  Op1 InstructionError(0, ProgramFailedToComplete): 192 cases, CU B-A 0..0 mean 0.0
+  Op1 InstructionError(0, UnsupportedProgramId): 119 cases, CU B-A 0..0 mean 0.0
+  Op1 OK: 45306 cases, CU B-A 1..8 mean 4.6
+  Op2 InstructionError(0, AccountDataTooSmall): 311 cases, CU B-A 0..0 mean 0.0
+  Op2 InstructionError(0, ArithmeticOverflow): 571 cases, CU B-A 0..17 mean 5.7
+  Op2 InstructionError(0, Custom(100)): 2040 cases, CU B-A 0..0 mean 0.0
+  Op2 InstructionError(0, Custom(101)): 336 cases, CU B-A 0..0 mean 0.0
+  Op2 InstructionError(0, Custom(103)): 967 cases, CU B-A 0..0 mean 0.0
+  Op2 InstructionError(0, Custom(109)): 1014 cases, CU B-A 0..0 mean 0.0
+  Op2 InstructionError(0, Custom(110)): 1408 cases, CU B-A 0..0 mean 0.0
+  Op2 InstructionError(0, Custom(123)): 15 cases, CU B-A 0..0 mean 0.0
+  Op2 InstructionError(0, Custom(300)): 4995 cases, CU B-A 0..0 mean 0.0
+  Op2 InstructionError(0, Custom(301)): 1079 cases, CU B-A 9..17 mean 13.1
+  Op2 InstructionError(0, Custom(302)): 1037 cases, CU B-A 0..0 mean 0.0
+  Op2 InstructionError(0, Custom(303)): 2055 cases, CU B-A 0..0 mean 0.0
+  Op2 InstructionError(0, Custom(304)): 846 cases, CU B-A 0..0 mean 0.0
+  Op2 InstructionError(0, Custom(305)): 476 cases, CU B-A 0..0 mean 0.0
+  Op2 InstructionError(0, Custom(701)): 1230 cases, CU B-A 0..0 mean 0.0
+  Op2 InstructionError(0, Custom(702)): 4599 cases, CU B-A 0..10 mean 0.4
+  Op2 InstructionError(0, Custom(703)): 6147 cases, CU B-A 9..17 mean 13.7
+  Op2 InstructionError(0, Custom(706)): 676 cases, CU B-A 0..0 mean 0.0
+  Op2 InstructionError(0, IllegalOwner): 2221 cases, CU B-A 0..0 mean 0.0
+  Op2 InstructionError(0, InvalidAccountData): 2040 cases, CU B-A 0..0 mean 0.0
+  Op2 InstructionError(0, InvalidInstructionData): 5 cases, CU B-A 0..0 mean 0.0
+  Op2 InstructionError(0, NotEnoughAccountKeys): 921 cases, CU B-A 0..0 mean 0.0
+  Op2 InstructionError(0, UnsupportedProgramId): 71 cases, CU B-A 0..0 mean 0.0
+  Op2 OK: 26079 cases, CU B-A 14..23 mean 19.3
+  DIFF Op2 settle-yes-kind0/Xor(0, 306, 128): err Some("InstructionError(0, Custom(703))") vs Some("InstructionError(0, Custom(702))"); logs
+  DIFF Op2 settle-yes-kind0/Xor(0, 306, 255): err Some("InstructionError(0, Custom(703))") vs Some("InstructionError(0, Custom(702))"); logs
+  DIFF Op2 settle-yes-kind0/Xor(0, 307, 1): err Some("InstructionError(0, Custom(703))") vs Some("InstructionError(0, Custom(702))"); logs
+  DIFF Op2 settle-yes-kind0/Xor(0, 307, 128): err Some("InstructionError(0, Custom(703))") vs Some("InstructionError(0, Custom(702))"); logs
+  DIFF Op2 settle-yes-kind0/Xor(0, 307, 255): err Some("InstructionError(0, Custom(703))") vs Some("InstructionError(0, Custom(702))"); logs
+  DIFF Op2 settle-yes-kind0/Xor(0, 308, 1): err Some("InstructionError(0, Custom(703))") vs Some("InstructionError(0, Custom(702))"); logs
+  DIFF Op2 settle-yes-kind0/Xor(0, 308, 128): err Some("InstructionError(0, Custom(703))") vs Some("InstructionError(0, Custom(702))"); logs
+  DIFF Op2 settle-yes-kind0/Xor(0, 308, 255): err Some("InstructionError(0, Custom(703))") vs Some("InstructionError(0, Custom(702))"); logs
+  DIFF Op2 settle-yes-kind0/Xor(0, 309, 1): err Some("InstructionError(0, Custom(703))") vs Some("InstructionError(0, Custom(702))"); logs
+  DIFF Op2 settle-yes-kind0/Xor(0, 309, 128): err Some("InstructionError(0, Custom(703))") vs Some("InstructionError(0, Custom(702))"); logs
+  DIFF Op2 settle-yes-kind0/Xor(0, 309, 255): err Some("InstructionError(0, Custom(703))") vs Some("InstructionError(0, Custom(702))"); logs
+  DIFF Op2 settle-yes-kind0/Xor(0, 310, 1): err Some("InstructionError(0, Custom(703))") vs Some("InstructionError(0, Custom(702))"); logs
+  DIFF Op2 settle-yes-kind0/Xor(0, 310, 128): err Some("InstructionError(0, Custom(703))") vs Some("InstructionError(0, Custom(702))"); logs
+  DIFF Op2 settle-yes-kind0/Xor(0, 310, 255): err Some("InstructionError(0, Custom(703))") vs Some("InstructionError(0, Custom(702))"); logs
+  DIFF Op2 settle-yes-kind0/Xor(0, 311, 1): err Some("InstructionError(0, Custom(703))") vs Some("InstructionError(0, Custom(702))"); logs
+  DIFF Op2 settle-yes-kind0/Xor(0, 311, 128): err Some("InstructionError(0, Custom(703))") vs Some("InstructionError(0, Custom(702))"); logs
+  DIFF Op2 settle-yes-kind0/Xor(0, 311, 255): err Some("InstructionError(0, Custom(703))") vs Some("InstructionError(0, Custom(702))"); logs
+  DIFF Op2 settle-yes-kind0/Xor(0, 312, 128): err Some("InstructionError(0, Custom(703))") vs Some("InstructionError(0, Custom(702))"); logs
+  DIFF Op2 settle-yes-kind0/Xor(0, 312, 255): err Some("InstructionError(0, Custom(703))") vs Some("InstructionError(0, Custom(702))"); logs
+  DIFF Op2 settle-yes-kind0/Xor(0, 313, 128): err Some("InstructionError(0, Custom(703))") vs Some("InstructionError(0, Custom(702))"); logs
+  DIFF Op2 settle-yes-kind0/Xor(0, 313, 255): err Some("InstructionError(0, Custom(703))") vs Some("InstructionError(0, Custom(702))"); logs
+  DIFF Op2 settle-yes-kind0/Xor(2, 8, 1): err Some("InstructionError(0, Custom(703))") vs Some("InstructionError(0, Custom(702))"); logs
+  DIFF Op2 settle-yes-kind0/Xor(2, 9, 1): err Some("InstructionError(0, Custom(703))") vs Some("InstructionError(0, Custom(702))"); logs
+  DIFF Op2 settle-yes-kind0/Xor(2, 10, 1): err Some("InstructionError(0, Custom(703))") vs Some("InstructionError(0, Custom(702))"); logs
+  DIFF Op2 settle-yes-kind0/Xor(2, 10, 128): err Some("InstructionError(0, Custom(703))") vs Some("InstructionError(0, Custom(702))"); logs
+  DIFF Op2 settle-yes-kind0/Xor(2, 10, 255): err Some("InstructionError(0, Custom(703))") vs Some("InstructionError(0, Custom(702))"); logs
+  DIFF Op2 settle-yes-kind0/Xor(2, 11, 1): err Some("InstructionError(0, Custom(703))") vs Some("InstructionError(0, Custom(702))"); logs
+  DIFF Op2 settle-yes-kind0/Xor(2, 11, 128): err Some("InstructionError(0, Custom(703))") vs Some("InstructionError(0, Custom(702))"); logs
+  DIFF Op2 settle-yes-kind0/Xor(2, 11, 255): err Some("InstructionError(0, Custom(703))") vs Some("InstructionError(0, Custom(702))"); logs
+  DIFF Op2 settle-yes-kind0/Xor(2, 12, 1): err Some("InstructionError(0, Custom(703))") vs Some("InstructionError(0, Custom(702))"); logs
+  DIFF Op2 settle-yes-kind0/Xor(2, 12, 128): err Some("InstructionError(0, Custom(703))") vs Some("InstructionError(0, Custom(702))"); logs
+  DIFF Op2 settle-out-of-range-kind0/base: err Some("InstructionError(0, Custom(703))") vs Some("InstructionError(0, Custom(702))"); logs
+  DIFF Op2 settle-yes-kind1/Xor(0, 306, 128): err Some("InstructionError(0, Custom(703))") vs Some("InstructionError(0, Custom(702))"); logs
+  DIFF Op2 settle-yes-kind1/Xor(0, 306, 255): err Some("InstructionError(0, Custom(703))") vs Some("InstructionError(0, Custom(702))"); logs
+  DIFF Op2 settle-yes-kind1/Xor(0, 307, 1): err Some("InstructionError(0, Custom(703))") vs Some("InstructionError(0, Custom(702))"); logs
+  DIFF Op2 settle-yes-kind1/Xor(0, 307, 128): err Some("InstructionError(0, Custom(703))") vs Some("InstructionError(0, Custom(702))"); logs
+  DIFF Op2 settle-yes-kind1/Xor(0, 307, 255): err Some("InstructionError(0, Custom(703))") vs Some("InstructionError(0, Custom(702))"); logs
+  DIFF Op2 settle-yes-kind1/Xor(0, 308, 1): err Some("InstructionError(0, Custom(703))") vs Some("InstructionError(0, Custom(702))"); logs
+  DIFF Op2 settle-yes-kind1/Xor(0, 308, 128): err Some("InstructionError(0, Custom(703))") vs Some("InstructionError(0, Custom(702))"); logs
+  DIFF Op2 settle-yes-kind1/Xor(0, 308, 255): err Some("InstructionError(0, Custom(703))") vs Some("InstructionError(0, Custom(702))"); logs

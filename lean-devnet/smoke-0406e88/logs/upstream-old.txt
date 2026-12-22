@@ -1,0 +1,20 @@
+299097d7b1e76558cb739d1d3d43b85fc3b02a741a4ed08d688ee55a032f02a7  build/ewma_oracle.so
+4fc407a4b1f345e4b75f1a47e54785d0bbde15d1c88465f23157016cbc02b8e5  build/incentives_module.so
+
+running 12 tests
+test boring_tests::tests::boring_64_companion_pdd_regressions ... ok
+test boring_tests::tests::boring_41_ewma_oracle_after_hours_and_terminal_resolution ... ok
+test boring_tests::tests::boring_70_reward_excess_rollover_and_ewma_age_cap ... ok
+test boring_tests::tests::boring_67_grok_round6_ewma_token2022_regressions ... ok
+test boring_tests::tests::boring_76_after_hours_premium_and_empty_quote_guard ... ok
+test boring_tests::tests::boring_78_genesis_deadlock_fix ... ok
+test boring_tests::tests::boring_71_lane_b_pdd_53_56 ... ok
+test boring_tests::tests::boring_79_governance_veto_pending_activation ... ok
+test boring_tests::tests::boring_84_incentives_zero_cap_and_rounding ... ok
+test boring_tests::tests::boring_83_incentives_cross_pool_isolation ... ok
+test boring_tests::tests::boring_86_incentives_submit_watermark_protection ... ok
+test boring_tests::tests::boring_89_ewma_oracle_after_hours_band ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 90 filtered out; finished in 0.13s
+
+exit 0
