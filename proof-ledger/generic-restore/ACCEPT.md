@@ -1,6 +1,8 @@
 <!-- shared text, pasted verbatim into section 3 of every B1..B6 body -->
 ### 3. Acceptance rule (enforced by the ledger restore)
 
+**Update (owner, 2026-12-22): statements count, proof length does not.** People review the promises and the program; Lean checks the proofs. The line limits below, and the rule against helpers that serve one row, no longer apply. Still required: the replacement is an instance of the batch's generic theorem or follows from it, it is equal or stronger than the old statement, and no new per-row promise is added to an Audit file.
+
 A row in this batch counts as **restored** only when its replacement is one of these:
 
 - **(a) An instance.** The batch's generic theorem, instantiated at the row's parameters (the `instance` column of the row table).
@@ -15,8 +17,6 @@ A row in this batch counts as **restored** only when its replacement is one of t
 - **Declared at the pin:** the instance follows from the DSL declaration (`verify_prefix` / `Outcome`, `verify_cpi_state_distinct`, `*_selfAuth_iff`). No op-specific proof is needed.
 - **Needs Core adoption of `DslPostStage` (#270), the composition theorem (aeyakovenko/lean-svm#COMPOSED), or a pin bump:** the same, once that adoption or piece lands.
 - **Hand-written op (#270–#277):** **one handler-level instance proof per op** is allowed. It is shared by every row of that op, counted as per-op debt, and deleted when the op moves onto the DSL. A port changes the program bytes, so it means new program ids under the upgrade rule.
-
-**One read-off per op.** Next to its instance, each (program, op) may have **one** lemma of ≤ ~10 lines that unpacks the instance's own `Enabled` into named checks and committed fields. It counts as part of that op's proof, not as glue of a row, even while only one row uses it. It must follow from `Enabled` alone. (Owner, 2026-12-22.)
 
 A second proof for the same op, or a proof that serves only one row, is the bespoke kind rejected below.
 
