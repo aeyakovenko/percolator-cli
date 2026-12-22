@@ -4963,6 +4963,11 @@ for _old, _why in [
 # rest of the transaction). No verdict changed. handleTradeWithMatcher_spec, named in the S01-S12 notes, was removed with the
 # undeployed handler it spoke about; the audited Trade promises cover the deployed one.
 
+# f79aa6a..1fdb4c9 (#270 Core audit text): 16 rows flagged because definitions they use moved to Core/Audit/Vocabulary.lean or were
+# merged (one ledger for the five DEX totals, one formula for the effective quantity). All 12 programs are byte-identical.
+# legAdlDustNat is written out now and differs from the kernel only for quantities of 2^64 or more; legMarginNat never passes one
+# (the effective quantity is at most the leg's 64-bit rawBasis). No verdict changed.
+
 R = list({r[0]: r for r in R}.values())  # a later add() for the same row overrides an earlier one (re-reviews)
 with open(os.path.join(HERE, "replacements.tsv"), "w", encoding="utf-8") as fh:
     sha = pl.git("rev-parse", "--short=7", REV).decode().strip()
