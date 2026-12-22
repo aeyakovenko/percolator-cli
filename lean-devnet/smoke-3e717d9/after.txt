@@ -1,0 +1,9 @@
+exit 0
+governance_module.so old against old, plain comparison | diff-c.jsonl cases 77666 different 0 entered on both 77666 abort 3 | calls taken from tests 136 | with fault set 30
+oracle_amm_matcher.so old against old, plain comparison | diff-c.jsonl cases 796017 different 0 entered on both 783230 abort 0 | calls taken from tests 295 | with fault set 57
+exit placed at instruction 610 | diff-c.jsonl cases 811550 different 1562 entered on both 798724 abort 0 | calls taken from tests 295 | with fault set 60
+exit placed at instruction 640 | diff-c.jsonl cases 803026 different 1704 entered on both 790209 abort 0 | calls taken from tests 295 | with fault set 58
+exit placed at instruction 649 | diff-c.jsonl cases 802759 different 1679 entered on both 789972 abort 0 | calls taken from tests 295 | with fault set 58
+exit placed at instruction 659 | diff-c.jsonl cases 804068 different 1663 entered on both 791251 abort 0 | calls taken from tests 295 | with fault set 58
+exit placed at instruction 677 | diff-c.jsonl cases 803801 different 1660 entered on both 791014 abort 0 | calls taken from tests 295 | with fault set 58
+DONE3

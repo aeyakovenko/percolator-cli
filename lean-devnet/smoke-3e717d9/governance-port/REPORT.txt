@@ -1,0 +1,28 @@
+OLD AGAINST NEW: Governance DSL port, dbdabd26                                              2026-12-22, LiteSVM 0.18.2, no devnet
+=================================================================================================================================
+RESULT
+  Identical everywhere: 0 differences in 1,082,818 cases. It is cheaper, not slower, although the file grew by 1,120 bytes.
+
+FILES   old 5cb6653b (frozen-3e717d9), new 7c1d6c3b (frozen-dbdabd2). One commit between them. 3,298 -> 3,438 instructions, 218 blocks differ.
+CASES   537,972 with upstream's tests on the old file, 544,846 with the tests on the new file. All 11 ops, each with successful calls.
+        Compared: result, all accounts, logs, return data, CPIs, CU. How: see ../REPORT.txt.
+
+WHICH ERROR WINS
+  638,246 of the cases have two faults at once: every duplicate placement of every account, combined with every wrong owner, size, magic, signer, writable
+  flag, short data and missing account. This includes Ops 0 and 1, where the duplicate checks now stand beside the owner/size/magic checks; Op 1 with a fresh
+  and with a used escrow; Op 4 with a fresh and a used record. The same error wins in every case.
+  13 sequences around a purged proposal in one transaction (seq.txt): the same.
+
+CU ON SUCCESS (new minus old)
+  Op 0 InitRealm -18   Op 1 Lock -30   Op 2 Unlock -32   Op 3 CreateProposal -30   Op 4 CastVote -44   Op 5 0   Op 6 0
+  Op 7 CloseVoteEscrow -15   Op 8 CloseVoteRecord -15 to -19   Op 9 -30   Op 10 0
+  The only dearer path is one failing call of Op 8, +1.
+
+UPSTREAM'S TESTS   104 of 104 pass with the new file.
+
+WOULD THE KIT NOTICE? (port.txt)
+  Same file on both sides: 0 differences in 304,487 and 304,324 cases.
+  One conditional jump inverted at random in the new file, 60 copies: 60 caught (26 to 269,137 differences).
+
+NOT COVERED
+  Devnet. Signer and writable flags inside CPIs. Upstream never calls Ops 2, 6 and 7, so their successful calls are mine (gov_made in ../diff.rs).

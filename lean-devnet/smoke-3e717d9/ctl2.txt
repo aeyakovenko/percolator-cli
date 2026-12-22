@@ -1,0 +1,16 @@
+oracle_amm_matcher seed 26 jumps 551 changed instruction 1647 | cases 802743 different 3156 exit 0
+oracle_amm_matcher seed 27 jumps 551 changed instruction 3767 | cases 795954 different 54261 exit 0
+oracle_amm_matcher seed 28 jumps 551 changed instruction 945 | cases 803026 different 4 exit 0
+oracle_amm_matcher seed 29 jumps 551 changed instruction 649 | cases 803026 different 0 exit 0
+oracle_amm_matcher seed 30 jumps 551 changed instruction 2166 | cases 803992 different 28 exit 0
+oracle_amm_matcher seed 31 jumps 551 changed instruction 88 | cases 802950 different 60259 exit 0
+oracle_amm_matcher seed 32 jumps 551 changed instruction 659 | cases 802759 different 0 exit 0
+oracle_amm_matcher seed 33 jumps 551 changed instruction 1383 | cases 805535 different 4566 exit 0
+oracle_amm_matcher seed 34 jumps 551 changed instruction 4217 | cases 811550 different 349429 exit 0
+oracle_amm_matcher seed 35 jumps 551 changed instruction 2446 | cases 803026 different 1295 exit 0
+oracle_amm_matcher seed 36 jumps 551 changed instruction 2414 | cases 805355 different 92583 exit 0
+oracle_amm_matcher seed 37 jumps 551 changed instruction 749 | cases 805431 different 76095 exit 0
+oracle_amm_matcher seed 38 jumps 551 changed instruction 3141 | cases 805762 different 3617 exit 0
+oracle_amm_matcher seed 39 jumps 551 changed instruction 1701 | cases 785085 different 105248 exit 0
+oracle_amm_matcher seed 40 jumps 551 changed instruction 3643 | cases 798908 different 341318 exit 0
+DONE2

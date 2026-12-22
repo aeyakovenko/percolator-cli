@@ -1,0 +1,66 @@
+exit 0
+exit 0
+RUNS DONE
+same file on both sides | diff-c.jsonl cases 304487 different 0 entered on both 304487 abort 6 | calls taken from tests 137 | with fault set 28
+same file on both sides | diff-c.jsonl cases 304324 different 0 entered on both 304324 abort 2 | calls taken from tests 137 | with fault set 28
+seed 1 jumps 339 changed instruction 540 | cases 306503 different 6028 exit 0
+seed 2 jumps 339 changed instruction 155 | cases 308930 different 15213 exit 0
+seed 3 jumps 339 changed instruction 990 | cases 306377 different 1065 exit 0
+seed 4 jumps 339 changed instruction 988 | cases 309432 different 1356 exit 0
+seed 5 jumps 339 changed instruction 3277 | cases 297589 different 269137 exit 0
+seed 6 jumps 339 changed instruction 2908 | cases 307690 different 15459 exit 0
+seed 7 jumps 339 changed instruction 1593 | cases 305579 different 5768 exit 0
+seed 8 jumps 339 changed instruction 967 | cases 303294 different 2297 exit 0
+seed 9 jumps 339 changed instruction 2434 | cases 307796 different 32874 exit 0
+seed 10 jumps 339 changed instruction 2906 | cases 304531 different 35711 exit 0
+seed 11 jumps 339 changed instruction 2391 | cases 308591 different 46772 exit 0
+seed 12 jumps 339 changed instruction 2449 | cases 310190 different 30137 exit 0
+seed 13 jumps 339 changed instruction 1259 | cases 304411 different 3728 exit 0
+seed 14 jumps 339 changed instruction 447 | cases 306596 different 9669 exit 0
+seed 15 jumps 339 changed instruction 844 | cases 303285 different 4930 exit 0
+seed 16 jumps 339 changed instruction 1789 | cases 304831 different 18860 exit 0
+seed 17 jumps 339 changed instruction 2738 | cases 306724 different 40235 exit 0
+seed 18 jumps 339 changed instruction 781 | cases 306347 different 839 exit 0
+seed 19 jumps 339 changed instruction 123 | cases 305288 different 16861 exit 0
+seed 20 jumps 339 changed instruction 699 | cases 305629 different 13436 exit 0
+seed 21 jumps 339 changed instruction 747 | cases 309599 different 8888 exit 0
+seed 22 jumps 339 changed instruction 557 | cases 305834 different 299 exit 0
+seed 23 jumps 339 changed instruction 1510 | cases 310150 different 10239 exit 0
+seed 24 jumps 339 changed instruction 1867 | cases 309477 different 11065 exit 0
+seed 25 jumps 339 changed instruction 1860 | cases 308046 different 179 exit 0
+seed 26 jumps 339 changed instruction 836 | cases 309647 different 1507 exit 0
+seed 27 jumps 339 changed instruction 3347 | cases 305496 different 5792 exit 0
+seed 28 jumps 339 changed instruction 460 | cases 304178 different 9265 exit 0
+seed 29 jumps 339 changed instruction 2833 | cases 306851 different 75412 exit 0
+seed 30 jumps 339 changed instruction 2819 | cases 302643 different 93296 exit 0
+seed 31 jumps 339 changed instruction 44 | cases 296655 different 242256 exit 0
+seed 32 jumps 339 changed instruction 208 | cases 307414 different 9830 exit 0
+seed 33 jumps 339 changed instruction 2906 | cases 309060 different 35653 exit 0
+seed 34 jumps 339 changed instruction 2779 | cases 306596 different 107021 exit 0
+seed 35 jumps 339 changed instruction 2833 | cases 304646 different 75412 exit 0
+seed 36 jumps 339 changed instruction 1602 | cases 306505 different 5410 exit 0
+seed 37 jumps 339 changed instruction 3143 | cases 304544 different 10874 exit 0
+seed 38 jumps 339 changed instruction 3286 | cases 309242 different 39725 exit 0
+seed 39 jumps 339 changed instruction 845 | cases 304244 different 772 exit 0
+seed 40 jumps 339 changed instruction 2428 | cases 311367 different 43822 exit 0
+seed 41 jumps 339 changed instruction 1865 | cases 307163 different 2143 exit 0
+seed 42 jumps 339 changed instruction 3286 | cases 307086 different 39377 exit 0
+seed 43 jumps 339 changed instruction 113 | cases 307349 different 17495 exit 0
+seed 44 jumps 339 changed instruction 2052 | cases 306632 different 16359 exit 0
+seed 45 jumps 339 changed instruction 1374 | cases 308022 different 352 exit 0
+seed 46 jumps 339 changed instruction 208 | cases 308501 different 9830 exit 0
+seed 47 jumps 339 changed instruction 1775 | cases 303265 different 19274 exit 0
+seed 48 jumps 339 changed instruction 2833 | cases 305195 different 75506 exit 0
+seed 49 jumps 339 changed instruction 182 | cases 308094 different 14932 exit 0
+seed 50 jumps 339 changed instruction 2517 | cases 307988 different 19375 exit 0
+seed 51 jumps 339 changed instruction 1003 | cases 309886 different 26 exit 0
+seed 52 jumps 339 changed instruction 1317 | cases 307265 different 330 exit 0
+seed 53 jumps 339 changed instruction 3192 | cases 306746 different 9876 exit 0
+seed 54 jumps 339 changed instruction 555 | cases 308041 different 4995 exit 0
+seed 55 jumps 339 changed instruction 252 | cases 308667 different 8432 exit 0
+seed 56 jumps 339 changed instruction 2868 | cases 307796 different 47234 exit 0
+seed 57 jumps 339 changed instruction 121 | cases 305427 different 16740 exit 0
+seed 58 jumps 339 changed instruction 2926 | cases 306818 different 46765 exit 0
+seed 59 jumps 339 changed instruction 963 | cases 301333 different 2608 exit 0
+seed 60 jumps 339 changed instruction 1550 | cases 308662 different 8437 exit 0
+DONE

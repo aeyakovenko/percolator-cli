@@ -1,0 +1,28 @@
+== /home/ubuntu/build-tree/frozen-0406e88/governance_module.so /home/ubuntu/build-tree/frozen-3e717d9/governance_module.so
+SEQ same      | old OK | new OK | vote over: CloseVoteRecord alone
+SEQ same      | old OK | new OK | CloseProposal, CloseVoteRecord
+SEQ same      | old OK | new OK | CloseProposal, dust, CloseVoteRecord
+SEQ same      | old OK | new OK | purged: CloseVoteRecord alone
+SEQ DIFFERENT | old InstructionError(2, Custom(709)) | new OK | purged: dust, CloseVoteRecord
+SEQ DIFFERENT | old OK | new InstructionError(2, Custom(709)) | purged: proposal key assigns itself to governance (0 lamports, 0 bytes), CloseVoteRecord
+SEQ DIFFERENT | old OK | new InstructionError(2, Custom(709)) | purged: create_account with 0 lamports, 0 bytes, owner governance, CloseVoteRecord
+SEQ same      | old InstructionError(2, ModifiedProgramId) | new InstructionError(2, ModifiedProgramId) | purged: the same, then assigned to another program? (refused by the System program)
+SEQ same      | old InstructionError(3, Custom(709)) | new InstructionError(3, Custom(709)) | purged: allocate 144 bytes with 0 lamports, owner governance, CloseVoteRecord
+SEQ same      | old InstructionError(2, Custom(709)) | new InstructionError(2, Custom(709)) | purged: create_account 890,880 lamports, 0 bytes, owner governance, CloseVoteRecord
+SEQ same      | old InstructionError(2, Custom(709)) | new InstructionError(2, Custom(709)) | purged: create_account 144 zero bytes, owner governance, CloseVoteRecord
+SEQ DIFFERENT | old InstructionError(2, Custom(709)) | new OK | purged: create_account 144 bytes, owner other program, CloseVoteRecord
+SEQ DIFFERENT | old InstructionError(2, Custom(709)) | new OK | dusted: proposal key assigns itself to another program, CloseVoteRecord
+== /home/ubuntu/build-tree/frozen-3e717d9/governance_module.so /home/ubuntu/build-tree/frozen-dbdabd2/governance_module.so
+SEQ same      | old OK | new OK | vote over: CloseVoteRecord alone
+SEQ same      | old OK | new OK | CloseProposal, CloseVoteRecord
+SEQ same      | old OK | new OK | CloseProposal, dust, CloseVoteRecord
+SEQ same      | old OK | new OK | purged: CloseVoteRecord alone
+SEQ same      | old OK | new OK | purged: dust, CloseVoteRecord
+SEQ same      | old InstructionError(2, Custom(709)) | new InstructionError(2, Custom(709)) | purged: proposal key assigns itself to governance (0 lamports, 0 bytes), CloseVoteRecord
+SEQ same      | old InstructionError(2, Custom(709)) | new InstructionError(2, Custom(709)) | purged: create_account with 0 lamports, 0 bytes, owner governance, CloseVoteRecord
+SEQ same      | old InstructionError(2, ModifiedProgramId) | new InstructionError(2, ModifiedProgramId) | purged: the same, then assigned to another program? (refused by the System program)
+SEQ same      | old InstructionError(3, Custom(709)) | new InstructionError(3, Custom(709)) | purged: allocate 144 bytes with 0 lamports, owner governance, CloseVoteRecord
+SEQ same      | old InstructionError(2, Custom(709)) | new InstructionError(2, Custom(709)) | purged: create_account 890,880 lamports, 0 bytes, owner governance, CloseVoteRecord
+SEQ same      | old InstructionError(2, Custom(709)) | new InstructionError(2, Custom(709)) | purged: create_account 144 zero bytes, owner governance, CloseVoteRecord
+SEQ same      | old OK | new OK | purged: create_account 144 bytes, owner other program, CloseVoteRecord
+SEQ same      | old OK | new OK | dusted: proposal key assigns itself to another program, CloseVoteRecord

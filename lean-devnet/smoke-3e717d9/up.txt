@@ -1,0 +1,17 @@
+tests of 3e717d9, all programs of 3e717d9: test result: ok. 104 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 1.25s 
+tests of 3e717d9, OLD Governance: test result: FAILED. 103 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 1.13s test boring_tests::tests::boring_79_governance_veto_pending_activation ... FAILED test result: FAILED. 103 passed; 1 failed; 0
+thread 'boring_tests::tests::boring_79_governance_veto_pending_activation' (4116930) panicked at src/main.rs:446:48:
+Expected OK (wire=366B), got FailedTransactionMetadata { err: InstructionError(0, Custom(709)), meta: TransactionMetadata { signature: 3TherVkGHmSrhnY7vGd5f1MMTYkgBL7CFMTDw74RsQg9vKSjyTWpURZvVqVcDbXKasBX2QqQH2NUJotgrWeZq
+tests of 3e717d9, OLD Oracle AMM: test result: FAILED. 102 passed; 2 failed; 0 ignored; 0 measured; 2 filtered out; finished in 1.10s test boring_tests::tests::boring_40_issue13_and_full_audit_regressions ... FAILED test boring_tests::tests::boring_54_amm_open
+thread 'boring_tests::tests::boring_40_issue13_and_full_audit_regressions' (4117039) panicked at src/main.rs:530:19:
+Expected Custom(302) rejection for '#372: InitOracleAmm MUST reject an EWMA OracleAdapter (302)!', but tx SUCCEEDED!: TransactionMetadata { signature: 2j1W17XaMLnXgDrLymGFhcvWUQSD7jQ1wntsDdyHzFvMiry6raq6ixC93WH2YGU1oFCMg
+thread 'boring_tests::tests::boring_54_amm_open_cap_decoupled_and_unbanded_reduce_only' (4117053) panicked at src/main.rs:530:19:
+Expected Custom(302) rejection for '#375: InitOracleAmm MUST reject a hybrid after-hours OracleAdapter (302)!', but tx SUCCEEDED!: TransactionMetadata { signature: 5uYqTQF3XpugDPAeA1UZh78zYjAURYGZBFbFLBqoSPUHVkB6VsW3wx71
+tests of 3e717d9, Governance port dbdabd26: test result: ok. 104 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 1.09s 
+tests of b9980849, programs of then: test result: ok. 104 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 1.09s 
+tests of b9980849, NEW Governance: test result: ok. 104 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 1.18s 
+tests of b9980849, NEW Oracle AMM: test result: FAILED. 102 passed; 2 failed; 0 ignored; 0 measured; 2 filtered out; finished in 1.16s test boring_tests::tests::boring_40_issue13_and_full_audit_regressions ... FAILED test boring_tests::tests::boring_54_amm_ope
+thread 'boring_tests::tests::boring_40_issue13_and_full_audit_regressions' (4117721) panicked at src/main.rs:446:48:
+Expected OK (wire=576B), got FailedTransactionMetadata { err: InstructionError(0, Custom(302)), meta: TransactionMetadata { signature: 5iPWib3sebtfgJNNEcQzvXPVtaBF83XwdN117j43b9dpwBXUi5fyYUtekhpGfwHGAN3Lt5j5yF1iB8cQdHnmr
+thread 'boring_tests::tests::boring_54_amm_open_cap_decoupled_and_unbanded_reduce_only' (4117752) panicked at src/main.rs:446:48:
+Expected OK (wire=576B), got FailedTransactionMetadata { err: InstructionError(0, Custom(302)), meta: TransactionMetadata { signature: imRDvSS572K3Fd4EXFmxruf8PV9rJekjX747tznqMiwXQNo3csG17FZWM5rGTXWpC1E1pBDZ6gZWMHx2pa64B

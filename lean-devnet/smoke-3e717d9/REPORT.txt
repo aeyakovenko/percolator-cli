@@ -1,0 +1,73 @@
+OLD AGAINST NEW: InitOracleAmm (#372, #375) AND Governance CloseVoteRecord (#373)            2026-12-22, LiteSVM 0.18.2, no devnet
+====================================================================================================================================
+RESULT
+  Both fixes change only what they say. No other difference in 2,723,615 Oracle AMM cases and 108,943 Governance cases.
+  1. Oracle AMM: an adapter with ewmaAlphaBps != 0, or with FLAG_HYBRID_AH (8), now gives 302 in InitOracleAmm. Nothing else changed.
+  2. Governance: in CloseVoteRecord, a proposal account that the program does not own counts as closed. Nothing else changed.
+  Two things found on the way, filed as #377 and accepted as they are (see 2c).
+
+FILES
+  Oracle AMM   old 6e2d9651726f4f50 (frozen-b998084)     new 0778a6a7720023d9 (3e717d9)   4,414 -> 4,419 instructions, two spots differ
+  Governance   old 327b50f73c69 (frozen-0406e88)        new 5cb6653b11b18925 (3e717d9)   3,296 -> 3,298, one block differs (CloseVoteRecord)
+  Program commits between them: AMM only 0f96678f and 3e717d99. Governance only 2f26d100 (c5741914 is a test, e4fe4f38 is documentation).
+
+HOW IT WORKS
+  Every transaction of upstream's 104 tests that reaches the program runs on the old and the new file, from the same state and at the same address.
+  The first cases of each path are then repeated with faults: every account duplicated, swapped, missing, unsigned, read-only, resized or given another
+  owner; every state word and (one case per path) every byte changed; instruction bytes and lengths; clock; pairs of faults; random mixes.
+  Compared: result, all accounts (bytes, lamports, owner), logs except the CU lines, return data, every CPI (program, accounts, data, depth), CU.
+  For an intended change the new file is compared with the OLD file on a "twin" case that the old file already treats the new way:
+    AMM         the adapter also gets flag 1, which the old file refuses with 302 at exactly the place of the new check
+    Governance  the account that the program does not own is replaced by a purged one
+  So the check covers which error wins as well, not only the end result.
+
+1. ORACLE AMM
+  Cases 1,350,242 (tests of 3e717d9) + 1,373,373 (tests of b9980849). Unexpected differences: 0.
+  Changed results: 286,832 and 284,907, all InitOracleAmm with alpha != 0 or flag 8, all now 302.
+  Matrix: 7 alphas x 20 flag bytes x ewmaMaxDevBps 0/1/300/max x adapter size 312/328 x feed pinned or not, with 1, 2 and 3 markets, in every position.
+    alpha 0, no flag 8   accepted as before for flags 0, 2, 4, 6, with any ewmaMaxDevBps
+    flag 1               302 in both files
+    flag 2, not pinned   305 in both; 302 in the new file if alpha or flag 8 is set too
+  Which error wins: errors checked earlier (size, 100, 103, 109, 127, 601 of an earlier market) still win. Errors checked later (303, 304, 305, 601,
+    100/109 of later markets, the PDA check) now lose to the 302.
+  The other ops (2, 3, 4), and the AMM called through Core (Op 23) and the Vault (Ops 7, 8): identical.
+  CU: a successful Init costs +2 to +6. A newly refused Init costs 409 to 1,759 less than the old success or later error. All other ops: 0.
+
+2. GOVERNANCE
+  a) Cases 108,943. Unexpected differences: 0. Changed results: 5,611, all CloseVoteRecord with a proposal that the program does not own
+     (709 before; now OK, or the later error 700 / InvalidAccountData if something else is wrong too).
+     Covered: purged; purged and funded with dust; owned by System, another program, the token program, with 15 kinds of data including a copy of a live
+     proposal, 3 balances, 20 variants of signer, destination and accounts. Live and owned by the program: still 709, up to and including the last open slot.
+  b) Only the voter gets the rent out: unsigned -> MissingRequiredSignature; another signer -> 708; another voter's record -> 711; paid to the record or the
+     proposal -> 700. On every success the whole rent went to the named destination and no other account changed.
+     Purged proposal and dust, as real transactions one after the other: old 709, new OK.
+  c) #377. (i) If the proposal key creates the purged address again with 0 lamports, owned by Governance, and CloseVoteRecord follows in the same
+     transaction: old OK, new 709. Such an account is gone after the transaction, so it is harmless.
+     (ii) In BOTH files the holder of the proposal key can create the purged address again as a Governance account (890,880 lamports, 0 bytes). CloseVoteRecord
+     then gives 709 and the voters' rent (1,447,680 lamports each) stays locked. The fix does not cover this.
+  d) All 11 ops had successful calls. Upstream never calls Ops 2, 6 and 7; I made those calls (gov_made in diff.rs).
+  CU: CloseVoteRecord +3 on success; newly accepted calls cost 44 to 47 more than the old refusal. All other ops: 0.
+
+3. UPSTREAM'S OWN TESTS (up.txt)
+  Tests of 3e717d9: 104 of 104 pass with the new files. With the old Governance boring_79 fails; with the old AMM boring_40 and boring_54 fail. As intended.
+  Tests of b9980849 with the new AMM: the same two fail with 302, because they bind an EWMA and a hybrid adapter. With the new Governance all pass.
+
+4. WOULD THE KIT NOTICE? (ctl.txt, ctl2.txt, after.txt)
+  Same file on both sides: 0 differences, for both programs, old and new.  Old file in place of the new one, i.e. fix missing: 132,913 and 2,985 differences.
+  12 hand-made wrong versions of the new checks (wrong mask, wrong field, only 32 bits of alpha, owner not looked at, ...): all caught, 306 to 67,028 differences.
+    Two of the Governance ones come to the same mistake (306 each), so count 11.
+  One conditional jump inverted at random, 40 copies per program:
+    Governance 40 of 40 caught.
+    Oracle AMM 37 of 40 caught. Missed: seeds 6, 29 and 32 at instructions 677, 649 and 659. All three are in the helper that divides 128-bit numbers, in the
+    step that corrects a quotient digit that was guessed too high. An exit placed at those spots gives about 1,660 differences, so the code runs, but no case
+    needs the correction. The helper is the same in the old and the new file.
+  ctl.txt holds one line with 86,916 differences for "old against old, plain". That was a mistake in my kit (a rule for the new file was applied to the
+  old one). The rerun after the correction is in ctl2.txt: 0.
+
+NOT COVERED
+  Devnet. The signer and writable flags that the program sets inside a CPI (the accounts and data of the CPI are compared).
+  AMM opcodes 1 and 5 to 255 are not real ops; they were only checked to give the same refusal.
+  About 34,000 cases per AMM run fail before the program starts, so they say nothing about it.
+  Adapters with alpha or flag 8 are mostly planted states. Those made by the Adapter's own Init are the ones in boring_40 and boring_54.
+
+RUN AGAIN: scripts here (paths in env.sh). ./build.sh n; ./run.sh oracle_amm_matcher.so amm-n $AO $AN n; python3 sum.py diff-amm-n.jsonl

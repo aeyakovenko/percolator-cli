@@ -1,0 +1,90 @@
+SAME
+governance_module old against old, plain comparison | cases 76762 different 0 | 
+governance_module new against new, plain comparison | cases 80535 different 0 | 
+governance_module new against new, expected-difference comparison | cases 81338 different 0 | 
+governance_module old against old, expected-difference comparison (= the fix missing: must fire) | cases 75529 different 2985 |   DIFF direct  op 8|InstructionError(1, Custom(709))|accounts 4 gov_made owner/Owner(1, US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx): err None vs Some('InstructionError(1, Custom(709))'); logs; account 
+oracle_amm_matcher old against old, plain comparison | cases 802977 different 86916 |   DIFF direct  op 0|OK|accounts 6 boring_40_issue13_and_full_audit_regressions base/base: INVARIANT: B bound an EWMA or hybrid adapter
+oracle_amm_matcher new against new, plain comparison | cases 799132 different 0 | 
+oracle_amm_matcher new against new, expected-difference comparison | cases 800059 different 0 | 
+oracle_amm_matcher old against old, expected-difference comparison (= the fix missing: must fire) | cases 798908 different 132913 |   DIFF direct  op 0|InstructionError(1, Custom(109))|accounts 9 boring_34_btc_eth_multi_market_oracle_amm_vault_and_bounty_invariants account word/Put(4, 288, [1, 0, 0, 0, 0, 0, 0, 0]): err Some('In
+TARGETED
+oracle_amm_matcher hybrid flag not checked (mask 1) | cases 805383 different 61789 |   DIFF direct  op 0|OK|accounts 6 boring_54_amm_open_cap_decoupled_and_unbanded_reduce_only base/base: INVARIANT: B bound an EWMA or hybrid adapter; err Some('InstructionError(1, Custom(302))') vs None; logs; account state 
+oracle_amm_matcher mask 11 (refuses PIN_FID too) | cases 795806 different 57656 |   DIFF direct  op 0|OK|accounts 6 boring_26_percolator_product_ux_outage_matrix base/base: err None vs Some('InstructionError(1, Custom(302))'); logs; account state 75hbt6uvDqjPZ9WgFtMhBnTeyHw7cinoHiz4FD2vEz2d: (99999990000, 0, 11
+oracle_amm_matcher mask 13 (refuses PIN_QFID too) | cases 803801 different 336 |   DIFF direct  op 0|OK|accounts 9 boring_35_ev_plus_glft_cross_beta_vpin_and_quad_impact matrix/set 1 alpha 0 flags 4 dev 0 size 312 pin false: err None vs Some('InstructionError(1, Custom(302))'); logs; account state 75hbt6uvDqjP
+oracle_amm_matcher mask 8 (quote flag no longer refused) | cases 803026 different 897 |   DIFF direct  op 0|OK|accounts 9 boring_35_ev_plus_glft_cross_beta_vpin_and_quad_impact matrix/set 1 alpha 0 flags 1 dev 0 size 312 pin false: err Some('InstructionError(1, Custom(302))') vs None; logs; account state 
+oracle_amm_matcher reads ewmaMaxDevBps instead of alpha | cases 803801 different 63665 |   DIFF direct  op 0|InstructionError(1, Custom(109))|accounts 9 boring_34_btc_eth_multi_market_oracle_amm_vault_and_bounty_invariants account word/Put(4, 288, [1, 0, 0, 0, 0, 0, 0, 0]): err Some('InstructionError(1, Custom(302))')
+oracle_amm_matcher reads ewmaPrice instead of alpha | cases 805383 different 67024 |   DIFF direct  op 0|InstructionError(1, Custom(109))|accounts 9 boring_34_btc_eth_multi_market_oracle_amm_vault_and_bounty_invariants account word/Put(4, 288, [1, 0, 0, 0, 0, 0, 0, 0]): err Some('InstructionError(1, Custom(302))')
+oracle_amm_matcher reads only the low 32 bits of alpha | cases 803026 different 1806 |   DIFF direct  op 0|OK|accounts 9 boring_35_ev_plus_glft_cross_beta_vpin_and_quad_impact matrix/set 1 alpha 4294967296 flags 0 dev 0 size 312 pin false: INVARIANT: B bound an EWMA or hybrid adapter; err Some('InstructionError(1, C
+oracle_amm_matcher alpha not checked | cases 804627 different 67028 |   DIFF direct  op 0|InstructionError(1, Custom(109))|accounts 9 boring_34_btc_eth_multi_market_oracle_amm_vault_and_bounty_invariants account word/Put(4, 288, [1, 0, 0, 0, 0, 0, 0, 0]): err Some('InstructionError(1, Custom(302))')
+governance_module every proposal counts as closed | cases 74673 different 306 |   DIFF direct  op 8|InstructionError(1, Custom(709))|accounts 4 gov_made size/Len(1, 0): err Some('InstructionError(1, Custom(709))') vs None; logs; account state 
+governance_module owned by the program and not live counts as closed | cases 78914 different 306 |   DIFF direct  op 8|InstructionError(1, Custom(709))|accounts 4 gov_made size/Len(1, 0): err Some('InstructionError(1, Custom(709))') vs None; logs; account state 
+governance_module an account of another owner never counts as closed | cases 76944 different 3804 |   DIFF direct  op 8|InstructionError(1, Custom(709))|accounts 4 gov_made owner/Owner(1, US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx): err None vs Some('InstructionError(1, Custom(709))'); logs; account state 3tCfuka2PnnGLNx84M2YNP
+governance_module owner of the proposal not looked at | cases 77615 different 916 |   DIFF direct  op 8|InstructionError(1, Custom(709))|accounts 4 gov_made owner/Owner(1, US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx): err None vs Some('InstructionError(1, Custom(709))'); logs; account state 72ok6kKJPV5Nu1SWvr3VuX
+governance_module end slot not checked | cases 75459 different 881 |   DIFF direct  op 8|InstructionError(1, Custom(709))|accounts 4 gov_made base/base: INVARIANT: closed while the vote is open; err Some('InstructionError(1, Custom(709))') vs None; logs; account state 
+RANDOM
+governance_module seed 1 jumps 304 changed instruction 583 | cases 78736 different 2240 exit 0
+governance_module seed 2 jumps 304 changed instruction 155 | cases 81009 different 4894 exit 0
+governance_module seed 3 jumps 304 changed instruction 1229 | cases 73345 different 1717 exit 0
+governance_module seed 4 jumps 304 changed instruction 1220 | cases 74488 different 1986 exit 0
+governance_module seed 5 jumps 304 changed instruction 1348 | cases 79738 different 183 exit 0
+governance_module seed 6 jumps 304 changed instruction 3152 | cases 74457 different 7007 exit 0
+governance_module seed 7 jumps 304 changed instruction 1762 | cases 74163 different 3199 exit 0
+governance_module seed 8 jumps 304 changed instruction 1006 | cases 76802 different 344 exit 0
+governance_module seed 9 jumps 304 changed instruction 2604 | cases 73639 different 6263 exit 0
+governance_module seed 10 jumps 304 changed instruction 3146 | cases 77900 different 19571 exit 0
+governance_module seed 11 jumps 304 changed instruction 2464 | cases 80970 different 3610 exit 0
+governance_module seed 12 jumps 304 changed instruction 2643 | cases 75495 different 4372 exit 0
+governance_module seed 13 jumps 304 changed instruction 1399 | cases 76828 different 267 exit 0
+governance_module seed 14 jumps 304 changed instruction 448 | cases 67705 different 42716 exit 0
+governance_module seed 15 jumps 304 changed instruction 951 | cases 76724 different 983 exit 0
+governance_module seed 16 jumps 304 changed instruction 1890 | cases 77941 different 1637 exit 0
+governance_module seed 17 jumps 304 changed instruction 2858 | cases 79814 different 4519 exit 0
+governance_module seed 18 jumps 304 changed instruction 802 | cases 80038 different 27 exit 0
+governance_module seed 19 jumps 304 changed instruction 123 | cases 78846 different 5448 exit 0
+governance_module seed 20 jumps 304 changed instruction 742 | cases 76901 different 9300 exit 0
+governance_module seed 21 jumps 304 changed instruction 769 | cases 75777 different 2993 exit 0
+governance_module seed 22 jumps 304 changed instruction 591 | cases 73626 different 1940 exit 0
+governance_module seed 23 jumps 304 changed instruction 1524 | cases 78921 different 2838 exit 0
+governance_module seed 24 jumps 304 changed instruction 2033 | cases 79894 different 5001 exit 0
+governance_module seed 25 jumps 304 changed instruction 2018 | cases 78852 different 5441 exit 0
+governance_module seed 26 jumps 304 changed instruction 870 | cases 78883 different 3883 exit 0
+governance_module seed 27 jumps 304 changed instruction 2717 | cases 76435 different 6084 exit 0
+governance_module seed 28 jumps 304 changed instruction 457 | cases 69902 different 40377 exit 0
+governance_module seed 29 jumps 304 changed instruction 3064 | cases 75722 different 2402 exit 0
+governance_module seed 30 jumps 304 changed instruction 3014 | cases 75809 different 2320 exit 0
+governance_module seed 31 jumps 304 changed instruction 44 | cases 67705 different 50824 exit 0
+governance_module seed 32 jumps 304 changed instruction 208 | cases 78619 different 3156 exit 0
+governance_module seed 33 jumps 304 changed instruction 3146 | cases 75520 different 18709 exit 0
+governance_module seed 34 jumps 304 changed instruction 2976 | cases 74773 different 2830 exit 0
+governance_module seed 35 jumps 304 changed instruction 3064 | cases 76759 different 2403 exit 0
+governance_module seed 36 jumps 304 changed instruction 1777 | cases 70758 different 2447 exit 0
+governance_module seed 37 jumps 304 changed instruction 252 | cases 78877 different 2773 exit 0
+governance_module seed 38 jumps 304 changed instruction 2374 | cases 73649 different 6557 exit 0
+governance_module seed 39 jumps 304 changed instruction 953 | cases 75505 different 980 exit 0
+governance_module seed 40 jumps 304 changed instruction 2594 | cases 73162 different 7180 exit 0
+oracle_amm_matcher seed 1 jumps 551 changed instruction 1131 | cases 787742 different 102812 exit 0
+oracle_amm_matcher seed 2 jumps 551 changed instruction 467 | cases 780569 different 71716 exit 0
+oracle_amm_matcher seed 3 jumps 551 changed instruction 1887 | cases 811550 different 30779 exit 0
+oracle_amm_matcher seed 4 jumps 551 changed instruction 1880 | cases 803878 different 21469 exit 0
+oracle_amm_matcher seed 5 jumps 551 changed instruction 1984 | cases 810546 different 44218 exit 0
+oracle_amm_matcher seed 6 jumps 551 changed instruction 677 | cases 804068 different 0 exit 0
+oracle_amm_matcher seed 7 jumps 551 changed instruction 2388 | cases 803396 different 8228 exit 0
+oracle_amm_matcher seed 8 jumps 551 changed instruction 1812 | cases 805650 different 10 exit 0
+oracle_amm_matcher seed 9 jumps 551 changed instruction 3675 | cases 810775 different 321519 exit 0
+oracle_amm_matcher seed 10 jumps 551 changed instruction 250 | cases 804068 different 54194 exit 0
+oracle_amm_matcher seed 11 jumps 551 changed instruction 3574 | cases 811350 different 75258 exit 0
+oracle_amm_matcher seed 12 jumps 551 changed instruction 3730 | cases 804608 different 221946 exit 0
+oracle_amm_matcher seed 13 jumps 551 changed instruction 2005 | cases 803346 different 147 exit 0
+oracle_amm_matcher seed 14 jumps 551 changed instruction 888 | cases 797170 different 103128 exit 0
+oracle_amm_matcher seed 15 jumps 551 changed instruction 1695 | cases 786732 different 110448 exit 0
+oracle_amm_matcher seed 16 jumps 551 changed instruction 2645 | cases 805650 different 2 exit 0
+oracle_amm_matcher seed 17 jumps 551 changed instruction 4129 | cases 796284 different 331614 exit 0
+oracle_amm_matcher seed 18 jumps 551 changed instruction 1478 | cases 803026 different 4237 exit 0
+oracle_amm_matcher seed 19 jumps 551 changed instruction 296 | cases 805650 different 44670 exit 0
+oracle_amm_matcher seed 20 jumps 551 changed instruction 1230 | cases 784910 different 168650 exit 0
+oracle_amm_matcher seed 21 jumps 551 changed instruction 1366 | cases 803785 different 8174 exit 0
+oracle_amm_matcher seed 22 jumps 551 changed instruction 1181 | cases 795886 different 108126 exit 0
+oracle_amm_matcher seed 23 jumps 551 changed instruction 2166 | cases 805650 different 29 exit 0
+oracle_amm_matcher seed 24 jumps 551 changed instruction 2791 | cases 802759 different 5567 exit 0
+oracle_amm_matcher seed 25 jumps 551 changed instruction 2753 | cases 803801 different 2686 exit 0
+DONE

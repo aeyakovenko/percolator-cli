@@ -1,0 +1,625 @@
+//! smoke-3e717d9: LiteSVM differential of two builds of one program whose behaviour differs on purpose, driven by upstream's own tests.
+//! H_EXPECT=1: the new program (B) on a case must equal the OLD program (A) on the case's twin. The twin is the same case, except
+//!   Oracle AMM Op 0: HAS_QUOTE set in every EWMA / hybrid adapter it would bind (the old program refuses that flag with 302 at the spot of the new check);
+//!   Governance Op 8: a proposal account that the program does not own is replaced by a purged one.
+//! So the exact error order is checked too, and nothing else may differ. H_EXPECT=0: plain old against new.
+//! `hsend` replaces `send_transaction` in a private copy of the tests. If the transaction uses the program named in H_PROG (top level or CPI),
+//! the same pre-state is simulated with A (old) and B (new) at the SAME address. The first cases of each code path also get the fault set.
+//! Case/F/apply/sim are those of smoke-0406e88. Env: H_PROG, DIFF_A, DIFF_B, DIFF_OUT (json lines), H_CAP, H_CAPERR, H_RAND. Without H_PROG: plain send.
+use super::*;
+use solana_account::ReadableAccount;
+use std::collections::BTreeMap;
+use std::io::Write;
+use std::sync::Mutex;
+#[derive(Clone)]
+struct Case { ix: Instruction, accs: Vec<(Address, Account)>, slot: u64, ts: i64 }
+#[derive(Clone, Debug)]
+enum F { Key(usize, Address), NoSign(usize), Sign(usize), Ro(usize), Cut(usize), Extra, IxLen(usize), IxPut(usize, Vec<u8>), Put(usize, usize, Vec<u8>), Xor(usize, usize, u8), Len(usize, usize), Owner(usize, Address), Slot(u64), Ts(i64) }
+fn apply(c: &mut Case, f: &F) {
+    let base = c.ix.accounts.clone();
+    match f {
+        F::Key(i, k) => if let Some(m) = c.ix.accounts.get_mut(*i) { m.pubkey = *k },
+        F::NoSign(i) => if let Some(m) = c.ix.accounts.get_mut(*i) { m.is_signer = false },
+        F::Sign(i) => if let Some(m) = c.ix.accounts.get_mut(*i) { m.is_signer = true },
+        F::Ro(i) => if let Some(m) = c.ix.accounts.get_mut(*i) { m.is_writable = false },
+        F::Cut(n) => c.ix.accounts.truncate(*n),
+        F::Extra => if let Some(m) = base.first() { c.ix.accounts.push(m.clone()) },
+        F::IxLen(n) => c.ix.data.resize(*n, 0),
+        F::IxPut(o, v) => for (j, b) in v.iter().enumerate() { if let Some(x) = c.ix.data.get_mut(o + j) { *x = *b } },
+        F::Put(a, o, v) => for (j, b) in v.iter().enumerate() { if let Some(x) = c.accs[*a].1.data.get_mut(o + j) { *x = *b } },
+        F::Xor(a, o, b) => if let Some(x) = c.accs[*a].1.data.get_mut(*o) { *x ^= *b },
+        F::Len(a, n) => c.accs[*a].1.data.resize(*n, 0),
+        F::Owner(a, o) => c.accs[*a].1.owner = *o,
+        F::Slot(s) => c.slot = *s,
+        F::Ts(t) => c.ts = *t,
+    }
+}
+type Post = BTreeMap<Address, (u64, Vec<u8>, Address, bool)>;
+struct Out { err: Option<String>, logs: Vec<String>, cu: i64, ret: Vec<u8>, post: Post, calls: Vec<Instruction>, cpi: Vec<(usize, Address, u32, Vec<(Address, bool, bool)>, Vec<u8>)> }
+#[derive(Default)]
+struct Stat { n: u64, lo: i64, hi: i64, sum: i64, cua: i64 }
+struct Diff { a: LiteSVM, b: LiteSVM, prog: Address, payer: Address, pre: Vec<Instruction>, touched: Vec<(Address, Option<Account>)>, stats: BTreeMap<String, Stat>, groups: BTreeMap<String, u64>, bad: Vec<String>, aborts: Vec<String>, n: u64, nbad: u64, reached: u64, abort: u64, op0: Option<Option<u8>>, ch: BTreeMap<String, u64>, tag: Option<String>, last: (Option<String>, Option<String>), nchg: u64, plain: bool, want: bool, post: Option<Post> }
+fn env(k: &str, d: u64) -> u64 { std::env::var(k).ok().and_then(|x| x.parse().ok()).unwrap_or(d) }
+fn elf(k: &str) -> Vec<u8> { std::fs::read(std::env::var(k).unwrap()).unwrap() }
+fn cb(k: &Address) -> bool { k.to_string().starts_with("ComputeBudget1") }
+impl Diff {
+    fn new(svm: &LiteSVM, prog: Address, pre: Vec<Instruction>) -> Self {
+        let mut a = svm.clone().with_sigverify(false).with_blockhash_check(false).with_transaction_history(0);
+        let payer = Address::new_from_array([0x5a; 32]);
+        a.set_account(payer, Account { lamports: 100_000_000_000, ..Default::default() }).unwrap();
+        let mut clk: Clock = a.get_sysvar(); let now = clk.slot; clk.slot = 1; a.set_sysvar(&clk);
+        let mut b = a.clone();
+        a.add_program(prog, &elf("DIFF_A")).unwrap(); b.add_program(prog, &elf("DIFF_B")).unwrap();
+        for s in [&mut a, &mut b] { let mut clk: Clock = s.get_sysvar(); clk.slot = now; s.set_sysvar(&clk); }
+        Diff { a, b, prog, payer, pre, touched: vec![], stats: Default::default(), groups: Default::default(), bad: vec![], aborts: vec![], n: 0, nbad: 0, reached: 0, abort: 0, op0: None, ch: Default::default(), tag: None, last: (None, None), nchg: 0, plain: false, want: false, post: None }
+    }
+    fn sim(&self, svm: &LiteSVM, c: &Case, want_calls: bool) -> Out {
+        let mut ixs = self.pre.clone(); ixs.push(c.ix.clone());
+        let msg = Message::new(&ixs, Some(&self.payer)); let keys = msg.account_keys.clone();
+        let wr: Vec<bool> = (0..keys.len()).map(|i| msg.is_maybe_writable(i, None)).collect(); let ns = msg.header.num_required_signatures as usize;
+        let (err, meta, post): (_, _, Post) = match svm.simulate_transaction(Transaction::new_unsigned(msg)) {
+            Ok(i) => (None, i.meta, i.post_accounts.into_iter().map(|(k, x)| (k, (x.lamports(), x.data().to_vec(), *x.owner(), x.executable()))).collect()),
+            Err(e) => (Some(format!("{:?}", e.err)), e.meta, BTreeMap::new()),
+        };
+        let pre = format!("Program {} consumed ", self.prog);
+        let v: Vec<i64> = meta.logs.iter().filter_map(|l| l.strip_prefix(&pre)).map(|r| r.split(' ').next().unwrap().parse().unwrap()).collect();
+        let cu = if v.is_empty() { -1 } else { v.iter().sum() };
+        let mut calls = vec![];
+        if want_calls { for l in meta.inner_instructions.iter().flatten() { let k = &l.instruction;
+            if keys[k.program_id_index as usize] == self.prog { calls.push(Instruction { program_id: self.prog, data: k.data.clone(),
+                accounts: k.accounts.iter().map(|&i| AccountMeta { pubkey: keys[i as usize], is_signer: (i as usize) < ns, is_writable: wr[i as usize] }).collect() }); } } }
+        // every CPI made: depth, program, account list (order, count, message flags) and data
+        let cpi = meta.inner_instructions.iter().enumerate().flat_map(|(i, v)| v.iter().map(move |l| (i, l))).map(|(i, l)| { let k = &l.instruction;
+            (i, keys[k.program_id_index as usize], l.stack_height as u32, k.accounts.iter().map(|&a| (keys[a as usize], (a as usize) < ns, wr[a as usize])).collect(), k.data.clone()) }).collect();
+        let logs = meta.logs.iter().filter(|l| !l.contains(" consumed ")).cloned().collect();
+        Out { err, logs, cu, ret: meta.return_data.data, post, calls, cpi }
+    }
+    /// returns (error of A, CU of B, direct form of every CPI into the program)
+    fn run(&mut self, group: &str, id: &str, c: &Case) -> (Option<String>, i64, Vec<Instruction>) {
+        for (k, o) in std::mem::take(&mut self.touched) { let o = o.unwrap_or_default(); self.a.set_account(k, o.clone()).unwrap(); self.b.set_account(k, o).unwrap(); }
+        for (k, acc) in &c.accs {
+            if !self.touched.iter().any(|x| x.0 == *k) { self.touched.push((*k, self.a.get_account(k))); }
+            self.a.set_account(*k, acc.clone()).unwrap(); self.b.set_account(*k, acc.clone()).unwrap();
+        }
+        for s in [&mut self.a, &mut self.b] { let mut clk: Clock = s.get_sysvar(); clk.slot = c.slot; clk.unix_timestamp = c.ts; s.set_sysvar(&clk); }
+        let (x, y) = (self.sim(&self.a, c, group == "base"), self.sim(&self.b, c, false));
+        let tw = if self.plain || env("H_EXPECT", 1) == 0 { None } else { twin(c, self.prog) };
+        let z = match &tw { None => None, Some(t) => { for (k, acc) in &t.accs { self.a.set_account(*k, acc.clone()).unwrap(); } Some(self.sim(&self.a, t, false)) } };
+        self.n += 1; *self.groups.entry(group.into()).or_default() += 1;
+        let calls = x.calls.clone(); let tag = x.err.clone().unwrap_or("OK".into());
+        // a changed opcode byte runs another op: its CU must not be counted under this one
+        let op = c.ix.data.first().cloned(); let base = *self.op0.get_or_insert(op); let tag = if op == base { tag } else { format!("other op: {tag}") };
+        if tag.contains("FailedToComplete") || tag.contains("ComputationalBudget") || tag.contains("AccessViolation") { self.abort += 1; if self.aborts.len() < 3 { self.aborts.push(format!("{group}/{id}: {tag} {:?}", x.logs.iter().rev().take(2).collect::<Vec<_>>())); } }
+        let mut why = vec![];
+        let chg = x.err != y.err || x.post != y.post || x.cpi != y.cpi || x.ret != y.ret;
+        let short = |e: &Option<String>| e.as_ref().map(|e| e.replace("InstructionError(", "").replace("Custom(", "").replace(")", "")).unwrap_or("OK".into());
+        self.last = (x.err.clone(), y.err.clone()); if self.want { self.post = if x.err.is_none() { Some(x.post.clone()) } else { None }; }
+        if chg { self.nchg += 1; }
+        if let Some(t) = &self.tag { *self.ch.entry(format!("{t}: {} -> {}", short(&x.err), short(&y.err))).or_default() += 1; }
+        else if tw.is_some() { *self.ch.entry(format!("meets the condition [{}]: {} -> {}", if group == "base" { "base" } else { "faults" }, short(&x.err), short(&y.err))).or_default() += 1; }
+        if !self.plain && env("H_EXPECT", 1) != 0 { why.extend(invariants(c, self.prog, &y)); }  // in a sequence the other instructions move lamports too
+        let plain = (x.cu, tag.clone()); let same = tw.is_none();
+        let mut x = z.unwrap_or(x); let mut y = y;
+        // the twin differs from the case in the changed accounts themselves: these must be untouched by B
+        if let Some(t) = &tw { for (i, (k, acc)) in c.accs.iter().enumerate() { if t.accs[i].1 != *acc { let p = y.post.remove(k); x.post.remove(k);
+            if let Some(p) = p { if (p.0, &p.1, p.2, p.3) != (acc.lamports, &acc.data, acc.owner, acc.executable) { why.push("B changed the account that decides the case".into()); } } } } }
+        if x.err != y.err { why.push(format!("err {:?} vs {:?}", x.err, y.err)); }
+        if x.cpi != y.cpi { why.push("CPI accounts or data".into()); }
+        if x.logs != y.logs { why.push("logs".into()); }
+        if x.ret != y.ret { why.push("return data".into()); }
+        if x.post != y.post { why.push(format!("account state {}", x.post.iter().filter(|(k, v)| y.post.get(k) != Some(v)).map(|(k, v)| format!("{k}: {:?} / {:?}", (v.0, v.1.len(), v.2, v.1.iter().take(8).collect::<Vec<_>>()), y.post.get(k).map(|v| (v.0, v.1.len(), v.2, v.1.iter().take(8).collect::<Vec<_>>())))).collect::<Vec<_>>().join(", "))); }
+        if (x.cu < 0) != (y.cu < 0) { why.push("program not reached on one side".into()); }
+        if !why.is_empty() { self.nbad += 1; if self.bad.len() < 10 { self.bad.push(format!("{group}/{id}: {}", why.join("; "))); } }
+        let (xcu, tag) = plain; let tag = if same { tag } else { format!("changed on purpose: {tag} -> {}", short(&y.err)) };
+        if xcu >= 0 && y.cu >= 0 {
+            self.reached += 1; let d = y.cu - xcu; let s = self.stats.entry(tag).or_default();
+            if s.n == 0 { s.lo = d; s.hi = d; } s.n += 1; s.lo = s.lo.min(d); s.hi = s.hi.max(d); s.sum += d; s.cua += xcu;
+        }
+        (self.last.0.clone(), y.cu, calls)
+    }
+    fn save(&self, label: &str, kind: &str) {
+        let q = |s: &str| format!("{s:?}");
+        let st: Vec<String> = self.stats.iter().map(|(t, s)| format!("{}:[{},{},{},{},{}]", q(t), s.n, s.lo, s.hi, s.sum, s.cua)).collect();
+        let gr: Vec<String> = self.groups.iter().map(|(t, s)| format!("{}:{s}", q(t))).collect();
+        let bad: Vec<String> = self.bad.iter().map(|x| q(&x.replace("\\", "/").replace('"', "'"))).collect();
+        let ab: Vec<String> = self.aborts.iter().map(|x| q(&x.replace("\\", "/").replace('"', "'"))).collect();
+        let l = format!("{{\"label\":{},\"kind\":\"{kind}\",\"test\":{},\"n\":{},\"nbad\":{},\"reached\":{},\"abort\":{},\"stats\":{{{}}},\"groups\":{{{}}},\"bad\":[{}],\"aborts\":[{}],\"nchg\":{},\"ch\":{{{}}}}}\n",
+            q(label), q(std::thread::current().name().unwrap_or("?")), self.n, self.nbad, self.reached, self.abort, st.join(","), gr.join(","), bad.join(","), ab.join(","), self.nchg, self.ch.iter().map(|(t, s)| format!("{}:{s}", q(t))).collect::<Vec<_>>().join(","));
+        static L: Mutex<()> = Mutex::new(()); let _g = L.lock().unwrap();
+        std::fs::OpenOptions::new().create(true).append(true).open(std::env::var("DIFF_OUT").unwrap()).unwrap().write_all(l.as_bytes()).unwrap();
+    }
+}
+fn put(d: &mut [u8], o: usize, v: &[u8]) { d[o..o + v.len()].copy_from_slice(v) }
+fn is_amm() -> bool { std::env::var("H_PROG").map(|x| x == "oracle_amm_matcher.so").unwrap_or(false) }
+fn is_gov() -> bool { std::env::var("H_PROG").map(|x| x == "governance_module.so").unwrap_or(false) }
+/// positions in c.accs of the adapters an InitOracleAmm would bind
+fn adapters(c: &Case) -> Vec<usize> { (0..c.ix.data.get(2).cloned().unwrap_or(0).min(8) as usize).filter_map(|i| c.ix.accounts.get(5 + 3 * i)).filter_map(|m| c.accs.iter().position(|x| x.0 == m.pubkey)).collect() }
+fn tainted(d: &[u8]) -> bool { d.len() >= 296 && (word(d, 288) != 0 || d[7] & 8 != 0) }
+fn twin(c: &Case, prog: Address) -> Option<Case> {
+    if c.ix.program_id != prog { return None; }
+    if is_amm() && c.ix.data.first() == Some(&0) {
+        let v: Vec<usize> = adapters(c).into_iter().filter(|i| tainted(&c.accs[*i].1.data)).collect(); if v.is_empty() { return None; }
+        let mut t = c.clone(); for i in v { t.accs[i].1.data[7] |= 1; } return Some(t);
+    }
+    if is_gov() && c.ix.data.first() == Some(&8) && c.ix.accounts.len() >= 4 {
+        let i = c.accs.iter().position(|x| x.0 == c.ix.accounts[1].pubkey)?; if c.accs[i].1.owner == prog || c.accs[i].1 == Account::default() { return None; }
+        let mut t = c.clone(); t.accs[i].1 = Account::default(); return Some(t);
+    } None
+}
+/// what must hold for B alone
+fn invariants(c: &Case, prog: Address, y: &Out) -> Vec<String> {
+    let mut v = vec![]; if y.err.is_some() || c.ix.program_id != prog { return v; }
+    if is_amm() && c.ix.data.first() == Some(&0) && adapters(c).iter().any(|i| tainted(&c.accs[*i].1.data)) { v.push("INVARIANT: B bound an EWMA or hybrid adapter".into()); }
+    if is_gov() && c.ix.data.first() == Some(&8) {
+        let (r, p, w, t) = (c.ix.accounts[0].pubkey, c.ix.accounts[1].pubkey, &c.ix.accounts[2], c.ix.accounts[3].pubkey);
+        let acc = |k: &Address| c.accs.iter().find(|x| x.0 == *k).map(|x| x.1.clone()).unwrap_or_default();
+        if !w.is_signer { v.push("INVARIANT: closed without the voter's signature".into()); }
+        if acc(&r).data.get(48..80) != Some(w.pubkey.as_ref()) { v.push("INVARIANT: the signer is not the record's voter".into()); }
+        let post = |k: &Address| y.post.get(k).map(|x| x.0).unwrap_or(0);
+        if post(&r) != 0 || post(&t) != acc(&t).lamports + acc(&r).lamports { v.push("INVARIANT: rent did not go in full to the named destination".into()); }
+        for (k, a) in &c.accs { if *k == r || *k == t { continue; } if let Some(q) = y.post.get(k) { if (q.0, &q.1, q.2) != (a.lamports, &a.data, a.owner) { v.push("INVARIANT: another account changed".into()); } } }
+        let pa = acc(&p); if pa.owner == prog && pa.data.len() == 144 && pa.data[..4] == *b"GVRP" && pa.data[8..48] == acc(&r).data[8..48] && c.slot < word(&pa.data, 120) { v.push("INVARIANT: closed while the vote is open".into()); }
+    } v
+}
+/// Oracle AMM Init with `n` markets, made from one with a single market
+fn more_markets(c: &Case, n: usize) -> Option<Case> {
+    let at = |k: &Address| c.accs.iter().position(|x| x.0 == *k); if c.ix.data[2] != 1 || c.ix.accounts.len() != 6 { return None; }
+    let (f, m, a) = (at(&c.ix.accounts[3].pubkey)?, at(&c.ix.accounts[4].pubkey)?, at(&c.ix.accounts[5].pubkey)?);
+    let mut x = c.clone(); let tail = c.ix.data[144..].to_vec(); x.ix.data.truncate(144); x.ix.data[2] = n as u8;
+    for i in 1..n { let k = |b: u8| Address::new_from_array([b + i as u8; 32]); let (fk, mk, ak) = (k(0x20), k(0x30), k(0x40)); let (_, _) = (f, m);
+        let owner = c.accs[a].1.owner; let (pda, bump) = Address::find_program_address(&[b"orac", ak.as_ref()], &owner);
+        let mut acc = [c.accs[f].1.clone(), c.accs[m].1.clone(), c.accs[a].1.clone()]; let id = word(&acc[1].data, 8) + 1000 * i as u64;
+        put(&mut acc[1].data, 8, &u(id)); put(&mut acc[1].data, MKT_ORACLE_AUTH, pda.as_ref()); acc[2].data[4] = bump; put(&mut acc[2].data, 40, mk.as_ref()); put(&mut acc[2].data, 72, fk.as_ref());
+        for (k, y) in [fk, mk, ak].into_iter().zip(acc) { x.accs.push((k, y)); x.ix.accounts.push(AccountMeta::new_readonly(k, false)); }
+        let mut desc = c.ix.data[64..144].to_vec(); put(&mut desc, 8, &u(id)); x.ix.data.extend(desc); }
+    x.ix.data.extend(tail); Some(x)
+}
+/// Oracle AMM Init: every combination of EWMA alpha, hybrid flag, ewmaMaxDevBps, other flags and size, in every subset of the markets; then every fault on four such cases
+fn amm_matrix(d: &mut Diff, c0: &Case, pairs: bool) {
+    let mut clean = c0.clone(); let ad = adapters(c0); if ad.is_empty() { return; } for a in &ad { let x = &mut clean.accs[*a].1.data; if x.len() < 312 { return; } x[7] &= 0xf6; x[288..296].fill(0); }
+    let n = ad.len();
+    for set in 1u32..(1 << n) { for alpha in [0u64, 1, 5000, 0x100, 1 << 32, 1 << 63, u64::MAX] { for fl in (0u8..16).chain([0x10, 0x80, 0xf7, 0xff]) { for dev in [0u64, 1, 300, u64::MAX] { for size in [312usize, 328] { for pin in [false, true] {
+        if pin && fl & 2 == 0 { continue; }
+        let mut x = clean.clone();
+        for (i, a) in ad.iter().enumerate() { if set >> i & 1 == 0 { continue; } let y = &mut x.accs[*a].1.data; y.resize(size, 0); y[7] = fl; put(y, 288, &u(alpha)); put(y, 304, &u(dev));
+            let o = 64 + 80 * i; x.ix.data[o + 1] = pin as u8; if pin { let id = y[160..192].to_vec(); put(&mut x.ix.data, o + 48, &id); } }
+        d.tag = Some(format!("Init, {} alpha, {} hybrid flag, maxDev {}, flags {}{}", if alpha == 0 { "zero" } else { "nonzero" }, if fl & 8 == 0 { "no" } else { "with" }, if dev == 0 { "zero" } else { "nonzero" }, fl & 7, if pin { " (feed id pinned)" } else { "" }));
+        d.run("matrix", &format!("set {set} alpha {alpha} flags {fl} dev {dev} size {size} pin {pin}"), &x);
+    } } } } } }
+    d.tag = None;
+    let taints: Vec<(&str, usize, u64, u8)> = vec![("alpha", 0, 5000, 0), ("hybrid", 0, 0, 8), ("both+quote", 0, 1, 9), ("last market alpha", n - 1, 1, 0), ("last market hybrid", n - 1, 0, 8)];
+    for (nm, i, alpha, fl) in taints { let mut x = clean.clone(); let y = &mut x.accs[ad[i]].1.data; y[7] |= fl; put(y, 288, &u(alpha));
+        let only: Vec<usize> = (0..x.accs.len()).collect(); let (fs, mut g) = faults(&x, d.prog, &only, false);
+        // faults right before and after the new check: adapter magic, bump, program, market, feed fields; market id, magic, oracle authority
+        for a in &ad { for o in [0usize, 4, 5, 8, 40, 72, 128] { g.push(F::Xor(*a, o, 1)); } g.push(F::Put(*a, 7, vec![fl | 2])); }
+        for j in 0..n { if let Some(m) = x.accs.iter().position(|q| q.0 == x.ix.accounts[4 + 3 * j].pubkey) { for o in [0usize, 8, MKT_ORACLE_AUTH, MKT_ORACLE_AUTH + 31] { g.push(F::Xor(m, o, 1)); } } g.push(F::IxPut(64 + 80 * j, vec![9])); g.push(F::IxPut(64 + 80 * j + 8, u(0))); if j > 0 { g.push(F::IxPut(64 + 80 * j + 8, x.ix.data[72..80].to_vec())); } }
+        for (gr, f) in &fs { let mut z = x.clone(); apply(&mut z, f); d.run(&format!("fault on {nm}: {gr}"), &format!("{f:?}"), &z); }
+        if pairs { for i in 0..g.len() { for j in i + 1..g.len() { let mut z = x.clone(); apply(&mut z, &g[i]); apply(&mut z, &g[j]); d.run(&format!("fault pair on {nm}"), &format!("{:?}+{:?}", g[i], g[j]), &z); } } } }
+}
+/// Governance CloseVoteRecord: every state of the proposal account x who signs, who is paid and which accounts are named; then every fault on three states
+fn gov_matrix(d: &mut Diff, c0: &Case, pairs: bool) {
+    let (rk, pk, vk) = (c0.ix.accounts[0].pubkey, c0.ix.accounts[1].pubkey, c0.ix.accounts[2].pubkey); let prog = d.prog;
+    let Some(r) = c0.accs.iter().position(|x| x.0 == rk) else { return }; let rec = c0.accs[r].1.data.clone(); if rec.len() != 80 { return; }
+    let mut c = c0.clone(); c.accs.retain(|x| x.0 != pk); c.accs.push((pk, Account::default())); let p = c.accs.len() - 1; let r = c.accs.iter().position(|x| x.0 == rk).unwrap();
+    let (other, dest) = (Address::new_from_array([0x77; 32]), Address::new_from_array([0x78; 32])); let s = c.slot;
+    c.accs.push((dest, Account { lamports: 1_000_000, ..Default::default() })); c.accs.push((other, Account { lamports: 5_000_000, ..Default::default() })); c.ix.accounts[3] = AccountMeta::new(dest, false); c.ix.accounts[2].is_signer = true;
+    let live = |end: u64, id: u64, realm: u8, passed: u8| { let mut x = vec![0u8; 144]; put(&mut x, 0, b"GVRP"); x[4] = passed; put(&mut x, 8, &rec[8..40]); x[8] ^= realm; put(&mut x, 40, &u(word(&rec, 40) + id)); put(&mut x, 120, &u(end)); x };
+    let mut dead = live(s + 50, 0, 0, 0); put(&mut dead, 0, &0x4441_4544u32.to_le_bytes()); let cut = |n: usize| { let mut x = live(s + 50, 0, 0, 0); x.resize(n, 0); x };
+    let data: Vec<(&str, Vec<u8>)> = vec![("empty", vec![]), ("live, vote open", live(s + 50, 0, 0, 0)), ("live, last open slot", live(s + 1, 0, 0, 0)), ("live, end slot now", live(s, 0, 0, 0)), ("live, vote over", live(s.saturating_sub(1), 0, 0, 0)), ("live, vote open, passed", live(s + 50, 0, 0, 1)), ("live, other id", live(s + 50, 1, 0, 0)), ("live, other realm", live(s + 50, 0, 1, 0)),
+        ("closed mark", dead), ("144 zero bytes", vec![0; 144]), ("144 bytes, other magic", vec![0x47; 144]), ("live bytes, size 143", cut(143)), ("live bytes, size 145", cut(145)), ("4 bytes", cut(4)), ("one byte", vec![1])];
+    let owners: Vec<(&str, Address)> = vec![("system", Address::default()), ("other program", other), ("token program", TOKEN_PROGRAM_ID), ("governance", prog)];
+    let mut st: Vec<(String, Account)> = vec![("purged".into(), Account::default())];
+    for (on, o) in &owners { for (dn, x) in &data { for l in [1u64, 890_880, 1_893_120] { st.push((format!("owner {on}, {dn}"), Account { lamports: l, data: x.clone(), owner: *o, ..Default::default() })); } } }
+    type M = fn(&mut Case, usize, Address, Address);
+    let mods: Vec<(&str, M)> = vec![("as is", |_, _, _, _| {}), ("voter does not sign", |c, _, _, _| c.ix.accounts[2].is_signer = false), ("paid to the voter", |c, _, _, _| { let k = c.ix.accounts[2].pubkey; c.ix.accounts[3].pubkey = k; }),
+        ("paid to the voter, all writable", |c, _, _, _| { let k = c.ix.accounts[2].pubkey; c.ix.accounts[3].pubkey = k; c.ix.accounts[2].is_writable = true; }),
+        ("paid to the record", |c, _, _, _| { let k = c.ix.accounts[0].pubkey; c.ix.accounts[3].pubkey = k; }), ("paid to the proposal", |c, _, _, _| { let k = c.ix.accounts[1].pubkey; c.ix.accounts[3].pubkey = k; }), ("destination read-only", |c, _, _, _| c.ix.accounts[3].is_writable = false),
+        ("another signer as voter", |c, _, o, _| c.ix.accounts[2].pubkey = o), ("another signer as voter, voter present unsigned", |c, _, o, _| { let k = c.ix.accounts[2].pubkey; c.ix.accounts[2].pubkey = o; c.ix.accounts.push(AccountMeta::new_readonly(k, false)); }),
+        ("record names another voter", |c, r, o, _| put(&mut c.accs[r].1.data, 48, o.as_ref())), ("another signer, record names him", |c, r, o, _| { c.ix.accounts[2].pubkey = o; put(&mut c.accs[r].1.data, 48, o.as_ref()) }),
+        ("another account as proposal", |c, _, o, _| c.ix.accounts[1].pubkey = o), ("the program as proposal", |c, _, _, g| c.ix.accounts[1].pubkey = g), ("record owned by another program", |c, r, o, _| c.accs[r].1.owner = o), ("record already closed", |c, r, _, _| put(&mut c.accs[r].1.data, 0, &0x4441_4544u32.to_le_bytes())),
+        ("record read-only", |c, _, _, _| c.ix.accounts[0].is_writable = false), ("proposal writable", |c, _, _, _| c.ix.accounts[1].is_writable = true), ("proposal signs", |c, _, _, _| c.ix.accounts[1].is_signer = true), ("not voted", |c, r, _, _| c.accs[r].1.data[4] = 0), ("three accounts", |c, _, _, _| c.ix.accounts.truncate(3))];
+    for (sn, a) in &st { for (mn, m) in &mods { let mut x = c.clone(); x.accs[p].1 = a.clone(); m(&mut x, r, other, prog); d.tag = Some(format!("Close, {mn}, {sn}")); d.run("matrix", &format!("{sn} {} / {mn}", a.lamports), &x); } }
+    d.tag = None;
+    for (nm, a) in [("purged", Account::default()), ("dusted", Account { lamports: 890_880, ..Default::default() }), ("other program, live bytes", Account { lamports: 1_893_120, data: live(s + 50, 0, 0, 0), owner: other, ..Default::default() }), ("governance, vote open", Account { lamports: 1_893_120, data: live(s + 50, 0, 0, 0), owner: prog, ..Default::default() })] {
+        let mut x = c.clone(); x.accs[p].1 = a; let only: Vec<usize> = (0..x.accs.len()).collect(); let (fs, g) = faults(&x, prog, &only, true);
+        for (gr, f) in &fs { let mut z = x.clone(); apply(&mut z, f); d.run(&format!("fault on {nm}: {gr}"), &format!("{f:?}"), &z); }
+        if pairs { for i in 0..g.len() { for j in i + 1..g.len() { let mut z = x.clone(); apply(&mut z, &g[i]); apply(&mut z, &g[j]); d.run(&format!("fault pair on {nm}"), &format!("{:?}+{:?}", g[i], g[j]), &z); } } } }
+    let _ = vk;
+}
+/// Governance: which error wins. Every pair of faults, among them every duplicate account, a changed byte in every word of every account, owner, size, signer, writable and argument faults
+fn gov_order(d: &mut Diff, c0: &Case) {
+    let mut v = vec![("as made", c0.clone())]; let op = c0.ix.data[0]; let at = |i: usize| c0.accs.iter().position(|x| x.0 == c0.ix.accounts[i].pubkey);
+    if op == 1 { if let Some(e) = at(1) { let mut x = c0.clone(); let y = &mut x.accs[e].1.data; y.fill(0); y[..4].copy_from_slice(&ESC); put(y, 8, c0.ix.accounts[0].pubkey.as_ref()); put(y, 40, c0.ix.accounts[2].pubkey.as_ref()); put(y, 72, &u(7)); put(y, 80, &u(9)); x.ix.accounts[1].is_signer = false; v.push(("escrow in use", x));
+        let mut x = c0.clone(); x.accs[e].1.data.fill(0); x.ix.accounts[1].is_signer = true; v.push(("escrow fresh", x)); } }
+    if op == 4 { if let (Some(p), Some(e)) = (at(0), at(2)) { let mk = |id: u64, voted: u8| { let mut x = c0.clone(); let prop = c0.accs[p].1.data.clone(); let y = &mut x.accs[e].1.data; y.fill(0); y[..4].copy_from_slice(b"GVVT"); y[4] = voted; put(y, 8, &prop[8..40]); put(y, 40, &u(word(&prop, 40) + id)); put(y, 48, c0.ix.accounts[3].pubkey.as_ref()); x };
+        v.push(("record of another proposal", mk(1, 1))); v.push(("record not voted", mk(0, 0))); } }
+    for (nm, c) in v {
+        let (e, _, _) = d.run("base", nm, &c); assert!(e.is_none(), "order base op {op} {nm}: {e:?}"); let all: Vec<usize> = (0..c.accs.len()).collect(); let (fs, mut g) = faults(&c, d.prog, &all, true); let n = c.ix.accounts.len();
+        for i in 0..n { for j in 0..n { if i != j && j != (i + 1) % n { g.push(F::Key(i, c.ix.accounts[j].pubkey)); } } }
+        for a in 0..c.accs.len() { for o in (0..c.accs[a].1.data.len()).step_by(4) { let f = F::Xor(a, o, 1); if !g.iter().any(|x| format!("{x:?}") == format!("{f:?}")) { g.push(f); } } g.push(F::Len(a, c.accs[a].1.data.len() + 8)); g.push(F::Owner(a, d.prog)); g.push(F::Owner(a, Address::default())); }
+        for q in 1..c.ix.data.len().min(12) { g.push(F::IxPut(q, vec![0])); } g.push(F::Slot(c.slot.saturating_sub(1)));
+        for (gr, f) in &fs { let mut z = c.clone(); apply(&mut z, f); d.run(gr, &format!("{nm}: {f:?}"), &z); }
+        for i in 0..g.len() { for j in i + 1..g.len() { let mut z = c.clone(); apply(&mut z, &g[i]); apply(&mut z, &g[j]); d.run("fault pair (order)", &format!("{nm}: {:?}+{:?}", g[i], g[j]), &z); } }
+    }
+}
+/// Reward: which error wins. All pairs of: every duplicate placement, foreign / missing accounts, every shorter account list, owner, odd sizes, magic, signer, writable, short data
+fn reward_order(d: &mut Diff, c: &Case) {
+    let n = c.ix.accounts.len(); let mut g: Vec<F> = vec![]; let pool = [Address::new_from_array([7; 32]), d.prog];
+    for i in 0..n { for j in 0..n { if i != j { g.push(F::Key(i, c.ix.accounts[j].pubkey)); } } for p in pool { g.push(F::Key(i, p)); } g.push(F::Cut(i)); if c.ix.accounts[i].is_signer { g.push(F::NoSign(i)); } if c.ix.accounts[i].is_writable { g.push(F::Ro(i)); } }
+    for a in 0..c.accs.len() { let l = c.accs[a].1.data.len(); g.push(F::Owner(a, pool[0])); if l > 0 { g.extend([F::Len(a, l - 1), F::Len(a, l + 3), F::Len(a, 0), F::Xor(a, 0, 1)]); } }
+    g.extend([F::IxLen(c.ix.data.len() - 1), F::IxLen(1), F::Extra]);
+    for i in 0..g.len() { for j in i + 1..g.len() { let mut z = c.clone(); apply(&mut z, &g[i]); apply(&mut z, &g[j]); d.run("fault pair (order)", &format!("{:?}+{:?}", g[i], g[j]), &z); } }
+}
+/// Core: is `op` one of the ops in H_FOCUS (comma list) that get the deep treatment? All others get a light pass.
+fn focus(op: i64) -> bool { std::env::var("H_FOCUS").map(|x| x.split(',').any(|o| o == op.to_string())).unwrap_or(true) }
+/// Core, reusable: single faults in every byte of the first `heads` accounts and every pair of header faults: all duplicate placements, foreign accounts, list length, signer, writable, owner, size, magic, and the words `links` (account, offset, values)
+fn core_header(d: &mut Diff, c: &Case, heads: usize, links: &[(usize, usize, Vec<Vec<u8>>)], note: &str) {
+    let n = c.ix.accounts.len(); let pool = [Address::new_from_array([7; 32]), Address::default(), d.prog]; let at = |i: usize| c.accs.iter().position(|x| x.0 == c.ix.accounts[i].pubkey); let mut g: Vec<F> = vec![];
+    for i in 0..n { for j in 0..n { if i != j { g.push(F::Key(i, c.ix.accounts[j].pubkey)); } } for p in pool { g.push(F::Key(i, p)); } g.extend([F::Cut(i), F::Ro(i), F::Sign(i)]); if c.ix.accounts[i].is_signer { g.push(F::NoSign(i)); } }
+    for i in 0..heads.min(n) { let Some(a) = at(i) else { continue }; let l = c.accs[a].1.data.len(); g.extend([F::Owner(a, pool[0]), F::Owner(a, pool[1]), F::Len(a, 0), F::Len(a, l - 1), F::Len(a, l + 1), F::Len(a, l + 8), F::Len(a, 4)]); for o in 0..4 { g.push(F::Xor(a, o, 1)); } }
+    for (i, o, vs) in links { if let Some(a) = at(*i) { for v in vs { g.push(F::Put(a, *o, v.clone())); } } }
+    g.extend([F::Extra, F::IxLen(0), F::IxLen(c.ix.data.len() + 1), F::Slot(c.slot + 1_000_000), F::Slot(0)]);
+    for i in 0..heads.min(n) { let Some(a) = at(i) else { continue }; for o in 0..c.accs[a].1.data.len() { for b in [1u8, 0x80] { let mut z = c.clone(); apply(&mut z, &F::Xor(a, o, b)); d.run("account byte", &format!("{note}: {i}/{o}/{b}"), &z); } } }
+    for i in 0..g.len() { d.run("header fault", &format!("{note}: {:?}", g[i]), &{ let mut z = c.clone(); apply(&mut z, &g[i]); z }); for j in i + 1..g.len() { let mut z = c.clone(); apply(&mut z, &g[i]); apply(&mut z, &g[j]); d.run("header pair", &format!("{note}: {:?}+{:?}", g[i], g[j]), &z); } }
+}
+/// Core Op 13: every status byte, capital and mark prices that lead to a clear with and without a shortfall, positive and negative PnL, both sides, stale legs; then the header faults on the most different states
+fn clear_dead_leg(d: &mut Diff, c: &Case) {
+    let at = |i: usize| c.accs.iter().position(|x| x.0 == c.ix.accounts[i].pubkey).unwrap(); let (mk, pf) = (at(1), at(2)); let id = word(&c.accs[mk].1.data, 8);
+    let Some(leg) = (0..8).map(|i| LEG_HEADER + i * LEG_STRIDE).find(|o| c.accs[pf].1.data[*o] != 0 && word(&c.accs[pf].1.data, o + 8) == id) else { return };
+    let mark = word(&c.accs[mk].1.data, MKT_MARK_PRICE); let mut deep: Vec<(String, Case)> = vec![];
+    let ek = word(&c.accs[pf].1.data, leg + 56); for st in 0..=255u8 { d.run("status byte", &format!("status {st}"), &{ let mut x = c.clone(); x.accs[mk].1.data[MKT_STATUS] = st; x }); }
+    for st in [0u8, 1, 2, 3, 4, 255] { for cap in [None, Some(0u64), Some(1)] { for (m, sh) in [(mark, 0i64), (mark / 2, 0), (0, 0), (mark, 1_000_000), (mark, -1_000_000), (mark, 50_000_000), (mark, -50_000_000), (mark, 1_000_000_000), (mark, -1_000_000_000), (mark, 1_000_000_000_000), (mark, -1_000_000_000_000)] { for flip in [false, true] { for ins in [None, Some(0u64), Some(5_000_000)] { for dt in [0u64, 100_000] { for dead in [false, true] {
+        let mut x = c.clone(); x.slot += dt; { let y = &mut x.accs[mk].1.data; y[MKT_STATUS] = st; put(y, MKT_MARK_PRICE, &u(m)); if let Some(i) = ins { put(y, MKT_INSURANCE, &u(i)); put(y, MKT_BUFFER, &u(i)); } if dead { put(y, MKT_OI_LONG, &u(0)); put(y, MKT_OI_SHORT, &u(0)); } } { let y = &mut x.accs[pf].1.data; if let Some(v) = cap { put(y, 88, &u(v)); } put(y, leg + 56, &u(ek.wrapping_add(sh as u64))); if flip { y[leg + 1] ^= 3; } }
+        let c0 = word(&x.accs[pf].1.data, 88); d.want = true; let _ = d.run("state matrix", &format!("status {st} capital {cap:?} mark {m} entryK {sh:+} flip {flip} insurance and buffer {ins:?} later {dt} side without OI {dead}"), &x); d.want = false;
+        let kind = match &d.post { None => format!("fails {}", d.last.0.clone().unwrap_or("?".into())), Some(p) => { let (q, k) = (&p[&x.accs[pf].0].1, &p[&x.accs[mk].0].1); let old = &x.accs[mk].1.data;
+            let ch: Vec<&str> = [(MKT_INSURANCE, "insurance"), (MKT_BUFFER, "buffer"), (MKT_K_LONG, "K long"), (MKT_K_SHORT, "K short"), (MKT_REALIZED_POOL, "realized pool"), (MKT_TOTAL_POS_PNL, "total PnL"), (MKT_CUM_BAD_DEBT_PAID, "bad debt paid")].iter().filter(|(o, _)| word(k, *o) != word(old, *o)).map(|x| x.1).chain((k[MKT_STATUS] != old[MKT_STATUS]).then_some("status")).collect();
+            format!("clears, capital {}{}, market changes {ch:?}", if word(q, 88) == 0 && c0 > 0 { "used up" } else if word(q, 88) < c0 { "down" } else if word(q, 88) > c0 { "up" } else { "same" }, if q[leg + 2] != x.accs[pf].1.data[leg + 2] { ", bankrupt mark" } else { "" }) } };
+        let kind = format!("status {}: {kind}", if st < 4 { st.to_string() } else { "4 or more".into() }); *d.ch.entry(kind.clone()).or_default() += 1; if st < 4 && !deep.iter().any(|y| y.0 == kind) { deep.push((kind, x)); }
+    } } } } } } }
+    let k = |v: &[u8]| { let mut a = v.to_vec(); a[31] ^= 1; let mut b = v.to_vec(); b[0] ^= 1; vec![a, b, vec![0; 32]] }; let (dl, pl) = (c.accs[mk].1.data[16..48].to_vec(), c.accs[pf].1.data[24..56].to_vec());
+    let links = vec![(1usize, 16usize, k(&dl)), (2, 24, k(&pl)), (1, MKT_STATUS, vec![vec![0], vec![1], vec![2], vec![3], vec![4], vec![255]]), (1, 8, vec![u(id + 1), u(0)]), (2, leg, vec![vec![0]]), (2, leg + 1, vec![vec![0], vec![3]]), (2, leg + 48, vec![u(0)]), (2, leg + 16, vec![vec![0; 32]]), (2, leg + 88, vec![u(0)])];
+    for (kind, x) in deep.into_iter().filter(|x| x.0.contains("clears")).take(env("H_DEEP", 4) as usize) { core_header(d, &x, 3, &links, &kind); }
+}
+/// Reward calls that upstream's tests lack: settle into a sink (burnMode 1), settle without bids, init with the same mint on both sides, start with an over-cap pot
+fn reward_made(c: &Case) -> Vec<Case> {
+    let mut v = vec![]; let at = |i: usize| c.accs.iter().position(|x| x.0 == c.ix.accounts[i].pubkey); let sink = Address::new_from_array([0x51; 32]);
+    match c.ix.data[0] {
+        0 if c.ix.data[2] == 0 => { let mut x = c.clone(); let q = c.ix.accounts[6].pubkey; x.ix.accounts[9].pubkey = q; x.ix.accounts[11].pubkey = c.ix.accounts[8].pubkey; if let (Some(e), Some(v0)) = (at(10), at(7)) { let mut d = x.accs[v0].1.clone(); d.lamports = x.accs[e].1.lamports; x.accs[e].1 = d; v.push(x.clone());
+            x.ix.data[2] = 1; let s = x.accs[e].1.clone(); x.accs.push((sink, s)); x.ix.accounts.push(AccountMeta::new(sink, false)); v.push(x); } }
+        3 => { let (cf, ep, es) = (at(0).unwrap(), at(1).unwrap(), at(3).unwrap()); let mut x = c.clone(); x.accs[cf].1.data[R_BURN] = 1; put(&mut x.accs[cf].1.data, R_SINK, sink.as_ref()); let mut a = x.accs[es].1.clone(); put(&mut a.data, 64, &u(0)); x.accs.push((sink, a)); x.ix.accounts.truncate(6); x.ix.accounts.push(AccountMeta::new(sink, false)); v.push(x.clone());
+            put(&mut x.accs[ep].1.data, E_BIDS, &u(0)); v.push(x); let mut x = c.clone(); put(&mut x.accs[ep].1.data, E_BIDS, &u(0)); v.push(x); }
+        _ => {}
+    } v
+}
+/// Reward StartEpoch: live, resolved, closed and re-created market against pots around every limit
+fn reward_start(d: &mut Diff, c: &Case) {
+    let at = |i: usize| c.accs.iter().position(|x| x.0 == c.ix.accounts[i].pubkey); let (Some(cf), Some(mk)) = (at(0), at(3)) else { return };
+    let min = word(&c.accs[cf].1.data, R_MINBATCH);
+    for m in 0..5 { for rate in [None, Some(1u64), Some(1_000_000), Some(1_000_000_000_000), Some(u64::MAX)] { for accrued in [false, true] {
+        let rt = rate.unwrap_or(word(&c.accs[cf].1.data, R_RATE)); let cap = if rt == 0 { 0 } else { (((1u128 << 62) - 1) * 1_000_000 / rt as u128).min(u64::MAX as u128) as u64 };
+        for roll in [0, 1, 2, min.wrapping_sub(1), min, min + 1, cap.wrapping_sub(1), cap, cap.wrapping_add(1), u64::MAX - 1, u64::MAX] { for id in [None, Some(u64::MAX - 1), Some(u64::MAX)] {
+            let mut x = c.clone(); { let y = &mut x.accs[cf].1.data; put(y, R_ROLL, &u(roll)); if let Some(r) = rate { put(y, R_RATE, &u(r)); } if let Some(i) = id { put(y, R_EPOCHID, &u(i)); } }
+            let y = &mut x.accs[mk].1; if !accrued && y.data.len() > MKT_REWARD_ACCRUED + 8 { put(&mut y.data, MKT_REWARD_ACCRUED, &u(0)); }
+            match m { 0 => {} 1 => { y.owner = Address::default(); y.data.clear(); } 2 => y.data[8] ^= 1, 3 => y.data[0] ^= 1, _ => y.data[MKT_STATUS] = 2 }
+            d.run("start matrix", &format!("market {m} rate {rate:?} accrued {accrued} rollover {roll} id {id:?}"), &x);
+        } } } } }
+}
+const R_BURN: usize = 5; const R_SINK: usize = 264; const R_MINBATCH: usize = 336; const R_RATE: usize = 344; const R_EPOCHID: usize = 352; const R_ROLL: usize = 368; const E_BIDS: usize = 64; const E_CLAIMEDBIDS: usize = 104; const B_AMT: usize = 112;
+const ESC: [u8; 4] = *b"GVES";
+struct Rng(u64);
+impl Rng { fn next(&mut self) -> u64 { self.0 ^= self.0 << 13; self.0 ^= self.0 >> 7; self.0 ^= self.0 << 17; self.0 } fn pick<'a, T>(&mut self, v: &'a [T]) -> &'a T { let i = self.next() as usize % v.len(); &v[i] } }
+fn u(v: u64) -> Vec<u8> { v.to_le_bytes().to_vec() }
+fn word(d: &[u8], o: usize) -> u64 { u64::from_le_bytes(d[o..o + 8].try_into().unwrap()) }
+
+/// every fault class. `only`: accounts whose bytes are changed. `full`: every byte, else words only.
+fn faults(c: &Case, prog: Address, only: &[usize], full: bool) -> (Vec<(&'static str, F)>, Vec<F>) {
+    let mut v: Vec<(&'static str, F)> = vec![("shape", F::Extra)]; let mut g: Vec<F> = vec![];
+    let n = c.ix.accounts.len(); let dl = c.ix.data.len();
+    let pool = [Address::new_from_array([7; 32]), Address::default(), prog];
+    for i in 0..n {
+        for j in 0..n { if i != j { v.push(("duplicate", F::Key(i, c.ix.accounts[j].pubkey))); } }
+        for p in pool { v.push(("other key", F::Key(i, p))); }
+        v.extend([("signer", F::NoSign(i)), ("signer", F::Sign(i)), ("readonly", F::Ro(i)), ("shape", F::Cut(i))]);
+        if c.ix.accounts[i].is_signer { g.push(F::NoSign(i)); }
+        if c.ix.accounts[i].is_writable { g.push(F::Ro(i)); }
+        g.push(F::Key(i, pool[0])); g.push(F::Key(i, c.ix.accounts[(i + 1) % n].pubkey));
+    }
+    if n > 0 { g.push(F::Cut(n - 1)); }
+    for l in 0..dl + 9 { v.push(("ix length", F::IxLen(l))); }
+    if dl > 1 { g.extend([F::IxLen(dl - 1), F::IxLen(1)]); }
+    if dl >= 9 { g.push(F::IxPut(1, u(0))); g.push(F::IxPut(1, u(u64::MAX))); }
+    for b in 0..=255u8 { v.push(("opcode", F::IxPut(0, vec![b]))); }
+    for l in 0..dl { for b in [1u8, 2, 0x80, 0xff] { v.push(("ix byte", F::IxPut(l, vec![c.ix.data[l] ^ b]))); } }
+    let vals = |w: u64| [0, 1, w.wrapping_sub(1), w.wrapping_add(1), w.wrapping_mul(2), w / 2, 10_000, 10_001, 1_000_000, 1 << 63, u64::MAX - 1, u64::MAX, c.slot, c.slot + 1, c.slot.wrapping_sub(1), !c.slot, (!c.slot).wrapping_add(1), c.ts as u64];
+    for l in 0..(dl.max(8) - 7) { if l + 8 <= dl { for w in vals(word(&c.ix.data, l)) { v.push(("ix word", F::IxPut(l, u(w)))); } } }
+    let mut times: Vec<u64> = vec![];
+    for a in 0..c.accs.len() {
+        let d = &c.accs[a].1.data; let len = d.len();
+        for l in [0, 1, 8, len.saturating_sub(1), len + 1, len + 8, len + 16, len.saturating_sub(16)] { v.push(("size", F::Len(a, l))); }
+        for p in pool.iter().chain(c.ix.accounts.iter().map(|m| &m.pubkey)) { v.push(("owner", F::Owner(a, *p))); }
+        g.push(F::Owner(a, pool[0])); if len > 0 { g.push(F::Len(a, len - 1)); g.push(F::Xor(a, 0, 1)); }
+        if !only.contains(&a) { continue; }
+        for o in (0..len / 8 * 8).step_by(8) {
+            let w = word(d, o); if w > 1 && w < 1 << 40 { times.push(w); }
+            if w != 0 && g.len() < 120 { g.push(F::Xor(a, o, 1)); }
+            for x in if full { vals(w).to_vec() } else { vec![0, 1, w.wrapping_add(1), w.wrapping_sub(1), u64::MAX] } { if x != w { v.push(("account word", F::Put(a, o, u(x)))); } }
+        }
+        if full { for o in 0..len { for b in [1u8, 0x80, 0xff] { v.push(("account byte", F::Xor(a, o, b))); } } }
+    }
+    times.sort(); times.dedup(); let near: Vec<u64> = times.iter().cloned().filter(|w| *w <= c.slot.max(c.ts as u64) * 2).take(60).collect(); let small: Vec<u64> = times.iter().cloned().filter(|w| *w < 100_000).take(20).collect();
+    let mut sl: Vec<u64> = vec![1, 2, c.slot + 1, c.slot + 9_000, c.slot + 9_001, u64::MAX / 2, u64::MAX - 1, u64::MAX];
+    for w in &near { for d in std::iter::once(&0).chain(&small) { for e in [w + d - 1, w + d, w + d + 1] { sl.push(e); } } }
+    sl.sort(); sl.dedup(); if sl.len() > 1500 { let k = sl.len() / 1500 + 1; sl = sl.into_iter().step_by(k).collect(); }
+    for s in sl { v.push(("slot", F::Slot(s))); if s < i64::MAX as u64 { v.push(("timestamp", F::Ts(s as i64))); } }
+    for t in [-1i64, 0, i64::MIN, i64::MAX, c.ts - 1, c.ts + 1, c.ts + 60, c.ts + 9_000, c.ts + 9_001] { v.push(("timestamp", F::Ts(t))); }
+    g.push(F::Slot(c.slot + 1_000_000)); g.push(F::Slot(2));
+    (v, g)
+}
+/// account bytes of the four feed formats (offsets of OracleAdapter.lean) at price `p` (E6)
+fn feed(kind: u8, p: u64, slot: u64, ts: i64) -> Vec<u8> {
+    let mut d; let mut put = |d: &mut Vec<u8>, o: usize, v: &[u8]| d[o..o + v.len()].copy_from_slice(v);
+    match kind {
+        0 => { d = vec![0; 32]; put(&mut d, 0, &0x4445_4546u32.to_le_bytes()); put(&mut d, 8, &u(p)); put(&mut d, 24, &u(slot)); }
+        1 => { d = vec![0; 134]; put(&mut d, 0, &u(0xCDF4_7E9D_6323_F122)); d[40] = 1; put(&mut d, 73, &u(p * 100)); put(&mut d, 81, &u(100)); put(&mut d, 89, &(-8i32).to_le_bytes()); put(&mut d, 93, &u(ts as u64)); put(&mut d, 125, &u(slot)); }
+        2 => { d = vec![0; 200 + 3 * 48]; put(&mut d, 0, &u(0x7549_8180_4245_B360)); d[8] = 2; d[138] = 8; d[143] = 9; d[148] = 3; d[152] = 2; put(&mut d, 248, &u(slot)); put(&mut d, 264, &u(p * 100)); }
+        _ => { d = vec![0; 2392]; put(&mut d, 0, &u(0x28DB_D70A_C46C_1BC4)); let v = p as u128 * 1_000_000_000_000; put(&mut d, 2264, &v.to_le_bytes()); put(&mut d, 2280, &1_000_000_000_001u128.to_le_bytes()); d[2360] = 3; put(&mut d, 2368, &u(slot)); }
+    } d
+}
+fn price_of(d: &[u8]) -> Option<u64> { if d.len() == 32 { return Some(word(d, 8)); } if d.len() < 133 || word(d, 0) != 0xCDF4_7E9D_6323_F122 { return None; }
+    let (p, e) = (word(d, 73), i32::from_le_bytes(d[89..93].try_into().unwrap())); Some(if e <= -6 { p / 10u64.pow((-6 - e) as u32) } else { p * 10u64.pow((e + 6) as u32) }) }
+/// the same call with every feed format (and quote feed, plain and hybrid) in place of the test's feed
+fn feed_variants(name: &str, op: i64, c: &Case) -> Vec<Case> {
+    let mut v = vec![]; let find = |k: &Address| c.accs.iter().position(|x| x.0 == *k);
+    let (fi, ai) = match (name, op) { ("oracle_adapter.so", 1) => (2, 0), ("oracle_amm_matcher.so", 2) => (1, 0), _ => return v };
+    let (Some(f), Some(a)) = (find(&c.ix.accounts[fi].pubkey), find(&c.ix.accounts[ai].pubkey)) else { return v }; let Some(p) = price_of(&c.accs[f].1.data) else { return v };
+    for k in 0..4u8 {
+        let mut x = c.clone(); x.accs[f].1.data = feed(k, p, c.slot, c.ts);
+        if fi == 1 { for s in 0..8 { let b = 384 + s * 184; if x.accs[a].1.data[b + 40..b + 72] == c.accs[f].0.to_bytes() { x.accs[a].1.data[b] = k; x.accs[a].1.data[b + 1] = 0; } } v.push(x); continue; }
+        if x.accs[a].1.data.len() != 312 { return v; }
+        for q in 0..5u8 { for hybrid in [0u8, 8] {
+            let mut y = x.clone(); y.ix.accounts.truncate(5); let d = &mut y.accs[a].1.data; d[5] = k; d[6] = 0; d[7] = hybrid; if hybrid != 0 { d.resize(328, 0); d[288..296].copy_from_slice(&u(5000)); y.ix.accounts[0].is_writable = true; }
+            if q > 0 { let (qk, qo) = (Address::new_from_array([0x61; 32]), Address::new_from_array([0x62; 32])); d[6] = q - 1; d[7] |= 1; d[192..224].copy_from_slice(&qk.to_bytes()); d[224..256].copy_from_slice(&qo.to_bytes());
+                y.ix.accounts.push(AccountMeta::new_readonly(qk, false)); y.accs.retain(|z| z.0 != qk); y.accs.push((qk, Account { lamports: 1 << 30, data: feed(q - 1, 1_000_000, c.slot, c.ts), owner: qo, ..Default::default() })); }
+            v.push(y); } }
+    }
+    // Pyth with exponent 0 and +1: confidence small, zero and overflowing
+    for x in v.clone() { if x.accs[f].1.data.len() != 134 { continue; } for (e, div) in [(0i32, 1_000_000u64), (1, 10_000_000)] { for conf in [0u64, 1, u64::MAX / 7] {
+        let mut y = x.clone(); let d = &mut y.accs[f].1.data; d[73..81].copy_from_slice(&u((p / div).max(1))); d[81..89].copy_from_slice(&u(conf)); d[89..93].copy_from_slice(&e.to_le_bytes()); v.push(y); } } }
+    for x in v.clone() { let Some(q) = x.accs.iter().position(|z| z.0 == Address::new_from_array([0x61; 32]) && z.1.data.len() == 134) else { continue }; for conf in [0u64, 1, u64::MAX / 7] {
+        let mut y = x.clone(); let qx = x.accs[a].1.data[112..120].to_vec(); let _ = qx; let d = &mut y.accs[q].1.data; d[73..81].copy_from_slice(&u(1)); d[81..89].copy_from_slice(&u(conf)); d[89..93].fill(0); if conf == 1 { y.accs[a].1.data[112..120].copy_from_slice(&u(10_000)); } v.push(y); } }
+    v
+}
+/// InitPool with every optional tail, both kinds, zero / nonzero delay and a pre-funded address; Deposit first / later, with / without floor, receipt as is / fresh / dirty
+fn ins_variants(c: &Case, prog: Address) -> Vec<Case> {
+    let mut v = vec![]; let at = |k: &Address| c.accs.iter().position(|x| x.0 == *k);
+    if c.ix.data[0] == 0 {
+        let mkt = c.ix.accounts[2].pubkey; let m = at(&mkt).unwrap(); let rent = word(&c.ix.data, 10);
+        for (kind, tail, delay) in [(0u8, 0usize, 0u64), (0, 8, 0), (0, 8, 750), (0, 9, 0), (0, 9, 750), (0, 12, 1_512_000), (1, 9, 0), (1, 9, 750), (1, 12, 1_512_000)] { for cd in [0u64, 150, 1_512_000] {
+            let tag: &[u8] = if kind == 0 { b"ins_pool" } else { b"buf_pool" }; let (cb, db) = (cd.to_le_bytes(), delay.to_le_bytes());
+            let mut seeds: Vec<&[u8]> = vec![tag, mkt.as_ref(), &cb]; if delay > 0 { seeds.push(&db); }
+            let (pool, bump) = Address::find_program_address(&seeds, &prog);
+            for fund in [0u64, 1, rent - 1, rent, rent + 1] { if fund > 1 && cd != 150 { continue; }
+                let mut x = c.clone(); x.accs.retain(|a| a.0 != c.ix.accounts[0].pubkey); x.ix.accounts[0].pubkey = pool;
+                let mut d = vec![0u8, bump]; d.extend(cb); d.extend(u(rent)); let mut t = db.to_vec(); t.extend([kind, 0xaa, 0xbb, 0xcc]); d.extend(&t[..tail]); x.ix.data = d;
+                let o = if kind == 0 { 368 } else { 408 }; let mi = x.accs.iter().position(|a| a.0 == mkt).unwrap(); x.accs[mi].1.data[o..o + 32].copy_from_slice(&pool.to_bytes());
+                if fund > 0 { x.accs.push((pool, Account { lamports: fund, ..Default::default() })); }
+                v.push(x); } } }
+        let _ = m;
+    } else if c.ix.data[0] == 1 {
+        let (p, r) = (at(&c.ix.accounts[0].pubkey).unwrap(), at(&c.ix.accounts[1].pubkey).unwrap());
+        for floor in [None, Some(1u64), Some(u64::MAX)] { for first in [false, true] { for rec in 0..5 {
+            let mut x = c.clone(); x.ix.data.truncate(9); if let Some(f) = floor { x.ix.data.extend(u(f)); }
+            if first { x.accs[p].1.data[16..24].fill(0); }
+            if rec > 2 { let d = &mut x.accs[r].1.data; d.fill(0); d[..4].copy_from_slice(b"INSR"); d[8..16].copy_from_slice(&u(5000)); d[16..48].copy_from_slice(&c.ix.accounts[0].pubkey.to_bytes()); d[48..80].copy_from_slice(&c.ix.accounts[2].pubkey.to_bytes()); d[128..136].copy_from_slice(&u(if rec == 3 { 1 } else { u64::MAX })); }
+            else if rec > 0 { x.accs[r].1.data.fill(if rec == 2 { 0xab } else { 0 }); x.accs[r].1.data[..4].fill(0); x.ix.accounts[1].is_signer = true; }
+            v.push(x); } } }
+    } v
+}
+/// limit matcher: a random book made from the orders already in it (or in the instruction): all types, flags, links, expiries
+fn rand_book(c: &Case, r: &mut Rng, bi: usize) -> Case {
+    let mut x = c.clone(); let old = c.accs[bi].1.data.clone(); let own = c.ix.data.first() == Some(&1) && c.ix.data.len() >= 54;
+    let mut tpl: Vec<(u64, u64, u64)> = (0..8).map(|s| 256 + s * 80).filter(|o| old[*o] != 0).map(|o| (word(&old, o + 8), if word(&old, o + 16) > 0 { word(&old, o + 16) } else { word(&old, o + 24) }, word(&old, o + 32))).collect();
+    if own { tpl.push((word(&c.ix.data, 6), word(&c.ix.data, 14).max(word(&c.ix.data, 22)), word(&c.ix.data, 30))); }
+    for a in &c.accs { if a.1.data.len() > 200 && a.0 != c.accs[bi].0 && c.ix.data.first() == Some(&5) { tpl.push((word(&a.1.data, 8), 100_000_000, 1_000_000)); } }
+    if tpl.is_empty() { tpl.push((1, 100_000_000, 1_000_000)); }
+    let near = |r: &mut Rng, p: u64| -> u64 { let k = [0i64, 0, 1, -1, 10, -10, 50, -50, 100, -100, 200, -200, 500, -500, 2000, -2000]; (p as i128 + p as i128 * *r.pick(&k) as i128 / 10_000 + (r.next() % 3) as i128 - 1).max(1) as u64 };
+    let rec = |r: &mut Rng, s: u64| -> Vec<u8> { let t = *r.pick(&tpl); let ty = if r.next() % 40 == 0 { 5 } else { (r.next() % 5) as u8 }; let q = t.2.max(4);
+        let mut d = vec![0u8; 80]; d[0] = (r.next() % 6 != 0) as u8; if r.next() % 50 == 0 { d[0] = 7; } d[1] = ty; d[2] = (r.next() % 2) as u8; d[3] = if r.next() % 2 == 0 { 0 } else { (r.next() % 64) as u8 }; d[4] = if r.next() % 2 == 0 { 0xff } else { (r.next() % 10) as u8 };
+        d[8..16].copy_from_slice(&u(if r.next() % 12 == 0 { t.0 + 1 } else { t.0 })); d[16..24].copy_from_slice(&u(if ty != 0 && r.next() % 2 == 0 { 0 } else { near(r, t.1) }));
+        let qs = [q, q / 2, q / 4, q * 2, 1, q + 1, q - 1, q * 100]; d[24..32].copy_from_slice(&u(if ty == 4 { *r.pick(&qs) } else { near(r, t.1) })); d[32..40].copy_from_slice(&u(if r.next() % 30 == 0 { 0 } else { *r.pick(&qs) }));
+        d[40..48].copy_from_slice(&u(*r.pick(&[0, 0, 0, s, s + 1, s.wrapping_sub(1), u64::MAX]))); d[48..56].copy_from_slice(&u(*r.pick(&[0, 1, 10, 50, 100, 500, 5000, 5001, 10_000, u64::MAX]))); d[56..64].copy_from_slice(&u(*r.pick(&[0, 0, 1, s, s.wrapping_sub(1), s.wrapping_sub(10), s + 1])));
+        if r.next() % 20 == 0 { let i = 64 + (r.next() % 16) as usize; d[i] = r.next() as u8; } if r.next() % 20 == 0 { d[5] = r.next() as u8; } d };
+    for s in 0..8usize { let keep = r.next() % 4 == 0; if !keep { let v = rec(r, c.slot); x.accs[bi].1.data[256 + s * 80..336 + s * 80].copy_from_slice(&v); } }
+    for _ in 0..r.next() % 4 { let (i, j) = ((r.next() % 8) as usize, (r.next() % 8) as usize); if i != j { let d = &mut x.accs[bi].1.data; d[256 + i * 80 + 4] = j as u8; d[256 + j * 80 + 4] = i as u8; } }   // reciprocal pairs
+    match c.ix.data.first() {
+        Some(1) if own => { let v = rec(r, c.slot); let d = &mut x.ix.data; d[1] = (r.next() % 9) as u8; d[2] = v[1]; d[3] = v[2] * (1 + (r.next() % 200) as u8); d[4] = r.next() as u8; if r.next() % 2 == 0 { d[4] &= 0x1f; } d[5] = v[4]; d[6..14].copy_from_slice(&v[8..16]); d[14..22].copy_from_slice(&v[16..24]); d[22..30].copy_from_slice(&v[24..32]); d[30..38].copy_from_slice(&v[32..40]); d[38..46].copy_from_slice(&v[40..48]); d[46..54].copy_from_slice(&v[48..56]); }
+        Some(3 | 5) if c.ix.data.len() >= 2 => { let s = (r.next() % 9) as usize; x.ix.data[1] = s as u8; if c.ix.data[0] == 5 && s < 8 && r.next() % 4 != 0 { let d = &mut x.accs[bi].1.data; d[256 + s * 80] = 1; d[257 + s * 80] = 3; if r.next() % 3 != 0 { d[259 + s * 80] &= !32; } } }
+        _ => {}
+    } x
+}
+static SEEN: Mutex<BTreeMap<String, u64>> = Mutex::new(BTreeMap::new());
+fn take(k: &str, cap: u64) -> Option<u64> { let mut s = SEEN.lock().unwrap(); let e = s.entry(k.into()).or_default(); if *e >= cap { None } else { *e += 1; Some(*e) } }
+
+fn harvest(svm: &LiteSVM, tx: &Transaction) {
+    let Ok(name) = std::env::var("H_PROG") else { return };
+    let ea = elf("DIFF_A"); let eb = elf("DIFF_B"); let old = std::fs::read(repo_root().join("build").join(&name)).unwrap();
+    assert!(ea == old || eb == old || std::env::var("H_CONTROL").is_ok(), "the tests must load A or B");
+    let m = &tx.message; let ns = m.header.num_required_signatures as usize;
+    let is_t = |k: &Address| -> bool { let Some(p) = svm.get_account(k) else { return false }; if !p.executable || p.data.len() != 36 { return false; }
+        let pd = Address::new_from_array(p.data[4..36].try_into().unwrap()); svm.get_account(&pd).map(|x| x.data.len() >= 45 + old.len() && x.data[45..45 + old.len()] == old[..]).unwrap_or(false) };
+    let targets: Vec<Address> = m.account_keys.iter().cloned().filter(|k| is_t(k)).collect();
+    if targets.is_empty() { return; }
+    let ixs: Vec<Instruction> = m.instructions.iter().map(|i| Instruction { program_id: m.account_keys[i.program_id_index as usize], data: i.data.clone(),
+        accounts: i.accounts.iter().map(|&k| AccountMeta { pubkey: m.account_keys[k as usize], is_signer: (k as usize) < ns, is_writable: m.is_maybe_writable(k as usize, None) }).collect() }).collect();
+    let mut limit = vec![2u8]; limit.extend(1_400_000u32.to_le_bytes());
+    let mut pre: Vec<Instruction> = vec![Instruction { program_id: "ComputeBudget111111111111111111111111111111".parse().unwrap(), accounts: vec![], data: limit }];
+    pre.extend(ixs.iter().filter(|i| cb(&i.program_id) && i.data.first() != Some(&2)).cloned());
+    let mut st = svm.clone().with_sigverify(false).with_blockhash_check(false);
+    for ix in ixs.iter().filter(|i| !cb(&i.program_id)) {
+        let clk: Clock = st.get_sysvar();
+        for t in &targets {
+            if !(ix.program_id == *t || ix.accounts.iter().any(|a| a.pubkey == *t)) { continue; }
+            let mk = |ix: &Instruction| { let mut accs: Vec<(Address, Account)> = vec![]; for a in &ix.accounts { if accs.iter().any(|x| x.0 == a.pubkey) { continue; } if let Some(x) = st.get_account(&a.pubkey) { if !x.executable { accs.push((a.pubkey, x)); } } }
+                Case { ix: ix.clone(), accs, slot: clk.slot, ts: clk.unix_timestamp } };
+            let mut todo: Vec<(&str, Case)> = vec![(if ix.program_id == *t { "direct" } else { "through CPI" }, mk(ix))]; 
+            if name == "matcher.so" && ix.program_id == *t && ix.data.first() == Some(&0) && ix.data.len() >= 28 && ix.accounts.len() == 2 {
+                let mut n = st.clone(); let msg = Message::new(&[&pre[..], &[ix.clone()]].concat(), Some(&m.account_keys[0]));
+                if n.send_transaction(Transaction::new_unsigned(msg)).is_ok() { for paused in [0u8, 1, 0xff] {
+                    let mut data = ix.data[..28].to_vec(); data[0] = 1; data[1] = paused; data[2..4].fill(0); data[4] ^= 3;
+                    let mut c = mk(&Instruction { program_id: *t, accounts: ix.accounts.clone(), data }); for x in &mut c.accs { x.1 = n.get_account(&x.0).unwrap_or_default(); }
+                    todo.push(("made up", c)); } }
+            }
+            let mut n_top = todo.len();
+            while let Some((how, c)) = todo.pop() {
+                let mut d = Diff::new(&st, *t, pre.clone());
+                let (err, cu, calls) = d.run("base", "base", &c);
+                if n_top > 0 { n_top = 0; for k in &calls { let mut k = k.clone(); if name == "oracle_amm_matcher.so" && k.data.first().map(|o| *o == 3 || *o == 4).unwrap_or(false) { k.accounts[2].is_signer = true; } todo.push(("inner as direct", mk(&k))); } }
+                if err.is_none() && (how == "direct" || how.starts_with("inner")) && c.ix.data.first().map(|o| (*o == 1 && name == "oracle_adapter.so") || (*o == 2 && name == "oracle_amm_matcher.so")).unwrap_or(false) && take("feeds", env("H_FEEDS", 6)).is_some() {
+                    for y in feed_variants(&name, c.ix.data[0] as i64, &c) { todo.push(("made feed", y)); } }
+                if err.is_none() && how == "direct" && name == "insurance_module.so" && matches!(c.ix.data.first(), Some(0 | 1)) {
+                    let kd = if c.ix.data[0] == 1 { c.accs[0].1.data[5] } else { 0 };
+                    if take(&format!("ins {} {kd} {}", c.ix.data[0], c.ix.data[0] == 1 && word(&c.accs[0].1.data, 16) == 0), 3).is_some() { for y in ins_variants(&c, *t) { todo.push(("made up", y)); } } }
+                if err.is_none() && how == "direct" && name == "reward_module.so" && matches!(c.ix.data.first(), Some(0 | 3)) && take(&format!("rew made {}", c.ix.data[0]), 2).is_some() { for y in reward_made(&c) { todo.push(("made up", y)); } }
+                // vault: the matured-withdrawal settlement (Op 9) of the same receipt, made from every successful withdrawal (upstream has none on a vault with an open position)
+                if err.is_none() && how == "direct" && name == "percolator_vault.so" && c.ix.data.first() == Some(&3) && take(&format!("settle {}", c.ix.accounts.len()), 6).is_some() {
+                    for part in [1u64, 3] { let mut x = c.clone(); let burn = (word(&c.ix.data, 1) / part).max(1); x.ix.data = vec![9]; x.ix.accounts[2].is_signer = false;
+                        x.accs[0].1.data[296..304].copy_from_slice(&u(burn)); let d = &mut x.accs[1].1.data; d[88..96].copy_from_slice(&u(burn)); d[96..104].copy_from_slice(&u(1)); d[112..120].copy_from_slice(&u(1)); d[120..128].copy_from_slice(&u(u64::MAX)); todo.push(("made up", x)); } }
+                if cu < 0 { continue; }  // the program was not entered
+                let op = c.ix.data.first().cloned().map(|x| x as i64).unwrap_or(-1);
+                let what = if how == "through CPI" { let q = std::fs::read(repo_root().join("build/percolator.so")).unwrap(); let p = st.get_account(&ix.program_id).and_then(|p| st.get_account(&Address::new_from_array(p.data[4..36].try_into().unwrap()))).unwrap(); if p.data.len() >= 45 + q.len() && p.data[45..45 + q.len()] == q[..] { "Core" } else { "Vault/other" } } else { "" };
+                let e = err.clone().unwrap_or("OK".into()); let label = format!("{how} {what} op {op}");
+                let b = |a: usize, o: usize| c.accs.get(a).and_then(|x| x.1.data.get(o)).cloned().unwrap_or(0); let i = |o: usize| c.ix.data.get(o).cloned().unwrap_or(0);
+                let var = match (name.as_str(), op) { ("oracle_adapter.so", 0) => format!("feed {} quote {} size {} ix {}", i(2), i(3), c.accs[0].1.data.len(), c.ix.data.len()),
+                    ("oracle_adapter.so", 1) => format!("{}feed {} quote {} flags {} size {}", if c.accs.iter().any(|x| x.0 == Address::new_from_array([0x61; 32]) && x.1.data.len() == 134 && x.1.data[92] == 0) { "quote exp>=0 " } else if b(0, 5) == 1 && b(2, 92) == 0 && b(2, 40) == 1 { "exp>=0 " } else { "" }, b(0, 5), b(0, 6), b(0, 7), c.accs[0].1.data.len()),
+                    ("oracle_amm_matcher.so", 2) => format!("feed bytes {} paused {} accounts {}", c.accs.get(1).map(|x| x.1.data.len()).unwrap_or(0), b(0, 168), c.ix.accounts.len()), ("matcher.so", 2) => format!("legs {}", i(1)), ("insurance_module.so", 0) => format!("kind {} tail {} delay {} prefund {}", if c.ix.data.len() > 26 { i(26) } else { 0 }, c.ix.data.len() as i64 - 18, if c.ix.data.len() > 25 { word(&c.ix.data, 18) } else { 0 }, c.accs.iter().find(|x| x.0 == c.ix.accounts[0].pubkey).map(|x| x.1.lamports).unwrap_or(0)),
+                    ("insurance_module.so", 1) => format!("kind {} {} receipt {} ix {}", b(0, 5), if c.accs[0].1.data.len() == 168 && word(&c.accs[0].1.data, 16) == 0 { "first" } else { "later" }, if b(1, 0) == 0 { "fresh" } else { "existing" }, c.ix.data.len()),
+                    ("reward_module.so", _) => { let ac = |k: usize| c.ix.accounts.get(k).and_then(|m| c.accs.iter().find(|x| x.0 == m.pubkey)).map(|x| x.1.data.clone()).unwrap_or_default(); let by = |k: usize, o: usize| ac(k).get(o).cloned().unwrap_or(0); let wd = |k: usize, o: usize| { let d = ac(k); if d.len() >= o + 8 { word(&d, o) } else { 0 } };
+                        match op { 0 => format!("burnMode {} accounts {} target mint {} quote mint {}", i(2), c.ix.accounts.len(), ac(9).len(), ac(6).len()), 1 => format!("market {} accrued {}", if ac(3).len() == 0 { "closed" } else { "open" }, wd(3, MKT_REWARD_ACCRUED) > 0),
+                            2 => format!("receipt {}", if by(2, 0) == 0 { "fresh" } else { "used" }), 3 => format!("burnMode {} bids {}", by(0, R_BURN), wd(1, E_BIDS) > 0), 4 => format!("bids {} last {}", wd(1, E_BIDS) > 0, wd(1, E_BIDS) == wd(1, E_CLAIMEDBIDS) + wd(2, B_AMT)), _ => String::new() } }
+                    ("limit_matcher.so", 1) => format!("type {} link {}", i(2), if i(5) == 255 { "no" } else { "yes" }),
+                    ("matcher.so", 1) => format!("paused {}", i(1)), _ => format!("accounts {}", c.ix.accounts.len()) };
+                d.save(&format!("{label}|{e}|{var}"), "base");
+                // path key: outcome, shape, and a coarse CU bucket (another branch costs another amount)
+                let nk = c.ix.accounts.len(); let key = format!("{label}|{e}|{nk}|{var}|{}|{}", c.ix.data.len(), if err.is_none() { cu / 100 } else { 0 });
+                let capped = take(&key, 1).and_then(|_| take(&format!("{label}|{}", err.is_none()), if err.is_none() { env("H_CAP", 12) } else { env("H_CAPERR", 4) }));
+                let Some(k) = capped else { continue };
+                let light = name == "percolator.so" && !focus(op); let full = k == 1 && err.is_none() && !light; if light && k > env("H_LIGHTCAP", 2) { continue; } let mut d = Diff::new(&st, *t, pre.clone());
+                let only: Vec<usize> = (0..c.accs.len()).filter(|i| how != "through CPI" || c.accs[*i].1.owner == *t).collect();
+                let only = if light { vec![] } else { only }; let (fs, g) = faults(&c, *t, &only, full);
+                d.run("base", "base", &c);
+                for (gr, f) in &fs { let mut x = c.clone(); apply(&mut x, f); d.run(gr, &format!("{f:?}"), &x); }
+                if full { for i in 0..g.len() { for j in i + 1..g.len() { let mut x = c.clone(); apply(&mut x, &g[i]); apply(&mut x, &g[j]); d.run("fault pair", &format!("{:?}+{:?}", g[i], g[j]), &x); } } }
+                if how == "direct" && err.is_none() && name == "oracle_amm_matcher.so" && op == 0 { if let Some(q) = take(&format!("amm matrix {}", i(2)), env("H_MATRIX", 3)) {
+                    amm_matrix(&mut d, &c, q == 1); for n in [2usize, 3] { if let Some(x) = more_markets(&c, n) { let (e, _, _) = d.run("base", "made markets", &x); assert!(e.is_none() || adapters(&c).iter().any(|i| tainted(&c.accs[*i].1.data)), "made Init with {n} markets: {e:?}"); amm_matrix(&mut d, &x, q == 1 && n == 2); } } } }
+                if how == "direct" && name == "governance_module.so" && op == 8 { if let Some(q) = take("gov matrix", env("H_MATRIX", 3)) { gov_matrix(&mut d, &c, q == 1); } }
+                if how == "direct" && err.is_none() && name == "governance_module.so" && env("H_ORDER", 0) > 0 && take(&format!("order {op}"), env("H_ORDER", 0)).is_some() { gov_order(&mut d, &c); }
+                if how == "direct" && err.is_none() && name == "percolator.so" && op == 13 && focus(13) && take(&format!("op13 {} {}", c.ix.accounts.len(), cu / 100), 1).is_some() { clear_dead_leg(&mut d, &c); }
+                if how != "through CPI" && err.is_none() && name == "reward_module.so" && take(&format!("order {op} {var}"), 1).is_some() { reward_order(&mut d, &c); }
+                if how == "direct" && err.is_none() && name == "reward_module.so" && op == 1 && take(&format!("start {var}"), 1).is_some() { reward_start(&mut d, &c); }
+                let mut r = Rng(0x9e37_79b9_7f4a_7c15 ^ (k << 20) ^ op as u64);
+                for q in 0..if light { env("H_RAND", 2000) / 10 } else { env("H_RAND", 2000) } { let mut x = c.clone(); let mut id = String::new();
+                    for _ in 0..2 + r.next() % 3 { let f = if r.next() % 4 == 0 { r.pick(&g).clone() } else { r.pick(&fs).1.clone() }; id += &format!("{f:?}+"); apply(&mut x, &f); }
+                    d.run("random mix", &format!("{q}:{id}"), &x); }
+                if name == "limit_matcher.so" && err.is_none() { if let Some(bi) = c.accs.iter().position(|x| x.1.owner == *t && x.1.data.len() == 896) {
+                    for q in 0..env("H_BOOKS", 6000) { let x = rand_book(&c, &mut r, bi); d.run("random book", &format!("{q}"), &x); } } }
+                d.save(&format!("{label}|{e}|{var}"), if full { "full" } else { "words" });
+            }
+        }
+        // state for the next instruction of this transaction
+        let msg = Message::new(&[&pre[..], &[ix.clone()]].concat(), Some(&m.account_keys[0]));
+        if st.send_transaction(Transaction::new_unsigned(msg)).is_err() { break; }
+    }
+}
+pub trait HSend { fn hsend(&mut self, tx: Transaction) -> litesvm::types::TransactionResult; }
+impl HSend for LiteSVM { fn hsend(&mut self, tx: Transaction) -> litesvm::types::TransactionResult { harvest(self, &tx); self.send_transaction(tx) } }
+/// Governance: Op 8 after other instructions of the same transaction (states that cannot exist between transactions)
+#[test]
+fn gov_sequences() {
+    if !is_gov() || std::env::var("H_SEQ").is_err() { return; }
+    let k = |b: u8| Address::new_from_array([b; 32]); let (gov, prop, voter, dest, realm, other) = (k(0x11), k(0x22), k(0x33), k(0x44), k(0x55), k(0x66)); let sys = Address::default();
+    let (rec, _) = Address::find_program_address(&[b"govr", prop.as_ref(), voter.as_ref()], &gov);
+    let mut rl = vec![0u8; 88]; put(&mut rl, 0, b"GVRL"); put(&mut rl, 40, &u(100)); put(&mut rl, 48, &u(8));
+    let mut pr = vec![0u8; 144]; put(&mut pr, 0, b"GVRP"); put(&mut pr, 8, realm.as_ref()); put(&mut pr, 40, &u(7)); put(&mut pr, 120, &u(1000));
+    let mut rc = vec![0u8; 80]; put(&mut rc, 0, b"GVVT"); rc[4] = 1; put(&mut rc, 8, realm.as_ref()); put(&mut rc, 40, &u(7)); put(&mut rc, 48, voter.as_ref());
+    let acc = |l: u64, d: &Vec<u8>, o: Address| Account { lamports: l, data: d.clone(), owner: o, ..Default::default() }; let none = Account::default();
+    let m = |k: Address, s: bool| AccountMeta::new(k, s); let r = |k: Address, s: bool| AccountMeta::new_readonly(k, s);
+    let sysix = |tag: u32, parts: &[&[u8]], a: Vec<AccountMeta>| Instruction { program_id: sys, accounts: a, data: [&tag.to_le_bytes()[..], &parts.concat()].concat() };
+    let close9 = Instruction { program_id: gov, accounts: vec![m(prop, false), r(realm, false), m(dest, false)], data: vec![9] };
+    let op8 = Instruction { program_id: gov, accounts: vec![m(rec, false), r(prop, false), r(voter, true), m(dest, false)], data: vec![8] };
+    let dust = |l: u64| sysix(2, &[&u(l)], vec![m(k(0x5a), true), m(prop, false)]);
+    let assign = |o: Address| sysix(1, &[o.as_ref()], vec![m(prop, true)]);
+    let create = |l: u64, n: u64, o: Address| sysix(0, &[&u(l), &u(n), o.as_ref()], vec![m(k(0x5a), true), m(prop, true)]);
+    let alloc = |n: u64| sysix(8, &[&u(n)], vec![m(prop, true)]);
+    let live = acc(1_893_120, &pr, gov);
+    let cases: Vec<(&str, Account, Vec<Instruction>)> = vec![
+        ("vote over: CloseVoteRecord alone", live.clone(), vec![]),
+        ("CloseProposal, CloseVoteRecord", live.clone(), vec![close9.clone()]),
+        ("CloseProposal, dust, CloseVoteRecord", live.clone(), vec![close9.clone(), dust(1_893_120)]),
+        ("purged: CloseVoteRecord alone", none.clone(), vec![]),
+        ("purged: dust, CloseVoteRecord", none.clone(), vec![dust(890_880)]),
+        ("purged: proposal key assigns itself to governance (0 lamports, 0 bytes), CloseVoteRecord", none.clone(), vec![assign(gov)]),
+        ("purged: create_account with 0 lamports, 0 bytes, owner governance, CloseVoteRecord", none.clone(), vec![create(0, 0, gov)]),
+        ("purged: the same, then assigned to another program? (refused by the System program)", none.clone(), vec![create(0, 0, gov), assign(other)]),
+        ("purged: allocate 144 bytes with 0 lamports, owner governance, CloseVoteRecord", none.clone(), vec![alloc(144), assign(gov)]),
+        ("purged: create_account 890,880 lamports, 0 bytes, owner governance, CloseVoteRecord", none.clone(), vec![create(890_880, 0, gov)]),
+        ("purged: create_account 144 zero bytes, owner governance, CloseVoteRecord", none.clone(), vec![create(1_893_120, 144, gov)]),
+        ("purged: create_account 144 bytes, owner other program, CloseVoteRecord", none.clone(), vec![create(1_893_120, 144, other)]),
+        ("dusted: proposal key assigns itself to another program, CloseVoteRecord", acc(890_880, &vec![], sys), vec![assign(other)]),
+    ];
+    let mut svm = super::mainnet_svm(); super::set_slot(&mut svm, 5000);
+    let mut limit = vec![2u8]; limit.extend(1_400_000u32.to_le_bytes()); let cu = Instruction { program_id: "ComputeBudget111111111111111111111111111111".parse().unwrap(), accounts: vec![], data: limit };
+    for (nm, p, pre) in cases {
+        let mut all = vec![cu.clone()]; all.extend(pre); let mut d = Diff::new(&svm, gov, all); d.plain = true;
+        let c = Case { ix: op8.clone(), accs: vec![(rec, acc(1_447_680, &rc, gov)), (prop, p), (voter, acc(1_000_000, &vec![], sys)), (dest, acc(1_000_000, &vec![], sys)), (realm, acc(1_503_360, &rl, gov))], slot: 5000, ts: 1_700_000_000 };
+        d.run("seq", nm, &c); println!("SEQ {} | old {} | new {} | {}", if d.nbad == 0 { "same     " } else { "DIFFERENT" }, d.last.0.clone().unwrap_or("OK".into()), d.last.1.clone().unwrap_or("OK".into()), nm);
+        for b in &d.bad { println!("SEQ       {b}"); }
+    }
+}
+/// Governance ops that upstream's tests never call (2 Unlock, 6 AllocVoteRecord, 7 CloseVoteEscrow), and the life of a vote record around a purged proposal, as real transactions through hsend
+#[test]
+fn gov_made() {
+    if !is_gov() { return; }
+    let mut svm = super::mainnet_svm(); super::set_slot(&mut svm, 100); let gov = Keypair::new().pubkey(); let elf_b = std::fs::read(repo_root().join("build/governance_module.so")).unwrap(); svm.add_program(gov, &elf_b).unwrap();
+    let new_rules = std::env::var("H_NEWRULES").is_ok();
+    let payer = Keypair::new(); svm.airdrop(&payer.pubkey(), 100_000_000_000).unwrap(); let voter = Keypair::new(); svm.airdrop(&voter.pubkey(), 1_000_000_000).unwrap();
+    let mint = Keypair::new().pubkey(); svm.set_account(mint, Account { lamports: 10_000_000, data: super::make_spl_mint(6, 1_000_000, &payer.pubkey()), owner: TOKEN_PROGRAM_ID, ..Default::default() }).unwrap();
+    let realm = super::create_prog_acc_kp(&mut svm, &gov, 88); let (auth, _) = Address::find_program_address(&[b"govv", realm.pubkey().as_ref()], &gov);
+    let vault = super::create_tok_acc(&mut svm, &mint, &auth, 0); let tok = super::create_tok_acc(&mut svm, &mint, &voter.pubkey(), 1_000); let esc = super::create_prog_acc_kp(&mut svm, &gov, 88);
+    let sys = Address::default(); let m = |k: Address, s: bool| AccountMeta::new(k, s); let r = |k: Address, s: bool| AccountMeta::new_readonly(k, s); let (rk, vk, ek) = (realm.pubkey(), voter.pubkey(), esc.pubkey());
+    fn go(svm: &mut LiteSVM, p: &Keypair, ks: &[&Keypair], ix: Instruction, want: Option<u32>, what: &str) {
+        svm.expire_blockhash(); let mut all = vec![p]; all.extend(ks); let tx = Transaction::new(&all, Message::new(&[ix], Some(&p.pubkey())), svm.latest_blockhash()); let e = svm.hsend(tx).err().map(|e| format!("{:?}", e.err));
+        println!("MADE {what}: {}", e.clone().unwrap_or("OK".into())); assert_eq!(e, want.map(|c| format!("InstructionError(0, Custom({c}))")), "{what}");
+    }
+    let g = |data: Vec<u8>, accounts: Vec<AccountMeta>| Instruction { program_id: gov, accounts, data }; let n = |op: u8, v: u64| [vec![op], u(v)].concat();
+    go(&mut svm, &payer, &[&realm], g(n(0, 100), vec![m(rk, true), r(mint, false), r(vault, false), r(TOKEN_PROGRAM_ID, false)]), None, "op 0 init realm");
+    go(&mut svm, &payer, &[&voter, &esc], g(n(1, 600), vec![r(rk, false), m(ek, true), r(vk, true), m(tok, false), r(mint, false), m(vault, false), r(TOKEN_PROGRAM_ID, false)]), None, "op 1 lock");
+    let mut props = vec![];
+    for round in 0..3u8 {
+        let prop = super::create_prog_acc_kp(&mut svm, &gov, 144); let pk = prop.pubkey(); let mut d = vec![0u8; 75]; d[0] = 3; d[1] = 2; d[3] = 9;
+        go(&mut svm, &payer, &[&prop], g(d, vec![m(rk, false), m(pk, true), r(mint, false)]), None, "op 3 create proposal");
+        let (rec, _) = Address::find_program_address(&[b"govr", pk.as_ref(), vk.as_ref()], &gov);
+        if round == 1 { svm.airdrop(&rec, 890_880).unwrap(); } // someone pre-funded the record address
+        let rent = [1_447_680u64, 1_447_680 - 890_880, 1_447_680][round as usize]; let data = [n(6, rent), pk.to_bytes().to_vec(), vk.to_bytes().to_vec()].concat();
+        go(&mut svm, &payer, &[], g(data, vec![m(payer.pubkey(), true), m(rec, false), r(sys, false)]), None, "op 6 allocate vote record");
+        go(&mut svm, &payer, &[&voter], g(vec![4], vec![m(pk, false), m(ek, false), m(rec, false), r(vk, true)]), None, "op 4 vote");
+        props.push((prop, rec));
+    }
+    let dest = Keypair::new().pubkey(); svm.airdrop(&dest, 1_000_000).unwrap();
+    let unlock = |v: u64| g(n(2, v), vec![r(rk, false), m(ek, false), r(vk, true), m(tok, false), r(mint, false), m(vault, false), r(auth, false), r(TOKEN_PROGRAM_ID, false)]);
+    let close8 = |i: usize, props: &Vec<(Keypair, Address)>| g(vec![8], vec![m(props[i].1, false), r(props[i].0.pubkey(), false), r(vk, true), m(dest, false)]);
+    go(&mut svm, &payer, &[&voter], unlock(100), Some(712), "op 2 unlock while the vote is open");
+    go(&mut svm, &payer, &[&voter], close8(0, &props), Some(709), "op 8 while the vote is open");
+    super::set_slot(&mut svm, 100_000);
+    go(&mut svm, &payer, &[&voter], unlock(100), None, "op 2 unlock a part"); go(&mut svm, &payer, &[&voter], g(vec![7], vec![m(ek, false), r(vk, true), m(dest, false)]), Some(713), "op 7 close escrow that holds coins");
+    go(&mut svm, &payer, &[&voter], unlock(500), None, "op 2 unlock the rest");
+    go(&mut svm, &payer, &[&voter], g(vec![7], vec![m(ek, false), r(vk, true), m(dest, false)]), None, "op 7 close escrow");
+    for i in 0..3 { go(&mut svm, &payer, &[], g(vec![9], vec![m(props[i].0.pubkey(), false), r(rk, false), m(dest, false)]), None, "op 9 purge proposal"); }
+    go(&mut svm, &payer, &[&voter], close8(0, &props), None, "op 8 after the purge");
+    let k1 = props[1].0.insecure_clone(); svm.airdrop(&k1.pubkey(), 890_880).unwrap();
+    go(&mut svm, &payer, &[&voter], close8(1, &props), if new_rules { None } else { Some(709) }, "op 8 after the purge and a stranger's dust");
+    // the holder of the proposal key makes the purged address a governance account again, in a transaction of his own
+    let k2 = props[2].0.insecure_clone(); let mk = Instruction { program_id: sys, accounts: vec![m(payer.pubkey(), true), m(k2.pubkey(), true)], data: [&0u32.to_le_bytes()[..], &890_880u64.to_le_bytes(), &0u64.to_le_bytes(), gov.as_ref()].concat() };
+    go(&mut svm, &payer, &[&k2], mk, None, "System create_account(purged proposal key, 890880 lamports, 0 bytes, owner governance)");
+    go(&mut svm, &payer, &[&voter], close8(2, &props), Some(709), "op 8 after the purge and that account");
+    println!("MADE record rent still locked: {} lamports", svm.get_account(&props[2].1).unwrap().lamports);
+}
