@@ -4783,6 +4783,63 @@ for _old, _why in [
     assert _v == "WEAKER", _old
     add(_old, list(dict.fromkeys(_n + [_INV])), _v, _S7 + _why + _DOM + "|| prior: " + _r[:600])
 
+# ---------------- 9e66e75..5a6f75c (d762b68 / 5a6f75c #343 / #344 / #345: ExitStepIff short-list arm, Scope in Pre /
+# Enabled, open-leg Vault Op 5, cancel -> re-request chains from the instances). Review: proof-ledger/REVIEW-5a6f75c.md.
+# Only Percolator/Audit/ExitStep*.lean + Percolator.lean changed: no program, ELF or lean-svm pin (2db81bbf) change.
+# Checker at 5a6f75c with the 9e66e75 pins: 18 / 0 / 10 / 212 / 520 (the 10 = the rows pinned to ExitStepIff instances,
+# whose definition changed). After: 18 / 0 / 0 / 215 / 527. Strict scan: 69 new / changed public theorems vs 530 WEAKER
+# baselines, 0 text hits, 6 short-name hits (all decided below); control 18 / 18. FIRST B1 restores: 3 / 61.
+_S8 = "5a6f75c #343 / #344 / #345 review (REVIEW-5a6f75c.md): "
+_OKX = _A + "ExitStepIff.ok_exit"
+_BND = ("Old: any successful handler run on any SvmState; new: any successful dispatcher run on the serialized tx under "
+        "AgaveTxBounds (runtime-guaranteed; B1 counts this boundary as neutral). ")
+for _old, _pins, _why in [
+    ("TypedShareLedgerOps.ins_cancel_effect", ["insCancel_exitStep", "ins_cancel_effect"],
+     "the instance itself is the replacement (0 glue; ok_exit = its mp + commit). parse => PrefixWithDup 2; writable / "
+     "owner / size / magic => InsCancelEnabled; only bytes 88..128 change, pending = 0 => exact cancelContract commit. "
+     "The named corollary (7 lines) alone is NOT enough: it drops writable, size, magic and the frame. "),
+    ("TypedWithdrawQueueNi.insRequest_receipt_ni", ["insRequest_exitStep", "insRequest_receipt_ni"],
+     "corollary: 10 proof lines (+ 9 in insReq_inv, the Op 4 read-off of Enabled, used only here). parse, signer, "
+     "receipt.owner = signer: same; every other account is unchanged (old: every other receipt's 7 fields); the old "
+     "'R = the receipt but not its owner' case is contradictory. Adds pending / requestSlot. "),
+    ("TypedVaultAmmRewards.compiled_pv_cancelWithdraw_resets_start_slot",
+     ["pvCancel_exitStep", "compiled_pv_cancelWithdraw_resets_start_slot"],
+     "corollary: 10 proof lines (+ 10 in pvCancel_inv, the Op 6 read-off of Enabled, used only here; + 9 in pvQueue_rec, "
+     "shared with the chain rows). parse, signer, receipt.owner, receipt.vault, 4 zeroed fields, startSlot = slot: all same. "),
+]:
+    _o, _n, _v, _r = [r for r in R if r[0] == V + _old][-1]
+    assert _v == "WEAKER", _old
+    add(_old, [_A + p for p in _pins] + [_OKX], "STRONGER",
+        _S8 + "RESTORED from ExitStepIff: " + _why + _BND + "|| prior: " + _r[:600])
+
+_GAP = ("The old row allows any state between the two txs that keeps the receipt (vault row: also the vault), with a later "
+        "slot and a changed NAV; exitStep_compose needs the request to run on the cancel's own commit in the same slot. ")
+_VSG = "Vault chain fixes signers = [owner], owner read-only and no trailing account on the cancel. "
+_CAP = "Inequality is right (old <= new; strict when req * nav1 + total <= req * nav2), but nav2 is the NAV before the cancel. "
+for _old, _pins, _why in [
+    ("TypedCancelRequeue.ins_cancel_requeue_cap_growth", ["ins_cancel_requeue_cap_growth"],
+     _CAP + _GAP + "Glue: 9 lines on top of the 88-line bespoke insCancelRequeue_compose. "),
+    ("TypedCancelRequeue.vault_cancel_requeue_cap_growth", ["vault_cancel_requeue_cap_growth"],
+     _CAP + _GAP + _VSG + "Glue: 13 lines on top of the 96-line bespoke pvCancelRequeue_compose. "),
+    ("TypedCancelRequeue.vault_cancel_request_exists", ["vault_cancel_request_exists", "pvCancelRequeue_compose"],
+     _GAP + _VSG + "Glue: 2 lines on top of the 96-line bespoke pvCancelRequeue_compose. "),
+    ("TypedVaultAmmRewards.compiled_pv_requestWithdraw_locks_timer_and_cap", ["pvRequest_exitStep"],
+     "the old row starts from success alone; the instance says nothing about a successful run unless PvRequestPre "
+     "(PortfolioReady, NAV fit, LocalTxSetup or idle) is assumed, does not conclude that the NAV scan passed, and no "
+     "corollary reads off Enabled. "),
+    ("TypedEntrypointDispatch.vault_request_delayed_exists", ["pvRequest_exitStep"],
+     "open legs are now covered, but no corollary derives PvRequestPre and Enabled from the old premises or reads off "
+     "ReqPost; pvRequest_eval fixes signers = [owner] and the write flags. "),
+    ("TypedVaultWithdrawFull.handleRequestWithdrawVault_delayed_exists", ["pvRequest_exitStep"],
+     "open legs are now covered, but no corollary derives PvRequestPre and Enabled from the old premises or reads off "
+     "ReqPost; pvRequest_eval fixes signers = [owner] and the write flags. "),
+    ("TypedInsRequestCloseExists.ins_requestWithdraw_live_witness", ["insRequest_exitStep"],
+     "no witness of the instance landed; the old row is a concrete run with exitCap = 40. "),
+]:
+    _o, _n, _v, _r = [r for r in R if r[0] == V + _old][-1]
+    assert _v == "WEAKER", _old
+    add(_old, [_A + p for p in _pins], _v, _S8 + "NOT restored. " + _why + "|| prior: " + _r.split("|| prior: ", 1)[1][:600])
+
 # ---------------- Pure* model layer (ef580aa, 4f0055c) ----------------
 ix = pl.index(REV)
 for e in pl.read_tsv(os.path.join(HERE, "ledger.tsv")):
