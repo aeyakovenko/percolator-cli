@@ -1,0 +1,102 @@
+ops 2, 12, 13, 23, tests loading the new file | cases 1449094 different 0 | test result: ok. 131 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 66.17s
+ops 2, 12, 13, 23, tests loading the old file | cases 1449578 different 0 | test result: ok. 131 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 50.31s
+all other ops | cases 396722 different 0 | test result: ok. 131 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 18.92s
+RUNS DONE
+same file on both sides | cases 445312 different 0
+same file on both sides | cases 445448 different 0
+changed code: 1708 instructions, 235 conditional jumps
+instruction 1304 jump inverted | 1304 if r1 >= 8 goto 1334 | cases 445357 different 47486 exit 0
+instruction 6290 jump inverted | 6290 if r1 <= r2 goto 6295 | cases 445366 different 62 exit 0
+instruction 10300 jump inverted | 10300 if r6 == r5 goto 10302 | cases 444990 different 60776 exit 0
+instruction 6162 jump inverted | 6162 if r1 != 255 goto 6371 | cases 445411 different 25619 exit 0
+instruction 10250 jump inverted | 10250 if r1 != 0 goto 11300 | cases 444990 different 88499 exit 0
+instruction 5974 jump inverted | 5974 if r1 == 0 goto 6451 | cases 445312 different 42731 exit 0
+instruction 9181 jump inverted | 9181 if r0 == 0 goto 9186 | cases 445312 different 4159 exit 0
+instruction 9137 jump inverted | 9137 if r3 != 0 goto 9150 | cases 445312 different 22735 exit 0
+instruction 1346 jump inverted | 1346 if r1 != 0 goto 1350 | cases 445411 different 166 exit 0
+instruction 6002 jump inverted | 6002 if r1 == 0 goto 6430 | cases 445312 different 41850 exit 0
+instruction 9162 jump inverted | 9162 if r0 == 0 goto 9174 | cases 446431 different 20654 exit 0
+instruction 5971 jump inverted | 5971 if r1 == 0 goto 6456 | cases 465450 different 52015 exit 0
+instruction 10339 jump inverted | 10339 if r1 != 0 goto 11276 | cases 444990 different 83540 exit 0
+instruction 10450 jump inverted | 10450 if r0 > r5 goto 11262 | cases 444936 different 50156 exit 0
+instruction 6260 jump inverted | 6260 if r3 == 0 goto 6263 | cases 445366 different 21 exit 0
+instruction 5947 jump inverted | 5947 if r0 < 1 goto 6486 | cases 445366 different 44308 exit 0
+instruction 6284 jump inverted | 6284 if r0 == 0 goto 6290 | cases 455778 different 24774 exit 0
+instruction 6011 jump inverted | 6011 if r1 != 1330398800 goto 6422 | cases 456843 different 39563 exit 0
+instruction 10356 jump inverted | 10356 if r0 == 0 goto 10369 | cases 449130 different 16272 exit 0
+instruction 10223 jump inverted | 10223 if r0 > 1 goto 11308 | cases 445035 different 93553 exit 0
+instruction 6005 jump inverted | 6005 if r1 != 976 goto 6425 | cases 455724 different 40238 exit 0
+instruction 6084 jump inverted | 6084 if r1 == 0 goto 6385 | cases 445366 different 34809 exit 0
+instruction 9228 jump inverted | 9228 if r0 != 0 goto 9231 | cases 455724 different 21823 exit 0
+instruction 6017 jump inverted | 6017 if r1 == 0 goto 6417 | cases 445312 different 40739 exit 0
+instruction 10176 jump inverted | 10176 if r1 != 255 goto 11323 | cases 444990 different 95986 exit 0
+instruction 15812 jump inverted | 15812 if r1 == 0 goto 15816 | cases 455778 different 282 exit 0
+instruction 8906 jump inverted | 8906 if r1 == 0 goto 9294 | cases 462872 different 59951 exit 0
+instruction 5926 jump inverted | 5926 if r2 < 20 goto 6489 | cases 445366 different 48883 exit 0
+instruction 9164 jump inverted | 9164 if r0 == 0 goto 9172 | cases 445411 different 19572 exit 0
+instruction 6070 jump inverted | 6070 if r1 == 0 goto 6391 | cases 455778 different 30282 exit 0
+instruction 10224 jump inverted | 10224 if r2 >= 10 goto 10227 | cases 444990 different 21924 exit 0
+instruction 9176 jump inverted | 9176 if r1 > r5 goto 9267 | cases 445312 different 29188 exit 0
+instruction 9204 jump inverted | 9204 if r0 < 1 goto 9262 | cases 445312 different 29191 exit 0
+instruction 10322 jump inverted | 10322 if r1 <= 0 goto 11280 | cases 444925 different 83475 exit 0
+instruction 10255 jump inverted | 10255 if r1 != 0 goto 11296 | cases 444990 different 85343 exit 0
+instruction 10194 jump inverted | 10194 if r1 != 255 goto 11314 | cases 449130 different 99892 exit 0
+instruction 10358 jump inverted | 10358 if r0 == 0 goto 10366 | cases 445357 different 27205 exit 0
+instruction 9213 jump inverted | 9213 if r0 == 1 goto 9216 | cases 445366 different 7627 exit 0
+instruction 6035 jump inverted | 6035 if r1 == 0 goto 6406 | cases 455778 different 35437 exit 0
+instruction 6271 jump inverted | 6271 if r2 <= 0 goto 6278 | cases 455778 different 24838 exit 0
+instruction 9146 jump inverted | 9146 if r0 == 0 goto 9150 | cases 445357 different 831 exit 0
+instruction 10266 jump inverted | 10266 if r1 != 0 goto 11292 | cases 445035 different 85343 exit 0
+instruction 9220 jump inverted | 9220 if r0 != 0 goto 9223 | cases 445411 different 26964 exit 0
+instruction 9195 jump inverted | 9195 if r1 != 0 goto 9198 | cases 455778 different 7413 exit 0
+instruction 10316 jump inverted | 10316 if r6 == 1 goto 10319 | cases 445312 different 10 exit 0
+instruction 5996 jump inverted | 5996 if r1 != 1480934480 goto 6435 | cases 445312 different 42022 exit 0
+instruction 9167 jump inverted | 9167 if r0 == r5 goto 9170 | cases 455778 different 18062 exit 0
+instruction 9084 jump inverted | 9084 if r0 == r5 goto 9087 | cases 445312 different 22735 exit 0
+instruction 10098 jump inverted | 10098 if r1 != 0 goto 10102 | cases 455724 different 20688 exit 0
+instruction 5962 jump inverted | 5962 if r1 == 0 goto 6471 | cases 465450 different 58267 exit 0
+instruction 5949 jump inverted | 5949 if r0 > 8 goto 6486 | cases 445411 different 46546 exit 0
+instruction 5981 jump inverted | 5981 if r1 != 0 goto 6448 | cases 455724 different 44914 exit 0
+instruction 10217 jump inverted | 10217 if r2 > 1 goto 10220 | cases 449130 different 43395 exit 0
+instruction 10354 jump inverted | 10354 if r0 != 0 goto 10357 | cases 445357 different 28 exit 0
+instruction 6078 jump inverted | 6078 if r1 != 0 goto 6388 | cases 455764 different 30281 exit 0
+instruction 9184 jump inverted | 9184 if r0 > r5 goto 9188 | cases 445411 different 7504 exit 0
+instruction 9127 jump inverted | 9127 if r0 != 0 goto 9135 | cases 445411 different 20518 exit 0
+instruction 10065 jump inverted | 10065 if r1 == 0 goto 10129 | cases 445411 different 24126 exit 0
+instruction 6298 jump inverted | 6298 if r2 != 0 goto 6353 | cases 455724 different 24841 exit 0
+instruction 9092 jump inverted | 9092 if r0 == 0 goto 9098 | cases 445366 different 8 exit 0
+instruction 10838 address +8 | 10838 r5 = [r10-424] op79 | cases 445366 different 13 exit 0
+instruction 1291 source register + 1 | 1291 r7 = r2 opbf | cases 445366 different 47446 exit 0
+instruction 10477 constant xor 1 | 10477 r3 = -1 opb7 | cases 445366 different 0 exit 0
+instruction 10149 address +8 | 10149 [r10-96] = 0 op7a | cases 455724 different 0 exit 0
+instruction 15201 address +8 | 15201 [r9+472] = 0 op7a | cases 445366 different 731 exit 0
+instruction 1327 address +8 | 1327 [r2+72] = 0 op7a | cases 445366 different 0 exit 0
+instruction 1295 address +8 | 1295 r2 = [r10-8] op79 | cases 455778 different 727 exit 0
+instruction 11153 constant xor 1 | 11153 r0 = 0 opb7 | cases 445307 different 33963 exit 0
+instruction 9175 address +8 | 9175 r5 = [r10-200] op79 | cases 455724 different 21701 exit 0
+instruction 6164 constant xor 1 | 6164 r5 += -664 op7 | cases 445366 different 25529 exit 0
+instruction 10327 constant xor 1 | 10327 r1 = 0 opb7 | cases 445366 different 10 exit 0
+instruction 1306 constant xor 1 | 1306 r2 += 144 op7 | cases 455778 different 44371 exit 0
+instruction 10465 address +8 | 10465 r0 = [r10-408] op79 | cases 445411 different 72 exit 0
+instruction 15198 address +8 | 15198 [r9+448] = 0 op7a | cases 445366 different 1947 exit 0
+instruction 10156 address +8 | 10156 r0 = [r0+0] op79 | cases 444936 different 96599 exit 0
+instruction 9136 address +8 | 9136 r3 = [r10-176] op79 | cases 445366 different 0 exit 0
+instruction 10853 address +8 | 10853 [r10-408] = r0 op7b | cases 445411 different 17 exit 0
+instruction 15194 address +8 | 15194 [r9+432] = r5 op7b | cases 455778 different 2342 exit 0
+instruction 9117 address +8 | 9117 r1 = [r10-56] op79 | cases 455724 different 0 exit 0
+instruction 15191 address +8 | 15191 [r9+416] = 0 op7a | cases 445411 different 276 exit 0
+instruction 1335 constant xor 1 | 1335 r0 = 1 opb7 | cases 445411 different 0 exit 0
+instruction 1345 source register + 1 | 1345 r1 = r0 opbf | cases 445312 different 0 exit 0
+instruction 11132 address +8 | 11132 r1 = [r10-456] op79 | cases 445366 different 20162 exit 0
+instruction 6307 address +8 | 6307 r2 = [r10-704] op79 | cases 445366 different 25988 exit 0
+instruction 1292 address +8 | 1292 [r10-8] = r3 op7b | cases 455724 different 43673 exit 0
+instruction 1309 source register + 1 | 1309 r2 += r3 opf | cases 445366 different 0 exit 0
+instruction 1321 address +8 | 1321 [r2+40] = r3 op7b | cases 455620 different 43837 exit 0
+instruction 11180 constant xor 1 | 11180 r0 = 1 opb7 | cases 445366 different 3941 exit 0
+instruction 1317 address +8 | 1317 [r2+24] = r3 op7b | cases 445411 different 46034 exit 0
+instruction 10459 source register + 1 | 10459 r1 = r0 opbf | cases 445035 different 41553 exit 0
+DONE
+--- three of the misses again, at full depth (and Op 13 with more cases): all noticed
+instruction 1335 constant xor 1 | Op 23 | cases 251700 different 32
+instruction 9117 address +8 | Op 13 | cases 429561 different 168
+instruction 1327 address +8 | Ops 11, 23 | cases 483252 different 17

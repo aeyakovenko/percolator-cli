@@ -1,0 +1,41 @@
+percolator-lean e62209ce against 9935cc0d: Core Ops 2, 12 (Mode 1), 13 and 23
+LiteSVM only, 22 Dec 2026. Only percolator.so differs; the other 11 files are identical.
+  OLD 836a0629 (= 4b69e13)     NEW c44e5ed2, 133,512 bytes (= expectedSha256Hex, strict build, PROOF-EXIT=0)
+
+RESULT: no difference in return code, accounts, lamports, logs, return data or CPIs.
+  Ops 2, 12, 13, 23 in depth: 1,449,094 cases with upstream's tests loading the new file, 1,449,578 with the old one (they share most cases).
+  All other ops, lighter: 396,722. Op 13 once more with extra states: 486,401 (most of them repeated). Upstream's tests pass with both files.
+
+CU ON SUCCESS, new minus old
+  Op 2 CreateMarket -24 to -7      Op 12 Liquidate 0 to +11      Op 13 RefreshLeg +6 to +9      Op 23 matcher trade -27 to -7 (one made-up case -135)
+  Also Op 0 InitDex -19 and Op 11 Trade -18 to 0. All others 0. per-op.txt has every op with its error codes.
+
+WHAT WAS LOOKED AT (cases.txt gives the outcome of each group)
+  1. Op 2: every data length from 0 to 300 with six fills, and each authority present or absent. Logs are compared in every case: the new stage writes none.
+  2. Op 12 Mode 1: each check broken alone (signer, writable, same portfolio, owner, sizes -8, -1, +1, +8 and 0, each magic byte, each byte of dex and owner field): one error each, the same in both.
+     Healthy portfolio (116), near-bankrupt leg around its limit, the same with a second leg that has a gain (#366), and a taker without enough margin (107).
+  3. Op 13: every slot 0 to 7 with a leg of another market (key 110, id 125), flat side and rawBasis 0 (121), sides 3 and 255, inactive leg, two legs of one market;
+     open interest against the raw total up to the overflow of the close price.
+  4. Op 23: each check on the six header accounts broken alone, and in pairs. k from 0 to 255. Real fills in 1 to 8 different markets succeed in both.
+     matcherCtx zero gives 131. With the zero key itself as the context account the call stops earlier: that key is the System program, which is never writable, so InvalidAccountData.
+  5. Attacks (attack.txt): every number is the same with both files, and the same as in smoke-4b69e13. #380 and #381 are still open, as expected.
+
+WOULD THE KIT NOTICE? (planted.txt)
+  The same file on both sides: 0 differences for both files.
+  One broken instruction per copy, inside the changed code only: 60 of 60 conditional jumps noticed (of 235), 22 of 30 other instructions in a short run. The 8 misses:
+    1335, 1327, 9117   noticed at full depth (1335: error 124, all eight legs in use; 1327: cachedMm of a new leg; 9117: overflow exit of Op 13, for which I added the extra states).
+    10477              saturating sum: another constant, the same result.
+    10149              clears a stack word that nobody reads before it is written.
+    9136               reads another word, but only "is it zero" matters and both are never zero there.
+    1309, 1345         the other register holds the same value at that point.
+
+NOT COVERED
+  Devnet. Signer and writable flags inside CPIs. The 175 other conditional jumps of the changed code were not broken one by one.
+  The runtime always marks a repeated account as repeated. An unmarked repetition cannot be sent, so it was not run.
+  In a few percent of the cases (slot 0) the program is not entered.
+  Ops 1, 3, 15, 18 and 20 have no successful call in upstream's tests, so only refusals were compared there.
+
+RUN AGAIN
+  Copy this folder to a scratch place: export KIT=<that copy>, in it mkdir -p logs mut.
+  READ=<clone of percolator-lean> ./root.sh i e62209ce <folder with the new files>, the same with j 9935cc0d <folder with the old files>, then ./build.sh i and ./build.sh j
+  ./core62.sh <old percolator.so> <new> i j        attacks: H_OLD=<old> H_NEW=<new> ROOT=j ./att.sh attack::

@@ -1,0 +1,359 @@
+
+running 13 tests
+test boring_tests::attack::b1_away ... == B1 away 50 slots after the open | old | 198412 USD open | Op 12 mode 1 at slot +52, price -129 bps | attacker -1509.63 others 939.25 buffer of Y 0.00
+== B1 away 50 slots after the open | new | 198412 USD open | Op 12 mode 1 at slot +52, price -129 bps | attacker -1509.63 others 939.25 buffer of Y 0.00
+== B1 away 90 slots after the open | old | 198412 USD open | Op 12 mode 1 at slot +90, price -222 bps | attacker -1075.18 others 504.79 buffer of Y 0.00
+== B1 away 90 slots after the open | new | 198412 USD open | Op 12 mode 1 at slot +90, price -222 bps | attacker -1075.18 others 504.79 buffer of Y 0.00
+== B1 away 100 slots after the open | old | 198412 USD open | Op 12 mode 1 at slot +100, price -246 bps | attacker -590.67 others 20.28 buffer of Y 0.00
+== B1 away 100 slots after the open | new | 198412 USD open | Op 12 mode 1 at slot +100, price -246 bps | attacker -590.67 others 20.28 buffer of Y 0.00
+== B1 away 110 slots after the open | old | 198412 USD open | Op 12 mode 0 at slot +110, price -271 bps | attacker -107.37 others -463.01 buffer of Y -423.01
+== B1 away 110 slots after the open | new | 198412 USD open | Op 12 mode 0 at slot +110, price -271 bps | attacker -107.37 others -463.01 buffer of Y -423.01
+== B1 away 130 slots after the open | old | 198412 USD open | Op 12 mode 0 at slot +130, price -319 bps | attacker 358.12 others -928.51 buffer of Y -637.78
+== B1 away 130 slots after the open | new | 198412 USD open | Op 12 mode 0 at slot +130, price -319 bps | attacker 358.12 others -928.51 buffer of Y -637.78
+== B1 away 150 slots after the open | old | 198412 USD open | Op 12 mode 0 at slot +150, price -368 bps | attacker 679.21 others -1249.60 buffer of Y -637.78
+== B1 away 150 slots after the open | new | 198412 USD open | Op 12 mode 0 at slot +150, price -368 bps | attacker 679.21 others -1249.60 buffer of Y -637.78
+== B1 away 180 slots after the open | old | 198412 USD open | Op 12 mode 0 at slot +180, price -440 bps | attacker 1157.85 others -1728.23 buffer of Y -637.78
+== B1 away 180 slots after the open | new | 198412 USD open | Op 12 mode 0 at slot +180, price -440 bps | attacker 1157.85 others -1728.23 buffer of Y -637.78
+== B1 away 200 slots after the open | old | 198412 USD open | Op 12 mode 0 at slot +200, price -487 bps | attacker 1474.95 others -2045.33 buffer of Y -637.78
+== B1 away 200 slots after the open | new | 198412 USD open | Op 12 mode 0 at slot +200, price -487 bps | attacker 1474.95 others -2045.33 buffer of Y -637.78
+== B1 away 210 slots after the open | old | 198412 USD open | Op 12 mode 0 at slot +210, price -511 bps | attacker 1632.90 others -2203.29 buffer of Y -637.78
+== B1 away 210 slots after the open | new | 198412 USD open | Op 12 mode 0 at slot +210, price -511 bps | attacker 1632.90 others -2203.29 buffer of Y -637.78
+== B1 away 230 slots after the open | old | 198412 USD open | Op 12 mode 0 at slot +230, price -558 bps | attacker 1947.63 others -2518.02 buffer of Y -637.78
+== B1 away 230 slots after the open | new | 198412 USD open | Op 12 mode 0 at slot +230, price -558 bps | attacker 1947.63 others -2518.02 buffer of Y -637.78
+ok
+test boring_tests::attack::b1_same_size ... == B1 same size | old | 0 late | Op 12 from +Some(158) bankrupt from +None | attacker -965.24 others 434.71 buffer 0.00
+== B1 same size | old | 48 late | Op 12 from +Some(158) bankrupt from +None | attacker -511.72 others -18.81 buffer 0.00
+== B1 same size | old | 60 late | Op 12 from +Some(158) bankrupt from +Some(208) | attacker -230.64 others -299.89 buffer -259.89
+== B1 same size | old | 100 late | Op 12 from +Some(158) bankrupt from +Some(208) | attacker 425.45 others -955.98 buffer -637.78
+== B1 same size | new | 0 late | Op 12 from +Some(158) bankrupt from +None | attacker -965.24 others 434.71 buffer 0.00
+== B1 same size | new | 48 late | Op 12 from +Some(158) bankrupt from +None | attacker -511.72 others -18.81 buffer 0.00
+== B1 same size | new | 60 late | Op 12 from +Some(158) bankrupt from +Some(208) | attacker -230.64 others -299.89 buffer -259.89
+== B1 same size | new | 100 late | Op 12 from +Some(158) bankrupt from +Some(208) | attacker 425.45 others -955.98 buffer -637.78
+ok
+test boring_tests::attack::b1_self_dealing ... == B1 live r16 (IM 500 MM 250 liqFee 50 fee 2 maxMove 5 maxStaleness 9000 front 5000, insurance and buffer 637.78) | real money of A1 5000 USD
+   liquidator   0 slots late | old | A1 long 198412 USD (qty 144637454) credit (gain, R, P+) (11275559534, 11275559535, 22551119068) | Op 12 possible from +Some(52), bankrupt from +None | Op 12 mode 1 at slot +52, price -129 bps | attacker -1509.63 | others 939.25 (buffer of Y 0.00)
+   liquidator   0 slots late | new | A1 long 198412 USD (qty 144637454) credit (gain, R, P+) (11275559534, 11275559535, 22551119068) | Op 12 possible from +Some(52), bankrupt from +None | Op 12 mode 1 at slot +52, price -129 bps | attacker -1509.63 | others 939.25 (buffer of Y 0.00)
+   liquidator  20 slots late | old | A1 long 198412 USD (qty 144637454) credit (gain, R, P+) (11275559534, 11275559535, 22551119068) | Op 12 possible from +Some(52), bankrupt from +None | Op 12 mode 1 at slot +72, price -178 bps | attacker -1504.75 | others 934.36 (buffer of Y 0.00)
+   liquidator  20 slots late | new | A1 long 198412 USD (qty 144637454) credit (gain, R, P+) (11275559534, 11275559535, 22551119068) | Op 12 possible from +Some(52), bankrupt from +None | Op 12 mode 1 at slot +72, price -178 bps | attacker -1504.75 | others 934.36 (buffer of Y 0.00)
+   liquidator  40 slots late | old | A1 long 198412 USD (qty 144637454) credit (gain, R, P+) (11275559534, 11275559535, 22551119068) | Op 12 possible from +Some(52), bankrupt from +None | Op 12 mode 1 at slot +92, price -227 bps | attacker -978.18 | others 407.79 (buffer of Y 0.00)
+   liquidator  40 slots late | new | A1 long 198412 USD (qty 144637454) credit (gain, R, P+) (11275559534, 11275559535, 22551119068) | Op 12 possible from +Some(52), bankrupt from +None | Op 12 mode 1 at slot +92, price -227 bps | attacker -978.18 | others 407.79 (buffer of Y 0.00)
+   liquidator  60 slots late | old | A1 long 198412 USD (qty 144637454) credit (gain, R, P+) (11275559534, 11275559535, 22551119068) | Op 12 possible from +Some(52), bankrupt from +Some(102) | Op 12 mode 0 at slot +112, price -276 bps | attacker -10.86 | others -559.53 (buffer of Y -519.53)
+   liquidator  60 slots late | new | A1 long 198412 USD (qty 144637454) credit (gain, R, P+) (11275559534, 11275559535, 22551119068) | Op 12 possible from +Some(52), bankrupt from +Some(102) | Op 12 mode 0 at slot +112, price -276 bps | attacker -10.86 | others -559.53 (buffer of Y -519.53)
+   liquidator  80 slots late | old | A1 long 198412 USD (qty 144637454) credit (gain, R, P+) (11275559534, 11275559535, 22551119068) | Op 12 possible from +Some(52), bankrupt from +Some(102) | Op 12 mode 0 at slot +132, price -324 bps | attacker 390.30 | others -960.69 (buffer of Y -637.78)
+   liquidator  80 slots late | new | A1 long 198412 USD (qty 144637454) credit (gain, R, P+) (11275559534, 11275559535, 22551119068) | Op 12 possible from +Some(52), bankrupt from +Some(102) | Op 12 mode 0 at slot +132, price -324 bps | attacker 390.30 | others -960.69 (buffer of Y -637.78)
+   liquidator 100 slots late | old | A1 long 198412 USD (qty 144637454) credit (gain, R, P+) (11275559534, 11275559535, 22551119068) | Op 12 possible from +Some(52), bankrupt from +Some(102) | Op 12 mode 0 at slot +152, price -372 bps | attacker 711.23 | others -1281.62 (buffer of Y -637.78)
+   liquidator 100 slots late | new | A1 long 198412 USD (qty 144637454) credit (gain, R, P+) (11275559534, 11275559535, 22551119068) | Op 12 possible from +Some(52), bankrupt from +Some(102) | Op 12 mode 0 at slot +152, price -372 bps | attacker 711.23 | others -1281.62 (buffer of Y -637.78)
+   liquidator 120 slots late | old | A1 long 198412 USD (qty 144637454) credit (gain, R, P+) (11275559534, 11275559535, 22551119068) | Op 12 possible from +Some(52), bankrupt from +Some(102) | Op 12 mode 0 at slot +172, price -420 bps | attacker 1030.56 | others -1600.95 (buffer of Y -637.78)
+   liquidator 120 slots late | new | A1 long 198412 USD (qty 144637454) credit (gain, R, P+) (11275559534, 11275559535, 22551119068) | Op 12 possible from +Some(52), bankrupt from +Some(102) | Op 12 mode 0 at slot +172, price -420 bps | attacker 1030.56 | others -1600.95 (buffer of Y -637.78)
+   liquidator 160 slots late | old | A1 long 198412 USD (qty 144637454) credit (gain, R, P+) (11275559534, 11275559535, 22551119068) | Op 12 possible from +Some(52), bankrupt from +Some(102) | Op 12 mode 0 at slot +212, price -516 bps | attacker 1664.45 | others -2234.83 (buffer of Y -637.78)
+   liquidator 160 slots late | new | A1 long 198412 USD (qty 144637454) credit (gain, R, P+) (11275559534, 11275559535, 22551119068) | Op 12 possible from +Some(52), bankrupt from +Some(102) | Op 12 mode 0 at slot +212, price -516 bps | attacker 1664.45 | others -2234.83 (buffer of Y -637.78)
+   liquidator 200 slots late | old | A1 long 198412 USD (qty 144637454) credit (gain, R, P+) (11275559534, 11275559535, 22551119068) | Op 12 possible from +Some(52), bankrupt from +Some(102) | Op 12 mode 0 at slot +252, price -610 bps | attacker 2292.02 | others -2862.41 (buffer of Y -637.78)
+   liquidator 200 slots late | new | A1 long 198412 USD (qty 144637454) credit (gain, R, P+) (11275559534, 11275559535, 22551119068) | Op 12 possible from +Some(52), bankrupt from +Some(102) | Op 12 mode 0 at slot +252, price -610 bps | attacker 2292.02 | others -2862.41 (buffer of Y -637.78)
+   liquidator 300 slots late | old | A1 long 198412 USD (qty 144637454) credit (gain, R, P+) (11275559534, 11275559535, 22551119068) | Op 12 possible from +Some(52), bankrupt from +Some(102) | Op 12 mode 0 at slot +352, price -842 bps | attacker 3833.78 | others -4404.16 (buffer of Y -637.78)
+   liquidator 300 slots late | new | A1 long 198412 USD (qty 144637454) credit (gain, R, P+) (11275559534, 11275559535, 22551119068) | Op 12 possible from +Some(52), bankrupt from +Some(102) | Op 12 mode 0 at slot +352, price -842 bps | attacker 3833.78 | others -4404.16 (buffer of Y -637.78)
+== B1 live, but front 0 | real money of A1 5000 USD
+   liquidator   0 slots late | old | A1 long 198412 USD (qty 144637454) credit (gain, R, P+) (11275559534, 11275559535, 22551119068) | Op 12 possible from +Some(52), bankrupt from +None | Op 12 mode 1 at slot +52, price -129 bps | attacker -1509.63 | others 939.25 (buffer of Y 0.00)
+   liquidator   0 slots late | new | A1 long 198412 USD (qty 144637454) credit (gain, R, P+) (11275559534, 11275559535, 22551119068) | Op 12 possible from +Some(52), bankrupt from +None | Op 12 mode 1 at slot +52, price -129 bps | attacker -1509.63 | others 939.25 (buffer of Y 0.00)
+   liquidator  20 slots late | old | A1 long 198412 USD (qty 144637454) credit (gain, R, P+) (11275559534, 11275559535, 22551119068) | Op 12 possible from +Some(52), bankrupt from +None | Op 12 mode 1 at slot +72, price -178 bps | attacker -1504.75 | others 934.36 (buffer of Y 0.00)
+   liquidator  20 slots late | new | A1 long 198412 USD (qty 144637454) credit (gain, R, P+) (11275559534, 11275559535, 22551119068) | Op 12 possible from +Some(52), bankrupt from +None | Op 12 mode 1 at slot +72, price -178 bps | attacker -1504.75 | others 934.36 (buffer of Y 0.00)
+   liquidator  40 slots late | old | A1 long 198412 USD (qty 144637454) credit (gain, R, P+) (11275559534, 11275559535, 22551119068) | Op 12 possible from +Some(52), bankrupt from +None | Op 12 mode 1 at slot +92, price -227 bps | attacker -978.18 | others 407.79 (buffer of Y 0.00)
+   liquidator  40 slots late | new | A1 long 198412 USD (qty 144637454) credit (gain, R, P+) (11275559534, 11275559535, 22551119068) | Op 12 possible from +Some(52), bankrupt from +None | Op 12 mode 1 at slot +92, price -227 bps | attacker -978.18 | others 407.79 (buffer of Y 0.00)
+   liquidator  60 slots late | old | A1 long 198412 USD (qty 144637454) credit (gain, R, P+) (11275559534, 11275559535, 22551119068) | Op 12 possible from +Some(52), bankrupt from +Some(102) | Op 12 mode 0 at slot +112, price -276 bps | attacker -10.86 | others -559.53 (buffer of Y -519.53)
+   liquidator  60 slots late | new | A1 long 198412 USD (qty 144637454) credit (gain, R, P+) (11275559534, 11275559535, 22551119068) | Op 12 possible from +Some(52), bankrupt from +Some(102) | Op 12 mode 0 at slot +112, price -276 bps | attacker -10.86 | others -559.53 (buffer of Y -519.53)
+   liquidator  80 slots late | old | A1 long 198412 USD (qty 144637454) credit (gain, R, P+) (11275559534, 11275559535, 22551119068) | Op 12 possible from +Some(52), bankrupt from +Some(102) | Op 12 mode 0 at slot +132, price -324 bps | attacker 390.30 | others -960.69 (buffer of Y -637.78)
+   liquidator  80 slots late | new | A1 long 198412 USD (qty 144637454) credit (gain, R, P+) (11275559534, 11275559535, 22551119068) | Op 12 possible from +Some(52), bankrupt from +Some(102) | Op 12 mode 0 at slot +132, price -324 bps | attacker 390.30 | others -960.69 (buffer of Y -637.78)
+   liquidator 100 slots late | old | A1 long 198412 USD (qty 144637454) credit (gain, R, P+) (11275559534, 11275559535, 22551119068) | Op 12 possible from +Some(52), bankrupt from +Some(102) | Op 12 mode 0 at slot +152, price -372 bps | attacker 711.23 | others -1281.62 (buffer of Y -637.78)
+   liquidator 100 slots late | new | A1 long 198412 USD (qty 144637454) credit (gain, R, P+) (11275559534, 11275559535, 22551119068) | Op 12 possible from +Some(52), bankrupt from +Some(102) | Op 12 mode 0 at slot +152, price -372 bps | attacker 711.23 | others -1281.62 (buffer of Y -637.78)
+   liquidator 120 slots late | old | A1 long 198412 USD (qty 144637454) credit (gain, R, P+) (11275559534, 11275559535, 22551119068) | Op 12 possible from +Some(52), bankrupt from +Some(102) | Op 12 mode 0 at slot +172, price -420 bps | attacker 1030.56 | others -1600.95 (buffer of Y -637.78)
+   liquidator 120 slots late | new | A1 long 198412 USD (qty 144637454) credit (gain, R, P+) (11275559534, 11275559535, 22551119068) | Op 12 possible from +Some(52), bankrupt from +Some(102) | Op 12 mode 0 at slot +172, price -420 bps | attacker 1030.56 | others -1600.95 (buffer of Y -637.78)
+   liquidator 160 slots late | old | A1 long 198412 USD (qty 144637454) credit (gain, R, P+) (11275559534, 11275559535, 22551119068) | Op 12 possible from +Some(52), bankrupt from +Some(102) | Op 12 mode 0 at slot +212, price -516 bps | attacker 1664.45 | others -2234.83 (buffer of Y -637.78)
+   liquidator 160 slots late | new | A1 long 198412 USD (qty 144637454) credit (gain, R, P+) (11275559534, 11275559535, 22551119068) | Op 12 possible from +Some(52), bankrupt from +Some(102) | Op 12 mode 0 at slot +212, price -516 bps | attacker 1664.45 | others -2234.83 (buffer of Y -637.78)
+   liquidator 200 slots late | old | A1 long 198412 USD (qty 144637454) credit (gain, R, P+) (11275559534, 11275559535, 22551119068) | Op 12 possible from +Some(52), bankrupt from +Some(102) | Op 12 mode 0 at slot +252, price -610 bps | attacker 2292.02 | others -2862.41 (buffer of Y -637.78)
+   liquidator 200 slots late | new | A1 long 198412 USD (qty 144637454) credit (gain, R, P+) (11275559534, 11275559535, 22551119068) | Op 12 possible from +Some(52), bankrupt from +Some(102) | Op 12 mode 0 at slot +252, price -610 bps | attacker 2292.02 | others -2862.41 (buffer of Y -637.78)
+   liquidator 300 slots late | old | A1 long 198412 USD (qty 144637454) credit (gain, R, P+) (11275559534, 11275559535, 22551119068) | Op 12 possible from +Some(52), bankrupt from +Some(102) | Op 12 mode 0 at slot +352, price -842 bps | attacker 3833.78 | others -4404.16 (buffer of Y -637.78)
+   liquidator 300 slots late | new | A1 long 198412 USD (qty 144637454) credit (gain, R, P+) (11275559534, 11275559535, 22551119068) | Op 12 possible from +Some(52), bankrupt from +Some(102) | Op 12 mode 0 at slot +352, price -842 bps | attacker 3833.78 | others -4404.16 (buffer of Y -637.78)
+== B1 fast (IM 1000 MM 700 liqFee 50 fee 2 maxMove 120 front 0, insurance and buffer 637.78) | real money of A1 5000 USD
+   liquidator   0 slots late | old | A1 long 71225 USD (qty 51921137) credit (gain, R, P+) (11275559534, 11275559535, 22551119068) | Op 12 possible from +Some(8), bankrupt from +None | Op 12 mode 1 at slot +8, price -471 bps | attacker -818.85 | others 299.34 (buffer of Y 0.00)
+   liquidator   0 slots late | new | A1 long 71225 USD (qty 51921137) credit (gain, R, P+) (11275559534, 11275559535, 22551119068) | Op 12 possible from +Some(8), bankrupt from +None | Op 12 mode 1 at slot +8, price -471 bps | attacker -818.85 | others 299.34 (buffer of Y 0.00)
+   liquidator  20 slots late | old | A1 long 71225 USD (qty 51921137) credit (gain, R, P+) (11275559534, 11275559535, 22551119068) | Op 12 possible from +Some(8), bankrupt from +Some(14) | Op 12 mode 0 at slot +28, price -1555 bps | attacker 3342.56 | others -3862.07 (buffer of Y -637.78)
+   liquidator  20 slots late | new | A1 long 71225 USD (qty 51921137) credit (gain, R, P+) (11275559534, 11275559535, 22551119068) | Op 12 possible from +Some(8), bankrupt from +Some(14) | Op 12 mode 0 at slot +28, price -1555 bps | attacker 3342.56 | others -3862.07 (buffer of Y -637.78)
+   liquidator  40 slots late | old | A1 long 71225 USD (qty 51921137) credit (gain, R, P+) (11275559534, 11275559535, 22551119068) | Op 12 possible from +Some(8), bankrupt from +Some(14) | Op 12 mode 0 at slot +48, price -2515 bps | attacker 7337.51 | others -7857.02 (buffer of Y -637.78)
+   liquidator  40 slots late | new | A1 long 71225 USD (qty 51921137) credit (gain, R, P+) (11275559534, 11275559535, 22551119068) | Op 12 possible from +Some(8), bankrupt from +Some(14) | Op 12 mode 0 at slot +48, price -2515 bps | attacker 7337.51 | others -7857.02 (buffer of Y -637.78)
+   liquidator  60 slots late | old | A1 long 71225 USD (qty 51921137) credit (gain, R, P+) (11275559534, 11275559535, 22551119068) | Op 12 possible from +Some(8), bankrupt from +Some(14) | Op 12 mode 0 at slot +68, price -3366 bps | attacker 10878.14 | others -11397.65 (buffer of Y -637.78)
+   liquidator  60 slots late | new | A1 long 71225 USD (qty 51921137) credit (gain, R, P+) (11275559534, 11275559535, 22551119068) | Op 12 possible from +Some(8), bankrupt from +Some(14) | Op 12 mode 0 at slot +68, price -3366 bps | attacker 10878.14 | others -11397.65 (buffer of Y -637.78)
+   liquidator  80 slots late | old | A1 long 71225 USD (qty 51921137) credit (gain, R, P+) (11275559534, 11275559535, 22551119068) | Op 12 possible from +Some(8), bankrupt from +Some(14) | Op 12 mode 0 at slot +88, price -4120 bps | attacker 14016.12 | others -14535.63 (buffer of Y -637.78)
+   liquidator  80 slots late | new | A1 long 71225 USD (qty 51921137) credit (gain, R, P+) (11275559534, 11275559535, 22551119068) | Op 12 possible from +Some(8), bankrupt from +Some(14) | Op 12 mode 0 at slot +88, price -4120 bps | attacker 14016.12 | others -14535.63 (buffer of Y -637.78)
+   liquidator 100 slots late | old | A1 long 71225 USD (qty 51921137) credit (gain, R, P+) (11275559534, 11275559535, 22551119068) | Op 12 possible from +Some(8), bankrupt from +Some(14) | Op 12 mode 0 at slot +108, price -4789 bps | attacker 16797.24 | others -17316.75 (buffer of Y -637.78)
+   liquidator 100 slots late | new | A1 long 71225 USD (qty 51921137) credit (gain, R, P+) (11275559534, 11275559535, 22551119068) | Op 12 possible from +Some(8), bankrupt from +Some(14) | Op 12 mode 0 at slot +108, price -4789 bps | attacker 16797.24 | others -17316.75 (buffer of Y -637.78)
+   liquidator 120 slots late | old | A1 long 71225 USD (qty 51921137) credit (gain, R, P+) (11275559534, 11275559535, 22551119068) | Op 12 possible from +Some(8), bankrupt from +Some(14) | Op 12 mode 0 at slot +128, price -5000 bps | attacker 17672.64 | others -18192.15 (buffer of Y -637.78)
+   liquidator 120 slots late | new | A1 long 71225 USD (qty 51921137) credit (gain, R, P+) (11275559534, 11275559535, 22551119068) | Op 12 possible from +Some(8), bankrupt from +Some(14) | Op 12 mode 0 at slot +128, price -5000 bps | attacker 17672.64 | others -18192.15 (buffer of Y -637.78)
+   liquidator 160 slots late | old | A1 long 71225 USD (qty 51921137) credit (gain, R, P+) (11275559534, 11275559535, 22551119068) | Op 12 possible from +Some(8), bankrupt from +Some(14) | Op 12 mode 0 at slot +168, price -5000 bps | attacker 17672.64 | others -18192.15 (buffer of Y -637.78)
+   liquidator 160 slots late | new | A1 long 71225 USD (qty 51921137) credit (gain, R, P+) (11275559534, 11275559535, 22551119068) | Op 12 possible from +Some(8), bankrupt from +Some(14) | Op 12 mode 0 at slot +168, price -5000 bps | attacker 17672.64 | others -18192.15 (buffer of Y -637.78)
+   liquidator 200 slots late | old | A1 long 71225 USD (qty 51921137) credit (gain, R, P+) (11275559534, 11275559535, 22551119068) | Op 12 possible from +Some(8), bankrupt from +Some(14) | Op 12 mode 0 at slot +208, price -5000 bps | attacker 17672.64 | others -18192.15 (buffer of Y -637.78)
+   liquidator 200 slots late | new | A1 long 71225 USD (qty 51921137) credit (gain, R, P+) (11275559534, 11275559535, 22551119068) | Op 12 possible from +Some(8), bankrupt from +Some(14) | Op 12 mode 0 at slot +208, price -5000 bps | attacker 17672.64 | others -18192.15 (buffer of Y -637.78)
+   liquidator 300 slots late | old | A1 long 71225 USD (qty 51921137) credit (gain, R, P+) (11275559534, 11275559535, 22551119068) | Op 12 possible from +Some(8), bankrupt from +Some(14) | Op 12 mode 0 at slot +308, price -5000 bps | attacker 17672.64 | others -18192.15 (buffer of Y -637.78)
+   liquidator 300 slots late | new | A1 long 71225 USD (qty 51921137) credit (gain, R, P+) (11275559534, 11275559535, 22551119068) | Op 12 possible from +Some(8), bankrupt from +Some(14) | Op 12 mode 0 at slot +308, price -5000 bps | attacker 17672.64 | others -18192.15 (buffer of Y -637.78)
+ok
+test boring_tests::attack::b1_threshold ... == B1 threshold | live r16 (IM 500 MM 250 liqFee 50 fee 2 maxMove 5 maxStaleness 9000 front 5000, insurance and buffer 637.78) | both sides are the attacker, both credited | old: buffer of Y pays first when 50 slots late (-36.47)
+== B1 threshold | live r16 (IM 500 MM 250 liqFee 50 fee 2 maxMove 5 maxStaleness 9000 front 5000, insurance and buffer 637.78) | both sides are the attacker, both credited | new: buffer of Y pays first when 50 slots late (-36.47)
+== B1 threshold | live r16 (IM 500 MM 250 liqFee 50 fee 2 maxMove 5 maxStaleness 9000 front 5000, insurance and buffer 637.78) | the other side is one more portfolio with real margin | old: buffer of Y pays first when 50 slots late (-36.47)
+== B1 threshold | live r16 (IM 500 MM 250 liqFee 50 fee 2 maxMove 5 maxStaleness 9000 front 5000, insurance and buffer 637.78) | the other side is one more portfolio with real margin | new: buffer of Y pays first when 50 slots late (-36.47)
+== B1 threshold | fast (IM 1000 MM 700 liqFee 50 fee 2 maxMove 120 front 0, insurance and buffer 637.78) | both sides are the attacker, both credited | old: buffer of Y pays first when 6 slots late (-637.78)
+== B1 threshold | fast (IM 1000 MM 700 liqFee 50 fee 2 maxMove 120 front 0, insurance and buffer 637.78) | both sides are the attacker, both credited | new: buffer of Y pays first when 6 slots late (-637.78)
+== B1 threshold | fast (IM 1000 MM 700 liqFee 50 fee 2 maxMove 120 front 0, insurance and buffer 637.78) | the other side is one more portfolio with real margin | old: buffer of Y pays first when 6 slots late (-637.78)
+== B1 threshold | fast (IM 1000 MM 700 liqFee 50 fee 2 maxMove 120 front 0, insurance and buffer 637.78) | the other side is one more portfolio with real margin | new: buffer of Y pays first when 6 slots late (-637.78)
+ok
+test boring_tests::attack::b2_gain_disappears ... == B2 leg on X flat | nothing | 0 late | old: withdraw ok open ok 198412 USD, event -, funded share 5637779767 -> 5637779767, status X 0 | Op 12 from +Some(52), bankrupt from +None, Op 12 mode 1 at +52, refusals seen ["2, 116"] | insurance and buffers 0.00 | H1 -1259.77 H2 1221.35 HL 2523.62 liq 979.25 | others 3464.46
+== B2 leg on X flat | nothing | 0 late | new: withdraw ok open ok 198412 USD, event -, funded share 5637779767 -> 5637779767, status X 0 | Op 12 from +Some(52), bankrupt from +None, Op 12 mode 1 at +52, refusals seen ["2, 116"] | insurance and buffers 0.00 | H1 -1259.77 H2 1221.35 HL 2523.62 liq 979.25 | others 3464.46
+== B2 leg on X flat | nothing | 60 late | old: withdraw ok open ok 198412 USD, event -, funded share 5637779767 -> 5637779767, status X 0 | Op 12 from +Some(52), bankrupt from +Some(102), Op 12 mode 0 at +112, refusals seen ["2, 116", "2, 107"] | insurance and buffers -519.53 | H1 -2671.28 H2 2632.87 HL 5440.16 liq 0.00 | others 4882.22
+== B2 leg on X flat | nothing | 60 late | new: withdraw ok open ok 198412 USD, event -, funded share 5637779767 -> 5637779767, status X 0 | Op 12 from +Some(52), bankrupt from +Some(102), Op 12 mode 0 at +112, refusals seen ["2, 116", "2, 107"] | insurance and buffers -519.53 | H1 -2671.28 H2 2632.87 HL 5440.16 liq 0.00 | others 4882.22
+== B2 leg on X flat | W is paid first (insurance of X topped up, so his whole gain is realized out of the pool) | 0 late | old: withdraw ok open ok 198412 USD, event (Op 10 haircut in an active market Err("1, 103")) refresh Ok(1616), W gain left 0, funded share 5637779767 -> 1, status X 0 | Op 12 from +Some(242), bankrupt from +None, Op 12 mode 1 at +242, refusals seen ["2, 116", "2, 103"] | insurance and buffers 0.00 | H1 -5657.87 H2 5619.46 HL 11611.20 liq 933.81 | others 12506.59
+== B2 leg on X flat | W is paid first (insurance of X topped up, so his whole gain is realized out of the pool) | 0 late | new: withdraw ok open ok 198412 USD, event (Op 10 haircut in an active market Err("1, 103")) refresh Ok(1616), W gain left 0, funded share 5637779767 -> 1, status X 0 | Op 12 from +Some(242), bankrupt from +None, Op 12 mode 1 at +242, refusals seen ["2, 116", "2, 103"] | insurance and buffers 0.00 | H1 -5657.87 H2 5619.46 HL 11611.20 liq 933.81 | others 12506.59
+== B2 leg on X flat | W is paid first (insurance of X topped up, so his whole gain is realized out of the pool) | 60 late | old: withdraw ok open ok 198412 USD, event (Op 10 haircut in an active market Err("1, 103")) refresh Ok(1616), W gain left 0, funded share 5637779767 -> 1, status X 0 | Op 12 from +Some(242), bankrupt from +None, Op 12 mode 1 at +302, refusals seen ["2, 116", "2, 103"] | insurance and buffers 0.00 | H1 -7003.88 H2 6965.47 HL 14392.41 liq 919.90 | others 15273.90
+== B2 leg on X flat | W is paid first (insurance of X topped up, so his whole gain is realized out of the pool) | 60 late | new: withdraw ok open ok 198412 USD, event (Op 10 haircut in an active market Err("1, 103")) refresh Ok(1616), W gain left 0, funded share 5637779767 -> 1, status X 0 | Op 12 from +Some(242), bankrupt from +None, Op 12 mode 1 at +302, refusals seen ["2, 116", "2, 103"] | insurance and buffers 0.00 | H1 -7003.88 H2 6965.47 HL 14392.41 liq 919.90 | others 15273.90
+== B2 leg on X flat | X goes stale right after the open | 0 late | old: withdraw ok open ok 198412 USD, event -, funded share 5637779767 -> 5637779767, status X 0 | Op 12 from +Some(3), bankrupt from +None, Op 12 mode 1 at +3, refusals seen ["2, 103"] | insurance and buffers 0.00 | H1 -67.22 H2 28.81 HL 59.52 liq 991.57 | others 1012.68
+== B2 leg on X flat | X goes stale right after the open | 0 late | new: withdraw ok open ok 198412 USD, event -, funded share 5637779767 -> 5637779767, status X 0 | Op 12 from +Some(3), bankrupt from +None, Op 12 mode 1 at +3, refusals seen ["2, 103"] | insurance and buffers 0.00 | H1 -67.22 H2 28.81 HL 59.52 liq 991.57 | others 1012.68
+== B2 leg on X flat | X goes stale right after the open | 60 late | old: withdraw ok open ok 198412 USD, event -, funded share 5637779767 -> 5637779767, status X 0 | Op 12 from +Some(3), bankrupt from +None, Op 12 mode 1 at +63, refusals seen ["2, 103"] | insurance and buffers 0.00 | H1 -1496.49 H2 1458.08 HL 3012.76 liq 976.80 | others 3951.15
+== B2 leg on X flat | X goes stale right after the open | 60 late | new: withdraw ok open ok 198412 USD, event -, funded share 5637779767 -> 5637779767, status X 0 | Op 12 from +Some(3), bankrupt from +None, Op 12 mode 1 at +63, refusals seen ["2, 103"] | insurance and buffers 0.00 | H1 -1496.49 H2 1458.08 HL 3012.76 liq 976.80 | others 3951.15
+== B2 leg on X flat | X goes stale and is wound down (Op 14) | 0 late | old: withdraw ok open ok 198412 USD, event Ok(469), funded share 5637779767 -> 5637779767, status X 1 | Op 12 from +Some(3), bankrupt from +None, Op 12 mode 1 at +3, refusals seen ["2, 103"] | insurance and buffers 0.00 | H1 -67.22 H2 28.81 HL 59.52 liq 991.57 | others 1012.68
+== B2 leg on X flat | X goes stale and is wound down (Op 14) | 0 late | new: withdraw ok open ok 198412 USD, event Ok(469), funded share 5637779767 -> 5637779767, status X 1 | Op 12 from +Some(3), bankrupt from +None, Op 12 mode 1 at +3, refusals seen ["2, 103"] | insurance and buffers 0.00 | H1 -67.22 H2 28.81 HL 59.52 liq 991.57 | others 1012.68
+== B2 leg on X flat | X goes stale and is wound down (Op 14) | 60 late | old: withdraw ok open ok 198412 USD, event Ok(469), funded share 5637779767 -> 5637779767, status X 1 | Op 12 from +Some(3), bankrupt from +None, Op 12 mode 1 at +63, refusals seen ["2, 103"] | insurance and buffers 0.00 | H1 -1496.49 H2 1458.08 HL 3012.76 liq 976.80 | others 3951.15
+== B2 leg on X flat | X goes stale and is wound down (Op 14) | 60 late | new: withdraw ok open ok 198412 USD, event Ok(469), funded share 5637779767 -> 5637779767, status X 1 | Op 12 from +Some(3), bankrupt from +None, Op 12 mode 1 at +63, refusals seen ["2, 103"] | insurance and buffers 0.00 | H1 -1496.49 H2 1458.08 HL 3012.76 liq 976.80 | others 3951.15
+== B2 leg on X open | nothing | 0 late | old: withdraw ok open ok 183870 USD, event -, funded share 5637779767 -> 5637779767, status X 0 | Op 12 from +Some(52), bankrupt from +None, Op 12 mode 1 at +52, refusals seen ["2, 116"] | insurance and buffers 0.00 | H1 -1259.77 H2 1221.35 HL 2338.66 liq 907.48 | others 3207.73
+== B2 leg on X open | nothing | 0 late | new: withdraw ok open ok 183870 USD, event -, funded share 5637779767 -> 5637779767, status X 0 | Op 12 from +Some(52), bankrupt from +None, Op 12 mode 1 at +52, refusals seen ["2, 116"] | insurance and buffers 0.00 | H1 -1259.77 H2 1221.35 HL 2338.66 liq 907.48 | others 3207.73
+== B2 leg on X open | nothing | 60 late | old: withdraw ok open ok 183870 USD, event -, funded share 5637779767 -> 5637779767, status X 0 | Op 12 from +Some(52), bankrupt from +Some(102), Op 12 mode 0 at +112, refusals seen ["2, 116", "2, 107"] | insurance and buffers -481.45 | H1 -2671.28 H2 2632.87 HL 5041.45 liq 0.00 | others 4521.59
+== B2 leg on X open | nothing | 60 late | new: withdraw ok open ok 183870 USD, event -, funded share 5637779767 -> 5637779767, status X 0 | Op 12 from +Some(52), bankrupt from +Some(102), Op 12 mode 0 at +112, refusals seen ["2, 116", "2, 107"] | insurance and buffers -481.45 | H1 -2671.28 H2 2632.87 HL 5041.45 liq 0.00 | others 4521.59
+== B2 leg on X open | W is paid first (insurance of X topped up, so his whole gain is realized out of the pool) | 0 late | old: withdraw ok open ok 183870 USD, event (Op 10 haircut in an active market Err("1, 103")) refresh Ok(1616), W gain left 0, funded share 5637779767 -> 1, status X 0 | Op 12 from +Some(260), bankrupt from +None, Op 12 mode 1 at +260, refusals seen ["2, 116", "2, 103"] | insurance and buffers 0.00 | H1 -6063.79 H2 6025.38 HL 11537.47 liq 861.48 | others 12360.55
+== B2 leg on X open | W is paid first (insurance of X topped up, so his whole gain is realized out of the pool) | 0 late | new: withdraw ok open ok 183870 USD, event (Op 10 haircut in an active market Err("1, 103")) refresh Ok(1616), W gain left 0, funded share 5637779767 -> 1, status X 0 | Op 12 from +Some(260), bankrupt from +None, Op 12 mode 1 at +260, refusals seen ["2, 116", "2, 103"] | insurance and buffers 0.00 | H1 -6063.79 H2 6025.38 HL 11537.47 liq 861.48 | others 12360.55
+== B2 leg on X open | W is paid first (insurance of X topped up, so his whole gain is realized out of the pool) | 60 late | old: withdraw ok open ok 183870 USD, event (Op 10 haircut in an active market Err("1, 103")) refresh Ok(1616), W gain left 0, funded share 5637779767 -> 1, status X 0 | Op 12 from +Some(260), bankrupt from +None, Op 12 mode 1 at +320, refusals seen ["2, 116", "2, 103"] | insurance and buffers 0.00 | H1 -7403.77 H2 7365.36 HL 14103.27 liq 848.65 | others 14913.51
+== B2 leg on X open | W is paid first (insurance of X topped up, so his whole gain is realized out of the pool) | 60 late | new: withdraw ok open ok 183870 USD, event (Op 10 haircut in an active market Err("1, 103")) refresh Ok(1616), W gain left 0, funded share 5637779767 -> 1, status X 0 | Op 12 from +Some(260), bankrupt from +None, Op 12 mode 1 at +320, refusals seen ["2, 116", "2, 103"] | insurance and buffers 0.00 | H1 -7403.77 H2 7365.36 HL 14103.27 liq 848.65 | others 14913.51
+== B2 leg on X open | P+ doubles: W is refreshed only after the open | 0 late | old: withdraw ok open ok 156241 USD, event Ok(1800), funded share 10148003582 -> 5074001791, status X 0 | Op 12 from +Some(52), bankrupt from +None, Op 12 mode 1 at +52, refusals seen ["2, 116"] | insurance and buffers 0.00 | H1 -1259.77 H2 1221.35 HL 1987.24 liq 771.11 | others 2719.94
+== B2 leg on X open | P+ doubles: W is refreshed only after the open | 0 late | new: withdraw ok open ok 156241 USD, event Ok(1800), funded share 10148003582 -> 5074001791, status X 0 | Op 12 from +Some(52), bankrupt from +None, Op 12 mode 1 at +52, refusals seen ["2, 116"] | insurance and buffers 0.00 | H1 -1259.77 H2 1221.35 HL 1987.24 liq 771.11 | others 2719.94
+== B2 leg on X open | P+ doubles: W is refreshed only after the open | 60 late | old: withdraw ok open ok 156241 USD, event Ok(1800), funded share 10148003582 -> 5074001791, status X 0 | Op 12 from +Some(52), bankrupt from +Some(102), Op 12 mode 0 at +112, refusals seen ["2, 116", "2, 107"] | insurance and buffers -409.10 | H1 -2671.28 H2 2632.87 HL 4283.88 liq 0.00 | others 3836.37
+== B2 leg on X open | P+ doubles: W is refreshed only after the open | 60 late | new: withdraw ok open ok 156241 USD, event Ok(1800), funded share 10148003582 -> 5074001791, status X 0 | Op 12 from +Some(52), bankrupt from +Some(102), Op 12 mode 0 at +112, refusals seen ["2, 116", "2, 107"] | insurance and buffers -409.10 | H1 -2671.28 H2 2632.87 HL 4283.88 liq 0.00 | others 3836.37
+== B2 leg on X open | X goes stale right after the open | 0 late | old: withdraw ok open ok 183870 USD, event -, funded share 5637779767 -> 5637779767, status X 0 | Op 12 from +Some(3), bankrupt from +None, Op 12 mode 1 at +3, refusals seen ["2, 103"] | insurance and buffers 0.00 | H1 -67.22 H2 28.81 HL 55.16 liq 918.89 | others 935.65
+== B2 leg on X open | X goes stale right after the open | 0 late | new: withdraw ok open ok 183870 USD, event -, funded share 5637779767 -> 5637779767, status X 0 | Op 12 from +Some(3), bankrupt from +None, Op 12 mode 1 at +3, refusals seen ["2, 103"] | insurance and buffers 0.00 | H1 -67.22 H2 28.81 HL 55.16 liq 918.89 | others 935.65
+== B2 leg on X open | X goes stale right after the open | 60 late | old: withdraw ok open ok 183870 USD, event -, funded share 5637779767 -> 5637779767, status X 0 | Op 12 from +Some(3), bankrupt from +None, Op 12 mode 1 at +63, refusals seen ["2, 103"] | insurance and buffers 0.00 | H1 -1496.49 H2 1458.08 HL 2791.95 liq 905.21 | others 3658.75
+== B2 leg on X open | X goes stale right after the open | 60 late | new: withdraw ok open ok 183870 USD, event -, funded share 5637779767 -> 5637779767, status X 0 | Op 12 from +Some(3), bankrupt from +None, Op 12 mode 1 at +63, refusals seen ["2, 103"] | insurance and buffers 0.00 | H1 -1496.49 H2 1458.08 HL 2791.95 liq 905.21 | others 3658.75
+== B2 leg on X open | X goes stale and is wound down (Op 14) | 0 late | old: withdraw ok open ok 183870 USD, event Ok(469), funded share 5637779767 -> 5637779767, status X 1 | Op 12 from +Some(3), bankrupt from +None, Op 12 mode 1 at +3, refusals seen ["2, 103"] | insurance and buffers 0.00 | H1 -67.22 H2 28.81 HL 55.16 liq 918.89 | others 935.65
+== B2 leg on X open | X goes stale and is wound down (Op 14) | 0 late | new: withdraw ok open ok 183870 USD, event Ok(469), funded share 5637779767 -> 5637779767, status X 1 | Op 12 from +Some(3), bankrupt from +None, Op 12 mode 1 at +3, refusals seen ["2, 103"] | insurance and buffers 0.00 | H1 -67.22 H2 28.81 HL 55.16 liq 918.89 | others 935.65
+== B2 leg on X open | X goes stale and is wound down (Op 14) | 60 late | old: withdraw ok open ok 183870 USD, event Ok(469), funded share 5637779767 -> 5637779767, status X 1 | Op 12 from +Some(3), bankrupt from +None, Op 12 mode 1 at +63, refusals seen ["2, 103"] | insurance and buffers 0.00 | H1 -1496.49 H2 1458.08 HL 2791.95 liq 905.21 | others 3658.75
+== B2 leg on X open | X goes stale and is wound down (Op 14) | 60 late | new: withdraw ok open ok 183870 USD, event Ok(469), funded share 5637779767 -> 5637779767, status X 1 | Op 12 from +Some(3), bankrupt from +None, Op 12 mode 1 at +63, refusals seen ["2, 103"] | insurance and buffers 0.00 | H1 -1496.49 H2 1458.08 HL 2791.95 liq 905.21 | others 3658.75
+ok
+test boring_tests::attack::b3_unrefreshed_winners ... == B3 old 0 late: pool R 9900.00 after one loser paid; six winners with 10000.00 each, none refreshed
+     A1 refreshed: gain 10000.00 R 9900.00 P+ 10000.00 share 9900.00 | real 13700.00 IM before 13000.00 | opens 211155.39 USD on Y true, credit used 9900.00
+     A2 refreshed: gain 10000.00 R 9900.00 P+ 20000.00 share 4950.00 | real 13700.00 IM before 13000.00 | opens 112549.80 USD on Y true, credit used 4950.00
+     A3 refreshed: gain 10000.00 R 9900.00 P+ 30000.00 share 3300.00 | real 13700.00 IM before 13000.00 | opens 79681.27 USD on Y true, credit used 3300.00
+     A4 refreshed: gain 10000.00 R 9900.00 P+ 40000.00 share 2475.00 | real 13700.00 IM before 13000.00 | opens 63247.01 USD on Y true, credit used 2475.00
+     A5 refreshed: gain 10000.00 R 9900.00 P+ 50000.00 share 1980.00 | real 13700.00 IM before 13000.00 | opens 53386.45 USD on Y true, credit used 1980.00
+     A6 refreshed: gain 10000.00 R 9900.00 P+ 60000.00 share 1650.00 | real 13700.00 IM before 13000.00 | opens 46812.75 USD on Y true, credit used 1650.00
+   sum of the credit in use 24255.00 against a pool of 9900.00 (245 %); positions on Y 566832.68 USD
+   all liquidated [true, true, true, true, true, true], Op 12 possible from [Some(88), Some(214), Some(328), Some(434), Some(530), Some(618)]; insurance and buffers 0.00 ; honest other side 36456.11 ; liquidator 2651.32
+== B3 old 60 late: pool R 9900.00 after one loser paid; six winners with 10000.00 each, none refreshed
+     A1 refreshed: gain 10000.00 R 9900.00 P+ 10000.00 share 9900.00 | real 13700.00 IM before 13000.00 | opens 211155.39 USD on Y true, credit used 9900.00
+     A2 refreshed: gain 10000.00 R 9900.00 P+ 20000.00 share 4950.00 | real 13700.00 IM before 13000.00 | opens 112549.80 USD on Y true, credit used 4950.00
+     A3 refreshed: gain 10000.00 R 9900.00 P+ 30000.00 share 3300.00 | real 13700.00 IM before 13000.00 | opens 79681.27 USD on Y true, credit used 3300.00
+     A4 refreshed: gain 10000.00 R 9900.00 P+ 40000.00 share 2475.00 | real 13700.00 IM before 13000.00 | opens 63247.01 USD on Y true, credit used 2475.00
+     A5 refreshed: gain 10000.00 R 9900.00 P+ 50000.00 share 1980.00 | real 13700.00 IM before 13000.00 | opens 53386.45 USD on Y true, credit used 1980.00
+     A6 refreshed: gain 10000.00 R 9900.00 P+ 60000.00 share 1650.00 | real 13700.00 IM before 13000.00 | opens 46812.75 USD on Y true, credit used 1650.00
+   sum of the credit in use 24255.00 against a pool of 9900.00 (245 %); positions on Y 566832.68 USD
+   all liquidated [true, true, false, false, false, false], Op 12 possible from [Some(88), Some(214), None, None, None, None]; insurance and buffers -637.78 ; honest other side 30960.18 ; liquidator 0.00
+== B3 new 0 late: pool R 9900.00 after one loser paid; six winners with 10000.00 each, none refreshed
+     A1 refreshed: gain 10000.00 R 9900.00 P+ 10000.00 share 9900.00 | real 13700.00 IM before 13000.00 | opens 211155.39 USD on Y true, credit used 9900.00
+     A2 refreshed: gain 10000.00 R 9900.00 P+ 20000.00 share 4950.00 | real 13700.00 IM before 13000.00 | opens 112549.80 USD on Y true, credit used 4950.00
+     A3 refreshed: gain 10000.00 R 9900.00 P+ 30000.00 share 3300.00 | real 13700.00 IM before 13000.00 | opens 79681.27 USD on Y true, credit used 3300.00
+     A4 refreshed: gain 10000.00 R 9900.00 P+ 40000.00 share 2475.00 | real 13700.00 IM before 13000.00 | opens 63247.01 USD on Y true, credit used 2475.00
+     A5 refreshed: gain 10000.00 R 9900.00 P+ 50000.00 share 1980.00 | real 13700.00 IM before 13000.00 | opens 53386.45 USD on Y true, credit used 1980.00
+     A6 refreshed: gain 10000.00 R 9900.00 P+ 60000.00 share 1650.00 | real 13700.00 IM before 13000.00 | opens 46812.75 USD on Y true, credit used 1650.00
+   sum of the credit in use 24255.00 against a pool of 9900.00 (245 %); positions on Y 566832.68 USD
+   all liquidated [true, true, true, true, true, true], Op 12 possible from [Some(88), Some(214), Some(328), Some(434), Some(530), Some(618)]; insurance and buffers 0.00 ; honest other side 36456.11 ; liquidator 2651.32
+== B3 new 60 late: pool R 9900.00 after one loser paid; six winners with 10000.00 each, none refreshed
+     A1 refreshed: gain 10000.00 R 9900.00 P+ 10000.00 share 9900.00 | real 13700.00 IM before 13000.00 | opens 211155.39 USD on Y true, credit used 9900.00
+     A2 refreshed: gain 10000.00 R 9900.00 P+ 20000.00 share 4950.00 | real 13700.00 IM before 13000.00 | opens 112549.80 USD on Y true, credit used 4950.00
+     A3 refreshed: gain 10000.00 R 9900.00 P+ 30000.00 share 3300.00 | real 13700.00 IM before 13000.00 | opens 79681.27 USD on Y true, credit used 3300.00
+     A4 refreshed: gain 10000.00 R 9900.00 P+ 40000.00 share 2475.00 | real 13700.00 IM before 13000.00 | opens 63247.01 USD on Y true, credit used 2475.00
+     A5 refreshed: gain 10000.00 R 9900.00 P+ 50000.00 share 1980.00 | real 13700.00 IM before 13000.00 | opens 53386.45 USD on Y true, credit used 1980.00
+     A6 refreshed: gain 10000.00 R 9900.00 P+ 60000.00 share 1650.00 | real 13700.00 IM before 13000.00 | opens 46812.75 USD on Y true, credit used 1650.00
+   sum of the credit in use 24255.00 against a pool of 9900.00 (245 %); positions on Y 566832.68 USD
+   all liquidated [true, true, false, false, false, false], Op 12 possible from [Some(88), Some(214), None, None, None, None]; insurance and buffers -637.78 ; honest other side 30960.18 ; liquidator 0.00
+ok
+test boring_tests::attack::b4_op23 ... == B4 Op 23 mode 4 | old | markets [1]: largest equal size 198412.70 USD each, 198412.70 USD in total; above that 2, 107
+== B4 Op 23 mode 4 | old | markets [1, 2]: largest equal size 99206.35 USD each, 198412.70 USD in total; above that 2, 107
+== B4 Op 23 mode 4 | old | markets [1, 2, 3]: largest equal size 66137.56 USD each, 198412.69 USD in total; above that 2, 107
+== B4 Op 23 mode 4 | old | markets [1, 1]: largest equal size 0.00 USD each, 0.00 USD in total; above that 2, 109
+== B4 Op 23 mode 4 | new | markets [1]: largest equal size 198412.70 USD each, 198412.70 USD in total; above that 2, 107
+== B4 Op 23 mode 4 | new | markets [1, 2]: largest equal size 99206.35 USD each, 198412.70 USD in total; above that 2, 107
+== B4 Op 23 mode 4 | new | markets [1, 2, 3]: largest equal size 66137.56 USD each, 198412.69 USD in total; above that 2, 107
+== B4 Op 23 mode 4 | new | markets [1, 1]: largest equal size 0.00 USD each, 0.00 USD in total; above that 2, 109
+ok
+test boring_tests::attack::b4_twice ... == B4 old: one open on one market: at most 198412.70 USD
+   2 markets opened in one transaction: the full size on each gives Err("3, 108"); the largest equal size is 99206.35 USD each, 198412.70 USD in total
+   3 markets opened in one transaction: the full size on each gives Err("3, 108"); the largest equal size is 66137.56 USD each, 198412.69 USD in total
+   the full size and then 1 ETH more in the same transaction: Err("3, 108")
+   hand-off chain: B1 takes 99601.59 of 198412.70 USD ok, B2 takes 98811.10 of 98811.10 USD ok, B3 takes 98026.89 of 98026.89 USD ok ; A1 opens again as much as he can and holds 196060.00 USD; real money 20000 USD in all, 492499.59 USD of positions in all
+== B4 new: one open on one market: at most 198412.70 USD
+   2 markets opened in one transaction: the full size on each gives Err("3, 108"); the largest equal size is 99206.35 USD each, 198412.70 USD in total
+   3 markets opened in one transaction: the full size on each gives Err("3, 108"); the largest equal size is 66137.56 USD each, 198412.69 USD in total
+   the full size and then 1 ETH more in the same transaction: Err("3, 108")
+   hand-off chain: B1 takes 99601.59 of 198412.70 USD ok, B2 takes 98811.10 of 98811.10 USD ok, B3 takes 98026.89 of 98026.89 USD ok ; A1 opens again as much as he can and holds 196060.00 USD; real money 20000 USD in all, 492499.59 USD of positions in all
+ok
+test boring_tests::attack::b5_out ... == B5 old, size: the largest the file allows (198412 USD): can withdraw 5000.00 before the open, 0.00 after it
+   close 10 %: at mark ok | 3 bps worse 2, 107 | 5 bps worse 2, 107
+   close 50 %: at mark ok | 3 bps worse 2, 107 | 5 bps worse 2, 107
+   close 90 %: at mark ok | 3 bps worse ok | 5 bps worse ok
+   close all: at mark ok | 3 bps worse ok | 5 bps worse ok
+   half: closed then withdraw at most 0.00 | rest: closed then withdraw at most 4960.32
+   takes his funded share (Op 10 haircut refused), withdraws 4960.32; what is left in the account 0; all five portfolios together -304.88, insurance and buffers 0.00
+== B5 new, size: the largest the file allows (198412 USD): can withdraw 5000.00 before the open, 0.00 after it
+   close 10 %: at mark ok | 3 bps worse 2, 107 | 5 bps worse 2, 107
+   close 50 %: at mark ok | 3 bps worse 2, 107 | 5 bps worse 2, 107
+   close 90 %: at mark ok | 3 bps worse ok | 5 bps worse ok
+   close all: at mark ok | 3 bps worse ok | 5 bps worse ok
+   half: closed then withdraw at most 0.00 | rest: closed then withdraw at most 4960.32
+   takes his funded share (Op 10 haircut refused), withdraws 4960.32; what is left in the account 0; all five portfolios together -304.88, insurance and buffers 0.00
+== B5 old, size: the largest the old file allows (98769 USD): can withdraw 5000.00 before the open, 41.79 after it
+   close 10 %: at mark ok | 3 bps worse ok | 5 bps worse ok
+   close 50 %: at mark ok | 3 bps worse ok | 5 bps worse ok
+   close 90 %: at mark ok | 3 bps worse ok | 5 bps worse ok
+   close all: at mark ok | 3 bps worse ok | 5 bps worse ok
+   half: closed then withdraw at most 2511.02 | rest: closed then withdraw at most 4980.25
+   takes his funded share (Op 10 haircut refused), withdraws 4980.25; what is left in the account 0; all five portfolios together -265.02, insurance and buffers 0.00
+== B5 new, size: the largest the old file allows (98769 USD): can withdraw 5000.00 before the open, 41.79 after it
+   close 10 %: at mark ok | 3 bps worse ok | 5 bps worse ok
+   close 50 %: at mark ok | 3 bps worse ok | 5 bps worse ok
+   close 90 %: at mark ok | 3 bps worse ok | 5 bps worse ok
+   close all: at mark ok | 3 bps worse ok | 5 bps worse ok
+   half: closed then withdraw at most 2511.02 | rest: closed then withdraw at most 4980.25
+   takes his funded share (Op 10 haircut refused), withdraws 4980.25; what is left in the account 0; all five portfolios together -265.02, insurance and buffers 0.00
+== B5 spread old: 167 rounds of open 5 bps above mark / close at mark; A1 5000.00 -> 49.67; A2 withdraws 502121.57 of 500000.00 put in; A1 is down to 1 % []; all his portfolios together -3054.27, insurance and buffers 0.00
+== B5 spread new: 167 rounds of open 5 bps above mark / close at mark; A1 5000.00 -> 49.67; A2 withdraws 502121.57 of 500000.00 put in; A1 is down to 1 % []; all his portfolios together -3054.27, insurance and buffers 0.00
+ok
+test boring_tests::attack::b6_vault ... -- IM 500 MM 250 bps
+== B6 old: vault equity 10000.00 ; before any gain the AMM sells at most 9999.99 USD of BTC (1, 603) or 10000.00 USD of ETH (1, 603)
+   BTC -4 %, one of two losers has paid: vault gain pending 392.00 , R 196.00 P+ 392.00 ; vault equity 10003.43 IM 470.40
+   AMM sells BTC: at most 595.47 USD (qty 14115), next unit 2, 603
+   AMM buys BTC: at most 0.00 USD (qty 0), next unit 2, 103
+   AMM sells ETH: at most 10003.43 USD (qty 7292228), next unit 2, 603
+   AMM buys ETH: at most 10003.43 USD (qty 7292228), next unit 2, 603
+   after the largest ETH fill: vault equity 10006.93 IM 970.57 = 9.69896829330524 % of equity
+   Op 23 through the AMM: taker with 100.00 real and a funded share of 200.00 buys at most 3883.48 USD of BTC (2, 107) or 3883.49 USD of ETH (2, 107)
+   B5, Op 23: after his largest BTC purchase the taker closes through the AMM: 10 % 4, 107 | 50 % 4, 107 | 60 % ok | 90 % ok | 100 % ok
+-- IM 500 MM 250 bps
+== B6 new: vault equity 10000.00 ; before any gain the AMM sells at most 9999.99 USD of BTC (1, 603) or 10000.00 USD of ETH (1, 603)
+   BTC -4 %, one of two losers has paid: vault gain pending 392.00 , R 196.00 P+ 392.00 ; vault equity 10003.43 IM 470.40
+   AMM sells BTC: at most 595.47 USD (qty 14115), next unit 2, 603
+   AMM buys BTC: at most 0.00 USD (qty 0), next unit 2, 103
+   AMM sells ETH: at most 10003.43 USD (qty 7292228), next unit 2, 603
+   AMM buys ETH: at most 10003.43 USD (qty 7292228), next unit 2, 603
+   after the largest ETH fill: vault equity 10006.93 IM 970.57 = 9.69896829330524 % of equity
+   Op 23 through the AMM: taker with 100.00 real and a funded share of 200.00 buys at most 3883.48 USD of BTC (2, 107) or 3883.49 USD of ETH (2, 107)
+   B5, Op 23: after his largest BTC purchase the taker closes through the AMM: 10 % 4, 107 | 50 % 4, 107 | 60 % ok | 90 % ok | 100 % ok
+-- IM 1000 MM 500 bps
+== B6 old: vault equity 10000.00 ; before any gain the AMM sells at most 9999.99 USD of BTC (1, 603) or 10000.00 USD of ETH (1, 603)
+   BTC -4 %, one of two losers has paid: vault gain pending 392.00 , R 196.00 P+ 392.00 ; vault equity 10003.43 IM 940.80
+   AMM sells BTC: at most 595.47 USD (qty 14115), next unit 2, 603
+   AMM buys BTC: at most 0.00 USD (qty 0), next unit 2, 103
+   AMM sells ETH: at most 595.48 USD (qty 434086), next unit 2, 609
+   AMM buys ETH: at most 595.48 USD (qty 434086), next unit 2, 609
+   after the largest ETH fill: vault equity 10003.64 IM 1000.34 = 9.999790419259243 % of equity
+   Op 23 through the AMM: taker with 100.00 real and a funded share of 200.00 buys at most 1970.41 USD of BTC (2, 107) or 1970.44 USD of ETH (2, 107)
+   B5, Op 23: after his largest BTC purchase the taker closes through the AMM: 10 % 4, 107 | 50 % 4, 107 | 60 % ok | 90 % ok | 100 % ok
+-- IM 1000 MM 500 bps
+== B6 new: vault equity 10000.00 ; before any gain the AMM sells at most 9999.99 USD of BTC (1, 603) or 10000.00 USD of ETH (1, 603)
+   BTC -4 %, one of two losers has paid: vault gain pending 392.00 , R 196.00 P+ 392.00 ; vault equity 10003.43 IM 940.80
+   AMM sells BTC: at most 595.47 USD (qty 14115), next unit 2, 603
+   AMM buys BTC: at most 0.00 USD (qty 0), next unit 2, 103
+   AMM sells ETH: at most 595.48 USD (qty 434086), next unit 2, 609
+   AMM buys ETH: at most 595.48 USD (qty 434086), next unit 2, 609
+   after the largest ETH fill: vault equity 10003.64 IM 1000.34 = 9.999790419259243 % of equity
+   Op 23 through the AMM: taker with 100.00 real and a funded share of 200.00 buys at most 1970.41 USD of BTC (2, 107) or 1970.44 USD of ETH (2, 107)
+   B5, Op 23: after his largest BTC purchase the taker closes through the AMM: 10 % 4, 107 | 50 % 4, 107 | 60 % ok | 90 % ok | 100 % ok
+ok
+test boring_tests::attack::c1_sweep ... C1 | old | wanted  10 | Op 12 mode 1 at + 52, -129 bps | market active | buffer 0.00 | insurance 0.00 | H1+H2 -40.00 | liquidator 979.25 | attacker -1509.63 | still inside 0.00 
+C1 | old | wanted  20 | Op 12 mode 1 at + 52, -129 bps | market active | buffer 0.00 | insurance 0.00 | H1+H2 -40.00 | liquidator 979.25 | attacker -1509.63 | still inside 0.00 
+C1 | old | wanted  30 | Op 12 mode 1 at + 52, -129 bps | market active | buffer 0.00 | insurance 0.00 | H1+H2 -40.00 | liquidator 979.25 | attacker -1509.63 | still inside 0.00 
+C1 | old | wanted  40 | Op 12 mode 1 at + 52, -129 bps | market active | buffer 0.00 | insurance 0.00 | H1+H2 -40.00 | liquidator 979.25 | attacker -1509.63 | still inside 0.00 
+C1 | old | wanted  50 | Op 12 mode 1 at + 52, -129 bps | market active | buffer 0.00 | insurance 0.00 | H1+H2 -40.00 | liquidator 979.25 | attacker -1509.63 | still inside 0.00 
+C1 | old | wanted  60 | Op 12 mode 1 at + 60, -148 bps | market active | buffer 0.00 | insurance 0.00 | H1+H2 -40.00 | liquidator 977.29 | attacker -1507.68 | still inside 0.00 
+C1 | old | wanted  70 | Op 12 mode 1 at + 70, -173 bps | market active | buffer 0.00 | insurance 0.00 | H1+H2 -40.00 | liquidator 974.85 | attacker -1505.24 | still inside 0.00 
+C1 | old | wanted  80 | Op 12 mode 1 at + 80, -198 bps | market active | buffer 0.00 | insurance 0.00 | H1+H2 -40.00 | liquidator 972.41 | attacker -1502.80 | still inside 0.00 
+C1 | old | wanted  90 | Op 12 mode 1 at + 90, -222 bps | market active | buffer 0.00 | insurance 0.00 | H1+H2 -40.00 | liquidator 544.79 | attacker -1075.18 | still inside 0.00 
+C1 | old | wanted 100 | Op 12 mode 1 at +100, -246 bps | market active | buffer 0.00 | insurance 0.00 | H1+H2 -40.00 | liquidator 60.28 | attacker -590.67 | still inside 0.00 
+C1 | old | wanted 110 | Op 12 mode 0 at +110, -271 bps | market active | buffer -423.01 | insurance 0.00 | H1+H2 -40.00 | liquidator 0.00 | attacker -107.37 | still inside 0.00 
+C1 | old | wanted 120 | Op 12 mode 0 at +120, -295 bps | market wind-down | buffer -637.78 | insurance 0.00 | H1+H2 -129.58 | liquidator 0.00 | attacker 196.97 | still inside 0.00 
+C1 | old | wanted 130 | Op 12 mode 0 at +130, -319 bps | market wind-down | buffer -637.78 | insurance 0.00 | H1+H2 -290.73 | liquidator 0.00 | attacker 358.12 | still inside 0.00 
+C1 | old | wanted 140 | Op 12 mode 0 at +140, -344 bps | market wind-down | buffer -637.78 | insurance 0.00 | H1+H2 -451.48 | liquidator 0.00 | attacker 518.87 | still inside 0.00 
+C1 | old | wanted 150 | Op 12 mode 0 at +150, -368 bps | market wind-down | buffer -637.78 | insurance 0.00 | H1+H2 -611.82 | liquidator 0.00 | attacker 679.21 | still inside 0.00 
+C1 | old | wanted 160 | Op 12 mode 0 at +160, -392 bps | market wind-down | buffer -637.78 | insurance 0.00 | H1+H2 -771.76 | liquidator 0.00 | attacker 839.16 | still inside 0.00 
+C1 | old | wanted 170 | Op 12 mode 0 at +170, -416 bps | market wind-down | buffer -637.78 | insurance 0.00 | H1+H2 -931.31 | liquidator 0.00 | attacker 998.70 | still inside 0.00 
+C1 | old | wanted 180 | Op 12 mode 0 at +180, -440 bps | market wind-down | buffer -637.78 | insurance 0.00 | H1+H2 -1090.45 | liquidator 0.00 | attacker 1157.85 | still inside 0.00 
+C1 | old | wanted 190 | Op 12 mode 0 at +190, -464 bps | market wind-down | buffer -637.78 | insurance 0.00 | H1+H2 -1249.20 | liquidator 0.00 | attacker 1316.60 | still inside 0.00 
+C1 | old | wanted 200 | Op 12 mode 0 at +200, -487 bps | market wind-down | buffer -637.78 | insurance 0.00 | H1+H2 -1407.55 | liquidator 0.00 | attacker 1474.95 | still inside 0.00 
+C1 | old | wanted 210 | Op 12 mode 0 at +210, -511 bps | market wind-down | buffer -637.78 | insurance 0.00 | H1+H2 -1565.51 | liquidator 0.00 | attacker 1632.90 | still inside 0.00 
+C1 | old | wanted 220 | Op 12 mode 0 at +220, -535 bps | market wind-down | buffer -637.78 | insurance 0.00 | H1+H2 -1723.07 | liquidator 0.00 | attacker 1790.47 | still inside 0.00 
+C1 | old | wanted 230 | Op 12 mode 0 at +230, -558 bps | market wind-down | buffer -637.78 | insurance 0.00 | H1+H2 -1880.24 | liquidator 0.00 | attacker 1947.63 | still inside 0.00 
+C1 | old | wanted 240 | Op 12 mode 0 at +240, -582 bps | market wind-down | buffer -637.78 | insurance 0.00 | H1+H2 -2037.02 | liquidator 0.00 | attacker 2104.41 | still inside 0.00 
+C1 | old | wanted 250 | Op 12 mode 0 at +250, -606 bps | market wind-down | buffer -637.78 | insurance 0.00 | H1+H2 -2193.40 | liquidator 0.00 | attacker 2260.79 | still inside 0.00 
+C1 | old | wanted 260 | Op 12 mode 0 at +260, -629 bps | market wind-down | buffer -637.78 | insurance 0.00 | H1+H2 -2349.40 | liquidator 0.00 | attacker 2416.79 | still inside 0.00 
+C1 | old | wanted 270 | Op 12 mode 0 at +270, -652 bps | market wind-down | buffer -637.78 | insurance 0.00 | H1+H2 -2505.00 | liquidator 0.00 | attacker 2572.39 | still inside 0.00 
+C1 | old | wanted 280 | Op 12 mode 0 at +280, -676 bps | market wind-down | buffer -637.78 | insurance 0.00 | H1+H2 -2660.22 | liquidator 0.00 | attacker 2727.61 | still inside 0.00 
+C1 | old | wanted 290 | Op 12 mode 0 at +290, -699 bps | market wind-down | buffer -637.78 | insurance 0.00 | H1+H2 -2815.04 | liquidator 0.00 | attacker 2882.44 | still inside 0.00 
+C1 | old | wanted 300 | Op 12 mode 0 at +300, -722 bps | market wind-down | buffer -637.78 | insurance 0.00 | H1+H2 -2969.48 | liquidator 0.00 | attacker 3036.88 | still inside 0.00 
+C1 | old | first profit at Some(120), largest in the sweep 3036.88 at +300
+C1 | new | wanted  10 | Op 12 mode 1 at + 52, -129 bps | market active | buffer 0.00 | insurance 0.00 | H1+H2 -40.00 | liquidator 979.25 | attacker -1509.63 | still inside 0.00 
+C1 | new | wanted  20 | Op 12 mode 1 at + 52, -129 bps | market active | buffer 0.00 | insurance 0.00 | H1+H2 -40.00 | liquidator 979.25 | attacker -1509.63 | still inside 0.00 
+C1 | new | wanted  30 | Op 12 mode 1 at + 52, -129 bps | market active | buffer 0.00 | insurance 0.00 | H1+H2 -40.00 | liquidator 979.25 | attacker -1509.63 | still inside 0.00 
+C1 | new | wanted  40 | Op 12 mode 1 at + 52, -129 bps | market active | buffer 0.00 | insurance 0.00 | H1+H2 -40.00 | liquidator 979.25 | attacker -1509.63 | still inside 0.00 
+C1 | new | wanted  50 | Op 12 mode 1 at + 52, -129 bps | market active | buffer 0.00 | insurance 0.00 | H1+H2 -40.00 | liquidator 979.25 | attacker -1509.63 | still inside 0.00 
+C1 | new | wanted  60 | Op 12 mode 1 at + 60, -148 bps | market active | buffer 0.00 | insurance 0.00 | H1+H2 -40.00 | liquidator 977.29 | attacker -1507.68 | still inside 0.00 
+C1 | new | wanted  70 | Op 12 mode 1 at + 70, -173 bps | market active | buffer 0.00 | insurance 0.00 | H1+H2 -40.00 | liquidator 974.85 | attacker -1505.24 | still inside 0.00 
+C1 | new | wanted  80 | Op 12 mode 1 at + 80, -198 bps | market active | buffer 0.00 | insurance 0.00 | H1+H2 -40.00 | liquidator 972.41 | attacker -1502.80 | still inside 0.00 
+C1 | new | wanted  90 | Op 12 mode 1 at + 90, -222 bps | market active | buffer 0.00 | insurance 0.00 | H1+H2 -40.00 | liquidator 544.79 | attacker -1075.18 | still inside 0.00 
+C1 | new | wanted 100 | Op 12 mode 1 at +100, -246 bps | market active | buffer 0.00 | insurance 0.00 | H1+H2 -40.00 | liquidator 60.28 | attacker -590.67 | still inside 0.00 
+C1 | new | wanted 110 | Op 12 mode 0 at +110, -271 bps | market active | buffer -423.01 | insurance 0.00 | H1+H2 -40.00 | liquidator 0.00 | attacker -107.37 | still inside 0.00 
+C1 | new | wanted 120 | Op 12 mode 0 at +120, -295 bps | market wind-down | buffer -637.78 | insurance 0.00 | H1+H2 -129.58 | liquidator 0.00 | attacker 196.97 | still inside 0.00 
+C1 | new | wanted 130 | Op 12 mode 0 at +130, -319 bps | market wind-down | buffer -637.78 | insurance 0.00 | H1+H2 -290.73 | liquidator 0.00 | attacker 358.12 | still inside 0.00 
+C1 | new | wanted 140 | Op 12 mode 0 at +140, -344 bps | market wind-down | buffer -637.78 | insurance 0.00 | H1+H2 -451.48 | liquidator 0.00 | attacker 518.87 | still inside 0.00 
+C1 | new | wanted 150 | Op 12 mode 0 at +150, -368 bps | market wind-down | buffer -637.78 | insurance 0.00 | H1+H2 -611.82 | liquidator 0.00 | attacker 679.21 | still inside 0.00 
+C1 | new | wanted 160 | Op 12 mode 0 at +160, -392 bps | market wind-down | buffer -637.78 | insurance 0.00 | H1+H2 -771.76 | liquidator 0.00 | attacker 839.16 | still inside 0.00 
+C1 | new | wanted 170 | Op 12 mode 0 at +170, -416 bps | market wind-down | buffer -637.78 | insurance 0.00 | H1+H2 -931.31 | liquidator 0.00 | attacker 998.70 | still inside 0.00 
+C1 | new | wanted 180 | Op 12 mode 0 at +180, -440 bps | market wind-down | buffer -637.78 | insurance 0.00 | H1+H2 -1090.45 | liquidator 0.00 | attacker 1157.85 | still inside 0.00 
+C1 | new | wanted 190 | Op 12 mode 0 at +190, -464 bps | market wind-down | buffer -637.78 | insurance 0.00 | H1+H2 -1249.20 | liquidator 0.00 | attacker 1316.60 | still inside 0.00 
+C1 | new | wanted 200 | Op 12 mode 0 at +200, -487 bps | market wind-down | buffer -637.78 | insurance 0.00 | H1+H2 -1407.55 | liquidator 0.00 | attacker 1474.95 | still inside 0.00 
+C1 | new | wanted 210 | Op 12 mode 0 at +210, -511 bps | market wind-down | buffer -637.78 | insurance 0.00 | H1+H2 -1565.51 | liquidator 0.00 | attacker 1632.90 | still inside 0.00 
+C1 | new | wanted 220 | Op 12 mode 0 at +220, -535 bps | market wind-down | buffer -637.78 | insurance 0.00 | H1+H2 -1723.07 | liquidator 0.00 | attacker 1790.47 | still inside 0.00 
+C1 | new | wanted 230 | Op 12 mode 0 at +230, -558 bps | market wind-down | buffer -637.78 | insurance 0.00 | H1+H2 -1880.24 | liquidator 0.00 | attacker 1947.63 | still inside 0.00 
+C1 | new | wanted 240 | Op 12 mode 0 at +240, -582 bps | market wind-down | buffer -637.78 | insurance 0.00 | H1+H2 -2037.02 | liquidator 0.00 | attacker 2104.41 | still inside 0.00 
+C1 | new | wanted 250 | Op 12 mode 0 at +250, -606 bps | market wind-down | buffer -637.78 | insurance 0.00 | H1+H2 -2193.40 | liquidator 0.00 | attacker 2260.79 | still inside 0.00 
+C1 | new | wanted 260 | Op 12 mode 0 at +260, -629 bps | market wind-down | buffer -637.78 | insurance 0.00 | H1+H2 -2349.40 | liquidator 0.00 | attacker 2416.79 | still inside 0.00 
+C1 | new | wanted 270 | Op 12 mode 0 at +270, -652 bps | market wind-down | buffer -637.78 | insurance 0.00 | H1+H2 -2505.00 | liquidator 0.00 | attacker 2572.39 | still inside 0.00 
+C1 | new | wanted 280 | Op 12 mode 0 at +280, -676 bps | market wind-down | buffer -637.78 | insurance 0.00 | H1+H2 -2660.22 | liquidator 0.00 | attacker 2727.61 | still inside 0.00 
+C1 | new | wanted 290 | Op 12 mode 0 at +290, -699 bps | market wind-down | buffer -637.78 | insurance 0.00 | H1+H2 -2815.04 | liquidator 0.00 | attacker 2882.44 | still inside 0.00 
+C1 | new | wanted 300 | Op 12 mode 0 at +300, -722 bps | market wind-down | buffer -637.78 | insurance 0.00 | H1+H2 -2969.48 | liquidator 0.00 | attacker 3036.88 | still inside 0.00 
+C1 | new | first profit at Some(120), largest in the sweep 3036.88 at +300
+ok
+test boring_tests::attack::c2_harmonic ... C2 | 6 winners | refresh one, open, next | pool R 9900.00 | P+ at the end 60000.00 | credit in use 24255.00 = 245.0 % of the pool (1 + 1/2 + .. + 1/6 = 245.0 %) | largest single credit 9900.00
+C2 | 6 winners | the same, last winner first | pool R 9900.00 | P+ at the end 60000.00 | credit in use 24254.99 = 245.0 % of the pool (1 + 1/2 + .. + 1/6 = 245.0 %) | largest single credit 9900.00
+C2 | 6 winners | all refreshed before the first open | pool R 9900.00 | P+ at the end 60000.00 | credit in use 9900.00 = 100.0 % of the pool (1 + 1/2 + .. + 1/6 = 245.0 %) | largest single credit 1650.00
+C2 | 6 winners | all refreshed first, everybody opens twice | pool R 9900.00 | P+ at the end 60000.00 | credit in use 9900.00 = 100.0 % of the pool (1 + 1/2 + .. + 1/6 = 245.0 %) | largest single credit 1650.00
+C2 | 20 winners | refresh one, open, next | pool R 9900.00 | P+ at the end 199999.99 | credit in use 35617.62 = 359.8 % of the pool (1 + 1/2 + .. + 1/20 = 359.8 %) | largest single credit 9900.00
+C2 | 20 winners | the same, last winner first | pool R 9900.00 | P+ at the end 199999.99 | credit in use 35617.61 = 359.8 % of the pool (1 + 1/2 + .. + 1/20 = 359.8 %) | largest single credit 9900.00
+C2 | 20 winners | all refreshed before the first open | pool R 9900.00 | P+ at the end 199999.99 | credit in use 9900.00 = 100.0 % of the pool (1 + 1/2 + .. + 1/20 = 359.8 %) | largest single credit 495.00
+C2 | 20 winners | all refreshed first, everybody opens twice | pool R 9900.00 | P+ at the end 199999.99 | credit in use 9900.00 = 100.0 % of the pool (1 + 1/2 + .. + 1/20 = 359.8 %) | largest single credit 495.00
+C2 | 50 winners | refresh one, open, next | pool R 9900.00 | P+ at the end 499999.98 | credit in use 44542.12 = 449.9 % of the pool (1 + 1/2 + .. + 1/50 = 449.9 %) | largest single credit 9900.00
+C2 | 50 winners | the same, last winner first | pool R 9900.00 | P+ at the end 499999.98 | credit in use 44542.12 = 449.9 % of the pool (1 + 1/2 + .. + 1/50 = 449.9 %) | largest single credit 9900.00
+C2 | 50 winners | all refreshed before the first open | pool R 9900.00 | P+ at the end 499999.98 | credit in use 9900.00 = 100.0 % of the pool (1 + 1/2 + .. + 1/50 = 449.9 %) | largest single credit 198.00
+C2 | 50 winners | all refreshed first, everybody opens twice | pool R 9900.00 | P+ at the end 499999.98 | credit in use 9900.00 = 100.0 % of the pool (1 + 1/2 + .. + 1/50 = 449.9 %) | largest single credit 198.00
+ok
+test boring_tests::attack::c3_hedger ... C3 | only Y rises | same size | old | real 4990.00 , X long 51999.99 USD, gain 2000.00 (R 1000.00 P+ 2000.00) | short Y 46640.97 USD | (bps, slots) against him until Op 12 is possible Some((660, 256)), until bankrupt Some((789, 304))
+C3 | only Y rises | same size | new | real 4990.00 , X long 51999.99 USD, gain 2000.00 (R 1000.00 P+ 2000.00) | short Y 46640.97 USD | (bps, slots) against him until Op 12 is possible Some((660, 256)), until bankrupt Some((789, 304))
+C3 | only Y rises | largest size | old | real 4990.00 , X long 51999.99 USD, gain 2000.00 (R 1000.00 P+ 2000.00) | short Y 67529.87 USD | (bps, slots) against him until Op 12 is possible Some((418, 164)), until bankrupt Some((549, 214))
+C3 | only Y rises | largest size | new | real 4990.00 , X long 51999.99 USD, gain 2000.00 (R 1000.00 P+ 2000.00) | short Y 67529.87 USD | (bps, slots) against him until Op 12 is possible Some((418, 164)), until bankrupt Some((549, 214))
+C3 | X and Y rise together (hedge) | same size | old | real 4990.00 , X long 55992.91 USD, gain 2000.00 (R 1000.00 P+ 2000.00) | short Y 46640.97 USD | (bps, slots) against him until Op 12 is possible Some((639, 248)), until bankrupt Some((767, 296))
+C3 | X and Y rise together (hedge) | same size | new | real 4990.00 , X long 55992.91 USD, gain 2000.00 (R 1000.00 P+ 2000.00) | short Y 46640.97 USD | (bps, slots) against him until Op 12 is possible Some((639, 248)), until bankrupt Some((767, 296))
+C3 | X and Y rise together (hedge) | largest size | old | real 4990.00 , X long 54802.20 USD, gain 2000.00 (R 1000.00 P+ 2000.00) | short Y 67529.87 USD | (bps, slots) against him until Op 12 is possible Some((408, 160)), until bankrupt Some((538, 210))
+C3 | X and Y rise together (hedge) | largest size | new | real 4990.00 , X long 54802.20 USD, gain 2000.00 (R 1000.00 P+ 2000.00) | short Y 67529.87 USD | (bps, slots) against him until Op 12 is possible Some((408, 160)), until bankrupt Some((538, 210))
+ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 118 filtered out; finished in 75.61s
+
