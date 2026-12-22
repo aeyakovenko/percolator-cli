@@ -1,0 +1,39 @@
+percolator-lean acb052ea against 5dc01fc: the Governance port (8e4303c5) and the Reward port (acb052ea)
+LiteSVM only, 22 Dec 2026. Both commits were built together. Only two of the 12 files differ, and each program was compared on its own.
+
+RESULT: no difference in either program: return codes, accounts, lamports, logs, return data and CPIs.
+
+                     OLD (5dc01fc)   NEW (acb052e)   instructions      cases, tests loading the new / the old files
+  governance_module  13448102        666f0f3a        3,438 -> 3,492    445,672 / 564,212
+  reward_module      9b7524af        458daa0d        4,695 -> 4,704    424,966 / 424,873
+  The two runs share many cases. Upstream's tests pass with both sets of files.
+
+GOVERNANCE
+  All 11 ops, each with successful calls. All single faults, and 228,110 cases (first run) with two faults at once, to see which error wins: the same one in every case.
+  13 sequences around a purged proposal in one transaction (governance-seq.txt): the same.
+  CU on success, new minus old:
+    Op 0 InitRealm -34    Op 1 Lock -24 to -26    Op 2 Unlock -11    Op 6 AllocVoteRecord +9    Op 8 CloseVoteRecord 0 or +1    Ops 3, 4, 5, 7, 9 and 10: 0
+    Op 6 costs more because it now clears more stack at the start. Some refusals of Ops 0, 1 and 2 cost 1 or 2 more.
+REWARD
+  All 5 ops, each with successful calls. 183,158 cases (first run) with two faults at once, 50,736 with planted mint extensions, and 3,300 start states for Op 1.
+  CU on success: Op 4 ClaimQuote -101, Op 3 SettleEpoch +2, Ops 0, 1 and 2: 0. No other change in any case.
+
+WOULD THE KIT NOTICE? (governance.txt, reward.txt)
+  Same file twice: 0 differences for all four files.
+  One instruction broken per copy, only inside the changed code: all 45 of 45 conditional jumps tried in Governance (of 114) and all 36 of 36 in Reward were noticed.
+  Of 20 other instructions in each, 10 were noticed in Governance and 15 in Reward. I read the 15 misses; none of them can change a result:
+    Governance 1186, 1189, 1194, 1196, 1204, 1216, 1231   clear stack at the start of Op 6. The stack is zero there anyway.
+    Governance 2441, Reward 680, 693, 714                 copy a result into a register that already holds it after the call.
+    Governance 2563                                       error return after a failed CPI. A failed CPI ends the transaction before that.
+    Governance 3259                                       error return if no record address exists for any bump. That does not happen in practice.
+    Reward 717, 718                                       compare the quote vault with the bidder's token account in Op 4. Passing one account twice is already refused by
+                                                          the duplicate check before it, so the two are never equal here.
+
+NOT COVERED
+  Devnet. Signer and writable flags inside CPIs. The 69 other conditional jumps of the changed Governance code were not broken one by one.
+  Upstream never calls Governance Ops 2, 6 and 7, so their successful calls are mine.
+
+RUN AGAIN
+  Copy this folder to a scratch place: export KIT=<that copy>, in it mkdir -p logs mut.
+  READ=<clone of percolator-lean> ./root.sh g acb052ea <folder with the new files>, the same with z 5dc01fc <folder with the old files>, then ./build.sh g and ./build.sh z
+  ./dsl.sh gov <old governance_module.so> <new> g z       ./dsl.sh rew <old reward_module.so> <new> g z
