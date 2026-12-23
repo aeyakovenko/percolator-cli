@@ -1,0 +1,151 @@
+# 100 broken copies of the new EWMA oracle: instruction | what stood there | what noticed it. d = left out
+2265d | 2265 r0 = 0 opb7 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 0: Par { price: 999999999191, im: 5000, mm: 3596, fee: 100, mv: 10000, fund: 0, 
+639 | 639 r3 = 0 opb7 | NOT NOTICED
+890d | 890 r0 = 1 opb7 | NOT NOTICED
+124 | 124 [r10-24] = r0 op7b | NOT NOTICED
+623 | 623 r5 = [r10-72] op79 | NOT NOTICED
+925 | 925 r7 &= 1 op57 | grid: E12 BAD crank Chainlink: config differs: Par { price: 10000, im: 500, mm: 250, fee: 1000, mv: 10000, fund: 1000, decay: 1, stale
+174d | 174 r0 = r2 opbf | NOT NOTICED
+311d | 311 r0 = [r10-72] op79 | NOT NOTICED
+943d | 943 r5 = imm64 1874919423 | grid: panicked at src/ewma12.rs:40:210:
+415 | 415 r5 = [r10-16] op79 | NOT NOTICED
+2275d | 2275 r0 = 0 opb7 | NOT NOTICED
+615 | 615 if r3 < r5 goto 617 | NOT NOTICED
+1007d | 1007 r3 *= r7 op2f | grid: E12 BAD crank Chainlink: config differs: Par { price: 10886934805, im: 500, mm: 0, fee: 1, mv: 993, fund: 1000, decay: 1, stale:
+89d | 89 if r0 != 0 goto 93 | NOT NOTICED
+285 | 285 r9 += -1 op7 | NOT NOTICED
+964 | 964 [r6+0] = r4 op7b | grid: E12 BAD crank Switchboard: old accepts, new refuses 1, 300: Par { price: 1608041, im: 200, mm: 100, fee: 1000, mv: 10, fund: 1, 
+548 | 548 [r10-56] = r0 op7b | NOT NOTICED
+470d | 470 r5 = [r10-80] op79 | NOT NOTICED
+693 | 693 r5 = imm64 0 | NOT NOTICED
+2220 | 2220 r7 = r6 opbf | grid: E12 BAD settle Pyth: other code: 1, 702 1, 103 Par { price: 1608041, im: 200, mm: 100, fee: 1000, mv: 10, fund: 1, decay: 7, sta
+421d | 421 r0 = [r10-16] op79 | NOT NOTICED
+218 | 218 if r0 < r5 goto 221 | NOT NOTICED
+65d | 65 if r1 == 0 goto 907 | grid: E12 BAD crank Chainlink: other code: 1, 103 1, ArithmeticOverflow Par { price: 10000, im: 500, mm: 250, fee: 1000, mv: 10000, fu
+73 | 73 if r7 <= 6 goto 897 | grid: E12 BAD crank Chainlink: other code: 1, 103 1, ArithmeticOverflow Par { price: 10000, im: 500, mm: 250, fee: 1000, mv: 10000, fu
+346d | 346 r0 = r7 opbf | NOT NOTICED
+374d | 374 if r0 < r5 goto 380 | NOT NOTICED
+358 | 358 r5 = [r10-16] op79 | NOT NOTICED
+530d | 530 r4 = [r10-56] op79 | NOT NOTICED
+721d | 721 r5 = imm64 0 | grid: panicked at src/ewma12.rs:40:210:
+546 | 546 r5 = [r10-24] op79 | NOT NOTICED
+435d | 435 [r10-48] = r5 op7b | NOT NOTICED
+437 | 437 r0 = [r10-56] op79 | NOT NOTICED
+779 | 779 r0 <<= 32 op67 | NOT NOTICED
+949 | 949 r3 = r2 opbf | grid: E12 BAD crank Chainlink: old accepts, new refuses 1, 103: Par { price: 10000, im: 500, mm: 250, fee: 1000, mv: 10000, fund: 1000
+508d | 508 [r10-96] = r0 op7b | NOT NOTICED
+520 | 520 r4 = [r10-56] op79 | NOT NOTICED
+899d | 899 [r6+8] = r5 op7b | grid: E12 BAD crank Chainlink: other code: 1, ArithmeticOverflow 1, 0 Par { price: 32136377589, im: 5000, mm: 0, fee: 1000, mv: 3, fun
+1024 | 1024 [r6+8] = r5 op7b | grid: E12 BAD crank Chainlink: other code: 1, ArithmeticOverflow 1, 0 Par { price: 10014, im: 500, mm: 250, fee: 10000, mv: 3, fund: 1
+504d | 504 r5 = [r10-56] op79 | NOT NOTICED
+745d | 745 r8 = r1 opbf | NOT NOTICED
+109 | 109 r0 = [r10-24] op79 | NOT NOTICED
+659 | 659 [r6+0] = r3 op7b | NOT NOTICED
+751d | 751 r9 = [r10-64] op79 | grid: E12 BAD settle Switchboard: config differs: Par { price: 32136377589, im: 5000, mm: 0, fee: 1000, mv: 3, fund: 1000, decay: 1, s
+389d | 389 [r10-48] = r5 op7b | NOT NOTICED
+68 | 68 if r0 < r5 goto 902 | grid: E12 BAD crank Chainlink: other code: 1, 103 1, ArithmeticOverflow Par { price: 10000, im: 500, mm: 250, fee: 1000, mv: 10000, fu
+202d | 202 r0 = [r10-64] op79 | NOT NOTICED
+822 | 822 r1 = 0 opb7 | NOT NOTICED
+879 | 879 r0 = 0 opb7 | grid: E12 BAD crank Switchboard: other code: 1, 300 1, 0 Par { price: 10000, im: 200, mm: 25, fee: 729, mv: 101, fund: 1, decay: 65535
+837d | 837 r0 += r5 opf | NOT NOTICED
+204 | 204 if r0 < r5 goto 208 | NOT NOTICED
+769d | 769 r0 = r8 opbf | NOT NOTICED
+760d | 760 [r10-80] = r0 op7b | NOT NOTICED
+2301 | 2301 r3 >>= 4 op77 | NOT NOTICED
+783d | 783 r0 += r5 opf | NOT NOTICED
+2284 | 2284 r5 *= 9 op27 | grid: E12 BAD crank Pyth: config differs: Par { price: 620917583775, im: 200, mm: 100, fee: 1000, mv: 2, fund: 100, decay: 20, stale: 
+476 | 476 r0 = [r10-48] op79 | NOT NOTICED
+2302d | 2302 r3 &= 1 op57 | NOT NOTICED
+457d | 457 r5 = [r10-64] op79 | NOT NOTICED
+4781d | 4781 r0 = [r6+96] op79 | grid: E12 BAD identity bytes changed: [Instruction { program_id: 1117mWrzzrZr312ebPDHu8tbfMwFNvCvMbr6WepCNG, accounts: [AccountMeta { 
+5226 | 5226 r2 = [r10-152] op79 | grid: E12 BAD crank Chainlink: config differs: Par { price: 243529078706, im: 1000, mm: 0, fee: 2187, mv: 10000, fund: 50, decay: 6983
+184 | 184 r0 = [r10-48] op79 | NOT NOTICED
+6692 | 6692 if r0 > 10000 goto 7104 | grid: E12 BAD crank Custom: other code: 1, 300 1, 103 Par { price: 1000000000000, im: 1000, mm: 0, fee: 1000, mv: 10000, fund: 1, deca
+5382d | 5382 [r7+8] = r1 op7b | grid: E12 BAD crank Chainlink: other code: 1, ArithmeticOverflow 1, 0 Par { price: 32136377589, im: 5000, mm: 0, fee: 1000, mv: 3, fun
+4855 | 4855 r2 = r6 opbf | grid: E12 BAD crank Chainlink: other code: 1, 103 1, IllegalOwner Par { price: 10000, im: 500, mm: 250, fee: 1000, mv: 10000, fund: 10
+4943d | 4943 r1 = 0 opb7 | grid: E12 BAD crank Chainlink: other code: 1, 103 1, ArithmeticOverflow Par { price: 10000, im: 500, mm: 250, fee: 1000, mv: 10000, fu
+7002 | 7002 r5 = [r10-168] op79 | grid: E12 BAD crank Custom: old accepts, new refuses 1, 104: Par { price: 152029, im: 1000, mm: 797, fee: 1, mv: 7, fund: 1, decay: 43
+1114d | 1114 r5 <<= 32 op67 | grid: E12 BAD settle Switchboard: old accepts, new refuses 1, 301: Par { price: 32136377589, im: 5000, mm: 0, fee: 1000, mv: 3, fund: 
+5729 | 5729 if r1 != 1 goto 6342 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 304: Par { price: 999999999191, im: 5000, mm: 3596, fee: 100, mv: 10000, fund: 0
+1477d | 1477 if r3 == 3 goto 1479 | grid: E12 BAD settle Switchboard: other code: 1, 300 1, 301 Par { price: 10000, im: 200, mm: 100, fee: 1, mv: 10000, fund: 100, decay:
+3009 | 3009 if r1 != 0 goto 3148 | grid: E12 BAD settle Custom: other code: 1, 300 1, 101 Par { price: 10029, im: 500, mm: 250, fee: 1000, mv: 10000, fund: 1000, decay: 
+640d | 640 r4 = r3 opbf | NOT NOTICED
+3166 | 3166 r0 = 1 opb7 | accts: E12 BAD settle, kind 0: old refuses 1, InvalidAccountData, new accepts: market size 1
+1251 | 1251 r6 = r1 opbf | NOT NOTICED
+3642 | 3642 r1 = [r10-176] op79 | grid: E12 BAD settle Switchboard+crank: config differs: Par { price: 32136377589, im: 5000, mm: 0, fee: 1000, mv: 3, fund: 1000, decay
+5811d | 5811 if r2 <= 30 goto 5813 | grid: E12 BAD crank Pyth: old refuses 1, 300, new accepts: Par { price: 46147, im: 5000, mm: 2500, fee: 100, mv: 38, fund: 50, decay: 
+1203d | 1203 r8 = r1 opbf | NOT NOTICED
+6323d | 6323 r0 = 1 opb7 | grid: E12 BAD crank Pyth: old refuses 1, 103, new accepts: Par { price: 1000000000000, im: 10000, mm: 6718, fee: 10000, mv: 128, fund:
+4756 | 4756 if r1 == r5 goto 4758 | grid: E12 BAD crank Chainlink: old refuses 1, 103, new accepts: Par { price: 32136377589, im: 5000, mm: 0, fee: 1000, mv: 3, fund: 100
+6474d | 6474 r1 = [r9+0] op71 | grid: E12 BAD crank Custom: other code: 1, 300 1, 109 Par { price: 1000000000000, im: 1000, mm: 0, fee: 1000, mv: 10000, fund: 1, deca
+3687 | 3687 r5 = 0 opb7 | grid: E12 BAD event of a crank: ["Program log: 0x1, 0x77b7a34f5, 0xf4629, 0xb3ceaa087, 0x1"] want Program log: 0x1, 0x77b7a34f5, 0xf46
+5817d | 5817 r2 = 0 opb7 | grid: E12 BAD crank Pyth: old refuses 1, 300, new accepts: Par { price: 1000000000000, im: 10000, mm: 0, fee: 1, mv: 72, fund: 1000, d
+7458d | 7458 r0 = [r10-160] op79 | NOT NOTICED
+7118d | 7118 r5 = imm64 0 | grid: panicked at src/ewma12.rs:40:210:
+2091 | 2091 [r7+8] = 304 op7a | grid: E12 BAD settle Chainlink: other code: 1, 304 1, 0 Par { price: 999999999170, im: 1000, mm: 500, fee: 1000, mv: 4, fund: 50, deca
+4865 | 4865 r3 = [r10-200] op79 | grid: E12 BAD crank Chainlink: other code: 1, 103 1, ProgramFailedToComplete Par { price: 10000, im: 500, mm: 250, fee: 1000, mv: 1000
+4126d | 4126 r3 = 10000 opb7 | grid: E12 BAD crank Switchboard: old accepts, new refuses 1, 300: Par { price: 10000, im: 200, mm: 25, fee: 729, mv: 101, fund: 1, dec
+1389 | 1389 [r10-96] = r0 op7b | grid: E12 BAD settle Switchboard: old accepts, new refuses 1, 702: Par { price: 32136377589, im: 5000, mm: 0, fee: 1000, mv: 3, fund: 
+5553d | 5553 [r10-120] = r0 op7b | grid: E12 BAD crank Pyth: old accepts, new refuses 1, ProgramFailedToComplete: Par { price: 999999999191, im: 5000, mm: 3596, fee: 100
+3297d | 3297 [r10-14] = 0 op7a | grid: E12 BAD crank state 1: old accepts, new refuses 1, 104: Par { price: 32136377589, im: 5000, mm: 0, fee: 1000, mv: 3, fund: 1000,
+1928 | 1928 r0 = r8 opbf | grid: E12 BAD settle Chainlink: other code: 1, 300 1, 304 Par { price: 999999999520, im: 2, mm: 0, fee: 10000, mv: 2, fund: 1000, deca
+2402d | 2402 if r1 != 255 goto 2896 | accts: E12 BAD settle, kind 1: other code: 1, 109 1, IllegalOwner account 1 = account 2
+7347 | 7347 r5 = [r5+0] op71 | grid: E12 BAD init: other code: 1, 103 1, 109 Par { price: 96102, im: 1000, mm: 1000, fee: 10000, mv: 2, fund: 100, decay: 1232, stale
+4822d | 4822 [r10-232] = r2 op7b | grid: E12 BAD crank Chainlink: old accepts, new refuses 1, 104: Par { price: 10000, im: 200, mm: 15, fee: 1000, mv: 3, fund: 1000, dec
+2665 | 2665 r1 = r0 opbf | grid: E12 BAD settle Pyth: other code: 1, 702 1, 0 Par { price: 152029, im: 1000, mm: 797, fee: 1, mv: 7, fund: 1, decay: 4376, stale:
+4661 | 4661 [r7+8] = r5 op7b | accts: E12 BAD crank live, kind 3: other code: 1, NotEnoughAccountKeys 1, 0 only 0 accounts
+3947 | 3947 [r10-224] = r0 op7b | grid: E12 BAD crank Switchboard: old accepts, new refuses 1, 300: Par { price: 10000, im: 200, mm: 25, fee: 729, mv: 101, fund: 1, dec
+6656d | 6656 r1 = [r10-144] op79 | grid: E12 BAD crank Custom: other code: 1, 300 1, ProgramFailedToComplete Par { price: 1000000000000, im: 1000, mm: 0, fee: 1000, mv: 
+4612 | 4612 r0 = 1 opb7 | accts: E12 BAD crank live, kind 3: old refuses 1, InvalidAccountData, new accepts: config byte 0 xor 1
+6327d | 6327 r0 = 1 opb7 | NOT NOTICED
+4601d | 4601 [r7+8] = r5 op7b | accts: E12 BAD crank live, kind 3: other code: 1, IllegalOwner 1, 0 accounts 1 and 2 exchanged
+
+# the 48 not noticed, with an endless loop at the same place: NOT NOTICED here = no test gets there
+1251t | 1251 r6 = r1 opbf | grid: E12 BAD crank Custom: other code: 1, 300 1, ProgramFailedToComplete Par { price: 10018, im: 10000, mm: 5000, fee: 1000, mv: 1000
+124t | 124 [r10-24] = r0 op7b | NOT NOTICED
+174t | 174 r0 = r2 opbf | NOT NOTICED
+109t | 109 r0 = [r10-24] op79 | NOT NOTICED
+1203t | 1203 r8 = r1 opbf | NOT NOTICED
+202t | 202 r0 = [r10-64] op79 | NOT NOTICED
+218t | 218 if r0 < r5 goto 221 | NOT NOTICED
+184t | 184 r0 = [r10-48] op79 | NOT NOTICED
+2301t | 2301 r3 >>= 4 op77 | grid: E12 BAD settle Pyth: other code: 1, 702 1, ProgramFailedToComplete Par { price: 152029, im: 1000, mm: 797, fee: 1, mv: 7, fund: 
+2302t | 2302 r3 &= 1 op57 | grid: E12 BAD settle Pyth: other code: 1, 702 1, ProgramFailedToComplete Par { price: 152029, im: 1000, mm: 797, fee: 1, mv: 7, fund: 
+204t | 204 if r0 < r5 goto 208 | NOT NOTICED
+311t | 311 r0 = [r10-72] op79 | NOT NOTICED
+285t | 285 r9 += -1 op7 | NOT NOTICED
+346t | 346 r0 = r7 opbf | NOT NOTICED
+2275t | 2275 r0 = 0 opb7 | NOT NOTICED
+374t | 374 if r0 < r5 goto 380 | NOT NOTICED
+358t | 358 r5 = [r10-16] op79 | NOT NOTICED
+415t | 415 r5 = [r10-16] op79 | NOT NOTICED
+389t | 389 [r10-48] = r5 op7b | NOT NOTICED
+421t | 421 r0 = [r10-16] op79 | NOT NOTICED
+457t | 457 r5 = [r10-64] op79 | NOT NOTICED
+437t | 437 r0 = [r10-56] op79 | NOT NOTICED
+435t | 435 [r10-48] = r5 op7b | NOT NOTICED
+476t | 476 r0 = [r10-48] op79 | NOT NOTICED
+470t | 470 r5 = [r10-80] op79 | NOT NOTICED
+504t | 504 r5 = [r10-56] op79 | NOT NOTICED
+508t | 508 [r10-96] = r0 op7b | NOT NOTICED
+530t | 530 r4 = [r10-56] op79 | NOT NOTICED
+546t | 546 r5 = [r10-24] op79 | NOT NOTICED
+520t | 520 r4 = [r10-56] op79 | NOT NOTICED
+6327t | 6327 r0 = 1 opb7 | grid: E12 BAD crank Pyth: other code: 1, ArithmeticOverflow 1, ProgramFailedToComplete Par { price: 999999999811, im: 5000, mm: 0, fee
+548t | 548 [r10-56] = r0 op7b | NOT NOTICED
+615t | 615 if r3 < r5 goto 617 | NOT NOTICED
+639t | 639 r3 = 0 opb7 | NOT NOTICED
+693t | 693 r5 = imm64 0 | grid: panicked at src/ewma12.rs:40:210:
+623t | 623 r5 = [r10-72] op79 | NOT NOTICED
+7458t | 7458 r0 = [r10-160] op79 | grid: E12 BAD init: other code: 1, 103 1, ProgramFailedToComplete Par { price: 96102, im: 1000, mm: 1000, fee: 10000, mv: 2, fund: 100
+760t | 760 [r10-80] = r0 op7b | grid: E12 BAD crank Chainlink: other code: 1, 103 1, ProgramFailedToComplete Par { price: 10000, im: 500, mm: 250, fee: 1000, mv: 1000
+769t | 769 r0 = r8 opbf | grid: E12 BAD crank Chainlink: other code: 1, 103 1, ProgramFailedToComplete Par { price: 10000, im: 500, mm: 250, fee: 1000, mv: 1000
+779t | 779 r0 <<= 32 op67 | grid: E12 BAD crank Chainlink: other code: 1, 103 1, ProgramFailedToComplete Par { price: 10000, im: 500, mm: 250, fee: 1000, mv: 1000
+783t | 783 r0 += r5 opf | grid: E12 BAD crank Chainlink: other code: 1, 103 1, ProgramFailedToComplete Par { price: 10000, im: 500, mm: 250, fee: 1000, mv: 1000
+640t | 640 r4 = r3 opbf | NOT NOTICED
+837t | 837 r0 += r5 opf | grid: E12 BAD crank Chainlink: other code: 1, 103 1, ProgramFailedToComplete Par { price: 10000, im: 500, mm: 250, fee: 1000, mv: 1000
+659t | 659 [r6+0] = r3 op7b | NOT NOTICED
+890t | 890 r0 = 1 opb7 | grid: E12 BAD crank Switchboard: other code: 1, ArithmeticOverflow 1, ProgramFailedToComplete Par { price: 1000000000000, im: 5000, mm
+745t | 745 r8 = r1 opbf | NOT NOTICED
+822t | 822 r1 = 0 opb7 | NOT NOTICED
+89t | 89 if r0 != 0 goto 93 | NOT NOTICED

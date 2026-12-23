@@ -1,0 +1,31 @@
+percolator-lean: the EWMA oracle with the price scaling out of line (acd8ff2), file 0c6c67f (be12538f, 64,608 bytes) against f932590 (ff25bdd3, 77,712 bytes).
+LiteSVM only, nothing sent to a network. Both files have the same format (H_SAME=1).
+
+RESULT
+  No difference in result, error code, state, lamports, event line or the call into Core: 8,296,206 calls on both files, 2,574,409 accepted, 5,721,797 refused (ewma.txt).
+  Only compute units differ. No way found to take or strand funds.
+  The old file has 77,712 bytes. The commit message says 77,736. The hash is the expected one.
+
+HOW MUCH WAS RUN (ewma12.rs, ewma12b.rs; the method is in ../smoke-f932590)
+  accts: one pass. Every account replaced, exchanged, repeated, left out; flags; bytes of config, market and feeds.
+  grid: 900,000 random parameter sets (seed 41). scale: 900,000 settlements with hard prices (seed 45). hist: 4,500 worlds of 400 steps (seed 42).
+
+CU, one call, new against old
+  Custom feed, Init, settling cranks without a feed: the same.
+  Pyth: crank 4 less to 18 more, settlement 30 less to 4 more.
+  Chainlink: crank 20 less to 7 more, settlement 11 to 14 more.
+  Switchboard: crank 34 to 299 more, settlement 76 to 301 more. Largest increase of an accepted call: 301; of a refused call 302 (two cranks in one transaction: 598).
+  Largest accepted crank with a feed: 4,284 (4,063 before), Core included.
+
+WOULD THE TESTS NOTICE? (planted.txt)
+  Unbroken copy: nothing noticed. 100 broken copies, 60 of them in the two scaling functions, 40 anywhere: 52 noticed, 48 not.
+  An endless loop at the same place shows that 36 of the 48 are never reached. I take most of them for the division by a number of more than 64 bits, which the limit of 18 decimals rules out. That is inferred from the source, not traced one by one.
+  The other 12 are reached, but no difference showed. I read the code around them only briefly: values loaded again, a correction step of the long division, a shift for very large exponents.
+
+ONE THING IN THE HARNESS
+  18 calls of accts end with ProgramFailedToComplete on one side and PrivilegeEscalation on the other. The new file against itself gives the same 18: the two sides have different addresses.
+
+NOT COVERED
+  Devnet. Real accounts of Pyth, Chainlink and Switchboard. Calls of the oracle from another program. The 36 places above were not compared by reading: the compiler gave the function other registers.
+
+RUN AGAIN   export KIT=<folder with these files and the test files of ../smoke-56ffa7f>, mkdir -p $KIT/logs $KIT/mut; READ=<clone of percolator-lean> ./root.sh w6 f932590 <folder with the f932590 files>; litesvm needs the feature persistence-internal; add "mod flow8", "pub mod close9", "mod ewma12" next to "mod vault" in boring_tests.rs; ./build.sh w6; ./all13.sh; ./plants13.sh; ./reach13.sh.
