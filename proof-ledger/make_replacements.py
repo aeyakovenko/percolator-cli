@@ -5123,7 +5123,7 @@ for _n in [
     _r = [r for r in R if r[0] == _n]
     add(_n, ["program:" + ("oracle_amm_matcher" if "oracleamm" in _n.lower() else "percolator_vault")], "PARKED", "taken out with its program in 6d428d8 until after the port (#409); on branch vault-oracleamm-archive (252c3b49). "
         + (f"Verdict at 252c3b4: {_r[-1][2]}, by {', '.join(_r[-1][1])}: {_r[-1][3][:500]}" if _r else "At 252c3b4: the original itself."))
-# Build at ab09741: 40/40 certified, PROOF-EXIT=0, no sorryAx; the index still has the old hash of ewma_oracle.
+# Build at ab09741: 40/40 certified, PROOF-EXIT=0, no sorryAx. Pinned at 20b68f1 (hash of ewma_oracle in the index; two rows follow it): 40/40, all 10 hashes found.
 # 6d428d8..ab09741 (EwmaOracle Init, then Insurance Deposit, RequestWithdraw, CancelWithdraw and Forfeit as declared handlers): 52 rows flagged.
 # Of the 37 theorems below them 32 say word for word the same; only definitions under them were ported. Read with care:
 # - Deposit, Request, Cancel, Forfeit: the promises are written new. `Allowed` is one list for both directions, so Request, Cancel and Forfeit
