@@ -5008,6 +5008,11 @@ for _old, _new, _v, _why in [
     add(_old, _new, _v or _ov, "8ffe338 review: " + _why + " || prior: " + _ov + ": " + _r[:600])
 # All other rows flagged here: same statement, or the same claim in the words of the new handlers with the refusals named above.
 
+# 8ffe338..7450da7 (closed accounts are emptied and handed back to the System Program; Core records; lean-svm a2a3369): 84 rows flagged,
+# 75 replacement names compared with 8ffe338. 72 are word for word the same. compiled_closeReceipt_auth, close_step_reaped and
+# close_verified now describe the emptied account (no lamports, no data, System owner) in place of the closed mark; nothing a user had is
+# lost. Proof build at 7450da7: PROOF-EXIT=0, no sorryAx. No verdict changed.
+
 R = list({r[0]: r for r in R}.values())  # a later add() for the same row overrides an earlier one (re-reviews)
 with open(os.path.join(HERE, "replacements.tsv"), "w", encoding="utf-8") as fh:
     sha = pl.git("rev-parse", "--short=7", REV).decode().strip()
