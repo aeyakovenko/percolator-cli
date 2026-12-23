@@ -845,3 +845,47 @@ test("per-tick cap: legs the keeper cannot serve use no slot, so a smaller one i
   assert.equal(plan.skipped.filter((x) => x.decision.reason === "per-tick cap").length, 0);
   assert.equal(planTick(evals, mapOf(m), { ...pol, maxLiquidationsPerTick: 0 }, () => true).liquidations.length, 0);
 });
+
+// ---------------------------------------------------------------- issues #153, #154, #155
+import { isDustLeg } from "../../src/lean/liquidator.js";
+import { readFileSync } from "node:fs";
+import ts from "typescript";
+test("dust leg: a rest with close cap 0 is cleared in OUR portfolio only; one that can still be traded away is not", () => {
+  const adl = (o: Partial<MktState> = {}) => mkt({ oiLong: 2_500n, oiShort: 2_500n, rawBasisLong: E6, rawBasisShort: 2_500n, adlLong: deriveAdl(2_500n, E6), ...o });
+  const m = adl(), mk = (raw: bigint) => pfl($(5), [leg(m, SIDE.LONG, raw)]);
+  const dust = mk(300n), tradable = mk(1_000n);
+  assert.deepEqual([isDustLeg(m, dust.legs[0]), isDustLeg(m, tradable.legs[0]), isDeadLeg(m, dust.legs[0])], [true, false, false]);
+  const plan = planDeadLegs([dust, tradable], mapOf(m), SLOT, new Set([dust.key, tradable.key]));
+  assert.deepEqual(plan.map((d) => [d.portfolio, d.dust, d.action]), [[dust.key, true, "clear"]]);
+  assert.deepEqual(planDeadLegs([dust], mapOf(m), SLOT, new Set([tradable.key])), []);   // a stranger's dust costs us no fee
+  const wd = adl({ status: STATUS.WINDDOWN });
+  assert.equal(isDustLeg(wd, leg(wd, SIDE.LONG, 300n)), false);                          // the wind-down plan owns it
+  const dead = deadMkt(), p = pfl($(30), [deadShort(dead, 0)]);
+  assert.deepEqual(planDeadLegs([p], mapOf(dead), SLOT, new Set([p.key])).map((d) => d.dust), [false]);
+});
+test("refresh cap: legs that are backing off use no slot, so a newer one is planned (losers, firewall legs and our own winners)", () => {
+  const m = mkt(), loser = (i: number) => pfl($(50), [leg(m, SIDE.LONG, E6, { entryK: m.kLong + 2n * E6 * K5, lastRefreshSlot: SLOT - 1_000n + BigInt(i) })]);
+  const old = [0, 1, 2].map(loser), alice = loser(500), evals = [...old, alice].flatMap((p) => evaluatePortfolio(p, mapOf(m), SLOT));
+  const blocked = new Set(old.map((p) => p.key)), can = (e: { portfolio: string }) => !blocked.has(e.portfolio);
+  for (const firewallBps of [0n, 1n]) {
+    const pol = { ...POL, maxRefreshesPerTick: 3, refreshMinLoss: 1n, firewallBps };
+    const keys = (c?: typeof can) => planTick(evals, mapOf(m), pol, () => true, c).refreshes.map((x) => x.eval.portfolio);
+    assert.equal(keys().length, 3); assert.ok(!keys().includes(alice.key));
+    assert.deepEqual(keys(can), [alice.key]);
+  }
+});
+test("refresh budget: a used-up budget on one market does not stop the urgent refresh on the next one", async () => {
+  const src = readFileSync(new URL("../../scripts/_lean-liquidator.ts", import.meta.url), "utf8");
+  const a = src.indexOf("  async function doRefreshes("), b = src.indexOf("\n  }\n", a);
+  assert.ok(a > 0 && b > a);
+  const js = ts.transpile(src.slice(a, b + 4), { target: ts.ScriptTarget.ES2022 });
+  const said: string[] = [], logs: string[] = [], none = () => "";
+  const env: Record<string, unknown> = { isBlocked: () => false, refreshBatch: 1, sym: (k: string) => k, short: (k: string) => k, sideName: none, U: none, refreshAllowed: () => false,
+    stats: { deferredBudget: 0 }, sayOnce: (k: string) => said.push(k), reserveFrac: 0.5, ledger: { line: none }, solUsd: 0, payer: null, log: (s: string) => logs.push(s) };
+  const run = new Function(...Object.keys(env), `${js}; return doRefreshes;`)(...Object.values(env)) as (l: unknown[], s: unknown) => Promise<void>;
+  const r = (market: string, portfolio: string, trigger: string) => ({ eval: { market, portfolio, legIndex: 0, side: SIDE.LONG, lastRefreshSlot: 0n }, trigger, loss: 1n });
+  await run([r("BTC", "p1", "firewall"), r("BTC", "p2", "loss"), r("BTC", "p3", "loss"), r("ETH", "p4", "firewall")],
+    { slot: 1n, markets: new Map([["BTC", { insFronted: 0n }], ["ETH", { insFronted: 0n }]]) });
+  assert.deepEqual(logs.map((x) => x.match(/p\d/)![0]), ["p1", "p4"]);   // both urgent ones; the ordinary ones wait
+  assert.deepEqual(said, ["budget:BTC"]);
+});

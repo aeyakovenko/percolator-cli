@@ -573,14 +573,14 @@ async function main() {
    *  the close leaves a shortfall (then the portfolio's other legs are refreshed first, their markets trailing).
    *  Returns true when it sent. */
   async function doDeadLegs(snap0: Snapshot): Promise<boolean> {
-    const dead = (s: Snapshot) => planDeadLegs([...s.pfls, ...s.liqPfls], s.markets, s.slot + 1n).filter((d) => targetSet.has(d.market));
+    const dead = (s: Snapshot) => planDeadLegs([...s.pfls, ...s.liqPfls], s.markets, s.slot + 1n, new Set(s.liqPfls.map((p) => p.key))).filter((d) => targetSet.has(d.market));
     if (!dead(snap0).length) return false;
     const snap = await snapshot();   // this tick's refreshes may have settled these legs since snap0
     let sent = 0;
     for (const d of dead(snap)) {
       if (stopping) break;
       const key = `dead:${d.portfolio}:${d.legIndex}`, m = snap.markets.get(d.market)!, pk = new PublicKey(d.portfolio), market = new PublicKey(d.market);
-      const what = `${sym(d.market)} ${sideName(d.side)} ${d.rawBasis} of ${d.portfolio} (its side has oi 0 of raw ${d.side === SIDE.LONG ? m.rawBasisLong : m.rawBasisShort} on an ACTIVE market: Liquidate fails 115, its close cap is 0 and nobody can open on that side (115); unsettled PnL ${d.pnl < 0n ? "-" : ""}$${U(d.pnl < 0n ? -d.pnl : d.pnl)})`;
+      const what = `${sym(d.market)} ${sideName(d.side)} ${d.rawBasis} of ${d.portfolio} (${d.dust ? `OUR OWN rest without a share of its side's open interest (close cap 0): no trade can close it, and it blocks a takeover of the other side here` : `its side has oi 0 of raw ${d.side === SIDE.LONG ? m.rawBasisLong : m.rawBasisShort} on an ACTIVE market: Liquidate fails 115, its close cap is 0 and nobody can open on that side (115)`}; unsettled PnL ${d.pnl < 0n ? "-" : ""}$${U(d.pnl < 0n ? -d.pnl : d.pnl)})`;
       sayOnce(key, `ALARM DEAD LEG ${what}: ${d.action === "clear" ? `op 13 ClearDeadLeg [${d.reason}]` : `NOT cleared [${d.reason}]`} — ${d.detail}`, 300_000, `${d.action}:${d.reason}`);
       if (d.action !== "clear" || sent >= maxWindDown || isBlocked(key)) continue;
       if (!deadClearAllowed(d.bankrupt)) { stats.deferredBudget++; sayOnce(`${key}:budget`, `ALARM budget: ClearDeadLeg of ${what} DEFERRED (the bucket is empty and the leg is not bankrupt, or the 24 h spend would exceed ${hardCapMult} x budget) — ${ledger.line(solUsd)}`, 60_000); continue; }
@@ -694,7 +694,7 @@ async function main() {
         let batch = rs.slice(i, i + refreshBatch);
         const desc = (b: PlannedRefresh[]) => `${sym(mk)} ${b.map((r) => `${short(r.eval.portfolio)} ${sideName(r.eval.side)} loss $${U(r.loss)} [${r.trigger}] last refreshed ${snap.slot - r.eval.lastRefreshSlot} slots ago${r.gain !== undefined ? ` — OUR OWN winner: gain $${U(r.gain)} to its capital${r.fronted ? `, $${U(r.fronted)} of it FRONTED by insurance (a sibling leg is near maintenance)` : " from the realized pool (nothing fronted)"}` : ""}`).join("; ")}${fronted ? ` | market insFronted $${U(m.insFronted)}` : ""}`;
         const firewall = batch.some((r) => r.trigger === "firewall" || r.trigger === "own-near-mm");   // Change 4 refreshes (and a gain that keeps OUR OWN portfolio above maintenance) are as urgent as a liquidation: only the hard budget stops them
-        if (!firewall && !refreshAllowed(1)) { stats.deferredBudget += batch.length; sayOnce(`budget:${mk}`, `budget: REFRESH DEFERRED (${batch.length} leg(s) on ${sym(mk)}): the refresh budget is used up (bucket below the ${reserveFrac} liquidation reserve) — ${ledger.line(solUsd)}`, 60_000); return; }
+        if (!firewall && !refreshAllowed(1)) { stats.deferredBudget += batch.length; sayOnce(`budget:${mk}`, `budget: REFRESH DEFERRED (${batch.length} leg(s) on ${sym(mk)}): the refresh budget is used up (bucket below the ${reserveFrac} liquidation reserve) — ${ledger.line(solUsd)}`, 60_000); break; }   // this market only: urgent legs come first within a market, the next one may have some (#154)
         const build = (b: PlannedRefresh[]) => [...header(), ...b.map((r) => refreshLeg(P, { dex, market: new PublicKey(mk), portfolio: new PublicKey(r.eval.portfolio) }))];
         if (!payer) { log(`DRY would REFRESH ${desc(batch)} (not simulated: no key)`); continue; }
         let sim = await simulate(build(batch));
@@ -1001,7 +1001,7 @@ async function main() {
       const need = priceDemand(snap.pfls, snap.markets, prices, curSlot, { targets: targetSet }, snap.liqPfls);
       for (const k of targetSet) writeDemand(demandPath, k, { want: need.has(k), why: need.get(k)?.why ?? "", urgent: need.get(k)?.urgent ?? false }, now);
     } catch (e) { sayOnce("demand", `WARNING cannot work out the price demand (the keepers push as usual): ${errText(e).slice(0, 160)}`); }
-    const plan = planTick(evals, snap.markets, policy, (x) => canServe(x, snap));
+    const plan = planTick(evals, snap.markets, policy, (x) => canServe(x, snap), (e) => !isBlocked(`ref:${e.portfolio}:${e.legIndex}`));
     stats.portfolios = snap.pfls.length; stats.legs = plan.legs; stats.atRisk = plan.atRisk; stats.skipped = plan.skipped.length; stats.unserved = 0;
     for (const t of targets) {
       const m = snap.markets.get(t.key.toBase58())!;

@@ -696,6 +696,10 @@ export function planWindDown(m: MktState, pfls: readonly PflState[]): WindDownPl
  *  and while its rawBasis sits on the side NOBODY can open there (postAdlRawAdd: 115). */
 export const isDeadLeg = (m: Pick<MktState, "status" | "oiLong" | "oiShort">, l: Pick<LegState, "side" | "rawBasis">): boolean =>
   m.status === STATUS.ACTIVE && l.side !== SIDE.FLAT && l.rawBasis > 0n && oiOf(m, l.side) === 0n;
+/** A rest without a share of its side's open interest on an ACTIVE market whose side is still alive (after an ADL:
+ *  close cap floor(raw x oi / rawSide) = 0). No trade can close it, op 13 does. A dead leg is not a dust leg. */
+export const isDustLeg = (m: Pick<MktState, "status" | "oiLong" | "oiShort" | "rawBasisLong" | "rawBasisShort">, l: Pick<LegState, "side" | "rawBasis">): boolean =>
+  m.status === STATUS.ACTIVE && l.side !== SIDE.FLAT && l.rawBasis > 0n && oiOf(m, l.side) > 0n && legClosableQty(m, l) === 0n;
 export interface DeadLegPlan {
   portfolio: string; legIndex: number; market: string; side: number; rawBasis: bigint;
   /** unsettled PnL at the (frozen) K, < 0 = loss */
@@ -703,6 +707,8 @@ export interface DeadLegPlan {
   action: "clear" | "hold";
   /** clear: "bankrupt" | "loser" | "settled"; hold: "would-front" | "siblings-blocked" | the simulated program error */
   reason: string; detail: string;
+  /** the side is alive, the leg is only too small to be traded away (isDustLeg) */
+  dust: boolean;
   /** the close leaves a shortfall (paid by the market's buffer as far as it reaches) */
   bankrupt: boolean;
   /** RefreshLeg / probe of the portfolio's OTHER open legs to send first, their markets trailing the op 13: whenever
@@ -720,13 +726,17 @@ export interface DeadLegPlan {
  * ("would-front") — the keeper's rule (c), for our own portfolios as well: their winners are refreshed by the
  * own-winner policy (planTick), after which the clear fronts nothing. Bankrupt legs first, then losers (largest loss
  * first: their settlements are what back the winners), then the rest. Pure; each leg is simulated on its own clones.
+ * `own`: portfolios whose dust legs (isDustLeg) are cleared as well, because they block a takeover of the other side
+ * there (#153). Only ours: nobody can make the keeper pay fees for a stranger's dust.
  */
-export function planDeadLegs(pfls: readonly PflState[], markets: ReadonlyMap<string, MktState>, curSlot: bigint): DeadLegPlan[] {
+export function planDeadLegs(pfls: readonly PflState[], markets: ReadonlyMap<string, MktState>, curSlot: bigint, own: ReadonlySet<string> = new Set()): DeadLegPlan[] {
   const out: DeadLegPlan[] = [];
   for (const p of pfls) for (const l of p.legs) {
     const m = markets.get(l.market);
-    if (!m || !isDeadLeg(m, l)) continue;
-    const base = { portfolio: p.key, legIndex: l.index, market: l.market, side: l.side, rawBasis: l.rawBasis, pnl: unsettledPnl(m, l) };
+    if (!m) continue;
+    const dust = own.has(p.key) && isDustLeg(m, l);
+    if (!dust && !isDeadLeg(m, l)) continue;
+    const base = { dust, portfolio: p.key, legIndex: l.index, market: l.market, side: l.side, rawBasis: l.rawBasis, pnl: unsettledPnl(m, l) };
     // alone first (the short form); with a shortfall the program wants the other legs settled first: the bundle
     const cp = clonePfl(p), alone = simWindDownCloseLeg(cloneMkt(m), cp, cp.legs.find((x) => x.index === l.index)!, curSlot);
     let close = alone, siblings: SiblingStep[] = [], blocked: string | undefined;
@@ -896,8 +906,10 @@ export function marketNeedsRepay(m: Pick<MktState, "insFronted" | "realizedPool"
  *        - the unsettled loss >= refreshMinLoss, or
  *        - the market needs a repay (insFronted > 0 || realizedPool < totalPosPnl) and the loss >= repayMinLoss; for
  *          this trigger selection stops once the selected losses cover insFronted + (totalPosPnl - realizedPool);
+ *      `canRefresh` says whether the keeper could send one now (not backing off); the others use no slot of
+ *      maxRefreshesPerTick (#155);
  */
-export function planTick(evals: readonly LegEval[], markets: ReadonlyMap<string, MktState>, pol: LiquidatorPolicy, canServe: (x: PlannedLiquidation) => boolean = () => true): TickPlan {
+export function planTick(evals: readonly LegEval[], markets: ReadonlyMap<string, MktState>, pol: LiquidatorPolicy, canServe: (x: PlannedLiquidation) => boolean = () => true, canRefresh: (e: LegEval) => boolean = () => true): TickPlan {
   const liquidations: PlannedLiquidation[] = [], skipped: PlannedLiquidation[] = [];
   let atRisk = 0;
   for (const e of evals) {
@@ -923,7 +935,7 @@ export function planTick(evals: readonly LegEval[], markets: ReadonlyMap<string,
   const liqPfls = new Set(liqNow.map((x) => x.eval.portfolio));
 
   const refreshable = (k: string) => { const st = markets.get(k)?.status; return st === STATUS.ACTIVE || st === STATUS.WINDDOWN; };   // handleRefreshLeg :1328
-  const cand = evals.filter((e) => e.pnl < 0n && e.refreshOk && refreshable(e.market) && !liqKeys.has(`${e.portfolio}:${e.legIndex}`) && !liqPfls.has(e.portfolio) && !pol.exclude.has(e.portfolio))
+  const cand = evals.filter((e) => e.pnl < 0n && e.refreshOk && refreshable(e.market) && !liqKeys.has(`${e.portfolio}:${e.legIndex}`) && !liqPfls.has(e.portfolio) && !pol.exclude.has(e.portfolio) && canRefresh(e))
     .slice().sort((a, b) => (a.lastRefreshSlot < b.lastRefreshSlot ? -1 : a.lastRefreshSlot > b.lastRefreshSlot ? 1 : 0));
   const refreshes: PlannedRefresh[] = [];
   // d6d9c11 "Change 4": legs whose own cushion is being eaten go first (most consumed first), ahead of the age order
@@ -955,7 +967,7 @@ export function planTick(evals: readonly LegEval[], markets: ReadonlyMap<string,
   const own = pol.ownPortfolios;
   if (own && own.size) {
     const nearBps = pol.ownNearMmBps ?? 3_000n, minGain = pol.ownMinGain ?? pol.refreshMinLoss;
-    const winners = evals.filter((e) => own.has(e.portfolio) && e.pnl >= 0n && e.refreshOk && e.refresh.realized > 0n && refreshable(e.market) && !liqPfls.has(e.portfolio) && !pol.exclude.has(e.portfolio));
+    const winners = evals.filter((e) => own.has(e.portfolio) && e.pnl >= 0n && e.refreshOk && e.refresh.realized > 0n && refreshable(e.market) && !liqPfls.has(e.portfolio) && !pol.exclude.has(e.portfolio) && canRefresh(e));
     const siblingNearMm = (e: LegEval) => evals.some((s) => s.portfolio === e.portfolio && s.legIndex !== e.legIndex && s.alone !== undefined && s.alone.eq < s.alone.mm + mulDiv(s.alone.mm, nearBps, BPS_DEN));
     const urgent: PlannedRefresh[] = [];
     for (const e of winners) {
