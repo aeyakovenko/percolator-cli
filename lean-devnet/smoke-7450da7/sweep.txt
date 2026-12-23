@@ -1,0 +1,158 @@
+C9       85 a new record where a market was closed | old refused | new OK | apart OK | in one instruction OK
+C9       45 a new record where a market was closed | old refused | new refused | apart refused | in one instruction refused
+C9       85 a new record where a portfolio was closed | old refused | new OK | apart OK | in one instruction OK
+C9       45 a new record where a portfolio was closed | old refused | new refused | apart refused | in one instruction refused
+C9       85 a new record where a receipt was closed | old refused | new OK | apart OK | in one instruction OK
+C9       45 a new record where a receipt was closed | old refused | new refused | apart refused | in one instruction refused
+C9        1 accepted by new: close, refill, make for the program used | incentives_module.2 account 3 checkpoint | old 0 at 2
+C9        3 accepted by new: close, refill, make for the program used | insurance_module.1 account 1 receipt | old 0 at 2
+C9        3 accepted by new: close, refill, make for the program used | insurance_module.6 account 3 market | old OK
+C9        4 accepted by new: close, refill, make for the program used | oracle_amm_matcher.0 account 1 portfolio | old 0 at 2
+C9        2 accepted by new: close, refill, make for the program used | reward_module.1 account 3 market | old 0 at 2
+C9        1 accepted by new: close, refill, make, use | incentives_module.2 account 3 checkpoint | old 0 at 2
+C9        3 accepted by new: close, refill, make, use | insurance_module.1 account 1 receipt | old 0 at 2
+C9        3 accepted by new: close, refill, make, use | insurance_module.6 account 3 market | old OK
+C9        4 accepted by new: close, refill, make, use | oracle_amm_matcher.0 account 1 portfolio | old 0 at 2
+C9        2 accepted by new: close, refill, make, use | reward_module.1 account 3 market | old 0 at 2
+C9        3 accepted by new: close, refill, use | insurance_module.6 account 3 market | old OK
+C9        4 accepted by new: close, refill, use | oracle_amm_matcher.0 account 1 portfolio | old OK
+C9        2 accepted by new: close, refill, use | reward_module.1 account 3 market | old OK
+C9        3 accepted by new: close, use | insurance_module.6 account 3 market | old OK
+C9        4 accepted by new: close, use | oracle_amm_matcher.0 account 1 portfolio | old OK
+C9        2 accepted by new: close, use | reward_module.1 account 3 market | old OK
+C9        3 close, refill, make for the program used | old OK | new OK
+C9       10 close, refill, make for the program used | old refused | new OK
+C9      314 close, refill, make for the program used | old refused | new refused
+C9        3 close, refill, make, use | old OK | new OK
+C9       10 close, refill, make, use | old refused | new OK
+C9      314 close, refill, make, use | old refused | new refused
+C9        9 close, refill, use | old OK | new OK
+C9      318 close, refill, use | old refused | new refused
+C9        9 close, use | old OK | new OK
+C9      318 close, use | old refused | new refused
+C9        3 new record: together OK / without the close MissingRequiredSignature at 0 | reward_module.2 new record at account 2
+C9        4 not tried as calls inside one instruction (instructions sysvar): 2
+C9        4 not tried as calls inside one instruction (instructions sysvar): 23
+C9        4 sweep: ewma_oracle.0 account 3 market
+C9       20 sweep: ewma_oracle.0 new record at account 0
+C9        4 sweep: ewma_oracle.1 account 1 market
+C9        4 sweep: ewma_oracle.2 account 1 market
+C9       13 sweep: governance_module.0 new record at account 0
+C9       16 sweep: governance_module.1 new record at account 1
+C9       26 sweep: governance_module.3 new record at account 1
+C9       63 sweep: governance_module.4 new record at account 2
+C9       21 sweep: incentives_module.0 new record at account 0
+C9       19 sweep: incentives_module.0 new record at account 3
+C9        3 sweep: incentives_module.0 new record at account 4
+C9       14 sweep: incentives_module.1 new record at account 2
+C9        4 sweep: incentives_module.2 account 3 checkpoint
+C9        4 sweep: incentives_module.2 account 4 receipt
+C9       18 sweep: incentives_module.2 new record at account 3
+C9        4 sweep: incentives_module.3 account 2 checkpoint
+C9       15 sweep: incentives_module.4 new record at account 2
+C9        3 sweep: incentives_module.4 new record at account 3
+C9        4 sweep: incentives_module.6 account 1 checkpoint
+C9        4 sweep: insurance_module.0 account 2 market
+C9        4 sweep: insurance_module.1 account 1 receipt
+C9        4 sweep: insurance_module.1 account 4 market
+C9        4 sweep: insurance_module.1 new record at account 0
+C9       97 sweep: insurance_module.1 new record at account 1
+C9        4 sweep: insurance_module.2 account 1 receipt
+C9        4 sweep: insurance_module.2 account 4 market
+C9        4 sweep: insurance_module.2 new record at account 0
+C9        4 sweep: insurance_module.2 new record at account 1
+C9        4 sweep: insurance_module.3 account 0 receipt
+C9        4 sweep: insurance_module.4 account 1 receipt
+C9        4 sweep: insurance_module.4 account 3 market
+C9        4 sweep: insurance_module.5 account 0 receipt
+C9        4 sweep: insurance_module.6 account 1 receipt
+C9        4 sweep: insurance_module.6 account 3 market
+C9       12 sweep: limit_matcher.0 new record at account 0
+C9        1 sweep: limit_matcher.2 account 2 portfolio
+C9        4 sweep: limit_matcher.5 account 1 market
+C9       10 sweep: matcher.0 new record at account 0
+C9        4 sweep: oracle_adapter.0 account 3 market
+C9       48 sweep: oracle_adapter.0 new record at account 0
+C9        4 sweep: oracle_adapter.1 account 1 market
+C9        4 sweep: oracle_amm_matcher.0 account 1 portfolio
+C9        4 sweep: oracle_amm_matcher.0 account 4 market
+C9        4 sweep: oracle_amm_matcher.0 account 7 market
+C9       50 sweep: oracle_amm_matcher.0 new record at account 0
+C9        4 sweep: oracle_amm_matcher.2 account 2 portfolio
+C9        3 sweep: oracle_amm_matcher.3 account 1 portfolio
+C9        3 sweep: oracle_amm_matcher.4 account 1 portfolio
+C9      171 sweep: percolator.0 new record at account 0
+C9        4 sweep: percolator.10 account 1 market
+C9        4 sweep: percolator.10 account 2 portfolio
+C9        4 sweep: percolator.11 account 1 market
+C9        4 sweep: percolator.11 account 2 portfolio
+C9        4 sweep: percolator.11 account 4 portfolio
+C9        4 sweep: percolator.11 account 6 market
+C9        2 sweep: percolator.11 account 7 market
+C9        4 sweep: percolator.12 account 1 market
+C9        4 sweep: percolator.12 account 2 portfolio
+C9        4 sweep: percolator.12 account 7 market
+C9        4 sweep: percolator.12 account 7 portfolio
+C9        4 sweep: percolator.12 account 9 market
+C9        4 sweep: percolator.13 account 1 market
+C9        4 sweep: percolator.13 account 2 portfolio
+C9        4 sweep: percolator.13 account 3 market
+C9        4 sweep: percolator.14 account 0 market
+C9        2 sweep: percolator.15 account 1 market
+C9        2 sweep: percolator.15 account 2 portfolio
+C9        2 sweep: percolator.15 account 3 portfolio
+C9        4 sweep: percolator.16 account 1 market
+C9        4 sweep: percolator.17 account 1 market
+C9        4 sweep: percolator.17 account 2 portfolio
+C9        4 sweep: percolator.18 account 0 market
+C9        4 sweep: percolator.19 account 0 market
+C9        4 sweep: percolator.19 account 0 portfolio
+C9        5 sweep: percolator.19 new record at account 0
+C9      272 sweep: percolator.2 new record at account 1
+C9        4 sweep: percolator.21 account 1 market
+C9        4 sweep: percolator.22 account 0 portfolio
+C9        4 sweep: percolator.23 account 1 portfolio
+C9        4 sweep: percolator.23 account 3 portfolio
+C9        4 sweep: percolator.23 account 6 market
+C9        1 sweep: percolator.23 account 7 market
+C9        4 sweep: percolator.23 account 8 market
+C9        1 sweep: percolator.23 account 9 market
+C9        4 sweep: percolator.24 account 1 market
+C9        4 sweep: percolator.25 account 1 market
+C9        3 sweep: percolator.3 account 0 market
+C9        4 sweep: percolator.4 account 0 market
+C9      464 sweep: percolator.5 new record at account 1
+C9        4 sweep: percolator.6 account 1 portfolio
+C9        4 sweep: percolator.6 new record at account 0
+C9        4 sweep: percolator.6 new record at account 1
+C9        4 sweep: percolator.7 account 1 portfolio
+C9        4 sweep: percolator.7 account 7 market
+C9        4 sweep: percolator.7 account 8 market
+C9        1 sweep: percolator.7 account 9 market
+C9        4 sweep: percolator.8 account 1 market
+C9        4 sweep: percolator.9 account 1 market
+C9       40 sweep: percolator_vault.0 new record at account 0
+C9       40 sweep: percolator_vault.0 new record at account 3
+C9        4 sweep: percolator_vault.1 account 2 portfolio
+C9        4 sweep: percolator_vault.2 account 10 market
+C9        4 sweep: percolator_vault.2 account 5 portfolio
+C9       44 sweep: percolator_vault.2 new record at account 1
+C9        4 sweep: percolator_vault.3 account 11 market
+C9        1 sweep: percolator_vault.3 account 12 market
+C9        4 sweep: percolator_vault.3 account 5 portfolio
+C9        4 sweep: percolator_vault.4 account 3 market
+C9        4 sweep: percolator_vault.4 account 4 portfolio
+C9        4 sweep: percolator_vault.4 account 9 portfolio
+C9        5 sweep: percolator_vault.4 new record at account 4
+C9        4 sweep: percolator_vault.5 account 3 portfolio
+C9        4 sweep: percolator_vault.5 account 5 market
+C9        4 sweep: percolator_vault.7 account 1 portfolio
+C9        4 sweep: percolator_vault.8 account 1 portfolio
+C9        1 sweep: percolator_vault.9 account 11 market
+C9        4 sweep: percolator_vault.9 account 5 portfolio
+C9        4 sweep: reward_module.0 account 4 market
+C9       46 sweep: reward_module.0 new record at account 0
+C9        4 sweep: reward_module.1 account 3 market
+C9       24 sweep: reward_module.1 new record at account 1
+C9       22 sweep: reward_module.2 new record at account 2
+C9     1300 the caller sees 0 lamports, 0 bytes, System

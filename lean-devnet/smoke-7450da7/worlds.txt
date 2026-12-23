@@ -1,0 +1,225 @@
+FIRST RUN, 6000 worlds
+C9    43558 accepted AllocRecord
+C9     1142 accepted Cancel
+C9     3327 accepted Claim
+C9     2962 accepted Close, make, deposit
+C9     8287 accepted CloseCheckpoint
+C9    10262 accepted CloseReceipt
+C9    13543 accepted Core close market
+C9     8790 accepted Core close portfolio
+C9    11438 accepted CreateMarket
+C9    67664 accepted Deposit
+C9     3819 accepted Forfeit
+C9    10028 accepted InitPortfolio
+C9     7997 accepted Request
+C9    77158 accepted Submit
+C9    28847 accepted Withdraw
+C9     7421 accepted core money
+C9    53307 accepted make
+C9    12841 accepted make market account
+C9    55349 accepted refill
+C9    82589 calls inside one instruction: accepted
+C9      116 lists with Claim > CloseCheckpoint > AllocRecord > Submit
+C9      519 lists with Close, make, deposit > Submit
+C9       21 lists with CloseCheckpoint > AllocRecord > Submit > Claim
+C9       45 lists with CloseCheckpoint > AllocRecord > Submit > CloseCheckpoint
+C9      366 lists with CloseReceipt > make > Deposit
+C9      210 lists with CloseReceipt > make > InitPortfolio
+C9      704 lists with Core close market > make market account > CreateMarket
+C9      448 lists with Core close portfolio > make > Deposit
+C9      202 lists with Core close portfolio > make > InitPortfolio
+C9     4003 lists with a checkpoint closed and made again
+C9     1119 lists with a checkpoint closed, made again and submitted
+C9    34121 lists with a close
+C9    10651 refused Cancel 100
+C9      317 refused Cancel 111
+C9     6826 refused Cancel 511
+C9     9266 refused Cancel IllegalOwner
+C9   237472 refused Claim 701
+C9    17946 refused Claim 802
+C9    13949 refused Claim 808
+C9    58047 refused Claim 809
+C9     1694 refused Claim 810
+C9     9520 refused Claim 816
+C9    32595 refused Claim IllegalOwner
+C9   125869 refused Close, make, deposit 100
+C9     2164 refused Close, make, deposit 101
+C9     2292 refused Close, make, deposit 110
+C9     3811 refused Close, make, deposit 111
+C9    83264 refused Close, make, deposit 509
+C9    72225 refused Close, make, deposit IllegalOwner
+C9    44956 refused CloseCheckpoint 809
+C9    34143 refused CloseCheckpoint 810
+C9    17046 refused CloseCheckpoint 816
+C9    32859 refused CloseCheckpoint IllegalOwner
+C9   238407 refused CloseCheckpoint InvalidAccountData
+C9   144180 refused CloseReceipt 100
+C9     4461 refused CloseReceipt 111
+C9    95265 refused CloseReceipt 509
+C9   103710 refused CloseReceipt IllegalOwner
+C9    11506 refused Core close market 100
+C9    74558 refused Core close market 101
+C9     5457 refused Core close market 119
+C9     6611 refused Core close market IllegalOwner
+C9      697 refused Core close portfolio 111
+C9     7299 refused Core close portfolio 119
+C9    93552 refused CreateMarket AccountAlreadyInitialized
+C9    17263 refused Deposit 100
+C9    26266 refused Deposit 101
+C9    63309 refused Deposit 110
+C9     1853 refused Deposit 111
+C9      884 refused Deposit 504
+C9    18883 refused Deposit IllegalOwner
+C9    21567 refused Forfeit 100
+C9     1549 refused Forfeit 108
+C9      624 refused Forfeit 111
+C9      641 refused Forfeit 504
+C9     9770 refused Forfeit 516
+C9    18267 refused Forfeit IllegalOwner
+C9    11716 refused InitPortfolio AccountAlreadyInitialized
+C9    30918 refused InitPortfolio InvalidAccountData
+C9    44506 refused Request 100
+C9    10210 refused Request 103
+C9       57 refused Request 108
+C9     3447 refused Request 110
+C9     1178 refused Request 111
+C9     1015 refused Request 504
+C9     1319 refused Request 508
+C9     3842 refused Request 514
+C9    36809 refused Request IllegalOwner
+C9     1450 refused Request InvalidAccountData
+C9     2247 refused Submit 802
+C9   324595 refused Submit 804
+C9     8314 refused Submit 806
+C9     6309 refused Submit 807
+C9     5196 refused Submit 816
+C9    35098 refused Submit 818
+C9   106639 refused Withdraw 100
+C9     5551 refused Withdraw 103
+C9     1867 refused Withdraw 108
+C9     3139 refused Withdraw 111
+C9     3198 refused Withdraw 504
+C9    32837 refused Withdraw 511
+C9     5735 refused Withdraw 513
+C9    90968 refused Withdraw IllegalOwner
+C9     2807 refused core money 103
+C9      199 refused core money 111
+C9     2174 refused make 0
+C9      463 the same lists with the old files: OK, other accounts
+C9    56703 the same lists with the old files: OK, same accounts
+C9    25423 the same lists with the old files: refused
+C9        1 worlds 6000, lists 82589, claims 3327
+SECOND RUN, 1500 worlds, every list also really sent
+C9    10801 accepted AllocRecord
+C9      309 accepted Cancel
+C9      812 accepted Claim
+C9      724 accepted Close, make, deposit
+C9     1975 accepted CloseCheckpoint
+C9     2561 accepted CloseReceipt
+C9     3465 accepted Core close market
+C9     2167 accepted Core close portfolio
+C9     2905 accepted CreateMarket
+C9    16866 accepted Deposit
+C9      981 accepted Forfeit
+C9     2502 accepted InitPortfolio
+C9     2061 accepted Request
+C9    19075 accepted Submit
+C9     7327 accepted Withdraw
+C9     1887 accepted core money
+C9    13285 accepted make
+C9     3265 accepted make market account
+C9    13959 accepted refill
+C9    20647 calls inside one instruction: accepted
+C9     5750 closed address after sending: made again
+C9     5067 closed address after sending: no account
+C9       75 closed address after sending: plain System account with the refill
+C9       34 lists with Claim > CloseCheckpoint > AllocRecord > Submit
+C9      132 lists with Close, make, deposit > Submit
+C9        2 lists with CloseCheckpoint > AllocRecord > Submit > Claim
+C9       13 lists with CloseCheckpoint > AllocRecord > Submit > CloseCheckpoint
+C9       78 lists with CloseReceipt > make > Deposit
+C9       71 lists with CloseReceipt > make > InitPortfolio
+C9      179 lists with Core close market > make market account > CreateMarket
+C9      122 lists with Core close portfolio > make > Deposit
+C9       46 lists with Core close portfolio > make > InitPortfolio
+C9      948 lists with a checkpoint closed and made again
+C9      282 lists with a checkpoint closed, made again and submitted
+C9     8468 lists with a close
+C9     2676 refused Cancel 100
+C9       87 refused Cancel 111
+C9     1660 refused Cancel 511
+C9     2307 refused Cancel IllegalOwner
+C9    59141 refused Claim 701
+C9     4437 refused Claim 802
+C9     3435 refused Claim 808
+C9    14469 refused Claim 809
+C9      387 refused Claim 810
+C9     2469 refused Claim 816
+C9     8239 refused Claim IllegalOwner
+C9    31911 refused Close, make, deposit 100
+C9      538 refused Close, make, deposit 101
+C9      608 refused Close, make, deposit 110
+C9      927 refused Close, make, deposit 111
+C9    20668 refused Close, make, deposit 509
+C9    17860 refused Close, make, deposit IllegalOwner
+C9    11499 refused CloseCheckpoint 809
+C9     8446 refused CloseCheckpoint 810
+C9     4366 refused CloseCheckpoint 816
+C9     8225 refused CloseCheckpoint IllegalOwner
+C9    59393 refused CloseCheckpoint InvalidAccountData
+C9    36279 refused CloseReceipt 100
+C9     1088 refused CloseReceipt 111
+C9    23715 refused CloseReceipt 509
+C9    25600 refused CloseReceipt IllegalOwner
+C9     2888 refused Core close market 100
+C9    18488 refused Core close market 101
+C9     1369 refused Core close market 119
+C9     1632 refused Core close market IllegalOwner
+C9      174 refused Core close portfolio 111
+C9     1902 refused Core close portfolio 119
+C9    23584 refused CreateMarket AccountAlreadyInitialized
+C9     4407 refused Deposit 100
+C9     6454 refused Deposit 101
+C9    15894 refused Deposit 110
+C9      447 refused Deposit 111
+C9      215 refused Deposit 504
+C9     4796 refused Deposit IllegalOwner
+C9     5415 refused Forfeit 100
+C9      409 refused Forfeit 108
+C9      140 refused Forfeit 111
+C9      150 refused Forfeit 504
+C9     2543 refused Forfeit 516
+C9     4404 refused Forfeit IllegalOwner
+C9     2942 refused InitPortfolio AccountAlreadyInitialized
+C9     7730 refused InitPortfolio InvalidAccountData
+C9    11185 refused Request 100
+C9     2486 refused Request 103
+C9       23 refused Request 108
+C9      918 refused Request 110
+C9      265 refused Request 111
+C9      255 refused Request 504
+C9      334 refused Request 508
+C9      985 refused Request 514
+C9     9127 refused Request IllegalOwner
+C9      359 refused Request InvalidAccountData
+C9      474 refused Submit 802
+C9    80066 refused Submit 804
+C9     2060 refused Submit 806
+C9     1576 refused Submit 807
+C9     1294 refused Submit 816
+C9     8743 refused Submit 818
+C9    26742 refused Withdraw 100
+C9     1438 refused Withdraw 103
+C9      480 refused Withdraw 108
+C9      811 refused Withdraw 111
+C9      826 refused Withdraw 504
+C9     8134 refused Withdraw 511
+C9     1472 refused Withdraw 513
+C9    22742 refused Withdraw IllegalOwner
+C9      722 refused core money 103
+C9       46 refused core money 111
+C9      493 refused make 0
+C9      104 the same lists with the old files: OK, other accounts
+C9    14247 the same lists with the old files: OK, same accounts
+C9     6296 the same lists with the old files: refused
+C9        1 worlds 1500, lists 20647, claims 812

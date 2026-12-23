@@ -1,0 +1,46 @@
+insurance_module unchanged file | cases 237321 different 0 | worlds:  | sweep: 
+insurance_module 1148 [r9+72] = r3 op7b LEFT OUT | cases 237143 different 585 | worlds:  | sweep: 7 BAD cannot close;
+insurance_module 1149 [r6+80] = 0 op7a LEFT OUT | cases 237076 different 585 | worlds:  | sweep: 7 BAD cannot close;
+insurance_module 1150 [r6+88] = 0 op7a LEFT OUT | cases 240168 different 590 | worlds:  | sweep: 7 BAD cannot close;
+insurance_module 1151 [r6+48] = 0 op7a LEFT OUT | cases 237833 different 590 | worlds: 59 BAD another refusal together;9 BAD other accounts afterwards;3 BAD other accounts afterwards (calls);304 BAD something left at a closed address; | sweep: 28 BAD the caller sees something else;
+insurance_module 1152 [r6+56] = 0 op7a LEFT OUT | cases 237045 different 590 | worlds: 59 BAD another refusal together;9 BAD other accounts afterwards;3 BAD other accounts afterwards (calls);304 BAD something left at a closed address; | sweep: 
+insurance_module 1153 [r6+64] = 0 op7a LEFT OUT | cases 240322 different 590 | worlds: 59 BAD another refusal together;9 BAD other accounts afterwards;3 BAD other accounts afterwards (calls);304 BAD something left at a closed address; | sweep: 
+insurance_module 1154 [r6+72] = 0 op7a LEFT OUT | cases 240227 different 590 | worlds: 59 BAD another refusal together;9 BAD other accounts afterwards;3 BAD other accounts afterwards (calls);304 BAD something left at a closed address; | sweep: 
+incentives_module 913 [r8+72] = r1 op7b LEFT OUT | cases 96368 different 1842 | worlds:  | sweep: 3 BAD cannot close;
+incentives_module 914 [r9+72] = 0 op7a LEFT OUT | cases 96375 different 1842 | worlds:  | sweep: 3 BAD cannot close;
+incentives_module 915 [r9+80] = 0 op7a LEFT OUT | cases 96373 different 1842 | worlds:  | sweep: 3 BAD cannot close;
+incentives_module 916 [r9+40] = 0 op7a LEFT OUT | cases 96330 different 1842 | worlds: 8 BAD other accounts afterwards;2 BAD other accounts afterwards (calls);286 BAD something left at a closed address; | sweep: 12 BAD the caller sees something else;
+incentives_module 917 [r9+48] = 0 op7a LEFT OUT | cases 96416 different 1842 | worlds: 8 BAD other accounts afterwards;2 BAD other accounts afterwards (calls);286 BAD something left at a closed address; | sweep: 
+incentives_module 918 [r9+56] = 0 op7a LEFT OUT | cases 96414 different 1842 | worlds: 8 BAD other accounts afterwards;2 BAD other accounts afterwards (calls);286 BAD something left at a closed address; | sweep: 
+incentives_module 919 [r9+64] = 0 op7a LEFT OUT | cases 95314 different 1842 | worlds: 8 BAD other accounts afterwards;2 BAD other accounts afterwards (calls);286 BAD something left at a closed address; | sweep: 
+percolator 7456 [r9+72] = r1 op7b LEFT OUT | cases 625565 different 4306 | worlds:  | sweep: 77 BAD cannot close;
+percolator 7457 [r6+80] = 0 op7a LEFT OUT | cases 625039 different 4306 | worlds:  | sweep: 77 BAD cannot close;
+percolator 7458 [r6+88] = 0 op7a LEFT OUT | cases 624638 different 4306 | worlds:  | sweep: 77 BAD cannot close;
+percolator 7459 [r6+48] = 0 op7a LEFT OUT | cases 624779 different 4305 | worlds: 10 BAD other accounts afterwards;4 BAD other accounts afterwards (calls);714 BAD something left at a closed address; | sweep: 2 BAD other accounts afterwards;300 BAD the caller sees something else;
+percolator 7460 [r6+56] = 0 op7a LEFT OUT | cases 624782 different 4305 | worlds: 10 BAD other accounts afterwards;4 BAD other accounts afterwards (calls);714 BAD something left at a closed address; | sweep: 2 BAD other accounts afterwards;
+percolator 7461 [r6+64] = 0 op7a LEFT OUT | cases 625406 different 4305 | worlds: 10 BAD other accounts afterwards;4 BAD other accounts afterwards (calls);714 BAD something left at a closed address; | sweep: 2 BAD other accounts afterwards;
+percolator 7462 [r6+72] = 0 op7a LEFT OUT | cases 625300 different 4305 | worlds: 10 BAD other accounts afterwards;4 BAD other accounts afterwards (calls);714 BAD something left at a closed address; | sweep: 2 BAD other accounts afterwards;
+percolator 7347 if r2 != 2 goto 7387 turned round | cases 625426 different 460 | worlds:  | sweep: 48 BAD cannot close;
+percolator 7371 if r0 != 0 goto 7384 turned round | cases 625167 different 17 | worlds:  | sweep: 48 BAD cannot close;
+percolator 7405 if r1 == 0 goto 7517 turned round | cases 625038 different 4834 | worlds:  | sweep: 29 BAD cannot close;
+percolator 7410 if r1 != 0 goto 7514 turned round | cases 624773 different 4327 | worlds:  | sweep: 29 BAD cannot close;
+percolator 7416 if r1 != 0 goto 7511 turned round | cases 625299 different 4297 | worlds:  | sweep: 29 BAD cannot close;
+percolator 7450 if r2 <= r1 goto 7456 turned round | cases 625162 different 4306 | worlds:  | sweep: 77 BAD cannot close;
+percolator the old file as the new one | cases 626170 different 4697 | worlds: 142 BAD another refusal together;10 BAD other accounts afterwards;4 BAD other accounts afterwards (calls);714 BAD something left at a closed address; | sweep: 2 BAD other accounts afterwards;300 BAD the caller sees something else;
+The already-claimed checks of Incentives (150 worlds each; the first two decide about a claim, the others about other errors and a second submit):
+incentives_module 2646 if r0 != r5 goto 2740 turned round | worlds: 
+incentives_module 2646 if r0 != r5 goto 2740 LEFT OUT | worlds: 2 BAD PAID TWICE;
+incentives_module 2648 if r0 != 0 goto 2740 turned round | worlds: 
+incentives_module 2648 if r0 != 0 goto 2740 LEFT OUT | worlds: 3 BAD PAID TWICE;
+incentives_module 2650 if r0 <= 0 goto 2737 turned round | worlds: 
+incentives_module 2650 if r0 <= 0 goto 2737 LEFT OUT | worlds: 
+incentives_module 2652 if r0 <= 0 goto 2737 turned round | worlds: 
+incentives_module 2652 if r0 <= 0 goto 2737 LEFT OUT | worlds: 
+incentives_module 2654 if r0 <= 0 goto 2737 turned round | worlds: 
+incentives_module 2654 if r0 <= 0 goto 2737 LEFT OUT | worlds: 
+incentives_module 3173 if r0 < r8 goto 3181 turned round | worlds: 
+incentives_module 3173 if r0 < r8 goto 3181 LEFT OUT | worlds: 
+incentives_module 3175 if r0 != 0 goto 3178 turned round | worlds: 
+incentives_module 3175 if r0 != 0 goto 3178 LEFT OUT | worlds: 
+incentives_module 3177 goto 3187 turned round | worlds: 
+incentives_module 3177 goto 3187 LEFT OUT | worlds: 

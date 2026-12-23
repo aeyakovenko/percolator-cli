@@ -1,0 +1,43 @@
+percolator-lean 7450da7 (closes leave nothing behind instead of a "DEAD" record) against 8ffe338. LiteSVM only, nothing sent to a network.
+Only percolator.so, insurance_module.so and incentives_module.so differ (compared byte for byte with the 8ffe338 files).
+
+RESULT
+  Nothing pays twice. In everything I tried, one transaction gives a user exactly what the same steps give in several transactions.
+  Apart from what is left at the closed address there is no difference: 1,513,665 cases over all ops of the three programs, same results, error codes, lamports, logs and calls (per-op.txt).
+  CU: Core close portfolio -869, market -428, CloseReceipt -12, CloseReceiptCheckpoint +4, everything else 0.
+
+1. ONE TRANSACTION AGAINST SEVERAL (close9.rs; worlds.txt, sweep.txt)
+  Random: 103,236 lists of steps in 7,500 worlds with two markets, insurance pools with and without delay, Incentives rewards for both, two users, and six addresses that become receipt, portfolio and market in turn.
+  Each list ran in one transaction, in one transaction per step (same slot), and as calls of another program inside one instruction. Always the same: accepted or refused with the same code, and equal accounts afterwards.
+  Among them: checkpoint closed and made again (first run 4,003 lists), then submitted again (1,119), after a claim (116), and claimed again (21). 4,139 claims, never two for the same checkpoint address and epoch, never more than the pool.
+  Why: a checkpoint closes only when claims for its last epoch are open, and from then on nobody can submit for that epoch.
+  Insurance receipt closed, made again and submitted with the old checkpoint: the new deposit resets the start slot, no slot counted twice.
+  Every op of the upstream tests that names a portfolio, market, receipt or checkpoint, in every position (89 kinds): with the record closed, refilled, or made again just before. One transaction equals several.
+  34 kinds of instructions that make a new record, at an address where a portfolio, receipt or market was closed just before: same as at a fresh address.
+  What the new files allow and the old ones did not: make a record again at a closed address in the same transaction. The old files refused 31% of the random lists that the new ones accept.
+  Accepted with a record that was closed just before, in both files: Forfeit and StartEpoch with a closed market, AMM init with a closed portfolio.
+
+2. CLOSE CALLED BY ANOTHER PROGRAM, THEN USED IN THE SAME INSTRUCTION
+  103,236 lists as above. After the call the caller sees 0 lamports, 0 bytes and the System program as owner (1,300 times).
+
+3. LAMPORTS
+  Equal before and after in every list. The receiver gets exactly the lamports of the record. Receiver = closed account, repeated and extra accounts, read-only accounts: same as before, refused where it was refused.
+  Not new: a market has no owner. Whoever closes a drained, resolved market names the receiver of its rent. Receipt and checkpoint pay only their owner; for a portfolio the owner signs and names the receiver.
+
+4. AFTER THE TRANSACTION (20,647 lists really sent)
+  No account at the closed address, or a plain System account with exactly the refill, or the record that was made again.
+  Before, a refill in the same transaction left a "DEAD" record of the program for good; nobody could use the address again. Now the key holder can.
+
+5. WHO LOOKED FOR "DEAD"
+  Programs: only Governance op 8, for proposals. Governance, Vault, Reward and Incentives op 7 still write it. No program needs it for the three changed closes.
+  src/lean: parseModuleInsReceipt (insurance-module.ts) says 'closed ("DEAD")'; for a refilled address it now says "bad size (0 != 136)". It throws in both cases. Lists filter by size and magic. incentives-module.ts makes a new checkpoint when it finds none; that now also works after a refill.
+  The comment on closeAccount in instructions.ts ("zeroed and stamped MAGIC_CLOSED") is out of date.
+
+WOULD THE TESTS NOTICE? (planted.txt)
+  Good files: 0. 27 broken copies (each of the 21 instructions of the new close code left out, 6 checks of the Core close turned round) and the old Core as the new one: all noticed. Without either half of the already-claimed check: "PAID TWICE".
+
+NOT COVERED
+  Devnet. Rewards for vault receipts in the random worlds. Limit book fills (Limit op 2, Core op 23 with a limit book) as calls inside one instruction, because they read the instructions sysvar; in one transaction they were tried.
+  In the random worlds the market is set to resolved and drained by hand, and there are no trades. Every kind in the sweep was tried at most 4 times.
+
+RUN AGAIN   export KIT=<copy of this folder>, mkdir -p $KIT/logs $KIT/mut; READ=<clone of percolator-lean> ./root.sh f7 7450da7 <folder with the new files>; litesvm needs the feature persistence-internal; add "mod flow8" and "pub mod close9" next to "mod vault" in boring_tests.rs; ./build.sh f7; ./run10.sh, ./run9.sh worlds 1500, ./run9.sh sweep 60, ./plant9.sh.
