@@ -53,6 +53,7 @@
  *          fresh price put the Pyth post + adapter Crank in front of their own trade. Without a word from the
  *          liquidator for 60 s the keeper pushes as without this mode. The mark is far from the price on purpose here, so
  *          the "price too far from the mark" check is off (MAX_MARK_GAP_BPS 1000000); it would stop the liveness pushes too. DEMAND_DIR: where the two processes meet.
+ *          DEMAND_MAX_GAP_BPS=200: push anyway once the mark is further than this from the price, until half of it is left (0 = off).
  *  --spot-file: TEST HOOK. Replaces the real exchange sources with a JSON file {"coinbase": 59500.1, "kraken": null, ...}
  *          re-read every poll. Refused with --live unless the RPC is devnet. */
 import { errText } from "../src/lean/mask.js";
@@ -309,8 +310,9 @@ async function main() {
   // PUSH_ON_DEMAND=1: liveness pushes only, and full pushing while the liquidator asks for this market's price
   const onDemand = process.env.PUSH_ON_DEMAND === "1" ? (() => {
     const dir = process.env.DEMAND_DIR ?? demandDir(HOME, programId.toBase58()), mk = market.toBase58();
-    log(`PUSH_ON_DEMAND: liveness pushes only (oracle age ${(cfg.heartbeatFraction * 100).toFixed(0)}% of maxStaleness) and pushes while a liquidation needs the price; files in ${dir}`);
-    return { demand: () => readDemand(dir, mk, Date.now()), onSpot: (p: bigint, ms: number) => { if (live) writePrice(dir, mk, p, ms); } };
+    const demandMaxGapBps = envNum("DEMAND_MAX_GAP_BPS", 200, 0, 10_000);
+    log(`PUSH_ON_DEMAND: liveness pushes only (oracle age ${(cfg.heartbeatFraction * 100).toFixed(0)}% of maxStaleness) and pushes while a liquidation needs the price or the mark is more than ${demandMaxGapBps || "(off)"} bps away; files in ${dir}`);
+    return { demandMaxGapBps, demand: () => readDemand(dir, mk, Date.now()), onSpot: (p: bigint, ms: number) => { if (live) writePrice(dir, mk, p, ms); } };
   })() : {};
   const keeper = new QuoteKeeper({ conn, programId, market, oracle, funder, sources, afterTick, adapter: pusher ?? undefined, config: cfg, log,
     governor, ...onDemand, onTx: (t) => spent("mark-oracle", t.sig, t.signatures, t.atMs) });

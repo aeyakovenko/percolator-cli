@@ -137,6 +137,10 @@ export interface QuoteKeeperOptions {
    *  feed-age push); while it is true the keeper pushes as usual, and with `urgent` the hourly brake does not hold it
    *  back (the spend budget still does). Absent = always as usual. A hook that throws counts as `want`. */
   demand?: () => { want: boolean; why: string; urgent?: boolean };
+  /** with `demand`: push although nobody asks once the mark is more than this many bps from the price, until half of it is
+   *  left (the hourly brake counts). A withdrawal is judged at the mark, so the mark must stay well inside the initial
+   *  margin (percolator-lean #389). 0 / absent = no limit. */
+  demandMaxGapBps?: number;
   /** the trusted price of every tick that has one (for whoever decides `demand`). Must be cheap; errors are ignored. */
   onSpot?: (spot: bigint, nowMs: number) => void;
   /** called once per UpdateOracle transaction SENT by this class (operator path), with its signature count */
@@ -197,6 +201,8 @@ export class QuoteKeeper {
   private feedAgeStop = false;
   /** last answer of the demand hook (null = none yet) */
   private demanded: boolean | null = null;
+  /** demandMaxGapBps was passed and half of it is not reached yet */
+  private gapOver = false;
   private lastFeedAgeS: number | null = null;
   /** publish time of the price account at its last successful read (null = no account yet; undefined = never read) */
   private lastFeedPubS: bigint | null | undefined = undefined;
@@ -414,8 +420,14 @@ export class QuoteKeeper {
     // ---- demand
     let need: { want: boolean; why: string; urgent?: boolean } | null = null;
     if (this.o.demand) { try { need = this.o.demand(); } catch { need = { want: true, why: "the demand hook failed" }; } }
+    const cap = this.o.demandMaxGapBps ?? 0;
+    if (need && cap > 0 && v.spot !== null) {
+      const g = gapBpsOf(v.spot, mark, mark);
+      this.gapOver = g > (this.gapOver ? cap / 2 : cap);
+      if (this.gapOver && !need.want) need = { want: true, why: `the mark is ${g.toFixed(0)} bps from the price (limit ${cap}, back to ${cap / 2})` };
+    }
     const idle = need !== null && !need.want;
-    if (need && need.want !== this.demanded) { this.demanded = need.want; this.log(need.want ? `price pushes ON: ${need.why}` : "price pushes OFF: no liquidation needs them, only liveness pushes"); }
+    if (need && need.want !== this.demanded) { this.demanded = need.want; this.log(need.want ? `price pushes ON: ${need.why}` : "price pushes OFF: nothing needs them, only liveness pushes"); }
     if (idle) this.catchUp = false;
 
     // ---- brake

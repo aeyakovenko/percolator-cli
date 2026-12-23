@@ -153,3 +153,40 @@ test("a liquidation 3 % away is reached with a push on every tick under the prod
   }
   assert.equal(pushes, ticks); assert.ok(pushes >= 55 && pushes <= 65, `${pushes}`);
 });
+
+test("keeper on demand with a gap limit: quiet below 200 bps, catches up from 200 to 100, then quiet again; a liquidation still rules", async () => {
+  const w = { slot: 10_000, now: 1_800_000_000_000, mark: 60_000_000_000n, last: 10_000n, px: 61_140 };   // 190 bps
+  let need = { want: false, why: "", urgent: false };
+  const lines: string[] = [];
+  const conn = { getAccountInfoAndContext: async () => {
+    const b = Buffer.alloc(MARKET_SIZE);
+    b.writeUInt32LE(MAGIC.MARKET, 0); PublicKey.default.toBuffer().copy(b, MktOff.oracleAuth);
+    b.writeBigUInt64LE(w.mark, MktOff.markPrice); b.writeBigUInt64LE(w.last, MktOff.lastOracleSlot);
+    b.writeBigUInt64LE(9_000n, MktOff.maxStaleness); b.writeBigUInt64LE(5n, MktOff.maxMoveBps);
+    return { context: { slot: w.slot }, value: { data: b } };
+  } } as unknown as Connection;
+  const k = new QuoteKeeper({ conn, programId: PublicKey.default, market: PublicKey.default, oracle: null, funder: null, now: () => w.now, log: (l) => lines.push(l),
+    sources: [{ name: "pyth", read: async (now: number) => ({ price: w.px, tsMs: now, fetchedMs: now }) }],
+    demand: () => need, demandMaxGapBps: 200,
+    config: { live: false, minIntervalMs: 0, heartbeatFraction: 0.5, guard: { singleSourceMaxGapBps: 1_000_000, maxMarkGapBps: 1_000_000 } as any } });
+  const run = async (ticks: number) => {
+    let n = 0;
+    for (let i = 0; i < ticks; i++) {
+      w.slot += 5; w.now += 2_000;
+      const r = await k.tick();
+      if (r.kind === "push") { n++; w.mark = r.event!.price; w.last = BigInt(w.slot); }
+    }
+    return n;
+  };
+  const gap = () => Math.abs(w.px * 1e6 - Number(w.mark)) / Number(w.mark) * 1e4;
+  assert.equal(await run(30), 0, "190 bps: nothing");
+  w.px = 61_260;                                                     // 210 bps
+  const n = await run(100);
+  assert.ok(n >= 40 && n <= 48, `${n} pushes`);   // the operator path moves 2.5 bps per push (the adapter: 5)
+  assert.ok(gap() <= 100 && gap() > 90, `${gap()} bps left`);
+  assert.ok(lines.some((l) => /price pushes ON: the mark is 210 bps/.test(l)) && /price pushes OFF/.test(lines.at(-1)!));
+  w.px = Number(w.mark) / 1e6 * 0.979;                               // the other direction
+  assert.ok(await run(100) >= 20); assert.ok(gap() <= 100);
+  need = { want: true, why: "test", urgent: true };                  // a liquidation: all the way, whatever the limit
+  await run(100); assert.ok(gap() <= 10, `${gap()}`);
+});
