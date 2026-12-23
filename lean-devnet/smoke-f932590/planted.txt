@@ -1,0 +1,1010 @@
+EWMA oracle: instruction left out (d) or jump turned round | what notices it, compared with the good new file
+'never reached' = an endless loop in its place was not noticed either
+2d | 2 call 9476 | grid: E12 BAD init: old refuses 1, 103, new accepts: Par { price: 96102, im: 1000, mm: 1000, fee: 10000,
+15 | 15 if r2 == 255 goto 20 | grid: E12 BAD init: old accepts, new refuses 1, InvalidRealloc: Par { price: 10000, im: 500, mm: 250, fe
+15d | 15 if r2 == 255 goto 20 | grid: E12 BAD init: old accepts, new refuses 1, 123: Par { price: 10000, im: 500, mm: 250, fee: 1000, mv
+37 | 37 if r3 == r4 goto 39 | grid: E12 BAD init: old accepts, new refuses 1, 103: Par { price: 10000, im: 500, mm: 250, fee: 1000, mv
+39 | 39 if r3 == r4 goto 42 | grid: E12 BAD crank Pyth: old refuses 1, 305, new accepts: Par { price: 920136, im: 200, mm: 0, fee: 100
+39d | 39 if r3 == r4 goto 42 | grid: E12 BAD crank Pyth: old refuses 1, 305, new accepts: Par { price: 920136, im: 200, mm: 0, fee: 100
+55d | 55 if r1 == r2 goto 57 | grid: E12 BAD init: old accepts, new refuses 1, IllegalOwner: Par { price: 10000, im: 500, mm: 250, fee:
+79d | 79 r9 = r6 opbf | grid: E12 BAD crank state 1: old accepts, new refuses 1, 104: Par { price: 677496590, im: 1000, mm: 500,
+93d | 93 r6 >>= 32 op77 | accts: E12 BAD crank live, kind 0: old accepts, new refuses 1, ArithmeticOverflow: config byte 284 xor 1
+103d | 103 if r3 < r5 goto 107 | NOT NOTICED
+109d | 109 r6 = r2 opbf | NOT NOTICED
+113 | 113 if r6 < r5 goto 115 | NOT NOTICED
+113d | 113 if r6 < r5 goto 115 | NOT NOTICED
+131d | 131 if r6 < r5 goto 133 | NOT NOTICED
+139d | 139 r2 += 1 op7 | never reached
+141 | 141 if r2 == 0 goto 153 | accts: E12 BAD crank live, kind 0: config differs: config byte 284 xor 128 at [(336, 0, 91), (337, 22, 22
+155d | 155 [r10-8] = r0 op7b | NOT NOTICED
+159d | 159 r9 = r6 opbf | NOT NOTICED
+167d | 167 if r7 == 0 goto 172 | NOT NOTICED
+196d | 196 if r8 < r5 goto 198 | NOT NOTICED
+211d | 211 r2 *= r6 op2f | NOT NOTICED
+218 | 218 if r7 == 0 goto 223 | NOT NOTICED
+225 | 225 if r0 <= r2 goto 234 | NOT NOTICED
+238 | 238 if r1 < r5 goto 240 | NOT NOTICED
+242d | 242 if r0 <= r2 goto 250 | NOT NOTICED
+246d | 246 r5 = r2 opbf | NOT NOTICED
+248d | 248 if r1 < r5 goto 250 | NOT NOTICED
+272d | 272 r6 = r1 opbf | grid: E12 BAD crank Chainlink: old refuses 1, 300, new accepts: Par { price: 10000, im: 500, mm: 250, fe
+276d | 276 if r8 == 0 goto 313 | NOT NOTICED
+278 | 278 if r7 == 0 goto 307 | grid: E12 BAD crank Chainlink: config differs: Par { price: 10000, im: 500, mm: 250, fee: 1000, mv: 1000
+282 | 282 if r1 <= r5 goto 299 | accts: E12 BAD crank live, kind 0: old refuses 1, ArithmeticOverflow, new accepts: config byte 286 xor 12
+288d | 288 call -227 | grid: E12 BAD crank state 1: old accepts, new refuses 1, 0: Par { price: 1750347590, im: 500, mm: 0, fee
+290 | 290 if r1 != 0 goto 295 | grid: E12 BAD crank state 1: old accepts, new refuses 1, 0: Par { price: 1750347590, im: 500, mm: 0, fee
+290d | 290 if r1 != 0 goto 295 | accts: E12 BAD crank live, kind 0: old refuses 1, ArithmeticOverflow, new accepts: config byte 286 xor 12
+300 | 300 if r8 == 0 goto 303 | grid: E12 BAD crank Chainlink: config differs: Par { price: 10000, im: 500, mm: 250, fee: 1000, mv: 1000
+300d | 300 if r8 == 0 goto 303 | NOT NOTICED
+323d | 323 if r0 < 4 goto 884 | accts: E12 BAD settle, kind 3: other code: 1, NotEnoughAccountKeys 1, 109 only 0 accounts
+331 | 331 if r1 != 255 goto 878 | grid: E12 BAD settle Switchboard: old accepts, new refuses 1, 109: Par { price: 58976629409, im: 10000, 
+336 | 336 if r1 != 255 goto 875 | grid: E12 BAD settle Switchboard: old accepts, new refuses 1, 109: Par { price: 58976629409, im: 10000, 
+344d | 344 call -331 | grid: E12 BAD settle Switchboard: old accepts, new refuses 1, ProgramFailedToComplete: Par { price: 5897
+355d | 355 call -714383383 | grid: E12 BAD settle Switchboard: old accepts, new refuses 1, UnsupportedSysvar: Par { price: 5897662940
+357 | 357 if r1 != 0 goto 867 | grid: E12 BAD settle Switchboard: old accepts, new refuses 1, UnsupportedSysvar: Par { price: 5897662940
+371d | 371 call -338 | accts: E12 BAD settle, kind 3: other code: 1, IllegalOwner 1, InvalidAccountData accounts 0 and 1 exchanged
+375d | 375 if r1 == 0 goto 847 | NOT NOTICED
+385d | 385 r0 += 8 op7 | grid: E12 BAD settle Switchboard: old accepts, new refuses 1, IllegalOwner: Par { price: 58976629409, im
+398d | 398 if r1 != 464 goto 807 | accts: E12 BAD settle, kind 3: old refuses 1, InvalidAccountData, new accepts: market size 1
+407d | 407 r1 = r0 opbf | NOT NOTICED
+409d | 409 r1 = r9 opbf | grid: E12 BAD settle Switchboard: old accepts, new refuses 1, ProgramFailedToComplete: Par { price: 5897
+417d | 417 if r1 != 0 goto 792 | grid: E12 BAD settle Switchboard: old refuses 1, 101, new accepts: Par { price: 2912033, im: 5000, mm: 0
+422d | 422 if r0 > r5 goto 789 | grid: E12 BAD settle Switchboard: old refuses 1, 702, new accepts: Par { price: 170172086, im: 1000, mm:
+436d | 436 call -403 | accts: E12 BAD settle, kind 3: old refuses 1, IllegalOwner, new accepts: config byte 208 xor 1
+442 | 442 if r3 == 3 goto 444 | grid: E12 BAD settle Switchboard: old accepts, new refuses 1, 300: Par { price: 10000, im: 1000, mm: 0, 
+444 | 444 if r1 < r2 goto 447 | grid: E12 BAD settle Switchboard: old refuses 1, 300, new accepts: Par { price: 6575811, im: 1000, mm: 0
+450 | 450 if r2 < 2392 goto 773 | grid: E12 BAD settle Switchboard: old accepts, new refuses 1, AccountDataTooSmall: Par { price: 58976629
+463 | 463 if r5 == 0 goto 767 | grid: E12 BAD settle Switchboard: old accepts, new refuses 1, 304: Par { price: 58976629409, im: 10000, 
+464d | 464 if r8 == 0 goto 764 | grid: E12 BAD settle Switchboard: other code: 1, 304 1, 300 Par { price: 10015, im: 10000, mm: 0, fee: 1000, mv: 468, fund: 100, decay
+468 | 468 if r3 != 0 goto 470 | grid: E12 BAD settle Switchboard: old accepts, new refuses 1, 304: Par { price: 14729783, im: 10000, mm:
+469 | 469 if r2 == 0 goto 758 | grid: E12 BAD settle Switchboard: old accepts, new refuses 1, 304: Par { price: 19458552, im: 500, mm: 2
+469d | 469 if r2 == 0 goto 758 | grid: E12 BAD settle Switchboard: other code: 1, 304 1, 300 Par { price: 58976629409, im: 10000, mm: 249, fee: 1000, mv: 10000, fund: 
+472 | 472 if r5 != 0 goto 755 | grid: E12 BAD settle Switchboard: old accepts, new refuses 1, 304: Par { price: 58976629409, im: 10000, 
+476 | 476 if r1 < r4 goto 478 | grid: E12 BAD settle Switchboard: old refuses 1, 300, new accepts: Par { price: 248805, im: 200, mm: 0, 
+484 | 484 if r8 <= r5 goto 489 | grid: E12 BAD settle Switchboard: old accepts, new refuses 1, 103: Par { price: 58976629409, im: 10000, 
+484d | 484 if r8 <= r5 goto 489 | grid: E12 BAD settle Switchboard: old accepts, new refuses 1, 103: Par { price: 58976629409, im: 10000, 
+491d | 491 r5 = 1 opb7 | NOT NOTICED
+494 | 494 if r1 <= r4 goto 499 | grid: E12 BAD settle Switchboard: old accepts, new refuses 1, 103: Par { price: 58976629409, im: 10000, 
+500d | 500 [r10-104] = r5 op7b | grid: E12 BAD settle Switchboard: old accepts, new refuses 1, 300: Par { price: 58976629409, im: 10000, 
+502 | 502 if r1 == 0 goto 574 | grid: E12 BAD settle Switchboard: old accepts, new refuses 1, 301: Par { price: 58976629409, im: 10000, 
+505 | 505 if r1 >= r5 goto 569 | grid: E12 BAD settle Switchboard: old accepts, new refuses 1, ArithmeticOverflow: Par { price: 589766294
+505d | 505 if r1 >= r5 goto 569 | accts: E12 BAD settle, kind 3: old refuses 1, ArithmeticOverflow, new accepts: settle feed byte 2277 xor 
+530 | 530 if r4 < r5 goto 532 | NOT NOTICED
+534 | 534 if r0 <= r8 goto 536 | grid: E12 BAD settle Switchboard: config differs: Par { price: 58976629409, im: 10000, mm: 249, fee: 100
+574 | 574 if r3 == 0 goto 580 | grid: E12 BAD settle Switchboard: old accepts, new refuses 1, 103: Par { price: 19458552, im: 500, mm: 2
+582 | 582 if r0 != 0 goto 586 | grid: E12 BAD settle Switchboard: old refuses 1, ArithmeticOverflow, new accepts: Par { price: 10015, im
+588d | 588 if r1 == 0 goto 676 | NOT NOTICED
+593d | 593 r4 = r3 opbf | grid: E12 BAD settle Switchboard: old refuses 1, 301, new accepts: Par { price: 23886248, im: 200, mm: 0
+609 | 609 if r0 <= r4 goto 611 | grid: E12 BAD settle Switchboard: old accepts, new refuses 1, 301: Par { price: 18456639360, im: 1000, m
+609d | 609 if r0 <= r4 goto 611 | NOT NOTICED
+638 | 638 if r0 <= r2 goto 640 | scale: E12 BAD scale, Switchboard: old refuses 1, 301, new accepts: [196, 27, 108, 196, 10, 215, 219, 40,
+638d | 638 if r0 <= r2 goto 640 | NOT NOTICED
+658 | 658 if r1 == r3 goto 669 | grid: E12 BAD settle Switchboard: old accepts, new refuses 1, 301: Par { price: 1000000000000, im: 200, 
+684d | 684 if r3 == 0 goto 689 | grid: E12 BAD settle Switchboard: old accepts, new refuses 1, 301: Par { price: 19458552, im: 500, mm: 2
+687d | 687 [r10-64] = r2 op7b | grid: E12 BAD settle Switchboard: old accepts, new refuses 1, 301: Par { price: 999999999747, im: 1000, 
+691d | 691 [r10-64] = 0 op7a | NOT NOTICED
+697 | 697 if r8 > r5 goto 749 | grid: E12 BAD settle Switchboard: old accepts, new refuses 1, 103: Par { price: 58976629409, im: 10000, 
+710 | 710 if r1 != 0 goto 745 | grid: E12 BAD settle Switchboard: old accepts, new refuses 1, 0: Par { price: 58976629409, im: 10000, mm
+715 | 715 if r0 > r8 goto 739 | grid: E12 BAD settle Switchboard: old accepts, new refuses 1, 703: Par { price: 58976629409, im: 10000, 
+718 | 718 if r8 == r9 goto 721 | grid: E12 BAD settle Switchboard: config differs: Par { price: 58976629409, im: 10000, mm: 249, fee: 100
+798d | 798 [r7+8] = 303 op7a | accts: E12 BAD settle, kind 3: other code: 1, 303 1, 0 config byte 16 xor 1
+898 | 898 if r2 != 255 goto 2181 | grid: E12 BAD settle Chainlink: old accepts, new refuses 1, 109: Par { price: 250931650, im: 200, mm: 10
+907d | 907 if r1 != 255 goto 2175 | accts: E12 BAD settle, kind 2: other code: 1, 109 1, IllegalOwner account 1 = account 2
+913 | 913 if r1 != 255 goto 2172 | grid: E12 BAD settle Chainlink: old accepts, new refuses 1, 109: Par { price: 250931650, im: 200, mm: 10
+915d | 915 call -902 | grid: E12 BAD settle Chainlink: old accepts, new refuses 1, ProgramFailedToComplete: Par { price: 250931
+933 | 933 if r1 != 0 goto 2167 | grid: E12 BAD settle Chainlink: old accepts, new refuses 1, UnsupportedSysvar: Par { price: 250931650, i
+933d | 933 if r1 != 0 goto 2167 | NOT NOTICED
+937 | 937 if r0 < 2 goto 2162 | grid: E12 BAD settle Chainlink: old accepts, new refuses 1, InvalidInstructionData: Par { price: 2509316
+939d | 939 if r1 == 0 goto 2157 | accts: E12 BAD settle, kind 2: other code: 1, InvalidAccountData 1, ReadonlyDataModified account 0 writable flag turned
+951 | 951 if r1 == 0 goto 2147 | grid: E12 BAD settle Chainlink: old accepts, new refuses 1, AccountNotRentExempt: Par { price: 250931650
+953d | 953 if r1 < 376 goto 2142 | NOT NOTICED
+955 | 955 if r1 != 1329682245 goto 2137 | grid: E12 BAD settle Chainlink: old accepts, new refuses 1, InvalidAccountData: Par { price: 250931650, 
+958d | 958 r1 = r9 opbf | grid: E12 BAD settle Chainlink: old accepts, new refuses 1, ProgramFailedToComplete: Par { price: 250931
+964d | 964 call -931 | accts: E12 BAD settle, kind 2: old refuses 1, IllegalOwner, new accepts: market owner
+966d | 966 if r1 == 0 goto 2127 | accts: E12 BAD settle, kind 2: old refuses 1, IllegalOwner, new accepts: market owner
+968d | 968 r5 = 0 opb7 | NOT NOTICED
+971d | 971 r0 = 0 opb7 | grid: E12 BAD settle Chainlink: other code: 1, 103 1, 703 Par { price: 7480148, im: 200, mm: 100, fee: 1000, mv: 2, fund: 100, decay: 
+975 | 975 if r1 < 464 goto 2117 | grid: E12 BAD settle Chainlink: old accepts, new refuses 1, InvalidAccountData: Par { price: 250931650, 
+981 | 981 if r1 != 1 goto 2104 | grid: E12 BAD settle Chainlink: old accepts, new refuses 1, 706: Par { price: 250931650, im: 200, mm: 10
+989 | 989 if r1 == 0 goto 2098 | grid: E12 BAD settle Chainlink: old accepts, new refuses 1, 303: Par { price: 250931650, im: 200, mm: 10
+990d | 990 r1 = r9 opbf | grid: E12 BAD settle Chainlink: old accepts, new refuses 1, ProgramFailedToComplete: Par { price: 250931
+1012 | 1012 if r1 == 0 goto 2083 | grid: E12 BAD settle Chainlink: old accepts, new refuses 1, 302: Par { price: 250931650, im: 200, mm: 10
+1012d | 1012 if r1 == 0 goto 2083 | accts: E12 BAD settle, kind 2: old refuses 1, 302, new accepts: config byte 176 xor 1
+1017d | 1017 call -984 | accts: E12 BAD settle, kind 2: old refuses 1, IllegalOwner, new accepts: config byte 208 xor 1
+1019 | 1019 if r1 == 0 goto 2078 | grid: E12 BAD settle Chainlink: old accepts, new refuses 1, IllegalOwner: Par { price: 250931650, im: 20
+1019d | 1019 if r1 == 0 goto 2078 | accts: E12 BAD settle, kind 2: old refuses 1, IllegalOwner, new accepts: config byte 208 xor 1
+1023 | 1023 if r3 == 2 goto 1025 | grid: E12 BAD settle Chainlink: old accepts, new refuses 1, 300: Par { price: 250931650, im: 200, mm: 10
+1031 | 1031 if r2 < 248 goto 2073 | grid: E12 BAD settle Chainlink: old accepts, new refuses 1, AccountDataTooSmall: Par { price: 250931650,
+1039 | 1039 if r4 != 2 goto 2067 | grid: E12 BAD settle Chainlink: old accepts, new refuses 1, 304: Par { price: 250931650, im: 200, mm: 10
+1047d | 1047 if r0 == 0 goto 2064 | grid: settle Chainlink: other code: 304, AccountDataTooSmall (after adding round 0)
+1048d | 1048 if r5 == 0 goto 2061 | grid: E12 BAD settle Chainlink: other code: 1, 304 1, AccountDataTooSmall Par { price: 5632103, im: 1000, mm: 0, fee: 1000, mv: 10000,
+1064d | 1064 if r5 > r2 goto 2056 | grid: E12 BAD settle Chainlink: old refuses 1, AccountDataTooSmall, new accepts: Par { price: 229483867,
+1082d | 1082 r5 = [r10-72] op79 | grid: E12 BAD settle Chainlink: old refuses 1, 300, new accepts: Par { price: 250931650, im: 200, mm: 10
+1087d | 1087 r5 = [r10-96] op79 | NOT NOTICED
+1089d | 1089 if r2 <= r5 goto 1091 | NOT NOTICED
+1092 | 1092 if r2 <= r5 goto 1099 | grid: E12 BAD settle Chainlink: old accepts, new refuses 1, 703: Par { price: 250931650, im: 200, mm: 10
+1096d | 1096 [r10-72] = r5 op7b | NOT NOTICED
+1104d | 1104 if r1 <= r8 goto 1111 | grid: E12 BAD settle Chainlink: old accepts, new refuses 1, 703: Par { price: 250931650, im: 200, mm: 10
+1105d | 1105 r1 = 0 opb7 | grid: E12 BAD settle Chainlink: other code: 1, 300 1, ArithmeticOverflow Par { price: 999999999745, im: 200, mm: 164, fee: 100, mv: 2,
+1112 | 1112 if r0 > 18 goto 2047 | grid: E12 BAD settle Chainlink: old accepts, new refuses 1, 304: Par { price: 250931650, im: 200, mm: 10
+1122 | 1122 if r1 == 0 goto 1837 | grid: E12 BAD settle Chainlink: old accepts, new refuses 1, ArithmeticOverflow: Par { price: 10000000000
+1122d | 1122 if r1 == 0 goto 1837 | grid: E12 BAD settle Chainlink: old accepts, new refuses 1, ArithmeticOverflow: Par { price: 10000000000
+1133d | 1133 if r5 <= 19 goto 1605 | grid: E12 BAD settle Chainlink: old refuses 1, ArithmeticOverflow, new accepts: Par { price: 5632103, im
+1134 | 1134 if r5 <= 38 goto 1137 | never reached
+1150d | 1150 r0 *= r3 op2f | never reached
+1185d | 1185 if r0 == 0 goto 1335 | never reached
+1202 | 1202 if r0 <= r2 goto 1220 | never reached
+1204d | 1204 r0 <<= 32 op67 | never reached
+1247d | 1247 r0 = [r10-136] op79 | never reached
+1276d | 1276 [r10-80] = r0 op7b | never reached
+1279d | 1279 if r0 <= r2 goto 1297 | never reached
+1293d | 1293 if r0 < r5 goto 1297 | never reached
+1311 | 1311 if r0 <= r2 goto 1327 | never reached
+1311d | 1311 if r0 <= r2 goto 1327 | never reached
+1341 | 1341 if r0 == 0 goto 1598 | never reached
+1341d | 1341 if r0 == 0 goto 1598 | never reached
+1355 | 1355 if r2 < r5 goto 1359 | never reached
+1355d | 1355 if r2 < r5 goto 1359 | never reached
+1367 | 1367 if r2 < r5 goto 1371 | never reached
+1379 | 1379 if r2 < r5 goto 1383 | never reached
+1391d | 1391 if r2 < r5 goto 1395 | never reached
+1403d | 1403 if r2 < r5 goto 1407 | never reached
+1411d | 1411 [r10-120] = r2 op7b | never reached
+1413 | 1413 if r2 == 0 goto 1431 | never reached
+1413d | 1413 if r2 == 0 goto 1431 | never reached
+1418d | 1418 r0 -= r2 op1f | never reached
+1431d | 1431 r5 = [r10-88] op79 | never reached
+1450d | 1450 r0 = [r10-152] op79 | never reached
+1457d | 1457 if r2 == 0 goto 1462 | never reached
+1467 | 1467 if r0 <= r5 goto 1486 | never reached
+1467d | 1467 if r0 <= r5 goto 1486 | never reached
+1475d | 1475 r0 = [r10-112] op79 | never reached
+1520d | 1520 r8 += -1 op7 | never reached
+1531d | 1531 r0 *= r5 op2f | never reached
+1544d | 1544 if r2 == 0 goto 1551 | never reached
+1555d | 1555 if r0 <= r8 goto 1572 | never reached
+1556d | 1556 r0 = [r10-120] op79 | never reached
+1585d | 1585 r5 = [r10-128] op79 | never reached
+1598d | 1598 if r3 == 0 goto 1603 | never reached
+1611d | 1611 r3 &= 1 op57 | grid: E12 BAD settle Chainlink: old accepts, new refuses 1, 703: Par { price: 999999999404, im: 200, mm:
+1635d | 1635 if r2 == 0 goto 1822 | NOT NOTICED
+1636 | 1636 if r1 >= r2 goto 1817 | grid: E12 BAD settle Chainlink: old accepts, new refuses 1, ArithmeticOverflow: Par { price: 99999999940
+1648d | 1648 if r3 < r5 goto 1650 | grid: E12 BAD settle Chainlink: config differs: Par { price: 1000000000000, im: 200, mm: 46, fee: 10000,
+1650d | 1650 r2 += 16 op7 | grid: E12 BAD settle Chainlink: config differs: Par { price: 1000000000000, im: 200, mm: 46, fee: 10000,
+1672d | 1672 if r3 < r5 goto 1675 | NOT NOTICED
+1729d | 1729 if r0 < r5 goto 1733 | NOT NOTICED
+1756 | 1756 if r0 < r5 goto 1759 | grid: E12 BAD settle Chainlink: config differs: Par { price: 999999999404, im: 200, mm: 155, fee: 6561, 
+1764d | 1764 r0 = [r10-88] op79 | grid: E12 BAD settle Chainlink: config differs: Par { price: 999999999404, im: 200, mm: 155, fee: 6561, 
+1770 | 1770 if r8 == 0 goto 1775 | grid: E12 BAD settle Chainlink: config differs: Par { price: 999999999404, im: 200, mm: 155, fee: 6561, 
+1770d | 1770 if r8 == 0 goto 1775 | NOT NOTICED
+1771d | 1771 r5 = r1 opbf | grid: E12 BAD settle Chainlink: config differs: Par { price: 999999999404, im: 200, mm: 155, fee: 6561, 
+1783d | 1783 if r0 <= r3 goto 1796 | NOT NOTICED
+1785d | 1785 r0 <<= 32 op67 | NOT NOTICED
+1794d | 1794 if r0 < r5 goto 1796 | NOT NOTICED
+1812d | 1812 r1 = [r10-88] op79 | grid: E12 BAD settle Chainlink: old refuses 1, 103, new accepts: Par { price: 268918462, im: 5000, mm: 1
+1815d | 1815 r8 = r1 opbf | grid: E12 BAD settle Chainlink: old refuses 1, 103, new accepts: Par { price: 268918462, im: 5000, mm: 1
+1840d | 1840 if r0 < r5 goto 1935 | grid: E12 BAD settle Chainlink: old accepts, new refuses 1, 103: Par { price: 9941391, im: 5000, mm: 0, 
+1878 | 1878 if r3 == 0 goto 1883 | grid: E12 BAD settle Chainlink: old accepts, new refuses 1, 103: Par { price: 250931650, im: 200, mm: 10
+1893d | 1893 r2 *= 9 op27 | grid: E12 BAD settle Chainlink: old accepts, new refuses 1, 703: Par { price: 742687, im: 2, mm: 0, fee:
+1901d | 1901 r5 >>= 2 op77 | grid: E12 BAD settle Chainlink: config differs: Par { price: 1000000000000, im: 5000, mm: 1476, fee: 100
+1937 | 1937 if r1 > 19 goto 1982 | grid: E12 BAD settle Chainlink: old accepts, new refuses 1, ArithmeticOverflow: Par { price: 9941391, im
+1937d | 1937 if r1 > 19 goto 1982 | NOT NOTICED
+1969 | 1969 if r4 == 0 goto 1973 | grid: E12 BAD settle Chainlink: old accepts, new refuses 1, ArithmeticOverflow: Par { price: 9941391, im
+1984d | 1984 [r7+8] = r5 op7b | never reached
+1988d | 1988 r0 = [r10-72] op79 | grid: E12 BAD settle Chainlink: other code: 1, 300 1, 103 Par { price: 999999999659, im: 500, mm: 250, fee: 1000, mv: 16, fund: 0, dec
+1989d | 1989 if r0 != 0 goto 1997 | grid: E12 BAD settle Chainlink: other code: 1, 300 1, 103 Par { price: 10001, im: 5000, mm: 3796, fee: 6561, mv: 4808, fund: 1000, dec
+1990d | 1990 if r8 <= 0 goto 1994 | scale: E12 BAD scale, Chainlink: other code: 1, 103 1, 703 [96, 179, 69, 66, 128, 129, 73, 117, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 
+1993 | 1993 if r8 <= r5 goto 1997 | grid: E12 BAD settle Chainlink: old accepts, new refuses 1, 103: Par { price: 250931650, im: 200, mm: 10
+1993d | 1993 if r8 <= r5 goto 1997 | grid: E12 BAD settle Chainlink: old accepts, new refuses 1, 103: Par { price: 250931650, im: 200, mm: 10
+1998 | 1998 if r0 == 0 goto 2044 | grid: E12 BAD settle Chainlink: old accepts, new refuses 1, 300: Par { price: 250931650, im: 200, mm: 10
+2011 | 2011 if r1 != 0 goto 2040 | grid: E12 BAD settle Chainlink: old accepts, new refuses 1, 0: Par { price: 250931650, im: 200, mm: 100,
+2015d | 2015 if r8 > r5 goto 2037 | grid: E12 BAD settle Chainlink: old refuses 1, 703, new accepts: Par { price: 229483867, im: 500, mm: 0,
+2016d | 2016 if r8 == r9 goto 2019 | grid: E12 BAD settle Chainlink: config differs: Par { price: 442377508, im: 500, mm: 250, fee: 10000, mv
+2034d | 2034 [r7+0] = 0 op7a | NOT NOTICED
+2035d | 2035 r0 = 0 opb7 | NOT NOTICED
+2067d | 2067 [r7+8] = 304 op7a | accts: E12 BAD settle, kind 2: other code: 1, 304 1, 0 settle feed byte 8 xor 1
+2164d | 2164 [r7+8] = r5 op7b | never reached
+2181d | 2181 [r7+8] = 109 op7a | never reached
+2193d | 2193 r0 = [r10-64] op79 | NOT NOTICED
+2194d | 2194 if r0 < 4 goto 3088 | accts: E12 BAD settle, kind 1: other code: 1, NotEnoughAccountKeys 1, 109 only 0 accounts
+2199d | 2199 call -2186 | grid: E12 BAD settle Pyth: old accepts, new refuses 1, ProgramFailedToComplete: Par { price: 155373870, 
+2202 | 2202 if r1 != 255 goto 3082 | grid: E12 BAD settle Pyth: old accepts, new refuses 1, 109: Par { price: 155373870, im: 500, mm: 368, fe
+2207d | 2207 if r1 != 255 goto 3079 | accts: E12 BAD settle, kind 1: other code: 1, 109 1, IllegalOwner account 1 = account 2
+2208d | 2208 r1 = r8 opbf | grid: E12 BAD settle Pyth: old accepts, new refuses 1, ProgramFailedToComplete: Par { price: 155373870, 
+2210d | 2210 [r10-72] = r0 op7b | grid: E12 BAD settle Pyth: old accepts, new refuses 1, ProgramFailedToComplete: Par { price: 155373870, 
+2215d | 2215 call -2202 | grid: E12 BAD settle Pyth: old accepts, new refuses 1, ProgramFailedToComplete: Par { price: 155373870, 
+2236d | 2236 if r1 == 0 goto 3061 | accts: E12 BAD settle, kind 1: other code: 1, InvalidAccountData 1, ReadonlyDataModified account 0 writable flag turned
+2247d | 2247 r1 = [r6+80] op79 | NOT NOTICED
+2250 | 2250 if r1 < 376 goto 3046 | grid: E12 BAD settle Pyth: old accepts, new refuses 1, InvalidAccountData: Par { price: 155373870, im: 5
+2254d | 2254 if r1 != 376 goto 3036 | accts: E12 BAD settle, kind 1: old refuses 1, InvalidAccountData, new accepts: config size 1
+2263d | 2263 if r1 == 0 goto 3031 | accts: E12 BAD settle, kind 1: old refuses 1, IllegalOwner, new accepts: market owner
+2264d | 2264 r1 = [r9+72] op79 | NOT NOTICED
+2274 | 2274 if r1 != 1347701581 goto 3016 | grid: E12 BAD settle Pyth: old accepts, new refuses 1, InvalidAccountData: Par { price: 155373870, im: 5
+2280d | 2280 if r1 != 0 goto 3005 | grid: E12 BAD settle Pyth+second: old refuses 1, 701, new accepts: Par { price: 155373870, im: 500, mm: 
+2295 | 2295 if r1 != 0 goto 2996 | grid: E12 BAD settle Pyth: old accepts, new refuses 1, 101: Par { price: 155373870, im: 500, mm: 368, fe
+2300 | 2300 if r0 > r5 goto 2993 | grid: E12 BAD settle Pyth: old accepts, new refuses 1, 702: Par { price: 155373870, im: 500, mm: 368, fe
+2302d | 2302 if r1 != 1 goto 2990 | accts: E12 BAD settle, kind 0: other code: 1, 304 1, AccountDataTooSmall 
+2307d | 2307 call -2274 | accts: E12 BAD settle, kind 1: old refuses 1, 302, new accepts: config byte 176 xor 1
+2310d | 2310 r1 = r8 opbf | grid: E12 BAD settle Pyth: old accepts, new refuses 1, ProgramFailedToComplete: Par { price: 155373870, 
+2316d | 2316 if r1 == 0 goto 2982 | accts: E12 BAD settle, kind 1: old refuses 1, IllegalOwner, new accepts: config byte 208 xor 1
+2323 | 2323 if r1 < r2 goto 2326 | grid: E12 BAD settle Pyth: old refuses 1, 300, new accepts: Par { price: 88722899, im: 5000, mm: 760, fe
+2326d | 2326 [r10-64] = r1 op7b | grid: E12 BAD settle Pyth: old refuses 1, 300, new accepts: Par { price: 278838, im: 500, mm: 0, fee: 10
+2339d | 2339 if r1 != r5 goto 2974 | accts: E12 BAD settle, kind 1: old refuses 1, 304, new accepts: settle feed byte 0 xor 1
+2346d | 2346 call -2313 | accts: E12 BAD settle, kind 1: old refuses 1, 305, new accepts: config byte 240 xor 1
+2348 | 2348 if r1 != 0 goto 2355 | grid: E12 BAD settle Pyth: old accepts, new refuses 1, 305: Par { price: 2232286, im: 500, mm: 250, fee:
+2352d | 2352 [r7+8] = 305 op7a | grid: E12 BAD settle Pyth: other code: 1, 305 1, 0 Par { price: 10000, im: 10000, mm: 0, fee: 27, mv: 2, fund: 1000, decay: 304, stale
+2365d | 2365 r0 = [r0+125] op79 | grid: E12 BAD settle Pyth: old accepts, new refuses 1, 300: Par { price: 155373870, im: 500, mm: 368, fe
+2377 | 2377 if r0 != 0 goto 2965 | grid: E12 BAD settle Pyth: old accepts, new refuses 1, 304: Par { price: 155373870, im: 500, mm: 368, fe
+2388d | 2388 r0 = [r10-128] op79 | grid: E12 BAD settle Pyth: old accepts, new refuses 1, 301: Par { price: 155373870, im: 500, mm: 368, fe
+2389d | 2389 if r0 == 0 goto 2395 | grid: E12 BAD settle Pyth: old accepts, new refuses 1, 301: Par { price: 155373870, im: 500, mm: 368, fe
+2406 | 2406 if r0 == 0 goto 2412 | grid: E12 BAD settle Pyth: old accepts, new refuses 1, 301: Par { price: 155373870, im: 500, mm: 368, fe
+2410d | 2410 r4 = 0 opb7 | never reached
+2413 | 2413 if r4 > r5 goto 2420 | grid: E12 BAD settle Pyth: old accepts, new refuses 1, 300: Par { price: 155373870, im: 500, mm: 368, fe
+2417d | 2417 r0 = [r10-128] op79 | NOT NOTICED
+2419 | 2419 if r0 <= r5 goto 2437 | grid: E12 BAD settle Pyth: old accepts, new refuses 1, 300: Par { price: 155373870, im: 500, mm: 368, fe
+2425 | 2425 if r0 < r4 goto 2427 | grid: E12 BAD settle Pyth: old refuses 1, 300, new accepts: Par { price: 477500, im: 5000, mm: 0, fee: 1
+2431d | 2431 if r4 <= r5 goto 2433 | NOT NOTICED
+2437d | 2437 r0 = [r10-120] op79 | grid: E12 BAD settle Pyth: old refuses 1, 300, new accepts: Par { price: 10008, im: 5000, mm: 2500, fee:
+2443d | 2443 r5 = [r10-88] op79 | NOT NOTICED
+2446d | 2446 if r2 != 0 goto 2450 | grid: E12 BAD settle Pyth: other code: 1, 300 1, 304 Par { price: 155373870, im: 500, mm: 368, fee: 30, mv: 10000, fund: 100, decay: 5
+2462 | 2462 if r3 > 6 goto 2962 | grid: E12 BAD settle Pyth: old accepts, new refuses 1, 304: Par { price: 207059210998, im: 500, mm: 0, f
+2465d | 2465 if r5 != 0 goto 2470 | grid: E12 BAD settle Pyth: old accepts, new refuses 1, 103: Par { price: 155373870, im: 500, mm: 368, fe
+2475 | 2475 if r3 < r5 goto 2622 | grid: E12 BAD settle Pyth: old accepts, new refuses 1, ArithmeticOverflow: Par { price: 155373870, im: 5
+2475d | 2475 if r3 < r5 goto 2622 | grid: E12 BAD settle Pyth: old accepts, new refuses 1, 103: Par { price: 207059210998, im: 500, mm: 0, f
+2479 | 2479 if r5 <= 6 goto 2558 | grid: E12 BAD settle Pyth: old accepts, new refuses 1, ArithmeticOverflow: Par { price: 155373870, im: 5
+2481d | 2481 r2 += -6 op7 | grid: E12 BAD settle Pyth: old accepts, new refuses 1, 301: Par { price: 155373870, im: 500, mm: 368, fe
+2493d | 2493 r0 >>= 1 op77 | grid: E12 BAD settle Pyth: config differs: Par { price: 155373870, im: 500, mm: 368, fee: 30, mv: 10000,
+2503d | 2503 [r10-64] = r0 op7b | grid: E12 BAD settle Pyth: config differs: Par { price: 155373870, im: 500, mm: 368, fee: 30, mv: 10000,
+2512d | 2512 r0 &= 1 op57 | grid: E12 BAD settle Pyth: config differs: Par { price: 368328, im: 500, mm: 250, fee: 10000, mv: 8195, 
+2516d | 2516 [r10-64] = r0 op7b | grid: E12 BAD settle Pyth: old accepts, new refuses 1, 301: Par { price: 155373870, im: 500, mm: 368, fe
+2548 | 2548 if r2 == 0 goto 2554 | grid: E12 BAD settle Pyth: old accepts, new refuses 1, 103: Par { price: 155373870, im: 500, mm: 368, fe
+2566d | 2566 r5 = r2 opbf | grid: E12 BAD settle Pyth: old accepts, new refuses 1, 703: Par { price: 50082272454, im: 500, mm: 250, 
+2567d | 2567 r5 >>= 1 op77 | grid: E12 BAD settle Pyth: old accepts, new refuses 1, 103: Par { price: 999999999135, im: 200, mm: 100,
+2609 | 2609 if r4 == 0 goto 2613 | grid: E12 BAD settle Pyth: old accepts, new refuses 1, ArithmeticOverflow: Par { price: 155373870, im: 5
+2609d | 2609 if r4 == 0 goto 2613 | NOT NOTICED
+2624 | 2624 if r1 > 19 goto 2679 | grid: E12 BAD settle Pyth: old accepts, new refuses 1, ArithmeticOverflow: Par { price: 207059210998, im
+2624d | 2624 if r1 > 19 goto 2679 | NOT NOTICED
+2641d | 2641 r0 += 1 op7 | grid: E12 BAD settle Pyth: config differs: Par { price: 207059210998, im: 500, mm: 0, fee: 810, mv: 309,
+2661d | 2661 r2 += 1 op7 | grid: E12 BAD settle Pyth: old accepts, new refuses 1, 103: Par { price: 207059210998, im: 500, mm: 0, f
+2671 | 2671 if r4 != r1 goto 2674 | grid: E12 BAD settle Pyth: old accepts, new refuses 1, ArithmeticOverflow: Par { price: 207059210998, im
+2677d | 2677 r0 = 1 opb7 | NOT NOTICED
+2690d | 2690 if r1 == 0 goto 2873 | grid: E12 BAD settle Pyth: old accepts, new refuses 1, ArithmeticOverflow: Par { price: 283780697054, im
+2695d | 2695 r2 -= r3 op1f | grid: E12 BAD settle Pyth: old refuses 1, 301, new accepts: Par { price: 155373870, im: 500, mm: 368, fe
+2708d | 2708 r5 &= 1 op57 | grid: E12 BAD settle Pyth: old refuses 1, 301, new accepts: Par { price: 999999999066, im: 500, mm: 250,
+2723d | 2723 r5 >>= 3 op77 | grid: E12 BAD settle Pyth: old refuses 1, 301, new accepts: Par { price: 744952, im: 5000, mm: 2511, fee
+2738 | 2738 if r4 == 0 goto 2742 | grid: E12 BAD settle Pyth: old refuses 1, 301, new accepts: Par { price: 744952, im: 5000, mm: 2511, fee
+2743 | 2743 if r4 == 0 goto 2749 | grid: E12 BAD settle Pyth: old accepts, new refuses 1, 301: Par { price: 87778383819, im: 200, mm: 0, fe
+2747 | 2747 if r4 != 0 goto 2750 | grid: E12 BAD settle Pyth: old accepts, new refuses 1, 301: Par { price: 87778383819, im: 200, mm: 0, fe
+2747d | 2747 if r4 != 0 goto 2750 | grid: E12 BAD settle Pyth: old refuses 1, 301, new accepts: Par { price: 180602831243, im: 5000, mm: 362
+2781d | 2781 r4 >>= 3 op77 | grid: E12 BAD settle Pyth: old accepts, new refuses 1, 301: Par { price: 10000, im: 500, mm: 140, fee: 1
+2860 | 2860 if r1 != r2 goto 2863 | grid: E12 BAD settle Pyth: old refuses 1, ArithmeticOverflow, new accepts: Par { price: 762353459498, im
+2860d | 2860 if r1 != r2 goto 2863 | grid: E12 BAD settle Pyth: old refuses 1, ArithmeticOverflow, new accepts: Par { price: 762353459498, im
+2865d | 2865 [r7+8] = r5 op7b | grid: E12 BAD settle Pyth: other code: 1, ArithmeticOverflow 1, 0 Par { price: 185296855, im: 5000, mm: 2500, fee: 10000, mv: 3, fund:
+2875d | 2875 if r0 != 0 goto 2885 | grid: E12 BAD settle Pyth: other code: 1, 300 1, 103 Par { price: 152029, im: 1000, mm: 797, fee: 1, mv: 7, fund: 1, decay: 4376, stal
+2881 | 2881 if r0 <= r5 goto 2885 | grid: E12 BAD settle Pyth: old accepts, new refuses 1, 103: Par { price: 155373870, im: 500, mm: 368, fe
+2881d | 2881 if r0 <= r5 goto 2885 | grid: E12 BAD settle Pyth: old accepts, new refuses 1, 103: Par { price: 155373870, im: 500, mm: 368, fe
+2890d | 2890 if r0 > r1 goto 2956 | grid: E12 BAD settle Pyth: old refuses 1, 702, new accepts: Par { price: 10000, im: 500, mm: 250, fee: 3
+2892d | 2892 if r0 < r2 goto 2903 | grid: E12 BAD settle Pyth: old accepts, new refuses 1, 702: Par { price: 3173817, im: 500, mm: 250, fee:
+2917 | 2917 if r0 > r1 goto 2949 | grid: E12 BAD settle Pyth: old accepts, new refuses 1, 301: Par { price: 155373870, im: 500, mm: 368, fe
+2921d | 2921 r5 = [r10-120] op79 | grid: E12 BAD settle Pyth: old refuses 1, 703, new accepts: Par { price: 10000, im: 200, mm: 178, fee: 1
+2922d | 2922 if r0 > r5 goto 2946 | grid: E12 BAD settle Pyth: old refuses 1, 703, new accepts: Par { price: 10000, im: 200, mm: 178, fee: 1
+2924d | 2924 if r0 == r9 goto 2927 | grid: E12 BAD settle Pyth: config differs: Par { price: 10000, im: 500, mm: 0, fee: 6561, mv: 3, fund: 1
+2968d | 2968 [r7+8] = 304 op7a | grid: E12 BAD settle Pyth: other code: 1, 304 1, 0 Par { price: 155373870, im: 500, mm: 368, fee: 30, mv: 10000, fund: 100, decay: 50,
+2972d | 2972 r0 = 1 opb7 | NOT NOTICED
+2994d | 2994 r0 = 1 opb7 | NOT NOTICED
+3000d | 3000 r0 = 1 opb7 | accts: E12 BAD settle, kind 1: old refuses 1, 110, new accepts: account 1 = other 1
+3053d | 3053 [r7+8] = r5 op7b | never reached
+3103d | 3103 call -3090 | grid: E12 BAD settle Custom: old accepts, new refuses 1, ProgramFailedToComplete: Par { price: 175034759
+3106 | 3106 if r1 != 255 goto 3417 | grid: E12 BAD settle Custom: old accepts, new refuses 1, 109: Par { price: 1750347590, im: 500, mm: 0, f
+3106d | 3106 if r1 != 255 goto 3417 | accts: E12 BAD settle, kind 0: other code: 1, 109 1, IllegalOwner account 1 = account 0
+3114d | 3114 [r10-72] = r0 op7b | grid: E12 BAD settle Custom: old accepts, new refuses 1, ProgramFailedToComplete: Par { price: 175034759
+3117d | 3117 if r1 != 255 goto 3411 | accts: E12 BAD settle, kind 0: other code: 1, 109 1, IllegalOwner account 1 = account 3
+3123d | 3123 call -3098 | accts: E12 BAD settle, kind 0: old accepts, new refuses 1, AccountDataTooSmall: 1 more accounts
+3132d | 3132 if r1 != 0 goto 3406 | NOT NOTICED
+3136d | 3136 if r0 < 2 goto 3401 | NOT NOTICED
+3138 | 3138 if r1 == 0 goto 3396 | grid: E12 BAD settle Custom: old accepts, new refuses 1, InvalidAccountData: Par { price: 1750347590, im
+3141d | 3141 r5 = [r10-80] op79 | grid: E12 BAD settle Custom: old accepts, new refuses 1, IllegalOwner: Par { price: 1750347590, im: 500,
+3146d | 3146 call -3113 | accts: E12 BAD settle, kind 0: other code: 1, IllegalOwner 1, InvalidAccountData accounts 0 and 1 exchanged
+3148 | 3148 if r1 == 0 goto 3391 | grid: E12 BAD settle Custom: old accepts, new refuses 1, IllegalOwner: Par { price: 1750347590, im: 500,
+3156 | 3156 if r1 != 376 goto 3371 | grid: E12 BAD settle Custom: old accepts, new refuses 1, InvalidAccountData: Par { price: 1750347590, im
+3169 | 3169 if r1 < 464 goto 3356 | grid: E12 BAD settle Custom: old accepts, new refuses 1, InvalidAccountData: Par { price: 1750347590, im
+3169d | 3169 if r1 < 464 goto 3356 | accts: E12 BAD settle, kind 0: other code: 1, InvalidAccountData 1, AccountDataTooSmall market size -100000
+3171 | 3171 if r1 != 1347701581 goto 3351 | grid: E12 BAD settle Custom: old accepts, new refuses 1, InvalidAccountData: Par { price: 1750347590, im
+3171d | 3171 if r1 != 1347701581 goto 3351 | accts: E12 BAD settle, kind 0: old refuses 1, InvalidAccountData, new accepts: market byte 0 xor 1
+3173 | 3173 if r1 != 464 goto 3346 | grid: E12 BAD settle Custom: old accepts, new refuses 1, InvalidAccountData: Par { price: 1750347590, im
+3177 | 3177 if r1 != 0 goto 3340 | grid: E12 BAD settle Custom: old refuses 1, 701, new accepts: Par { price: 1750347590, im: 500, mm: 0, f
+3183 | 3183 if r1 == 0 goto 3337 | grid: E12 BAD settle Custom: old accepts, new refuses 1, 303: Par { price: 1750347590, im: 500, mm: 0, f
+3183d | 3183 if r1 == 0 goto 3337 | accts: E12 BAD settle, kind 0: old refuses 1, 303, new accepts: config byte 16 xor 1
+3192 | 3192 if r1 != 0 goto 3331 | grid: E12 BAD settle Custom: old accepts, new refuses 1, 101: Par { price: 1750347590, im: 500, mm: 0, f
+3192d | 3192 if r1 != 0 goto 3331 | grid: E12 BAD settle Custom: old refuses 1, 101, new accepts: Par { price: 409806, im: 5000, mm: 904, fe
+3203d | 3203 r2 += 272 op7 | grid: E12 BAD settle Custom: old accepts, new refuses 1, 302: Par { price: 1750347590, im: 500, mm: 0, f
+3219d | 3219 if r1 < r2 goto 3222 | grid: E12 BAD settle Custom: old refuses 1, 300, new accepts: Par { price: 152677, im: 10000, mm: 5863, 
+3222d | 3222 r0 = [r6+96] op79 | grid: E12 BAD identity bytes changed: [Instruction { program_id: 1117mWrzzrZr312ebPDHu8tbfMwFNvCvMbr6Wep
+3225d | 3225 if r2 < 32 goto 3312 | NOT NOTICED
+3227 | 3227 if r2 != 1145390406 goto 3309 | grid: E12 BAD settle Custom: old accepts, new refuses 1, 100: Par { price: 1750347590, im: 500, mm: 0, f
+3233d | 3233 r3 = [r10-88] op79 | grid: E12 BAD settle Custom: old refuses 1, 300, new accepts: Par { price: 16506856089, im: 2, mm: 0, fe
+3236 | 3236 if r1 < r3 goto 3238 | grid: E12 BAD settle Custom: old refuses 1, 300, new accepts: Par { price: 16506856089, im: 2, mm: 0, fe
+3240 | 3240 if r2 > r5 goto 3306 | grid: E12 BAD settle Custom: old accepts, new refuses 1, 300: Par { price: 1750347590, im: 500, mm: 0, f
+3240d | 3240 if r2 > r5 goto 3306 | NOT NOTICED
+3243d | 3243 if r1 > r3 goto 3306 | grid: E12 BAD settle Custom: old refuses 1, 300, new accepts: Par { price: 16506856089, im: 2, mm: 0, fe
+3245 | 3245 if r0 <= 0 goto 3303 | grid: E12 BAD settle Custom: old accepts, new refuses 1, 103: Par { price: 1750347590, im: 500, mm: 0, f
+3245d | 3245 if r0 <= 0 goto 3303 | grid: E12 BAD settle Custom: other code: 1, 103 1, 301 Par { price: 10000, im: 200, mm: 100, fee: 1000, mv: 2, fund: 100, decay: 1043,
+3249d | 3249 if r0 > r5 goto 3303 | grid: E12 BAD settle Custom: other code: 1, 103 1, 703 Par { price: 999999999986, im: 200, mm: 0, fee: 100, mv: 10000, fund: 1000, dec
+3255d | 3255 r4 = r10 opbf | grid: E12 BAD settle Custom: old accepts, new refuses 1, ProgramFailedToComplete: Par { price: 175034759
+3261 | 3261 if r1 != 0 goto 3299 | grid: E12 BAD settle Custom: old accepts, new refuses 1, 0: Par { price: 1750347590, im: 500, mm: 0, fee
+3264 | 3264 if r0 > r1 goto 3296 | grid: E12 BAD settle Custom: old accepts, new refuses 1, 301: Par { price: 1750347590, im: 500, mm: 0, f
+3266d | 3266 if r8 > r5 goto 3293 | grid: E12 BAD settle Custom: old refuses 1, 703, new accepts: Par { price: 1000000000000, im: 1000, mm: 
+3283d | 3283 [r6+440] = r5 op7b | grid: E12 BAD settle Custom: config differs: Par { price: 1750347590, im: 500, mm: 0, fee: 10000, mv: 2,
+3290d | 3290 [r7+0] = 0 op7a | NOT NOTICED
+3293d | 3293 [r7+8] = 703 op7a | grid: E12 BAD settle Custom: other code: 1, 703 1, 0 Par { price: 1000000000000, im: 1000, mm: 500, fee: 1000, mv: 73, fund: 0, decay:
+3307d | 3307 r0 = 1 opb7 | grid: E12 BAD settle Custom: old refuses 1, 300, new accepts: Par { price: 999999999986, im: 200, mm: 0,
+3328d | 3328 [r7+8] = 702 op7a | grid: E12 BAD settle Custom: other code: 1, 702 1, 0 Par { price: 10002, im: 2, mm: 0, fee: 10000, mv: 10000, fund: 1000, decay: 1, st
+3332d | 3332 r0 = 1 opb7 | NOT NOTICED
+3343d | 3343 [r7+8] = 706 op7a | grid: E12 BAD settle Custom: other code: 1, 706 1, 0 Par { price: 1000000000000, im: 1000, mm: 0, fee: 1000, mv: 10000, fund: 1, decay
+3383d | 3383 [r7+8] = r5 op7b | accts: E12 BAD settle, kind 0: other code: 1, InvalidAccountData 1, 0 config size -8
+3454d | 3454 [r10-232] = 0 op7a | NOT NOTICED
+3472d | 3472 if r1 == 0 goto 3545 | NOT NOTICED
+3492d | 3492 [r10-92] = r0 op73 | grid: E12 BAD crank Chainlink: old accepts, new refuses 1, PrivilegeEscalation: Par { price: 10000, im: 
+3516d | 3516 r7 += 8 op7 | grid: E12 BAD crank Chainlink: old accepts, new refuses 1, MissingAccount: Par { price: 10000, im: 500, 
+3538 | 3538 if r1 == 0 goto 3542 | grid: E12 BAD crank Chainlink: old accepts, new refuses 1, 0: Par { price: 10000, im: 500, mm: 250, fee:
+3557d | 3557 if r0 < 5 goto 3994 | accts: E12 BAD crank settling: other code: 1, NotEnoughAccountKeys 1, 109 only 0 accounts
+3559d | 3559 r0 += 8 op7 | grid: E12 BAD crank state 1: old accepts, new refuses 1, ProgramFailedToComplete: Par { price: 175034759
+3564d | 3564 call -3551 | grid: E12 BAD crank state 1: old accepts, new refuses 1, ProgramFailedToComplete: Par { price: 175034759
+3567d | 3567 if r1 != 255 goto 3988 | accts: E12 BAD crank settling: other code: 1, 109 1, IllegalOwner account 1 = account 0
+3572 | 3572 if r2 != 255 goto 3985 | grid: E12 BAD crank state 1: old accepts, new refuses 1, 109: Par { price: 1750347590, im: 500, mm: 0, f
+3576d | 3576 r1 = [r1+0] op71 | grid: E12 BAD crank state 1: old accepts, new refuses 1, 109: Par { price: 1750347590, im: 500, mm: 0, f
+3582d | 3582 r1 = [r1+0] op71 | grid: E12 BAD crank state 1: old accepts, new refuses 1, 109: Par { price: 1750347590, im: 500, mm: 0, f
+3585d | 3585 call -3572 | grid: E12 BAD crank state 1: old accepts, new refuses 1, ProgramFailedToComplete: Par { price: 175034759
+3596d | 3596 call -714383383 | grid: E12 BAD crank state 1: old accepts, new refuses 1, UnsupportedSysvar: Par { price: 1750347590, im:
+3602d | 3602 if r0 < 2 goto 3969 | NOT NOTICED
+3604 | 3604 if r1 == 0 goto 3964 | grid: E12 BAD crank state 1: old accepts, new refuses 1, InvalidAccountData: Par { price: 1750347590, im
+3612d | 3612 call -3579 | accts: E12 BAD crank settling: other code: 1, IllegalOwner 1, InvalidAccountData accounts 0 and 1 exchanged
+3614 | 3614 if r1 == 0 goto 3959 | grid: E12 BAD crank state 1: old accepts, new refuses 1, IllegalOwner: Par { price: 1750347590, im: 500,
+3622 | 3622 if r1 != 376 goto 3939 | grid: E12 BAD crank state 1: old accepts, new refuses 1, InvalidAccountData: Par { price: 1750347590, im
+3645d | 3645 call -3612 | accts: E12 BAD crank settling: other code: 1, 303 1, IncorrectProgramId config byte 16 xor 1
+3652d | 3652 call -3619 | accts: E12 BAD crank settling: old refuses 1, 110, new accepts: account 1 = other 1
+3676d | 3676 r0 = [r9+176] op79 | grid: E12 BAD crank state 1: old accepts, new refuses 1, 104: Par { price: 677496590, im: 1000, mm: 500,
+3678d | 3678 r0 = [r9+248] op79 | grid: E12 BAD crank state 1: old accepts, new refuses 1, 103: Par { price: 1750347590, im: 500, mm: 0, f
+3693d | 3693 if r3 == r5 goto 3695 | NOT NOTICED
+3700d | 3700 if r4 == r5 goto 3702 | NOT NOTICED
+3706d | 3706 r2 = 1 opb7 | NOT NOTICED
+3709 | 3709 if r1 == 0 goto 3712 | grid: E12 BAD crank state 1: old accepts, new refuses 1, 104: Par { price: 152029, im: 1000, mm: 797, fe
+3716d | 3716 r1 = 0 opb7 | grid: E12 BAD crank state 1: old accepts, new refuses 1, 104: Par { price: 152029, im: 1000, mm: 797, fe
+3721d | 3721 if r8 > r5 goto 3902 | grid: E12 BAD settle Custom+crank: old refuses 1, 103, new accepts: Par { price: 3427654460, im: 1000, m
+3723 | 3723 if r0 < 2 goto 3902 | grid: E12 BAD crank state 1: old accepts, new refuses 1, 103: Par { price: 1750347590, im: 500, mm: 0, f
+3725d | 3725 if r0 > 10000 goto 3902 | grid: E12 BAD crank state 1: old refuses 1, 103, new accepts: Par { price: 10000, im: 5000, mm: 2500, fe
+3732 | 3732 if r0 == r1 goto 3735 | grid: E12 BAD crank state 1: config differs: Par { price: 1750347590, im: 500, mm: 0, fee: 10000, mv: 2,
+3732d | 3732 if r0 == r1 goto 3735 | grid: E12 BAD crank state 1: old accepts, new refuses 1, 104: Par { price: 677496590, im: 1000, mm: 500,
+3752d | 3752 call -3481 | grid: E12 BAD crank state 1: old accepts, new refuses 1, 0: Par { price: 1750347590, im: 500, mm: 0, fee
+3756 | 3756 if r0 == 0 goto 3771 | NOT NOTICED
+3774 | 3774 if r1 < r2 goto 3776 | grid: E12 BAD crank state 1: old accepts, new refuses 1, ArithmeticOverflow: Par { price: 1750347590, im
+3776d | 3776 r2 = r1 opbf | NOT NOTICED
+3783d | 3783 if r1 != 0 goto 3887 | NOT NOTICED
+3795d | 3795 call -3524 | NOT NOTICED
+3797d | 3797 if r1 != 0 goto 3883 | NOT NOTICED
+3803d | 3803 call -3532 | NOT NOTICED
+3804d | 3804 r1 = r0 opbf | grid: E12 BAD crank state 1: old accepts, new refuses 1, 0: Par { price: 1750347590, im: 500, mm: 0, fee
+3805 | 3805 if r1 != 0 goto 3879 | grid: E12 BAD crank state 1: old accepts, new refuses 1, 0: Par { price: 1750347590, im: 500, mm: 0, fee
+3805d | 3805 if r1 != 0 goto 3879 | NOT NOTICED
+3809 | 3809 if r8 <= r5 goto 3825 | grid: E12 BAD crank state 1: config differs: Par { price: 1750347590, im: 500, mm: 0, fee: 10000, mv: 2,
+3828 | 3828 if r1 < r5 goto 3834 | grid: E12 BAD crank state 1: old accepts, new refuses 1, 103: Par { price: 1750347590, im: 500, mm: 0, f
+3855d | 3855 r5 += -88 op7 | grid: E12 BAD crank state 1: old accepts, new refuses 1, PrivilegeEscalation: Par { price: 1750347590, i
+3932d | 3932 r0 = 1 opb7 | never reached
+3971d | 3971 [r7+8] = r5 op7b | never reached
+4006 | 4006 if r0 < 5 goto 4992 | grid: E12 BAD crank Switchboard: old accepts, new refuses 1, NotEnoughAccountKeys: Par { price: 328366, 
+4013d | 4013 call -4000 | grid: E12 BAD crank Switchboard: old accepts, new refuses 1, ProgramFailedToComplete: Par { price: 32836
+4016 | 4016 if r1 != 255 goto 4986 | grid: E12 BAD crank Switchboard: old accepts, new refuses 1, 109: Par { price: 328366, im: 500, mm: 29, 
+4030d | 4030 call -4017 | grid: E12 BAD crank Switchboard: old accepts, new refuses 1, ProgramFailedToComplete: Par { price: 32836
+4034 | 4034 if r1 != 255 goto 4977 | grid: E12 BAD crank Switchboard: old accepts, new refuses 1, 109: Par { price: 328366, im: 500, mm: 29, 
+4044d | 4044 [r10-128] = r0 op7b | grid: E12 BAD crank Switchboard: old accepts, new refuses 1, InvalidInstructionData: Par { price: 328366
+4048d | 4048 r1 = r0 opbf | grid: E12 BAD crank Switchboard: old accepts, new refuses 1, UnsupportedSysvar: Par { price: 328366, im:
+4049d | 4049 if r1 != 0 goto 4972 | NOT NOTICED
+4051d | 4051 [r10-136] = r0 op7b | grid: E12 BAD crank Switchboard: old accepts, new refuses 1, 300: Par { price: 328366, im: 500, mm: 29, 
+4053d | 4053 if r0 < 2 goto 4967 | NOT NOTICED
+4054d | 4054 r1 = [r6+10] op71 | grid: E12 BAD crank Switchboard: old accepts, new refuses 1, InvalidAccountData: Par { price: 328366, im
+4063d | 4063 call -4030 | accts: E12 BAD crank live, kind 3: other code: 1, IllegalOwner 1, InvalidAccountData accounts 0 and 1 exchanged
+4069 | 4069 if r1 < 376 goto 4947 | grid: E12 BAD crank Switchboard: old accepts, new refuses 1, InvalidAccountData: Par { price: 328366, im
+4071 | 4071 if r1 != 1329682245 goto 4942 | grid: E12 BAD crank Switchboard: old accepts, new refuses 1, InvalidAccountData: Par { price: 328366, im
+4071d | 4071 if r1 != 1329682245 goto 4942 | accts: E12 BAD crank live, kind 3: old refuses 1, InvalidAccountData, new accepts: config byte 0 xor 1
+4073 | 4073 if r1 != 376 goto 4937 | grid: E12 BAD crank Switchboard: old accepts, new refuses 1, InvalidAccountData: Par { price: 328366, im
+4073d | 4073 if r1 != 376 goto 4937 | accts: E12 BAD crank live, kind 3: old refuses 1, InvalidAccountData, new accepts: config size 1
+4080d | 4080 call -4047 | accts: E12 BAD crank live, kind 3: other code: 1, IllegalOwner 1, InvalidAccountData accounts 1 and 2 exchanged
+4083d | 4083 r1 = [r9+72] op79 | NOT NOTICED
+4084d | 4084 if r1 == 0 goto 4927 | NOT NOTICED
+4085d | 4085 r1 = [r9+80] op79 | accts: E12 BAD crank live, kind 3: old accepts, new refuses 1, InvalidAccountData: market lamports
+4088 | 4088 if r1 != 1347701581 goto 4917 | grid: E12 BAD crank Switchboard: old accepts, new refuses 1, InvalidAccountData: Par { price: 328366, im
+4088d | 4088 if r1 != 1347701581 goto 4917 | accts: E12 BAD crank live, kind 3: other code: 1, InvalidAccountData 1, 100 market byte 0 xor 1
+4103d | 4103 call -4070 | accts: E12 BAD crank live, kind 3: old refuses 1, 110, new accepts: account 1 = other 1
+4105d | 4105 if r1 == 0 goto 4903 | accts: E12 BAD crank live, kind 3: old refuses 1, 110, new accepts: account 1 = other 1
+4109d | 4109 r0 = [r6+464] op79 | grid: E12 BAD crank Switchboard: old accepts, new refuses 1, 300: Par { price: 503794590368, im: 500, mm
+4129d | 4129 r0 = [r9+248] op79 | grid: E12 BAD crank Switchboard: old accepts, new refuses 1, 103: Par { price: 328366, im: 500, mm: 29, 
+4144 | 4144 if r3 == r5 goto 4146 | grid: E12 BAD crank Switchboard: old accepts, new refuses 1, 104: Par { price: 328366, im: 500, mm: 29, 
+4146 | 4146 if r3 == 0 goto 4149 | grid: E12 BAD crank Switchboard: old accepts, new refuses 1, 300: Par { price: 10000, im: 5000, mm: 0, f
+4154d | 4154 [r10-216] = r2 op7b | grid: E12 BAD crank Switchboard: old accepts, new refuses 1, 300: Par { price: 10000, im: 5000, mm: 0, f
+4158 | 4158 if r1 == r5 goto 4160 | grid: E12 BAD crank Switchboard: old accepts, new refuses 1, 300: Par { price: 2166162, im: 500, mm: 164
+4158d | 4158 if r1 == r5 goto 4160 | NOT NOTICED
+4187d | 4187 if r1 < 2392 goto 4887 | grid: E12 BAD crank Switchboard: old refuses 1, AccountDataTooSmall, new accepts: Par { price: 10000, im
+4192d | 4192 if r1 != r5 goto 4884 | grid: E12 BAD crank Switchboard: old refuses 1, 304, new accepts: Par { price: 1000000000000, im: 500, m
+4208d | 4208 if r3 == 0 goto 4878 | grid: E12 BAD crank Switchboard: old refuses 1, 304, new accepts: Par { price: 927077390, im: 10000, mm:
+4212 | 4212 if r2 != 0 goto 4214 | grid: E12 BAD crank Switchboard: old accepts, new refuses 1, 304: Par { price: 170172086, im: 1000, mm: 
+4212d | 4212 if r2 != 0 goto 4214 | grid: E12 BAD crank Switchboard: old accepts, new refuses 1, 304: Par { price: 170172086, im: 1000, mm: 
+4213 | 4213 if r1 == 0 goto 4872 | grid: E12 BAD crank Switchboard: old accepts, new refuses 1, 304: Par { price: 328366, im: 500, mm: 29, 
+4213d | 4213 if r1 == 0 goto 4872 | grid: E12 BAD crank Switchboard: old refuses 1, 304, new accepts: Par { price: 1000000000000, im: 10000,
+4216 | 4216 if r5 != 0 goto 4869 | grid: E12 BAD crank Switchboard: old accepts, new refuses 1, 304: Par { price: 328366, im: 500, mm: 29, 
+4223 | 4223 if r3 <= r5 goto 4227 | grid: E12 BAD crank Switchboard: old accepts, new refuses 1, 103: Par { price: 328366, im: 500, mm: 29, 
+4259d | 4259 r4 = r1 opbf | grid: E12 BAD crank Switchboard: old accepts, new refuses 1, 300: Par { price: 503794590368, im: 500, mm
+4268d | 4268 r4 += -1 op7 | never reached
+4273 | 4273 if r3 < r5 goto 4275 | NOT NOTICED
+4277 | 4277 if r0 <= r4 goto 4279 | grid: E12 BAD crank Switchboard: config differs: Par { price: 503794590368, im: 500, mm: 0, fee: 1000, m
+4295 | 4295 if r0 <= r3 goto 4297 | grid: E12 BAD crank Switchboard: config differs: Par { price: 503794590368, im: 500, mm: 0, fee: 1000, m
+4318d | 4318 if r2 == 0 goto 4324 | NOT NOTICED
+4322d | 4322 [r10-168] = r2 op7b | grid: E12 BAD crank Switchboard: config differs: Par { price: 328366, im: 500, mm: 29, fee: 1000, mv: 2,
+4326 | 4326 if r0 != 0 goto 4330 | grid: E12 BAD crank Switchboard: old refuses 1, ArithmeticOverflow, new accepts: Par { price: 328366, im
+4336d | 4336 r1 <<= 24 op67 | grid: E12 BAD crank Switchboard: config differs: Par { price: 170172086, im: 1000, mm: 293, fee: 300, mv
+4341d | 4341 r3 <<= 24 op67 | grid: E12 BAD crank Switchboard: old accepts, new refuses 1, ArithmeticOverflow: Par { price: 74163872, 
+4353d | 4353 if r0 <= r4 goto 4355 | NOT NOTICED
+4356d | 4356 r5 = -388717296 opb4 | never reached
+4364 | 4364 if r0 <= r4 goto 4366 | grid: E12 BAD crank Switchboard: old accepts, new refuses 1, 300: Par { price: 503794590368, im: 500, mm
+4364d | 4364 if r0 <= r4 goto 4366 | NOT NOTICED
+4373d | 4373 r3 *= r5 op2f | grid: E12 BAD crank Switchboard: config differs: Par { price: 1000000000000, im: 500, mm: 250, fee: 3000
+4386d | 4386 r1 += r5 opf | never reached
+4389 | 4389 if r1 < r5 goto 4391 | NOT NOTICED
+4401d | 4401 r1 *= r5 op2f | grid: E12 BAD crank Switchboard: old accepts, new refuses 1, ArithmeticOverflow: Par { price: 1000000000
+4402 | 4402 if r1 == r2 goto 4413 | grid: E12 BAD crank Switchboard: old accepts, new refuses 1, ArithmeticOverflow: Par { price: 1000000000
+4437d | 4437 if r0 == 0 goto 4444 | grid: E12 BAD crank Switchboard: old accepts, new refuses 1, 103: Par { price: 503794590368, im: 500, mm
+4438d | 4438 r0 = [r10-168] op79 | grid: E12 BAD crank Switchboard: old refuses 1, 103, new accepts: Par { price: 1788816026, im: 200, mm: 
+4439d | 4439 if r0 <= 0 goto 4866 | grid: E12 BAD crank Switchboard: old refuses 1, 103, new accepts: Par { price: 1788816026, im: 200, mm: 
+4443 | 4443 if r0 > r5 goto 4866 | grid: E12 BAD crank Switchboard: old accepts, new refuses 1, 103: Par { price: 328366, im: 500, mm: 29, 
+4447 | 4447 if r8 > r5 goto 4863 | grid: E12 BAD crank Switchboard: old accepts, new refuses 1, 103: Par { price: 328366, im: 500, mm: 29, 
+4447d | 4447 if r8 > r5 goto 4863 | grid: E12 BAD crank Switchboard: old refuses 1, 103, new accepts: Par { price: 9564255, im: 5000, mm: 0,
+4453d | 4453 r5 = [r10-136] op79 | grid: E12 BAD crank Switchboard: other code: 1, 300 1, 126 Par { price: 10000, im: 5000, mm: 2500, fee: 3000, mv: 10000, fund: 1000, d
+4463d | 4463 r2 = r1 opbf | grid: E12 BAD crank Switchboard: config differs: Par { price: 10000, im: 5000, mm: 2500, fee: 3000, mv: 
+4480d | 4480 if r1 != 0 goto 4852 | accts: E12 BAD crank live, kind 3: old refuses 1, ArithmeticOverflow, new accepts: config byte 286 xor 12
+4484 | 4484 if r0 == 0 goto 4499 | grid: E12 BAD crank Switchboard: old accepts, new refuses 1, 300: Par { price: 503794590368, im: 500, mm
+4502d | 4502 if r1 < r2 goto 4504 | grid: E12 BAD crank Switchboard: old refuses 1, 300, new accepts: Par { price: 170172086, im: 1000, mm: 
+4509d | 4509 call -4238 | grid: E12 BAD crank Switchboard: old accepts, new refuses 1, 0: Par { price: 328366, im: 500, mm: 29, fe
+4517d | 4517 if r2 < r5 goto 4520 | grid: E12 BAD crank Switchboard: config differs: Par { price: 1000000000000, im: 10000, mm: 6866, fee: 1
+4523d | 4523 call -4252 | grid: E12 BAD crank Switchboard: config differs: Par { price: 503794590368, im: 500, mm: 0, fee: 1000, m
+4525 | 4525 if r1 != 0 goto 4844 | grid: E12 BAD crank Switchboard: old accepts, new refuses 1, 0: Par { price: 328366, im: 500, mm: 29, fe
+4525d | 4525 if r1 != 0 goto 4844 | NOT NOTICED
+4534d | 4534 r1 = r0 opbf | grid: E12 BAD crank Switchboard: old accepts, new refuses 1, 0: Par { price: 328366, im: 500, mm: 29, fe
+4538 | 4538 if r0 != 0 goto 4541 | grid: E12 BAD crank Switchboard: old accepts, new refuses 1, 300: Par { price: 328366, im: 500, mm: 29, 
+4544d | 4544 if r0 < r5 goto 4546 | NOT NOTICED
+4552 | 4552 if r0 <= r5 goto 4554 | grid: E12 BAD crank Switchboard: config differs: Par { price: 170172086, im: 1000, mm: 293, fee: 300, mv
+4558 | 4558 if r0 != 0 goto 4746 | grid: E12 BAD crank Switchboard: old accepts, new refuses 1, 300: Par { price: 503794590368, im: 500, mm
+4565 | 4565 if r0 < r5 goto 4567 | grid: E12 BAD crank Switchboard: old accepts, new refuses 1, 300: Par { price: 170172086, im: 1000, mm: 
+4570 | 4570 if r0 < r5 goto 4596 | grid: E12 BAD crank Switchboard: old accepts, new refuses 1, 300: Par { price: 1000000000000, im: 10000,
+4573d | 4573 if r0 < r5 goto 4576 | grid: E12 BAD crank Switchboard: old refuses 1, 300, new accepts: Par { price: 170172086, im: 1000, mm: 
+4577 | 4577 if r4 < r8 goto 4580 | grid: E12 BAD crank Switchboard: old refuses 1, 300, new accepts: Par { price: 170172086, im: 1000, mm: 
+4589d | 4589 if r5 > 10000 goto 4592 | grid: E12 BAD crank Switchboard: old refuses 1, 300, new accepts: Par { price: 170172086, im: 1000, mm: 
+4590d | 4590 r4 = 10000 opb7 | NOT NOTICED
+4609d | 4609 r4 += r8 opf | grid: E12 BAD crank Switchboard: old refuses 1, 300, new accepts: Par { price: 10013, im: 10000, mm: 500
+4610d | 4610 if r3 != 0 goto 4627 | grid: E12 BAD crank Switchboard: old accepts, new refuses 1, 300: Par { price: 10000, im: 5000, mm: 0, f
+4612 | 4612 if r1 < r5 goto 4615 | grid: E12 BAD crank Switchboard: old refuses 1, 300, new accepts: Par { price: 7769955954, im: 200, mm: 
+4621d | 4621 if r3 <= r4 goto 4623 | grid: E12 BAD crank Switchboard: old refuses 1, 300, new accepts: Par { price: 170172086, im: 1000, mm: 
+4629d | 4629 if r1 <= r5 goto 4633 | grid: E12 BAD crank Switchboard: old refuses 1, 300, new accepts: Par { price: 1283755, im: 500, mm: 250
+4643 | 4643 if r3 <= r8 goto 4648 | grid: E12 BAD crank Switchboard: old accepts, new refuses 1, 300: Par { price: 10000, im: 5000, mm: 0, f
+4644 | 4644 if r4 <= r3 goto 4646 | grid: E12 BAD crank Switchboard: old refuses 1, 300, new accepts: Par { price: 10013, im: 10000, mm: 500
+4650 | 4650 if r2 != 0 goto 4749 | grid: E12 BAD crank Switchboard: config differs: Par { price: 503794590368, im: 500, mm: 0, fee: 1000, m
+4655d | 4655 if r0 < r5 goto 4657 | grid: E12 BAD crank Switchboard: config differs: Par { price: 10000, im: 5000, mm: 0, fee: 1000, mv: 100
+4663 | 4663 if r0 < r5 goto 4666 | grid: E12 BAD crank Switchboard: config differs: Par { price: 503794590368, im: 500, mm: 0, fee: 1000, m
+4672d | 4672 if r0 < r5 goto 4675 | grid: E12 BAD crank Switchboard: config differs: Par { price: 503794590368, im: 500, mm: 0, fee: 1000, m
+4688d | 4688 if r0 < r5 goto 4691 | grid: E12 BAD crank Switchboard: config differs: Par { price: 10000, im: 5000, mm: 0, fee: 1000, mv: 100
+4695 | 4695 if r3 <= r4 goto 4699 | grid: E12 BAD crank Switchboard: config differs: Par { price: 10000, im: 5000, mm: 0, fee: 1000, mv: 100
+4700 | 4700 if r2 != 0 goto 4717 | grid: E12 BAD crank Switchboard: config differs: Par { price: 170172086, im: 1000, mm: 293, fee: 300, mv
+4700d | 4700 if r2 != 0 goto 4717 | grid: E12 BAD crank Switchboard: config differs: Par { price: 10000, im: 5000, mm: 0, fee: 1000, mv: 100
+4710 | 4710 if r8 <= r2 goto 4716 | grid: E12 BAD crank Switchboard: config differs: Par { price: 503794590368, im: 500, mm: 0, fee: 1000, m
+4711 | 4711 if r2 <= r3 goto 4714 | grid: E12 BAD crank Switchboard: config differs: Par { price: 503794590368, im: 500, mm: 0, fee: 1000, m
+4726d | 4726 r0 = [r10-184] op79 | NOT NOTICED
+4733d | 4733 if r1 <= r8 goto 4739 | NOT NOTICED
+4734d | 4734 if r3 <= r1 goto 4737 | grid: E12 BAD crank Switchboard: config differs: Par { price: 10000, im: 5000, mm: 0, fee: 1000, mv: 100
+4756 | 4756 if r8 <= r1 goto 4771 | grid: E12 BAD crank Switchboard: config differs: Par { price: 328366, im: 500, mm: 29, fee: 1000, mv: 2,
+4760d | 4760 if r2 < r5 goto 4766 | grid: E12 BAD crank Switchboard: old accepts, new refuses 1, 103: Par { price: 1000000000000, im: 500, m
+4768d | 4768 r2 = r0 opbf | grid: E12 BAD crank Switchboard: config differs: Par { price: 1000000000000, im: 500, mm: 0, fee: 10000,
+4789 | 4789 if r0 > 0 goto 4793 | grid: E12 BAD crank Switchboard: config differs: Par { price: 328366, im: 500, mm: 29, fee: 1000, mv: 2,
+4795 | 4795 if r0 <= r5 goto 4799 | grid: E12 BAD crank Switchboard: config differs: Par { price: 328366, im: 500, mm: 29, fee: 1000, mv: 2,
+4800 | 4800 if r0 < 10000 goto 4804 | grid: E12 BAD crank Switchboard: config differs: Par { price: 328366, im: 500, mm: 29, fee: 1000, mv: 2,
+4811d | 4811 [r6+464] = r5 op7b | grid: E12 BAD crank Switchboard: config differs: Par { price: 328366, im: 500, mm: 29, fee: 1000, mv: 2,
+4819d | 4819 [r10-80] = r0 op7b | grid: E12 BAD crank Switchboard: old accepts, new refuses 1, PrivilegeEscalation: Par { price: 328366, i
+4824d | 4824 call -1375 | grid: E12 BAD crank Switchboard: old accepts, new refuses 1, 0: Par { price: 328366, im: 500, mm: 29, fe
+4826 | 4826 if r1 != 0 goto 4836 | grid: E12 BAD crank Switchboard: old accepts, new refuses 1, 0: Par { price: 328366, im: 500, mm: 29, fe
+4907d | 4907 r0 = 1 opb7 | accts: E12 BAD crank live, kind 3: old refuses 1, 303, new accepts: config byte 16 xor 1
+4915d | 4915 r0 = 1 opb7 | NOT NOTICED
+4989d | 4989 [r7+8] = 109 op7a | never reached
+5009d | 5009 if r1 != 255 goto 6813 | NOT NOTICED
+5032 | 5032 if r1 != 255 goto 6801 | grid: E12 BAD crank Chainlink: old accepts, new refuses 1, 109: Par { price: 10000, im: 500, mm: 250, fe
+5036d | 5036 r2 = [r10-104] op79 | grid: E12 BAD crank Chainlink: old accepts, new refuses 1, ProgramFailedToComplete: Par { price: 10000, 
+5052d | 5052 if r1 != 0 goto 6796 | NOT NOTICED
+5070 | 5070 if r1 == 0 goto 6776 | grid: E12 BAD crank Chainlink: old accepts, new refuses 1, AccountNotRentExempt: Par { price: 10000, im:
+5089 | 5089 if r1 == r5 goto 5091 | grid: E12 BAD crank Chainlink: old refuses 1, 103, new accepts: Par { price: 10001, im: 5000, mm: 3796, 
+5092 | 5092 if r1 == 0 goto 6751 | grid: E12 BAD crank Chainlink: old accepts, new refuses 1, AccountNotRentExempt: Par { price: 10000, im:
+5092d | 5092 if r1 == 0 goto 6751 | NOT NOTICED
+5094d | 5094 if r1 < 464 goto 6746 | accts: E12 BAD crank live, kind 2: other code: 1, InvalidAccountData 1, AccountDataTooSmall market size -100000
+5096 | 5096 if r1 != 1347701581 goto 6741 | grid: E12 BAD crank Chainlink: old accepts, new refuses 1, InvalidAccountData: Par { price: 10000, im: 5
+5097d | 5097 r1 = [r9+80] op79 | grid: E12 BAD crank Chainlink: old accepts, new refuses 1, InvalidAccountData: Par { price: 10000, im: 5
+5104d | 5104 call -5071 | grid: E12 BAD crank Chainlink: old accepts, new refuses 1, 303: Par { price: 10000, im: 500, mm: 250, fe
+5113d | 5113 if r1 == 0 goto 6727 | accts: E12 BAD crank live, kind 2: old refuses 1, 110, new accepts: account 1 = other 1
+5117d | 5117 r0 = [r6+464] op79 | grid: E12 BAD crank Chainlink: old refuses 1, 300, new accepts: Par { price: 135073094925, im: 10000, mm
+5145d | 5145 [r10-240] = r0 op7b | grid: E12 BAD crank Chainlink: old accepts, new refuses 1, 300: Par { price: 135073094925, im: 10000, mm
+5152d | 5152 if r3 == r5 goto 5154 | NOT NOTICED
+5159d | 5159 if r4 == r5 goto 5161 | NOT NOTICED
+5161 | 5161 if r4 == 0 goto 5164 | grid: E12 BAD crank Chainlink: old accepts, new refuses 1, 300: Par { price: 135073094925, im: 10000, mm
+5166d | 5166 if r1 == r5 goto 5168 | NOT NOTICED
+5168 | 5168 if r1 == 0 goto 5171 | grid: E12 BAD crank Chainlink: old accepts, new refuses 1, 300: Par { price: 135073094925, im: 10000, mm
+5168d | 5168 if r1 == 0 goto 5171 | grid: E12 BAD crank Chainlink: old accepts, new refuses 1, 300: Par { price: 345669, im: 1000, mm: 574, 
+5174d | 5174 if r0 == r5 goto 5176 | grid: E12 BAD crank Chainlink: config differs: Par { price: 10000, im: 200, mm: 178, fee: 10000, mv: 3, 
+5190d | 5190 call -5157 | accts: E12 BAD crank live, kind 2: old refuses 1, IllegalOwner, new accepts: config byte 112 xor 1
+5192 | 5192 if r1 == 0 goto 6716 | grid: E12 BAD crank Chainlink: old accepts, new refuses 1, IllegalOwner: Par { price: 10000, im: 500, mm
+5192d | 5192 if r1 == 0 goto 6716 | accts: E12 BAD crank live, kind 2: old refuses 1, IllegalOwner, new accepts: config byte 112 xor 1
+5199d | 5199 r3 = [r3+88] op79 | grid: E12 BAD crank Chainlink: old accepts, new refuses 1, 304: Par { price: 10000, im: 500, mm: 250, fe
+5205 | 5205 if r3 != 2 goto 6705 | grid: E12 BAD crank Chainlink: old accepts, new refuses 1, 304: Par { price: 10000, im: 500, mm: 250, fe
+5252 | 5252 if r2 != 0 goto 5254 | grid: E12 BAD crank Chainlink: old refuses 1, 304, new accepts: Par { price: 1000000000000, im: 10000, m
+5252d | 5252 if r2 != 0 goto 5254 | grid: E12 BAD crank Chainlink: old accepts, new refuses 1, 304: Par { price: 3173817, im: 500, mm: 250, 
+5253 | 5253 if r3 == 0 goto 6688 | grid: E12 BAD crank Chainlink: old accepts, new refuses 1, 304: Par { price: 10000, im: 500, mm: 250, fe
+5256 | 5256 if r1 <= r5 goto 5258 | NOT NOTICED
+5283d | 5283 if r0 > 18 goto 6685 | grid: E12 BAD crank Chainlink: old refuses 1, 304, new accepts: Par { price: 193358071211, im: 1000, mm:
+5305 | 5305 if r1 <= 19 goto 5835 | grid: E12 BAD crank Chainlink: old refuses 1, ArithmeticOverflow, new accepts: Par { price: 10025, im: 5
+5305d | 5305 if r1 <= 19 goto 5835 | grid: E12 BAD crank Chainlink: old refuses 1, ArithmeticOverflow, new accepts: Par { price: 10025, im: 5
+5306 | 5306 if r1 <= 38 goto 5309 | never reached
+5309d | 5309 r4 = [r10-136] op79 | never reached
+5339d | 5339 r0 = [r10-136] op79 | never reached
+5399d | 5399 [r10-272] = r0 op7b | never reached
+5413d | 5413 r0 += r5 opf | never reached
+5436d | 5436 r0 = [r10-296] op79 | never reached
+5444 | 5444 if r0 <= r4 goto 5461 | never reached
+5444d | 5444 if r0 <= r4 goto 5461 | never reached
+5449d | 5449 r5 = [r10-184] op79 | never reached
+5452d | 5452 r5 = -1981284352 opb4 | never reached
+5549d | 5549 r0 = [r10-136] op79 | never reached
+5565 | 5565 if r4 < r5 goto 5569 | never reached
+5565d | 5565 if r4 < r5 goto 5569 | never reached
+5571d | 5571 [r10-272] = r0 op7b | never reached
+5581d | 5581 r0 = [r10-184] op79 | never reached
+5585d | 5585 r5 = [r10-288] op79 | never reached
+5589d | 5589 if r4 < r5 goto 5593 | never reached
+5601 | 5601 if r4 < r5 goto 5605 | never reached
+5630d | 5630 r0 = [r10-280] op79 | never reached
+5657d | 5657 r0 &= r5 op5f | never reached
+5659d | 5659 if r4 == 0 goto 5666 | never reached
+5667d | 5667 if r4 == 0 goto 5672 | never reached
+5677 | 5677 if r0 <= r5 goto 5695 | never reached
+5691 | 5691 if r0 < r5 goto 5695 | never reached
+5713d | 5713 if r0 <= r5 goto 5729 | never reached
+5729d | 5729 r0 = [r10-320] op79 | never reached
+5753d | 5753 r5 = [r10-272] op79 | never reached
+5757 | 5757 if r4 == 0 goto 5764 | never reached
+5769 | 5769 if r0 <= r5 goto 5788 | never reached
+5783d | 5783 if r0 < r5 goto 5788 | never reached
+5798 | 5798 if r0 < r5 goto 5800 | never reached
+5802d | 5802 if r0 <= r4 goto 5818 | never reached
+5816d | 5816 if r0 < r5 goto 5818 | never reached
+5871d | 5871 if r4 == 0 goto 6081 | NOT NOTICED
+5875d | 5875 if r4 < r5 goto 5878 | NOT NOTICED
+5882 | 5882 if r4 < r5 goto 5884 | grid: E12 BAD crank Chainlink: old accepts, new refuses 1, 103: Par { price: 538274700013, im: 5000, mm:
+5882d | 5882 if r4 < r5 goto 5884 | grid: E12 BAD crank Chainlink: config differs: Par { price: 99824342, im: 5000, mm: 0, fee: 100, mv: 2, 
+5888d | 5888 if r4 < r5 goto 5890 | NOT NOTICED
+5900 | 5900 if r4 < r5 goto 5902 | grid: E12 BAD crank Chainlink: old accepts, new refuses 1, 103: Par { price: 538274700013, im: 5000, mm:
+5902d | 5902 r1 += 2 op7 | grid: E12 BAD crank Chainlink: config differs: Par { price: 999999999296, im: 10000, mm: 0, fee: 10000, 
+5906 | 5906 if r4 < r5 goto 5909 | grid: E12 BAD crank Chainlink: config differs: Par { price: 99824342, im: 5000, mm: 0, fee: 100, mv: 2, 
+5907d | 5907 [r10-184] = r4 op7b | grid: E12 BAD crank Chainlink: old accepts, new refuses 1, 103: Par { price: 99824342, im: 5000, mm: 0, 
+5921d | 5921 r0 >>= r5 op7f | grid: E12 BAD crank Chainlink: old accepts, new refuses 1, 103: Par { price: 538274700013, im: 5000, mm:
+5927d | 5927 r2 = [r10-288] op79 | grid: E12 BAD crank Chainlink: old refuses 1, 103, new accepts: Par { price: 10000, im: 500, mm: 250, fe
+5941d | 5941 r0 = [r10-320] op79 | NOT NOTICED
+5945 | 5945 if r1 == 0 goto 5951 | grid: E12 BAD crank Chainlink: old refuses 1, 103, new accepts: Par { price: 999999999957, im: 10000, mm
+5952 | 5952 if r1 == 0 goto 5959 | NOT NOTICED
+5952d | 5952 if r1 == 0 goto 5959 | NOT NOTICED
+5962 | 5962 if r0 <= r4 goto 5980 | grid: E12 BAD crank Chainlink: config differs: Par { price: 538274700013, im: 5000, mm: 2500, fee: 1000,
+5984d | 5984 r5 = [r10-320] op79 | never reached
+5989 | 5989 if r0 < r5 goto 5992 | NOT NOTICED
+6005d | 6005 [r10-272] = r0 op7b | NOT NOTICED
+6013d | 6013 r2 <<= 32 op67 | grid: E12 BAD crank Chainlink: config differs: Par { price: 538274700013, im: 5000, mm: 2500, fee: 1000,
+6016d | 6016 r0 = [r10-320] op79 | grid: E12 BAD crank Chainlink: config differs: Par { price: 538274700013, im: 5000, mm: 2500, fee: 1000,
+6022 | 6022 if r1 == 0 goto 6028 | grid: E12 BAD crank Chainlink: config differs: Par { price: 538274700013, im: 5000, mm: 2500, fee: 1000,
+6031d | 6031 r0 %= r1 op9f | NOT NOTICED
+6037 | 6037 if r0 <= r4 goto 6053 | grid: E12 BAD crank Chainlink: config differs: Par { price: 538274700013, im: 5000, mm: 2500, fee: 1000,
+6037d | 6037 if r0 <= r4 goto 6053 | NOT NOTICED
+6057d | 6057 if r2 < r5 goto 6059 | NOT NOTICED
+6068 | 6068 if r2 < r1 goto 6070 | grid: E12 BAD crank Chainlink: config differs: Par { price: 538274700013, im: 5000, mm: 2500, fee: 1000,
+6099d | 6099 if r0 < r5 goto 6207 | grid: E12 BAD crank Chainlink: old accepts, new refuses 1, 103: Par { price: 250351709, im: 10000, mm: 5
+6102d | 6102 r5 = [r10-128] op79 | grid: E12 BAD crank Chainlink: old accepts, new refuses 1, 103: Par { price: 10000, im: 500, mm: 250, fe
+6118d | 6118 r4 += 1 op7 | grid: E12 BAD crank Chainlink: old accepts, new refuses 1, 103: Par { price: 10000, im: 500, mm: 250, fe
+6161d | 6161 r0 += 1 op7 | grid: E12 BAD crank Chainlink: old accepts, new refuses 1, 103: Par { price: 135073094925, im: 10000, mm
+6168d | 6168 r2 = r1 opbf | grid: E12 BAD crank Chainlink: config differs: Par { price: 250351709, im: 10000, mm: 5000, fee: 1000, m
+6194 | 6194 if r3 == 0 goto 6198 | grid: E12 BAD crank Chainlink: old accepts, new refuses 1, ArithmeticOverflow: Par { price: 135073094925
+6199 | 6199 if r2 != r4 goto 6202 | grid: E12 BAD crank Chainlink: old accepts, new refuses 1, ArithmeticOverflow: Par { price: 135073094925
+6199d | 6199 if r2 != r4 goto 6202 | grid: E12 BAD crank Chainlink: other code: 1, ArithmeticOverflow 1, 103 Par { price: 158548, im: 200, mm: 40, fee: 1000, mv: 1302, fun
+6209d | 6209 if r1 > 19 goto 6260 | NOT NOTICED
+6232d | 6232 r2 += 1 op7 | grid: E12 BAD crank Chainlink: old accepts, new refuses 1, 103: Par { price: 250351709, im: 10000, mm: 5
+6247d | 6247 if r3 == 0 goto 6251 | NOT NOTICED
+6267d | 6267 if r0 != 0 goto 6277 | grid: E12 BAD crank Chainlink: old accepts, new refuses 1, 103: Par { price: 135073094925, im: 10000, mm
+6282 | 6282 if r0 < 2 goto 6682 | grid: E12 BAD crank Chainlink: old accepts, new refuses 1, 103: Par { price: 10000, im: 500, mm: 250, fe
+6287 | 6287 if r0 >= r5 goto 6679 | grid: E12 BAD crank Chainlink: old accepts, new refuses 1, 300: Par { price: 10000, im: 500, mm: 250, fe
+6287d | 6287 if r0 >= r5 goto 6679 | grid: E12 BAD crank Chainlink: other code: 1, 300 1, 126 Par { price: 999999999007, im: 2, mm: 0, fee: 1000, mv: 10000, fund: 0, decay
+6296d | 6296 r2 = r1 opbf | grid: E12 BAD crank Chainlink: old accepts, new refuses 1, ArithmeticOverflow: Par { price: 100000000000
+6302d | 6302 r1 = r0 opbf | grid: E12 BAD crank Chainlink: old accepts, new refuses 1, 0: Par { price: 10000, im: 500, mm: 250, fee:
+6311d | 6311 call -6040 | grid: E12 BAD crank Chainlink: old accepts, new refuses 1, 0: Par { price: 10000, im: 500, mm: 250, fee:
+6313 | 6313 if r1 != 0 goto 6671 | grid: E12 BAD crank Chainlink: old accepts, new refuses 1, 0: Par { price: 10000, im: 500, mm: 250, fee:
+6315 | 6315 if r0 == 0 goto 6330 | grid: E12 BAD crank Chainlink: old refuses 1, 300, new accepts: Par { price: 1000000000000, im: 5000, mm
+6315d | 6315 if r0 == 0 goto 6330 | grid: E12 BAD crank Chainlink: old refuses 1, 300, new accepts: Par { price: 1000000000000, im: 5000, mm
+6328d | 6328 r1 -= r5 op1f | grid: E12 BAD crank Chainlink: config differs: Par { price: 5024570117, im: 200, mm: 0, fee: 10, mv: 209
+6333 | 6333 if r1 < r2 goto 6335 | grid: E12 BAD crank Chainlink: old refuses 1, 300, new accepts: Par { price: 1000000000000, im: 5000, mm
+6333d | 6333 if r1 < r2 goto 6335 | grid: E12 BAD crank Chainlink: old refuses 1, 300, new accepts: Par { price: 1000000000000, im: 5000, mm
+6348 | 6348 if r2 < r5 goto 6351 | grid: E12 BAD crank Chainlink: config differs: Par { price: 135073094925, im: 10000, mm: 0, fee: 100, mv
+6354d | 6354 call -6083 | grid: E12 BAD crank Chainlink: old refuses 1, 300, new accepts: Par { price: 10000, im: 500, mm: 250, fe
+6366d | 6366 if r1 != 0 goto 6659 | NOT NOTICED
+6369 | 6369 if r0 != 0 goto 6373 | grid: E12 BAD crank Chainlink: old accepts, new refuses 1, 300: Par { price: 10000, im: 500, mm: 250, fe
+6384 | 6384 if r0 == 0 goto 6567 | grid: E12 BAD crank Chainlink: old accepts, new refuses 1, 300: Par { price: 135073094925, im: 10000, mm
+6394d | 6394 if r0 < r5 goto 6419 | grid: E12 BAD crank Chainlink: old accepts, new refuses 1, 300: Par { price: 10000, im: 10000, mm: 5000,
+6397 | 6397 if r0 < r5 goto 6400 | grid: E12 BAD crank Chainlink: old refuses 1, 300, new accepts: Par { price: 10000, im: 500, mm: 250, fe
+6401d | 6401 if r4 < r8 goto 6404 | grid: E12 BAD crank Chainlink: old refuses 1, 300, new accepts: Par { price: 10000, im: 500, mm: 250, fe
+6406d | 6406 if r0 < r5 goto 6409 | grid: E12 BAD crank Chainlink: old refuses 1, 300, new accepts: Par { price: 10000, im: 500, mm: 250, fe
+6410d | 6410 r0 = r8 opbf | grid: E12 BAD crank Chainlink: old refuses 1, 300, new accepts: Par { price: 10000, im: 500, mm: 250, fe
+6413d | 6413 if r2 > 10000 goto 6416 | grid: E12 BAD crank Chainlink: old refuses 1, 300, new accepts: Par { price: 10000, im: 500, mm: 250, fe
+6421d | 6421 if r0 < r5 goto 6424 | grid: E12 BAD crank Chainlink: old refuses 1, 300, new accepts: Par { price: 10000, im: 500, mm: 250, fe
+6428d | 6428 if r2 <= r4 goto 6432 | grid: E12 BAD crank Chainlink: old refuses 1, 300, new accepts: Par { price: 10000, im: 500, mm: 250, fe
+6435 | 6435 if r1 < r5 goto 6438 | grid: E12 BAD crank Chainlink: old refuses 1, 300, new accepts: Par { price: 250351709, im: 10000, mm: 5
+6435d | 6435 if r1 < r5 goto 6438 | grid: E12 BAD crank Chainlink: old refuses 1, 300, new accepts: Par { price: 250351709, im: 10000, mm: 5
+6444 | 6444 if r3 <= r2 goto 6446 | grid: E12 BAD crank Chainlink: old refuses 1, 300, new accepts: Par { price: 10000, im: 500, mm: 250, fe
+6452d | 6452 if r1 <= r5 goto 6456 | grid: E12 BAD crank Chainlink: old refuses 1, 300, new accepts: Par { price: 135073094925, im: 10000, mm
+6460d | 6460 if r0 <= r3 goto 6464 | grid: E12 BAD crank Chainlink: old refuses 1, 300, new accepts: Par { price: 135073094925, im: 10000, mm
+6466 | 6466 if r3 <= r8 goto 6471 | grid: E12 BAD crank Chainlink: old refuses 1, 300, new accepts: Par { price: 1000000000000, im: 5000, mm
+6484 | 6484 if r0 < r5 goto 6510 | grid: E12 BAD crank Chainlink: config differs: Par { price: 135073094925, im: 10000, mm: 0, fee: 100, mv
+6487d | 6487 if r0 < r5 goto 6490 | grid: E12 BAD crank Chainlink: config differs: Par { price: 999999999609, im: 5000, mm: 0, fee: 1000, mv
+6503 | 6503 if r4 > 10000 goto 6506 | grid: E12 BAD crank Chainlink: config differs: Par { price: 999999999609, im: 5000, mm: 0, fee: 1000, mv
+6506d | 6506 r0 = r8 opbf | grid: E12 BAD crank Chainlink: config differs: Par { price: 999999999609, im: 5000, mm: 0, fee: 1000, mv
+6519d | 6519 if r3 <= r4 goto 6523 | grid: E12 BAD crank Chainlink: config differs: Par { price: 135073094925, im: 10000, mm: 0, fee: 100, mv
+6524d | 6524 if r2 != 0 goto 6541 | grid: E12 BAD crank Chainlink: config differs: Par { price: 250351709, im: 10000, mm: 5000, fee: 1000, m
+6526 | 6526 if r1 < r5 goto 6529 | grid: E12 BAD crank Chainlink: config differs: Par { price: 1000000000000, im: 200, mm: 53, fee: 1000, m
+6531 | 6531 if r2 > 10000 goto 6534 | grid: E12 BAD crank Chainlink: config differs: Par { price: 1000000000000, im: 200, mm: 53, fee: 1000, m
+6531d | 6531 if r2 > 10000 goto 6534 | grid: E12 BAD crank Chainlink: config differs: Par { price: 1000000000000, im: 200, mm: 53, fee: 1000, m
+6534 | 6534 if r8 <= r2 goto 6540 | grid: E12 BAD crank Chainlink: config differs: Par { price: 999999999609, im: 5000, mm: 0, fee: 1000, mv
+6535 | 6535 if r2 <= r3 goto 6538 | grid: E12 BAD crank Chainlink: config differs: Par { price: 999999999609, im: 5000, mm: 0, fee: 1000, mv
+6535d | 6535 if r2 <= r3 goto 6538 | grid: E12 BAD crank Chainlink: config differs: Par { price: 999999999609, im: 5000, mm: 0, fee: 1000, mv
+6543d | 6543 if r1 <= r5 goto 6547 | grid: E12 BAD crank Chainlink: config differs: Par { price: 250351709, im: 10000, mm: 5000, fee: 1000, m
+6551d | 6551 if r0 <= r2 goto 6555 | grid: E12 BAD crank Chainlink: config differs: Par { price: 250351709, im: 10000, mm: 5000, fee: 1000, m
+6574d | 6574 if r0 < 10000 goto 6577 | grid: E12 BAD crank Chainlink: config differs: Par { price: 10000, im: 200, mm: 178, fee: 10000, mv: 3, 
+6577d | 6577 r1 = 10000 opb7 | grid: E12 BAD crank Chainlink: config differs: Par { price: 10000, im: 200, mm: 178, fee: 10000, mv: 3, 
+6579 | 6579 if r0 != 0 goto 6606 | grid: E12 BAD crank Chainlink: config differs: Par { price: 10000, im: 200, mm: 178, fee: 10000, mv: 3, 
+6584 | 6584 if r2 < r5 goto 6590 | grid: E12 BAD crank Chainlink: config differs: Par { price: 1000000000000, im: 5000, mm: 0, fee: 10, mv:
+6590d | 6590 r0 = r8 opbf | grid: E12 BAD crank Chainlink: old accepts, new refuses 1, 103: Par { price: 1000000000000, im: 5000, mm
+6601d | 6601 r3 += r5 opf | grid: E12 BAD crank Chainlink: config differs: Par { price: 10000, im: 200, mm: 178, fee: 10000, mv: 3, 
+6613 | 6613 if r0 > 0 goto 6617 | grid: E12 BAD crank Chainlink: config differs: Par { price: 10000, im: 500, mm: 250, fee: 1000, mv: 1000
+6617d | 6617 r0 = [r10-272] op79 | NOT NOTICED
+6639d | 6639 r3 = [r10-112] op79 | grid: E12 BAD crank Chainlink: old accepts, new refuses 1, ProgramFailedToComplete: Par { price: 10000, 
+6640d | 6640 r4 = [r10-120] op79 | grid: E12 BAD crank Chainlink: old accepts, new refuses 1, IncorrectProgramId: Par { price: 10000, im: 5
+6645 | 6645 if r1 != 0 goto 6655 | grid: E12 BAD crank Chainlink: old accepts, new refuses 1, 0: Par { price: 10000, im: 500, mm: 250, fee:
+6645d | 6645 if r1 != 0 goto 6655 | NOT NOTICED
+6671d | 6671 r1 = [r10-48] op79 | accts: E12 BAD crank live, kind 2: other code: 1, ArithmeticOverflow 1, 1 config byte 286 xor 128
+6709d | 6709 r0 = 1 opb7 | NOT NOTICED
+6793d | 6793 [r7+8] = r5 op7b | never reached
+6802d | 6802 r0 = 1 opb7 | NOT NOTICED
+6828 | 6828 if r0 < 5 goto 8091 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, NotEnoughAccountKeys: Par { price: 23212361257, im
+6828d | 6828 if r0 < 5 goto 8091 | accts: E12 BAD crank live, kind 1: other code: 1, NotEnoughAccountKeys 1, 109 only 0 accounts
+6833d | 6833 if r1 != 255 goto 8088 | NOT NOTICED
+6835d | 6835 call -6822 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, ProgramFailedToComplete: Par { price: 23212361257,
+6843d | 6843 r1 = [r1+0] op71 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 109: Par { price: 23212361257, im: 200, mm: 100, f
+6844d | 6844 if r1 != 255 goto 8082 | accts: E12 BAD crank live, kind 1: other code: 1, 109 1, IllegalOwner account 1 = account 2
+6850d | 6850 if r1 != 255 goto 8079 | accts: E12 BAD crank live, kind 1: other code: 1, 109 1, IllegalOwner account 1 = account 3
+6852d | 6852 call -6839 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, ProgramFailedToComplete: Par { price: 23212361257,
+6862d | 6862 call -6837 | accts: E12 BAD crank live, kind 1: old accepts, new refuses 1, AccountDataTooSmall: 1 more accounts
+6877d | 6877 if r0 < 2 goto 8066 | NOT NOTICED
+6879 | 6879 if r1 == 0 goto 8061 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, InvalidAccountData: Par { price: 23212361257, im: 
+6891d | 6891 if r1 == 0 goto 8051 | NOT NOTICED
+6893d | 6893 if r1 < 376 goto 8046 | NOT NOTICED
+6897d | 6897 if r1 != 376 goto 8036 | accts: E12 BAD crank live, kind 1: old refuses 1, InvalidAccountData, new accepts: config size 1
+6904d | 6904 call -6871 | accts: E12 BAD crank live, kind 1: other code: 1, IllegalOwner 1, InvalidAccountData accounts 1 and 2 exchanged
+6915d | 6915 if r1 < 464 goto 8021 | accts: E12 BAD crank live, kind 1: other code: 1, InvalidAccountData 1, AccountDataTooSmall market size -100000
+6917 | 6917 if r1 != 1347701581 goto 8016 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, InvalidAccountData: Par { price: 23212361257, im: 
+6919d | 6919 if r1 != 464 goto 8011 | NOT NOTICED
+6925d | 6925 call -6892 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 303: Par { price: 23212361257, im: 200, mm: 100, f
+6927 | 6927 if r1 == 0 goto 8005 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 303: Par { price: 23212361257, im: 200, mm: 100, f
+6934 | 6934 if r1 == 0 goto 8002 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 110: Par { price: 23212361257, im: 200, mm: 100, f
+6953d | 6953 r0 = [r6+101] op71 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, ProgramFailedToComplete: Par { price: 23212361257,
+6973d | 6973 if r3 == r5 goto 6975 | NOT NOTICED
+6975d | 6975 if r3 == 0 goto 6978 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 104: Par { price: 23212361257, im: 200, mm: 100, f
+6980d | 6980 if r4 == r5 goto 6982 | NOT NOTICED
+6982 | 6982 if r4 == 0 goto 6985 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 104: Par { price: 23212361257, im: 200, mm: 100, f
+6983d | 6983 [r10-232] = r2 op7b | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 300: Par { price: 23212361257, im: 200, mm: 100, f
+6995 | 6995 if r0 == r5 goto 6997 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 104: Par { price: 23212361257, im: 200, mm: 100, f
+6996d | 6996 r1 = 0 opb7 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 104: Par { price: 23212361257, im: 200, mm: 100, f
+6999 | 6999 if r1 != 1 goto 7999 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 304: Par { price: 23212361257, im: 200, mm: 100, f
+7006 | 7006 if r1 == 0 goto 7996 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 302: Par { price: 23212361257, im: 200, mm: 100, f
+7006d | 7006 if r1 == 0 goto 7996 | accts: E12 BAD crank live, kind 1: old refuses 1, 302, new accepts: account 2 = other 7
+7018 | 7018 if r1 < 133 goto 7986 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, AccountDataTooSmall: Par { price: 23212361257, im:
+7026d | 7026 if r1 != r5 goto 7983 | grid: E12 BAD crank Pyth: old refuses 1, 304, new accepts: Par { price: 999999999832, im: 5000, mm: 0, f
+7029d | 7029 if r1 != 1 goto 7980 | accts: E12 BAD crank live, kind 1: old refuses 1, 304, new accepts: feed byte 40 xor 1
+7036 | 7036 if r1 != 0 goto 7043 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 305: Par { price: 999999999630, im: 1000, mm: 743,
+7039d | 7039 if r1 == 0 goto 7043 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 305: Par { price: 23212361257, im: 200, mm: 100, f
+7062d | 7062 if r0 == r5 goto 7064 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 103: Par { price: 23212361257, im: 200, mm: 100, f
+7065 | 7065 if r0 != 0 goto 7974 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 304: Par { price: 23212361257, im: 200, mm: 100, f
+7088 | 7088 if r0 == r5 goto 7091 | NOT NOTICED
+7101 | 7101 if r4 > r5 goto 7108 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 300: Par { price: 23212361257, im: 200, mm: 100, f
+7107 | 7107 if r0 <= r5 goto 7125 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 300: Par { price: 23212361257, im: 200, mm: 100, f
+7110 | 7110 if r0 < r4 goto 7112 | grid: E12 BAD crank Pyth: old refuses 1, 300, new accepts: Par { price: 23212361257, im: 200, mm: 100, f
+7113 | 7113 if r0 < r4 goto 7115 | grid: E12 BAD crank Pyth: config differs: Par { price: 46523108, im: 2, mm: 0, fee: 1000, mv: 10000, fun
+7119d | 7119 if r4 <= r5 goto 7121 | NOT NOTICED
+7132 | 7132 if r0 <= r5 goto 7139 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 103: Par { price: 23212361257, im: 200, mm: 100, f
+7134 | 7134 if r2 != 0 goto 7138 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 304: Par { price: 999999999566, im: 200, mm: 0, fe
+7134d | 7134 if r2 != 0 goto 7138 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 304: Par { price: 999999999566, im: 200, mm: 0, fe
+7148d | 7148 if r2 > 18 goto 7971 | grid: E12 BAD crank Pyth: other code: 1, 304 1, 103 Par { price: 9486453, im: 500, mm: 0, fee: 10000, mv: 2, fund: 50, decay: 1991, st
+7160 | 7160 if r1 == 0 goto 7336 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 103: Par { price: 23212361257, im: 200, mm: 100, f
+7166d | 7166 if r4 <= 6 goto 7219 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 103: Par { price: 23212361257, im: 200, mm: 100, f
+7200d | 7200 r5 >>= 4 op77 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 103: Par { price: 999999999961, im: 10000, mm: 448
+7209 | 7209 if r2 == 0 goto 7215 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 103: Par { price: 999999999768, im: 5000, mm: 0, f
+7258d | 7258 r2 *= r4 op2f | NOT NOTICED
+7323d | 7323 if r1 != r2 goto 7326 | grid: E12 BAD crank Pyth: other code: 1, ArithmeticOverflow 1, 103 Par { price: 10000, im: 5000, mm: 0, fee: 3000, mv: 10000, fund: 10
+7329d | 7329 r0 = 1 opb7 | NOT NOTICED
+7337d | 7337 r0 = [r10-256] op79 | grid: E12 BAD crank Pyth: old refuses 1, 300, new accepts: Par { price: 23212361257, im: 200, mm: 100, f
+7342d | 7342 if r1 == 0 goto 7525 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, ArithmeticOverflow: Par { price: 23212361257, im: 
+7343d | 7343 r5 = -2147483648 opb4 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, ArithmeticOverflow: Par { price: 999999999768, im:
+7344 | 7344 if r3 < r5 goto 7467 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, ArithmeticOverflow: Par { price: 23212361257, im: 
+7395 | 7395 if r4 == 0 goto 7401 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 300: Par { price: 9486453, im: 500, mm: 0, fee: 10
+7395d | 7395 if r4 == 0 goto 7401 | NOT NOTICED
+7440d | 7440 [r10-248] = r0 op7b | grid: E12 BAD crank Pyth: old accepts, new refuses 1, ArithmeticOverflow: Par { price: 23212361257, im: 
+7450d | 7450 r4 += 1 op7 | grid: E12 BAD crank Pyth: old refuses 1, 300, new accepts: Par { price: 23212361257, im: 200, mm: 100, f
+7454d | 7454 if r1 == 0 goto 7458 | NOT NOTICED
+7455d | 7455 r5 = r4 opbf | grid: E12 BAD crank Pyth: old accepts, new refuses 1, ArithmeticOverflow: Par { price: 23212361257, im: 
+7468d | 7468 if r3 > 19 goto 7520 | NOT NOTICED
+7470d | 7470 r2 &= 1 op57 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 300: Par { price: 999999999768, im: 5000, mm: 0, f
+7471d | 7471 r2 *= 9 op27 | grid: E12 BAD crank Pyth: config differs: Par { price: 423565460865, im: 1000, mm: 0, fee: 1000, mv: 3, 
+7473d | 7473 r4 = r3 opbf | grid: E12 BAD crank Pyth: old refuses 1, ArithmeticOverflow, new accepts: Par { price: 999999999796, im:
+7483d | 7483 r0 += 1 op7 | grid: E12 BAD crank Pyth: old refuses 1, ArithmeticOverflow, new accepts: Par { price: 999999999796, im:
+7492d | 7492 r3 >>= 4 op77 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, ArithmeticOverflow: Par { price: 999999999768, im:
+7506d | 7506 if r1 == 0 goto 7511 | NOT NOTICED
+7533d | 7533 if r0 <= r5 goto 7537 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 103: Par { price: 23212361257, im: 200, mm: 100, f
+7540d | 7540 if r8 > r5 goto 7968 | grid: E12 BAD crank Pyth: old refuses 1, 103, new accepts: Par { price: 10000, im: 1000, mm: 130, fee: 1
+7547 | 7547 if r0 < r5 goto 7550 | grid: E12 BAD crank Pyth: config differs: Par { price: 23212361257, im: 200, mm: 100, fee: 1000, mv: 5, 
+7554d | 7554 if r0 >= r5 goto 7965 | grid: E12 BAD crank Pyth: other code: 1, 300 1, 126 Par { price: 999999999566, im: 200, mm: 0, fee: 1000, mv: 3, fund: 100, decay: 6, 
+7570 | 7570 if r1 != 0 goto 7961 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 0: Par { price: 23212361257, im: 200, mm: 100, fee
+7570d | 7570 if r1 != 0 goto 7961 | NOT NOTICED
+7580 | 7580 if r1 != 0 goto 7957 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 0: Par { price: 23212361257, im: 200, mm: 100, fee
+7584 | 7584 if r0 == 0 goto 7599 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 300: Par { price: 23212361257, im: 200, mm: 100, f
+7602 | 7602 if r1 < r2 goto 7604 | grid: E12 BAD crank Pyth: old refuses 1, 300, new accepts: Par { price: 23212361257, im: 200, mm: 100, f
+7611 | 7611 if r1 != 0 goto 7953 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 0: Par { price: 23212361257, im: 200, mm: 100, fee
+7617 | 7617 if r2 < r5 goto 7620 | grid: E12 BAD crank Pyth: config differs: Par { price: 23212361257, im: 200, mm: 100, fee: 1000, mv: 5, 
+7635 | 7635 if r1 != 0 goto 7945 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 0: Par { price: 23212361257, im: 200, mm: 100, fee
+7644 | 7644 if r0 < r5 goto 7646 | NOT NOTICED
+7647d | 7647 if r0 > 0 goto 7649 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 300: Par { price: 23212361257, im: 200, mm: 100, f
+7650d | 7650 r5 = [r10-184] op79 | grid: E12 BAD crank Pyth: config differs: Par { price: 43795, im: 1000, mm: 424, fee: 1000, mv: 2, fund:
+7656 | 7656 if r0 <= r5 goto 7849 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 300: Par { price: 23212361257, im: 200, mm: 100, f
+7656d | 7656 if r0 <= r5 goto 7849 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 300: Par { price: 23212361257, im: 200, mm: 100, f
+7658d | 7658 if r0 != 0 goto 7846 | grid: E12 BAD crank Pyth: old refuses 1, 300, new accepts: Par { price: 23212361257, im: 200, mm: 100, f
+7665 | 7665 if r0 < r5 goto 7667 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 300: Par { price: 23212361257, im: 200, mm: 100, f
+7687d | 7687 r0 -= r5 op1f | NOT NOTICED
+7696d | 7696 r0 = [r10-144] op79 | grid: E12 BAD crank Pyth: old refuses 1, 300, new accepts: Par { price: 10015, im: 10000, mm: 0, fee: 10
+7698 | 7698 if r0 < r5 goto 7701 | grid: E12 BAD crank Pyth: old refuses 1, 300, new accepts: Par { price: 10015, im: 10000, mm: 0, fee: 10
+7698d | 7698 if r0 < r5 goto 7701 | grid: E12 BAD crank Pyth: old refuses 1, 300, new accepts: Par { price: 10015, im: 10000, mm: 0, fee: 10
+7704d | 7704 r5 -= r8 op1f | NOT NOTICED
+7705 | 7705 if r4 <= r5 goto 7709 | grid: E12 BAD crank Pyth: old refuses 1, 300, new accepts: Par { price: 10015, im: 10000, mm: 0, fee: 10
+7712 | 7712 if r1 < r5 goto 7715 | grid: E12 BAD crank Pyth: old refuses 1, 300, new accepts: Par { price: 10010, im: 200, mm: 174, fee: 81
+7720 | 7720 if r8 <= r3 goto 7725 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 300: Par { price: 23212361257, im: 200, mm: 100, f
+7721d | 7721 if r3 <= r4 goto 7723 | grid: E12 BAD crank Pyth: old refuses 1, 300, new accepts: Par { price: 23212361257, im: 200, mm: 100, f
+7729 | 7729 if r1 <= r5 goto 7733 | grid: E12 BAD crank Pyth: old refuses 1, 300, new accepts: Par { price: 23212361257, im: 200, mm: 100, f
+7743 | 7743 if r3 <= r8 goto 7748 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 300: Par { price: 23212361257, im: 200, mm: 100, f
+7746d | 7746 r3 = r4 opbf | grid: E12 BAD crank Pyth: old refuses 1, 300, new accepts: Par { price: 10015, im: 10000, mm: 0, fee: 10
+7755d | 7755 if r0 < r5 goto 7757 | grid: E12 BAD crank Pyth: config differs: Par { price: 26409, im: 1000, mm: 822, fee: 10000, mv: 10, fun
+7760d | 7760 if r0 < r5 goto 7786 | grid: E12 BAD crank Pyth: config differs: Par { price: 23212361257, im: 200, mm: 100, fee: 1000, mv: 5, 
+7763 | 7763 if r0 < r5 goto 7766 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 104: Par { price: 23212361257, im: 200, mm: 100, f
+7766d | 7766 r3 = [r10-144] op79 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 104: Par { price: 999999999630, im: 1000, mm: 743,
+7767 | 7767 if r3 < r8 goto 7770 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 104: Par { price: 23212361257, im: 200, mm: 100, f
+7767d | 7767 if r3 < r8 goto 7770 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 104: Par { price: 23212361257, im: 200, mm: 100, f
+7788 | 7788 if r0 < r5 goto 7791 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 104: Par { price: 23212361257, im: 200, mm: 100, f
+7788d | 7788 if r0 < r5 goto 7791 | grid: E12 BAD crank Pyth: config differs: Par { price: 23212361257, im: 200, mm: 100, fee: 1000, mv: 5, 
+7800d | 7800 if r2 != 0 goto 7817 | grid: E12 BAD crank Pyth: config differs: Par { price: 26409, im: 1000, mm: 822, fee: 10000, mv: 10, fun
+7802 | 7802 if r1 < r5 goto 7805 | grid: E12 BAD crank Pyth: config differs: Par { price: 365444538854, im: 500, mm: 0, fee: 1000, mv: 4, f
+7802d | 7802 if r1 < r5 goto 7805 | grid: E12 BAD crank Pyth: config differs: Par { price: 365444538854, im: 500, mm: 0, fee: 1000, mv: 4, f
+7807d | 7807 if r2 > 10000 goto 7810 | grid: E12 BAD crank Pyth: config differs: Par { price: 365444538854, im: 500, mm: 0, fee: 1000, mv: 4, f
+7819 | 7819 if r1 <= r5 goto 7823 | grid: E12 BAD crank Pyth: config differs: Par { price: 999999999204, im: 5000, mm: 736, fee: 10, mv: 306
+7827d | 7827 if r0 <= r2 goto 7831 | grid: E12 BAD crank Pyth: config differs: Par { price: 999999999204, im: 5000, mm: 736, fee: 10, mv: 306
+7850 | 7850 if r0 < 10000 goto 7853 | grid: E12 BAD crank Pyth: config differs: Par { price: 23212361257, im: 200, mm: 100, fee: 1000, mv: 5, 
+7850d | 7850 if r0 < 10000 goto 7853 | grid: E12 BAD crank Pyth: config differs: Par { price: 9486453, im: 500, mm: 0, fee: 10000, mv: 2, fund:
+7856 | 7856 if r8 <= r1 goto 7871 | grid: E12 BAD crank Pyth: config differs: Par { price: 23212361257, im: 200, mm: 100, fee: 1000, mv: 5, 
+7856d | 7856 if r8 <= r1 goto 7871 | grid: E12 BAD crank Pyth: config differs: Par { price: 23212361257, im: 200, mm: 100, fee: 1000, mv: 5, 
+7860 | 7860 if r2 < r5 goto 7866 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 104: Par { price: 23212361257, im: 200, mm: 100, f
+7871d | 7871 r2 = r1 opbf | grid: E12 BAD crank Pyth: config differs: Par { price: 23212361257, im: 200, mm: 100, fee: 1000, mv: 5, 
+7873d | 7873 r5 = [r10-152] op79 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 104: Par { price: 26409, im: 1000, mm: 822, fee: 1
+7874d | 7874 if r2 < r5 goto 7880 | grid: E12 BAD crank Pyth: config differs: Par { price: 23212361257, im: 200, mm: 100, fee: 1000, mv: 5, 
+7875d | 7875 r5 = [r10-152] op79 | NOT NOTICED
+7889 | 7889 if r0 != 0 goto 7893 | grid: E12 BAD crank Pyth: config differs: Par { price: 23212361257, im: 200, mm: 100, fee: 1000, mv: 5, 
+7889d | 7889 if r0 != 0 goto 7893 | grid: E12 BAD crank Pyth: config differs: Par { price: 23212361257, im: 200, mm: 100, fee: 1000, mv: 5, 
+7891d | 7891 [r10-176] = r5 op7b | grid: E12 BAD crank Pyth: config differs: Par { price: 23212361257, im: 200, mm: 100, fee: 1000, mv: 5, 
+7900 | 7900 if r0 <= r5 goto 7904 | grid: E12 BAD crank Pyth: config differs: Par { price: 23212361257, im: 200, mm: 100, fee: 1000, mv: 5, 
+7900d | 7900 if r0 <= r5 goto 7904 | grid: E12 BAD crank Pyth: config differs: Par { price: 23212361257, im: 200, mm: 100, fee: 1000, mv: 5, 
+7905d | 7905 if r0 < 10000 goto 7909 | grid: E12 BAD crank Pyth: config differs: Par { price: 9486453, im: 500, mm: 0, fee: 10000, mv: 2, fund:
+7910d | 7910 r1 = [r10-104] op79 | grid: E12 BAD identity bytes changed: [Instruction { program_id: 1117mWrzzrZr312ebPDHu8tbfMwFNvCvMbr6Wep
+7931d | 7931 if r1 != 0 goto 7941 | NOT NOTICED
+7932d | 7932 r1 = 1 opb7 | grid: E12 BAD event of a crank: ["Program log: 0x0, 0x586c3b226, 0x3d107b, 0x586c3b226, 0x0"] want Progr
+7965d | 7965 [r7+8] = 300 op7a | grid: E12 BAD crank Pyth: other code: 1, 300 1, 0 Par { price: 999999999566, im: 200, mm: 0, fee: 1000, mv: 3, fund: 100, decay: 6, st
+7977d | 7977 [r7+8] = 304 op7a | grid: E12 BAD crank Pyth: other code: 1, 304 1, 0 Par { price: 46523108, im: 2, mm: 0, fee: 1000, mv: 10000, fund: 1, decay: 94, stale
+8000d | 8000 r0 = 1 opb7 | NOT NOTICED
+8103 | 8103 if r0 < 5 goto 8856 | grid: E12 BAD crank Custom: old accepts, new refuses 1, NotEnoughAccountKeys: Par { price: 677496590, im
+8106d | 8106 [r10-96] = r0 op7b | grid: E12 BAD crank Custom: old accepts, new refuses 1, ProgramFailedToComplete: Par { price: 677496590,
+8121d | 8121 call -8108 | grid: E12 BAD crank Custom: old accepts, new refuses 1, ProgramFailedToComplete: Par { price: 677496590,
+8128d | 8128 [r10-120] = r0 op7b | grid: E12 BAD crank Custom: old accepts, new refuses 1, ProgramFailedToComplete: Par { price: 677496590,
+8131 | 8131 if r1 != 255 goto 8841 | grid: E12 BAD crank Custom: old accepts, new refuses 1, 109: Par { price: 677496590, im: 1000, mm: 500, 
+8135d | 8135 r2 = [r10-104] op79 | grid: E12 BAD crank Custom: old accepts, new refuses 1, ProgramFailedToComplete: Par { price: 677496590,
+8146d | 8146 if r1 != 0 goto 8836 | NOT NOTICED
+8150d | 8150 if r0 < 2 goto 8831 | NOT NOTICED
+8155d | 8155 r5 = [r10-128] op79 | grid: E12 BAD crank Custom: old accepts, new refuses 1, IllegalOwner: Par { price: 677496590, im: 1000, 
+8162 | 8162 if r1 == 0 goto 8821 | grid: E12 BAD crank Custom: old accepts, new refuses 1, IllegalOwner: Par { price: 677496590, im: 1000, 
+8162d | 8162 if r1 == 0 goto 8821 | accts: E12 BAD crank live, kind 0: other code: 1, IllegalOwner 1, InvalidAccountData accounts 0 and 1 exchanged
+8164 | 8164 if r1 == 0 goto 8816 | grid: E12 BAD crank Custom: old accepts, new refuses 1, AccountNotRentExempt: Par { price: 677496590, im
+8168 | 8168 if r1 != 1329682245 goto 8806 | grid: E12 BAD crank Custom: old accepts, new refuses 1, InvalidAccountData: Par { price: 677496590, im: 
+8170d | 8170 if r1 != 376 goto 8801 | accts: E12 BAD crank live, kind 0: old refuses 1, InvalidAccountData, new accepts: config size 1
+8181 | 8181 if r1 == 0 goto 8791 | grid: E12 BAD crank Custom: old accepts, new refuses 1, AccountNotRentExempt: Par { price: 677496590, im
+8181d | 8181 if r1 == 0 goto 8791 | NOT NOTICED
+8183 | 8183 if r1 < 464 goto 8786 | grid: E12 BAD crank Custom: old accepts, new refuses 1, InvalidAccountData: Par { price: 677496590, im: 
+8183d | 8183 if r1 < 464 goto 8786 | accts: E12 BAD crank live, kind 0: other code: 1, InvalidAccountData 1, AccountDataTooSmall market size -100000
+8193d | 8193 call -8160 | accts: E12 BAD crank live, kind 0: other code: 1, 303 1, IncorrectProgramId config byte 16 xor 1
+8195d | 8195 if r1 == 0 goto 8770 | accts: E12 BAD crank live, kind 0: other code: 1, 303 1, IncorrectProgramId config byte 16 xor 1
+8202 | 8202 if r1 == 0 goto 8767 | grid: E12 BAD crank Custom: old accepts, new refuses 1, 110: Par { price: 677496590, im: 1000, mm: 500, 
+8202d | 8202 if r1 == 0 goto 8767 | accts: E12 BAD crank live, kind 0: old refuses 1, 110, new accepts: account 1 = other 1
+8205d | 8205 r1 = [r6+440] op79 | NOT NOTICED
+8224d | 8224 r0 = [r9+176] op79 | grid: E12 BAD crank Custom: old accepts, new refuses 1, 104: Par { price: 152029, im: 1000, mm: 797, fee
+8228d | 8228 r3 = [r9+296] op79 | grid: E12 BAD crank Custom: old refuses 1, 300, new accepts: Par { price: 999999999693, im: 10000, mm: 9
+8234d | 8234 [r10-224] = r0 op7b | grid: E12 BAD crank Custom: old accepts, new refuses 1, 300: Par { price: 677496590, im: 1000, mm: 500, 
+8241 | 8241 if r3 == r5 goto 8243 | grid: E12 BAD crank Custom: old accepts, new refuses 1, 300: Par { price: 677496590, im: 1000, mm: 500, 
+8250d | 8250 if r4 == 0 goto 8253 | grid: E12 BAD crank Custom: old accepts, new refuses 1, 104: Par { price: 185296855, im: 5000, mm: 2500,
+8263d | 8263 if r0 == r5 goto 8265 | grid: E12 BAD crank Custom: config differs: Par { price: 999999999745, im: 200, mm: 164, fee: 100, mv: 2
+8274d | 8274 if r1 == 0 goto 8761 | accts: E12 BAD crank live, kind 0: old refuses 1, 302, new accepts: account 2 = other 7
+8279d | 8279 call -8246 | accts: E12 BAD crank live, kind 0: old refuses 1, IllegalOwner, new accepts: config byte 112 xor 1
+8281 | 8281 if r1 == 0 goto 8756 | grid: E12 BAD crank Custom: old accepts, new refuses 1, IllegalOwner: Par { price: 677496590, im: 1000, 
+8283d | 8283 r1 = [r1+80] op79 | NOT NOTICED
+8287d | 8287 if r1 != 1145390406 goto 8748 | grid: E12 BAD crank Custom: old refuses 1, 100, new accepts: Par { price: 4943830185, im: 500, mm: 250, 
+8301 | 8301 if r1 <= r5 goto 8304 | grid: E12 BAD crank Custom: old refuses 1, 103, new accepts: Par { price: 1750347590, im: 500, mm: 0, fe
+8307d | 8307 r1 = r0 opbf | grid: E12 BAD crank Custom: old refuses 1, 103, new accepts: Par { price: 1750347590, im: 500, mm: 0, fe
+8321 | 8321 if r0 > r5 goto 8745 | grid: E12 BAD crank Custom: old accepts, new refuses 1, 103: Par { price: 1000000000000, im: 1000, mm: 0
+8326 | 8326 if r8 > r5 goto 8742 | grid: E12 BAD crank Custom: old accepts, new refuses 1, 103: Par { price: 677496590, im: 1000, mm: 500, 
+8326d | 8326 if r8 > r5 goto 8742 | grid: E12 BAD crank Custom: old refuses 1, 103, new accepts: Par { price: 10010, im: 500, mm: 0, fee: 10
+8328 | 8328 if r0 < 2 goto 8742 | grid: E12 BAD crank Custom: old accepts, new refuses 1, 103: Par { price: 677496590, im: 1000, mm: 500, 
+8328d | 8328 if r0 < 2 goto 8742 | grid: E12 BAD crank Custom: old refuses 1, 103, new accepts: Par { price: 1207024478, im: 500, mm: 250, 
+8333d | 8333 if r0 >= r5 goto 8739 | grid: E12 BAD crank Custom: other code: 1, 300 1, 126 Par { price: 1207024478, im: 500, mm: 250, fee: 100, mv: 2, fund: 0, decay: 1, s
+8337 | 8337 if r0 == r1 goto 8340 | grid: E12 BAD crank Custom: config differs: Par { price: 152029, im: 1000, mm: 797, fee: 1, mv: 7, fund:
+8341d | 8341 r1 >>= 1 op77 | grid: E12 BAD crank Custom: old accepts, new refuses 1, 104: Par { price: 152029, im: 1000, mm: 797, fee
+8351d | 8351 [r10-168] = r0 op7b | grid: E12 BAD crank Custom: config differs: Par { price: 677496590, im: 1000, mm: 500, fee: 1000, mv: 10
+8357d | 8357 call -8086 | grid: E12 BAD crank Custom: old accepts, new refuses 1, 0: Par { price: 677496590, im: 1000, mm: 500, fe
+8366d | 8366 r5 = [r10-224] op79 | grid: E12 BAD crank Custom: old refuses 1, 300, new accepts: Par { price: 677496590, im: 1000, mm: 500, 
+8367d | 8367 if r0 < r5 goto 8373 | grid: E12 BAD crank Custom: old refuses 1, 300, new accepts: Par { price: 677496590, im: 1000, mm: 500, 
+8373d | 8373 r1 = [r10-224] op79 | grid: E12 BAD crank Custom: old refuses 1, 300, new accepts: Par { price: 677496590, im: 1000, mm: 500, 
+8381d | 8381 if r1 < r2 goto 8383 | grid: E12 BAD crank Custom: old refuses 1, 300, new accepts: Par { price: 677496590, im: 1000, mm: 500, 
+8399d | 8399 r4 = r10 opbf | grid: E12 BAD crank Custom: old accepts, new refuses 1, ProgramFailedToComplete: Par { price: 677496590,
+8409d | 8409 r1 = [r10-184] op79 | grid: E12 BAD crank Custom: config differs: Par { price: 155373870, im: 500, mm: 368, fee: 30, mv: 10000
+8412d | 8412 call -8141 | grid: E12 BAD crank Custom: old accepts, new refuses 1, 0: Par { price: 677496590, im: 1000, mm: 500, fe
+8417 | 8417 if r0 != 0 goto 8420 | grid: E12 BAD crank Custom: old refuses 1, 300, new accepts: Par { price: 1750347590, im: 500, mm: 0, fe
+8417d | 8417 if r0 != 0 goto 8420 | grid: E12 BAD crank Custom: old accepts, new refuses 1, 300: Par { price: 1000000000000, im: 1000, mm: 0
+8423d | 8423 if r0 < r5 goto 8425 | NOT NOTICED
+8431d | 8431 if r0 <= r5 goto 8433 | NOT NOTICED
+8435d | 8435 if r0 <= r5 goto 8628 | grid: E12 BAD crank Custom: old accepts, new refuses 1, 300: Par { price: 1000000000000, im: 1000, mm: 0
+8437d | 8437 if r0 != 0 goto 8625 | grid: E12 BAD crank Custom: old refuses 1, 300, new accepts: Par { price: 999999999745, im: 200, mm: 164
+8449 | 8449 if r0 < r5 goto 8475 | grid: E12 BAD crank Custom: old accepts, new refuses 1, 300: Par { price: 999999999693, im: 10000, mm: 9
+8456d | 8456 if r4 < r8 goto 8459 | grid: E12 BAD crank Custom: old refuses 1, 300, new accepts: Par { price: 155373870, im: 500, mm: 368, f
+8457d | 8457 r4 = 10000 opb7 | never reached
+8461 | 8461 if r0 < r5 goto 8464 | grid: E12 BAD crank Custom: old refuses 1, 300, new accepts: Par { price: 155373870, im: 500, mm: 368, f
+8468 | 8468 if r5 > 10000 goto 8471 | grid: E12 BAD crank Custom: old refuses 1, 300, new accepts: Par { price: 155373870, im: 500, mm: 368, f
+8477d | 8477 if r0 < r5 goto 8480 | grid: E12 BAD crank Custom: old refuses 1, 300, new accepts: Par { price: 677496590, im: 1000, mm: 500, 
+8488d | 8488 r4 += r8 opf | grid: E12 BAD crank Custom: old refuses 1, 300, new accepts: Par { price: 677496590, im: 1000, mm: 500, 
+8496 | 8496 if r3 > 10000 goto 8499 | grid: E12 BAD crank Custom: old refuses 1, 300, new accepts: Par { price: 10002, im: 2, mm: 0, fee: 1000
+8499 | 8499 if r8 <= r3 goto 8504 | grid: E12 BAD crank Custom: old accepts, new refuses 1, 300: Par { price: 677496590, im: 1000, mm: 500, 
+8499d | 8499 if r8 <= r3 goto 8504 | grid: E12 BAD crank Custom: old refuses 1, 300, new accepts: Par { price: 10002, im: 2, mm: 0, fee: 1000
+8508 | 8508 if r1 <= r5 goto 8512 | grid: E12 BAD crank Custom: old refuses 1, 300, new accepts: Par { price: 1750347590, im: 500, mm: 0, fe
+8508d | 8508 if r1 <= r5 goto 8512 | grid: E12 BAD crank Custom: old refuses 1, 300, new accepts: Par { price: 1750347590, im: 500, mm: 0, fe
+8522d | 8522 if r3 <= r8 goto 8527 | grid: E12 BAD crank Custom: old refuses 1, 300, new accepts: Par { price: 1750347590, im: 500, mm: 0, fe
+8529 | 8529 if r2 != 0 goto 8628 | grid: E12 BAD crank Custom: config differs: Par { price: 677496590, im: 1000, mm: 500, fee: 1000, mv: 10
+8529d | 8529 if r2 != 0 goto 8628 | NOT NOTICED
+8534 | 8534 if r0 < r5 goto 8536 | grid: E12 BAD crank Custom: config differs: Par { price: 677496590, im: 1000, mm: 500, fee: 1000, mv: 10
+8534d | 8534 if r0 < r5 goto 8536 | grid: E12 BAD crank Custom: config differs: Par { price: 10000, im: 1000, mm: 0, fee: 100, mv: 32, fund:
+8540d | 8540 r0 = [r10-200] op79 | grid: E12 BAD crank Custom: config differs: Par { price: 677496590, im: 1000, mm: 500, fee: 1000, mv: 10
+8546 | 8546 if r3 < r8 goto 8549 | grid: E12 BAD crank Custom: config differs: Par { price: 677496590, im: 1000, mm: 500, fee: 1000, mv: 10
+8558d | 8558 if r4 > 10000 goto 8561 | grid: E12 BAD crank Custom: config differs: Par { price: 677496590, im: 1000, mm: 500, fee: 1000, mv: 10
+8567d | 8567 if r0 < r5 goto 8570 | grid: E12 BAD crank Custom: config differs: Par { price: 185296855, im: 5000, mm: 2500, fee: 10000, mv: 
+8574 | 8574 if r3 <= r4 goto 8578 | grid: E12 BAD crank Custom: old accepts, new refuses 1, 104: Par { price: 185296855, im: 5000, mm: 2500,
+8579 | 8579 if r2 != 0 goto 8596 | grid: E12 BAD crank Custom: config differs: Par { price: 677496590, im: 1000, mm: 500, fee: 1000, mv: 10
+8606 | 8606 if r0 <= r2 goto 8610 | grid: E12 BAD crank Custom: config differs: Par { price: 742687, im: 2, mm: 0, fee: 100, mv: 47, fund: 0
+8606d | 8606 if r0 <= r2 goto 8610 | grid: E12 BAD crank Custom: config differs: Par { price: 742687, im: 2, mm: 0, fee: 100, mv: 47, fund: 0
+8612 | 8612 if r1 <= r8 goto 8618 | grid: E12 BAD crank Custom: config differs: Par { price: 999999999693, im: 10000, mm: 9272, fee: 1000, m
+8613d | 8613 if r3 <= r1 goto 8616 | grid: E12 BAD crank Custom: old accepts, new refuses 1, 104: Par { price: 185296855, im: 5000, mm: 2500,
+8629d | 8629 if r0 < 10000 goto 8632 | grid: E12 BAD crank Custom: config differs: Par { price: 1000000000000, im: 1000, mm: 0, fee: 1000, mv: 
+8633d | 8633 r0 = [r10-216] op79 | grid: E12 BAD crank Custom: old accepts, new refuses 1, 104: Par { price: 152029, im: 1000, mm: 797, fee
+8668d | 8668 if r0 > 0 goto 8672 | grid: E12 BAD crank Custom: config differs: Par { price: 1000000000000, im: 1000, mm: 0, fee: 1000, mv: 
+8674d | 8674 if r0 <= r5 goto 8678 | grid: E12 BAD crank Custom: config differs: Par { price: 1000000000000, im: 1000, mm: 0, fee: 1000, mv: 
+8705 | 8705 if r1 != 0 goto 8715 | grid: E12 BAD crank Custom: old accepts, new refuses 1, 0: Par { price: 677496590, im: 1000, mm: 500, fe
+8720d | 8720 [r7+8] = r1 op7b | never reached
+8728d | 8728 [r7+8] = r1 op7b | never reached
+8735d | 8735 r1 = [r10-48] op79 | never reached
+8779d | 8779 r0 = 1 opb7 | NOT NOTICED
+8819d | 8819 r0 = 1 opb7 | never reached
+8870 | 8870 if r2 != 0 goto 8925 | grid: E12 BAD init: old accepts, new refuses 1, 705: Par { price: 10000, im: 500, mm: 250, fee: 1000, mv
+8870d | 8870 if r2 != 0 goto 8925 | accts: E12 BAD init: old refuses 1, 705, new accepts: account 1 signer flag turned
+8887d | 8887 r8 = r10 opbf | grid: E12 BAD init: old accepts, new refuses 1, AccountDataTooSmall: Par { price: 10000, im: 500, mm: 25
+8907 | 8907 if r1 != 0 goto 8920 | grid: E12 BAD init: old accepts, new refuses 1, InvalidAccountData: Par { price: 10000, im: 500, mm: 250
+8907d | 8907 if r1 != 0 goto 8920 | NOT NOTICED
+8928d | 8928 if r3 == 0 goto 8935 | grid: E12 BAD init: old accepts, new refuses 1, ReadonlyDataModified: Par { price: 10000, im: 500, mm: 2
+8942d | 8942 [r1+16] = r3 op7b | grid: E12 BAD init: config differs: Par { price: 10000, im: 500, mm: 250, fee: 1000, mv: 10000, fund: 10
+8963 | 8963 if r0 < 5 goto 9474 | grid: E12 BAD init: old accepts, new refuses 1, NotEnoughAccountKeys: Par { price: 10000, im: 500, mm: 2
+8965 | 8965 if r0 < 72 goto 9469 | grid: E12 BAD init: old accepts, new refuses 1, InvalidInstructionData: Par { price: 10000, im: 500, mm:
+8972d | 8972 r1 = [r10-96] op79 | NOT NOTICED
+8973d | 8973 call -8960 | grid: E12 BAD init: old accepts, new refuses 1, IllegalOwner: Par { price: 10000, im: 500, mm: 250, fee:
+8980d | 8980 r2 = [r2+0] op71 | grid: E12 BAD init: old accepts, new refuses 1, 109: Par { price: 10000, im: 500, mm: 250, fee: 1000, mv
+8986d | 8986 if r1 != 255 goto 9466 | NOT NOTICED
+8987 | 8987 if r2 != 255 goto 9466 | grid: E12 BAD init: old accepts, new refuses 1, 109: Par { price: 10000, im: 500, mm: 250, fee: 1000, mv
+8988d | 8988 if r3 != 255 goto 9466 | accts: E12 BAD init: other code: 1, 109 1, 103 account 1 = account 2
+8989 | 8989 if r4 != 255 goto 9466 | grid: E12 BAD init: old accepts, new refuses 1, 109: Par { price: 10000, im: 500, mm: 250, fee: 1000, mv
+8989d | 8989 if r4 != 255 goto 9466 | accts: E12 BAD init: other code: 1, 109 1, 705 account 1 = account 3
+8990 | 8990 if r5 != 255 goto 9466 | grid: E12 BAD init: old accepts, new refuses 1, 109: Par { price: 10000, im: 500, mm: 250, fee: 1000, mv
+8992d | 8992 if r1 == 0 goto 9461 | accts: E12 BAD init: old refuses 1, MissingRequiredSignature, new accepts: account 0 signer flag turned
+9004d | 9004 call -8971 | accts: E12 BAD init: other code: 1, IllegalOwner 1, InvalidAccountData accounts 0 and 1 exchanged
+9011d | 9011 if r1 == 0 goto 9441 | accts: E12 BAD init: old refuses 1, AccountNotRentExempt, new accepts: account 4 = other 8
+9013d | 9013 if r1 != 376 goto 9436 | accts: E12 BAD init: old refuses 1, InvalidAccountData, new accepts: config size -8
+9018 | 9018 if r1 != 0 goto 9431 | grid: E12 BAD init: old accepts, new refuses 1, AccountAlreadyInitialized: Par { price: 10000, im: 500, 
+9030d | 9030 r0 = [r8+9] op71 | grid: E12 BAD init: old accepts, new refuses 1, 705: Par { price: 10000, im: 500, mm: 250, fee: 1000, mv
+9068 | 9068 if r1 != 0 goto 9415 | grid: E12 BAD init: old accepts, new refuses 1, 0: Par { price: 10000, im: 500, mm: 250, fee: 1000, mv: 
+9072d | 9072 call -9039 | grid: E12 BAD init: old accepts, new refuses 1, IllegalOwner: Par { price: 10000, im: 500, mm: 250, fee:
+9073d | 9073 r1 = r0 opbf | NOT NOTICED
+9076 | 9076 if r1 != 464 goto 9405 | grid: E12 BAD init: old accepts, new refuses 1, InvalidAccountData: Par { price: 10000, im: 500, mm: 250
+9076d | 9076 if r1 != 464 goto 9405 | accts: E12 BAD init: old refuses 1, InvalidAccountData, new accepts: market size -8
+9078d | 9078 if r1 != 1347701581 goto 9402 | accts: E12 BAD init: old refuses 1, 100, new accepts: market byte 0 xor 1
+9087 | 9087 if r1 == 0 goto 9396 | grid: E12 BAD init: old accepts, new refuses 1, 102: Par { price: 10000, im: 500, mm: 250, fee: 1000, mv
+9090d | 9090 if r2 > r1 goto 9393 | grid: E12 BAD init: old refuses 1, 103, new accepts: Par { price: 999999999790, im: 2, mm: 4, fee: 2430,
+9100 | 9100 if r3 > r1 goto 9384 | grid: E12 BAD init: old refuses 1, 103, new accepts: Par { price: 96102, im: 1000, mm: 1000, fee: 10000,
+9109d | 9109 if r0 > 3 goto 9381 | grid: E12 BAD init: old refuses 1, 304, new accepts: Par { price: 999999999864, im: 10000, mm: 0, fee: 1
+9111 | 9111 if r0 < 1 goto 9378 | grid: E12 BAD init: old accepts, new refuses 1, 103: Par { price: 10000, im: 500, mm: 250, fee: 1000, mv
+9113 | 9113 if r0 > 10000 goto 9375 | grid: E12 BAD init: old accepts, new refuses 1, 103: Par { price: 10000, im: 500, mm: 250, fee: 1000, mv
+9115d | 9115 if r0 < 1 goto 9372 | grid: E12 BAD init: other code: 1, 103 1, 704 Par { price: 10000, im: 10000, mm: 0, fee: 10000, mv: 174, fund: 1001, decay: 2, stale: 
+9121d | 9121 if r0 > 3 goto 9366 | grid: E12 BAD init: old refuses 1, 304, new accepts: Par { price: 47076140832, im: 5000, mm: 0, fee: 100
+9125 | 9125 if r0 > 10000 goto 9360 | grid: E12 BAD init: old accepts, new refuses 1, 103: Par { price: 1750347590, im: 500, mm: 0, fee: 10000
+9125d | 9125 if r0 > 10000 goto 9360 | grid: E12 BAD init: old refuses 1, 103, new accepts: Par { price: 10000, im: 200, mm: 0, fee: 1000, mv: 
+9145 | 9145 if r0 > r5 goto 9345 | grid: E12 BAD init: old accepts, new refuses 1, 103: Par { price: 10000, im: 500, mm: 250, fee: 1000, mv
+9148 | 9148 if r2 > 10000 goto 9336 | grid: E12 BAD init: old accepts, new refuses 1, 103: Par { price: 10000, im: 500, mm: 250, fee: 1000, mv
+9149d | 9149 if r3 == 0 goto 9333 | NOT NOTICED
+9150 | 9150 if r2 <= 0 goto 9330 | grid: E12 BAD init: old accepts, new refuses 1, 704: Par { price: 10000, im: 500, mm: 250, fee: 1000, mv
+9172 | 9172 if r1 > r2 goto 9327 | grid: E12 BAD init: old accepts, new refuses 1, 704: Par { price: 10000, im: 500, mm: 250, fee: 1000, mv
+9174 | 9174 if r0 >= 6 goto 9178 | grid: E12 BAD init: old accepts, new refuses 1, 109: Par { price: 10000, im: 500, mm: 250, fee: 1000, mv
+9184 | 9184 if r2 == 0 goto 9319 | grid: E12 BAD init: old accepts, new refuses 1, AccountNotRentExempt: Par { price: 1750347590, im: 500, 
+9208d | 9208 r2 = r8 opbf | grid: E12 BAD init: old accepts, new refuses 1, ProgramFailedToComplete: Par { price: 10000, im: 500, mm
+9217d | 9217 if r1 == 0 goto 9223 | grid: E12 BAD init: config differs: Par { price: 1000000000000, im: 1000, mm: 0, fee: 1000, mv: 10000, f
+9220d | 9220 call -284 | grid: E12 BAD init: config differs: Par { price: 10000, im: 500, mm: 250, fee: 1000, mv: 10000, fund: 10
+9232d | 9232 r4 = [r8+128] op79 | NOT NOTICED
+9240d | 9240 call -304 | grid: E12 BAD init: config differs: Par { price: 10000, im: 500, mm: 250, fee: 1000, mv: 10000, fund: 10
+9245d | 9245 [r6+96] = 1329682245 op62 | grid: E12 BAD init: config differs: Par { price: 10000, im: 500, mm: 250, fee: 1000, mv: 10000, fund: 10
+9248d | 9248 [r6+101] = r5 op73 | grid: E12 BAD crank Chainlink: old accepts, new refuses 1, PrivilegeEscalation: Par { price: 10000, im: 
+9266d | 9266 call -330 | grid: E12 BAD crank Chainlink: old accepts, new refuses 1, 110: Par { price: 10000, im: 500, mm: 250, fe
+9271d | 9271 call -335 | grid: E12 BAD init: config differs: Par { price: 10000, im: 500, mm: 250, fee: 1000, mv: 10000, fund: 10
+9294d | 9294 [r6+392] = r5 op7b | grid: E12 BAD init: config differs: Par { price: 10000, im: 500, mm: 250, fee: 1000, mv: 10000, fund: 10
+9327d | 9327 [r7+8] = 704 op7a | grid: E12 BAD init: other code: 1, 704 1, 0 Par { price: 10000, im: 2, mm: 0, fee: 100, mv: 2392, fund: 1, decay: 2143, stale: 9000, h
+9367d | 9367 r0 = 1 opb7 | NOT NOTICED
+9481d | 9481 [r10-16] = 0 op7a | NOT NOTICED
+9487d | 9487 call -9462 | grid: E12 BAD init: old accepts, new refuses 1, ProgramFailedToComplete: Par { price: 10000, im: 500, mm
+9489d | 9489 r2 = [r1+0] op79 | accts: E12 BAD crank live, kind 0: other code: 1, NotEnoughAccountKeys 1, InvalidInstructionData only 0 accounts
+9490 | 9490 if r2 < 1 goto 9667 | grid: E12 BAD init: old accepts, new refuses 1, InvalidInstructionData: Par { price: 10000, im: 500, mm:
+9490d | 9490 if r2 < 1 goto 9667 | accts: E12 BAD settle, kind 0: other code: 1, InvalidInstructionData 1, NotEnoughAccountKeys no data
+9493d | 9493 if r1 == 1 goto 9569 | grid: E12 BAD crank Chainlink: old accepts, new refuses 1, 123: Par { price: 10000, im: 500, mm: 250, fe
+9500 | 9500 if r2 < 2 goto 9561 | grid: E12 BAD settle Custom: old accepts, new refuses 1, InvalidInstructionData: Par { price: 1750347590
+9503 | 9503 if r1 == 1 goto 9535 | grid: E12 BAD settle Pyth: old accepts, new refuses 1, 304: Par { price: 155373870, im: 500, mm: 368, fe
+9504 | 9504 if r1 == 2 goto 9522 | grid: E12 BAD settle Switchboard: old accepts, new refuses 1, 304: Par { price: 58976629409, im: 10000, 
+9504d | 9504 if r1 == 2 goto 9522 | grid: E12 BAD settle Chainlink: old accepts, new refuses 1, 304: Par { price: 250931650, im: 200, mm: 10
+9509d | 9509 call -9192 | grid: E12 BAD settle Switchboard: old accepts, new refuses 1, 0: Par { price: 58976629409, im: 10000, mm
+9522d | 9522 r2 = r10 opbf | grid: E12 BAD settle Chainlink: old accepts, new refuses 1, ProgramFailedToComplete: Par { price: 250931
+9527 | 9527 if r1 != 0 goto 9531 | grid: E12 BAD settle Chainlink: old refuses 1, 701, new accepts: Par { price: 10001, im: 5000, mm: 3796,
+9527d | 9527 if r1 != 0 goto 9531 | grid: E12 BAD settle Chainlink: old refuses 1, 701, new accepts: Par { price: 10001, im: 5000, mm: 3796,
+9538d | 9538 call -7350 | grid: E12 BAD settle Pyth: old accepts, new refuses 1, 0: Par { price: 155373870, im: 500, mm: 368, fee:
+9540 | 9540 if r1 != 0 goto 9544 | grid: E12 BAD settle Pyth: old refuses 1, 300, new accepts: Par { price: 152029, im: 1000, mm: 797, fee:
+9553 | 9553 if r1 != 0 goto 9557 | grid: E12 BAD settle Custom: old refuses 1, 701, new accepts: Par { price: 1750347590, im: 500, mm: 0, f
+9577 | 9577 if r1 == 1 goto 9623 | grid: E12 BAD crank Chainlink: old accepts, new refuses 1, 304: Par { price: 10000, im: 500, mm: 250, fe
+9579d | 9579 if r1 == 3 goto 9597 | grid: E12 BAD crank Switchboard: old accepts, new refuses 1, 304: Par { price: 328366, im: 500, mm: 29, 
+9580 | 9580 if r1 != 4 goto 9594 | grid: E12 BAD crank state 1: old accepts, new refuses 1, 304: Par { price: 1750347590, im: 500, mm: 0, f
+9584d | 9584 call -6035 | grid: E12 BAD crank state 1: old accepts, new refuses 1, 0: Par { price: 1750347590, im: 500, mm: 0, fee
+9602 | 9602 if r1 != 0 goto 9606 | grid: E12 BAD crank state 2: old refuses 1, 700, new accepts: Par { price: 999999999569, im: 10000, mm: 
+9639d | 9639 call -1544 | grid: E12 BAD crank Custom: old accepts, new refuses 1, 0: Par { price: 677496590, im: 1000, mm: 500, fe
+9641 | 9641 if r1 != 0 goto 9645 | grid: E12 BAD crank state 2: old refuses 1, 700, new accepts: Par { price: 1750347590, im: 500, mm: 0, f
+9641d | 9641 if r1 != 0 goto 9645 | grid: E12 BAD crank state 2: old refuses 1, 700, new accepts: Par { price: 1750347590, im: 500, mm: 0, f
+9646d | 9646 [r7+8] = r1 op7b | grid: E12 BAD crank state 2: other code: 1, 700 1, 0 Par { price: 1750347590, im: 500, mm: 0, fee: 10000, mv: 2, fund: 1000, decay: 8,
+9647d | 9647 r0 = 1 opb7 | NOT NOTICED
+9651d | 9651 [r7+8] = r5 op7b | never reached
+
+Reward module, the moved instructions left out one by one:
+2846 [r10-168] = r5 op7b | NOTICED base/base: logs; account state yJgSwDmiRPaEFYBUudHS8pCfJGBkSGjAPj98u3gXU66: (100000000, 408, 111311SmVQH3DbCrV
+2848 [r10-136] = r5 op7b | NOTICED base/base: account state 9JUhm3Tceww1yVUxtdU9QtsjfX7JbuoP3G1i4wmy2SiT: (100000000, 408, 111311SmVQH3DbCrVJBRuA
+2849 [r10-144] = r2 op7b | NOTICED base/base: logs; account state 47oRVJouWYsgKwicHVz4ybZsrhDQBoY8iwMXue6dhim3: (10000000, 112, 111311SmVQH3DbCrV
+2855 [r10-168] = r5 op7b | NOTICED start matrix/market 1 rate None accrued false rollover 1 id None: logs; account state 9XD6g1F7M6FxiHEJLbJgsKUv
+2856 [r10-136] = 0 op7a | NOTICED start matrix/market 1 rate None accrued false rollover 1 id None: account state 336J4REDGiepFq4uzisT9NASEiBX7A
+2857 [r10-144] = 0 op7a | NOTICED start matrix/market 1 rate None accrued false rollover 1 id None: logs; account state DtrYf1bQuiHhrDeFGMqnpVD2

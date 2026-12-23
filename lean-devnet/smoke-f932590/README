@@ -1,0 +1,57 @@
+percolator-lean: the EWMA oracle as declared handlers, file f932590 (ff25bdd3) against 56ffa7f; and the Reward module, f932590 (1d5a64e7) against 86d5cfb (cc861695).
+LiteSVM only, nothing sent to a network. The other ten programs are byte-identical to 86d5cfb.
+
+RESULT
+  No way found to take or strand funds. Every difference in what is accepted is one of the announced ones: 8,305,471 calls on both EWMA files (ewma.txt).
+  No state that Init accepts and in which a good quote is refused by the new file but not by the old one.
+  98241a5a (86d5cfb) and ff25bdd3 behave the same: 1,415,542 calls, no difference (builds.txt).
+  Reward: the order of the moved instructions cannot matter; 474,184 cases, no difference, same CU (reward.txt).
+
+EWMA ORACLE, HOW
+  Both files in one bank, each with its own config and its own Core market (the signer seed differs), everything else equal. Old calls get the kind byte. Compared: result, config, market, lamports, the call into Core, and the new event line.
+
+1. ANNOUNCED CHANGES, CHECKED
+  Kind byte: for all 256 values and every op only the right one is accepted (304, or 700 for "settling" on a live config). No kind byte: refused.
+  Seed: a config and market of the old seed under the new file: every crank fails in the call into Core. So the program must not be exchanged under existing configs; new ids, as planned.
+  Init: refuses band 0 and a band wider than the margins carry. It also refuses imBps < mmBps or > 10,000, which Core never creates. Every market that Core creates still has a valid band (at least 1 bps).
+  Crank: refuses mark or maxMove outside the range of Init, and lastLive 0 with the feed down. I had to write these states by hand; Init and Core do not lead to them.
+
+2. FEEDS AND LIMITS (ewma12.rs, grid: 900,000 random parameter sets, 241,000 accepted by both Inits, 12 moments each)
+  All four formats: fresh, stale, exactly at the age limit and one past it, dated ahead (Pyth 30 and 31 s), confidence at the limit and one above, malformed accounts, exponents -19 to +7, the smallest and largest exponent, pinned feed ids.
+  Marks from 10,000 to 10^12, maxMove 2 to 10,000, decay 1 to 65,535, horizon 1 to 10,000,000, any premium, gaps of 0 to 2^30 slots, live, settling, ended. 976,000 accepted cranks, all equal.
+  Cases that a crank computes but does not use never made it fail; the sampled error paths of these calculations were never reached.
+  Prices alone (scale): 900,000 settlements tried, 471,000 accepted, with values that are hard for a long division. The stored price is exactly what 128-bit arithmetic gives, in both files.
+
+3. HISTORIES (ewma12b.rs, hist: 4,500 worlds of 400 steps with real Core markets, trades that move the premium, feeds going down and coming back)
+  384,000 accepted cranks. Drift up 60,960, down 55,884, 861 times exactly to the edge of the band, never past it, never more than maxMove; back to a live feed at once.
+  A good quote is always accepted, one crank per slot. A settling crank is always accepted.
+  2,998 settlements, all once, at or after expiry, inside the price limits. 2,019 worlds settled to the end; no crank after that. Settlement and crank in one transaction: same as before.
+
+4. ACCOUNTS (accts: 81,000 calls)
+  Every account replaced by each other one, by accounts of another market, config, program or owner, exchanged, repeated, left out, up to three more; flags; four changes to every byte of config, market and Custom, Pyth and Chainlink feeds (Switchboard: the parts that are read). Same as before.
+
+5. OTHER DIFFERENCES, HARMLESS
+  Event lines: crank [1, mark, slot, lastLive], settlement [2, price, slot, mark].
+  Error codes when both refuse, grouped:
+    second crank in a slot: 126 from Core -> 300 from the oracle; market not active 101 -> 300 or 103 when another reason comes first;
+    settlement with a quote from before expiry: 702 -> 300 (Pyth keeps 702); a stale quote that is also malformed: 103, 304, overflow -> 300;
+    wrong account type 100 -> InvalidAccountData; wrong market or program 110, 303 -> IllegalOwner; TriggerSettle on an after-hours config with an unknown settle kind 706 -> 304;
+    Init 304, 704 -> 103 when the band is wrong too; a Pyth price too large for 64 bits 103 -> ArithmeticOverflow.
+  A keeper that reads 126 as "already cranked" or 702 as "too early" now sees 300 for both.
+
+6. CU, Core included
+  Crank: about +300 (2,444 to 5,792 before, 2,573 to 4,075 now). Settlement: up to 1,304 (3,002 before); Custom, Pyth and Chainlink +90 to +250, Switchboard often cheaper. Init +17. Far from any limit.
+
+REWARD MODULE
+  7 of 4,725 instructions differ, in two places. They copy stack words 120 -> 168 and 128 -> 136, and 176 -> 168 and 0 -> 136, in the other order. No word is both read and written, nothing jumps into the middle, and the register left over (r5) is written again before it is read.
+  Left out one by one, each of the six stores is noticed, so the tests run through both places.
+
+WOULD THE TESTS NOTICE? (planted.txt)
+  1,000 broken copies of the new EWMA oracle, drawn at random (jumps turned round, jumps, calls and other instructions left out): 758 noticed.
+  89 stand in code that no test reaches: nearly all in the general division for more than 19 decimal digits, which 18 decimals never need, or in errors that cannot happen. 153 change nothing: checks that stand twice, values loaded again, guards against dividing by zero, corrections in the long division.
+  Of the 153 I went through the list of jumps and followed the doubtful ones in the code; the plain loads and copies I checked only in part.
+
+NOT COVERED
+  Devnet. Real accounts of Pyth, Chainlink and Switchboard (mine are built from the layout in the source). Calls of the oracle from another program. Account flags inside the call into Core. Liquidations in the histories. The config binds its market by address only (#402, known).
+
+RUN AGAIN   as in ../smoke-56ffa7f (diff.rs and the other test files are there): ./root.sh w6 86d5cfb <folder with the files>, add "mod ewma12" next to "mod vault" in boring_tests.rs, ./build.sh w6, ./all12.sh; ./plant12.sh <instruction>[d|t]; Reward: H_J=0 ../smoke-56ffa7f/run11.sh reward_module.so <label> <old> <new>.

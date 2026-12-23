@@ -1,0 +1,726 @@
+count, least..largest value (CU, or as named), what. Old = 56ffa7f, new = f932590
+      861  1..100000000  a history reached the edge of the band
+     2019  5..30128  a history settled to the end
+      123  1040..1208  crank Chainlink | OLD ACCEPTS, NEW REFUSES | lastLive 0 | 1, 300
+      630  883..1118  crank Chainlink | OLD ACCEPTS, NEW REFUSES | mark outside the range of Init | 1, 103
+     5085  887..1123  crank Chainlink | OLD ACCEPTS, NEW REFUSES | maxMove outside the range of Init | 1, 103
+   118707  2801..4063  crank Chainlink | both accept, CU new
+   118707  2499..4547  crank Chainlink | both accept, CU old
+     3820  2368..2822  crank Chainlink | both refuse | 1, 101
+    25645  941..1117  crank Chainlink | both refuse | 1, 103
+   124668  892..1309  crank Chainlink | both refuse | 1, 300
+    98477  811..888  crank Chainlink | both refuse | 1, 304
+    88770  806..857  crank Chainlink | both refuse | 1, AccountDataTooSmall
+    10779  889..951  crank Chainlink | both refuse | 1, ArithmeticOverflow
+      238  885..1109  crank Chainlink | both refuse, other code | 1, 101 -> 1, 103
+      396  953..1194  crank Chainlink | both refuse, other code | 1, 101 -> 1, 300
+      727  944..1121  crank Chainlink | both refuse, other code | 1, 126 -> 1, 103
+    12539  953..1127  crank Chainlink | both refuse, other code | 1, 126 -> 1, 300
+     7968  883..910  crank Chainlink | both refuse, other code | 1, 300 -> 1, 103
+    39452  2801..3874  crank Chainlink | outcome drift, or a feed equal to the last one
+     3933  2937..3846  crank Chainlink | outcome drift, stopped at the edge of the band
+    75322  2804..4063  crank Chainlink | outcome from the feed
+      204  973..1308  crank Custom | OLD ACCEPTS, NEW REFUSES | lastLive 0 | 1, 300
+      758  814..839  crank Custom | OLD ACCEPTS, NEW REFUSES | mark outside the range of Init | 1, 103
+     6967  818..843  crank Custom | OLD ACCEPTS, NEW REFUSES | maxMove outside the range of Init | 1, 103
+   163795  2695..3934  crank Custom | both accept, CU new
+   163795  2444..3656  crank Custom | both accept, CU old
+     3033  797..808  crank Custom | both refuse | 1, 100
+     5690  2259..2704  crank Custom | both refuse | 1, 101
+    33967  821..837  crank Custom | both refuse | 1, 103
+   227999  823..1409  crank Custom | both refuse | 1, 300
+    24983  795..806  crank Custom | both refuse | 1, AccountDataTooSmall
+      356  816..843  crank Custom | both refuse, other code | 1, 101 -> 1, 103
+      543  835..1210  crank Custom | both refuse, other code | 1, 101 -> 1, 300
+      840  826..843  crank Custom | both refuse, other code | 1, 126 -> 1, 103
+    15000  835..846  crank Custom | both refuse, other code | 1, 126 -> 1, 300
+    14794  814..843  crank Custom | both refuse, other code | 1, 300 -> 1, 103
+    66396  2695..3934  crank Custom | outcome drift, or a feed equal to the last one
+     7134  2875..3907  crank Custom | outcome drift, stopped at the edge of the band
+    90265  2696..3795  crank Custom | outcome from the feed
+      168  1047..1424  crank Pyth | OLD ACCEPTS, NEW REFUSES | lastLive 0 | 1, 300
+      751  885..1053  crank Pyth | OLD ACCEPTS, NEW REFUSES | mark outside the range of Init | 1, 103
+     6358  887..1057  crank Pyth | OLD ACCEPTS, NEW REFUSES | maxMove outside the range of Init | 1, 103
+   143868  2852..4075  crank Pyth | both accept, CU new
+   143868  2514..3812  crank Pyth | both accept, CU old
+     4910  2379..2837  crank Pyth | both refuse | 1, 101
+    23400  968..1051  crank Pyth | both refuse | 1, 103
+   180297  898..1533  crank Pyth | both refuse | 1, 300
+    80279  811..923  crank Pyth | both refuse | 1, 304
+     3015  834..854  crank Pyth | both refuse | 1, 305
+    24993  805..816  crank Pyth | both refuse | 1, AccountDataTooSmall
+     5043  960..1041  crank Pyth | both refuse | 1, ArithmeticOverflow
+      333  887..1055  crank Pyth | both refuse, other code | 1, 101 -> 1, 103
+      475  984..1183  crank Pyth | both refuse, other code | 1, 101 -> 1, 300
+      561  955..1028  crank Pyth | both refuse, other code | 1, 103 -> 1, ArithmeticOverflow
+      811  973..1057  crank Pyth | both refuse, other code | 1, 126 -> 1, 103
+    14047  984..1067  crank Pyth | both refuse, other code | 1, 126 -> 1, 300
+    12190  883..1058  crank Pyth | both refuse, other code | 1, 300 -> 1, 103
+    54196  2852..4075  crank Pyth | outcome drift, or a feed equal to the last one
+     5625  2965..4046  crank Pyth | outcome drift, stopped at the edge of the band
+    84047  2852..4011  crank Pyth | outcome from the feed
+      145  1006..1350  crank Switchboard | OLD ACCEPTS, NEW REFUSES | lastLive 0 | 1, 300
+      518  848..974  crank Switchboard | OLD ACCEPTS, NEW REFUSES | mark outside the range of Init | 1, 103
+     4255  852..979  crank Switchboard | OLD ACCEPTS, NEW REFUSES | maxMove outside the range of Init | 1, 103
+   100252  2734..3986  crank Switchboard | both accept, CU new
+   100252  2515..5792  crank Switchboard | both accept, CU old
+     3282  2302..2751  crank Switchboard | both refuse | 1, 101
+    27345  861..972  crank Switchboard | both refuse | 1, 103
+   162750  857..1448  crank Switchboard | both refuse | 1, 300
+   118895  801..836  crank Switchboard | both refuse | 1, 304
+    25021  798..809  crank Switchboard | both refuse | 1, AccountDataTooSmall
+    35123  847..964  crank Switchboard | both refuse | 1, ArithmeticOverflow
+      158  850..977  crank Switchboard | both refuse, other code | 1, 101 -> 1, 103
+      268  874..1160  crank Switchboard | both refuse, other code | 1, 101 -> 1, 300
+      464  865..978  crank Switchboard | both refuse, other code | 1, 126 -> 1, 103
+     8394  874..982  crank Switchboard | both refuse, other code | 1, 126 -> 1, 300
+    10564  848..978  crank Switchboard | both refuse, other code | 1, 300 -> 1, 103
+    45218  2734..3986  crank Switchboard | outcome drift, or a feed equal to the last one
+     4993  2900..3973  crank Switchboard | outcome drift, stopped at the edge of the band
+    50041  2734..3927  crank Switchboard | outcome from the feed
+        6  941..941  crank drift, kind 0 | OLD ACCEPTS, NEW REFUSES | maxConf outside the range of Init | 1, ArithmeticOverflow
+       20  829..829  crank drift, kind 0 | OLD ACCEPTS, NEW REFUSES | maxMove outside the range of Init | 1, 103
+     2899  2888..3338  crank drift, kind 0 | both accept, CU new
+     2899  2586..3135  crank drift, kind 0 | both accept, CU old
+       16  797..797  crank drift, kind 0 | both refuse | 1, 100
+        4  2317..2317  crank drift, kind 0 | both refuse | 1, 101
+      128  2334..2343  crank drift, kind 0 | both refuse | 1, 102
+       24  355..397  crank drift, kind 0 | both refuse | 1, 109
+      129  688..697  crank drift, kind 0 | both refuse | 1, 110
+        8  2881..2882  crank drift, kind 0 | both refuse | 1, 114
+      253  247..247  crank drift, kind 0 | both refuse | 1, 123
+       55  832..1127  crank drift, kind 0 | both refuse | 1, 300
+      138  758..767  crank drift, kind 0 | both refuse | 1, 302
+      128  663..672  crank drift, kind 0 | both refuse | 1, 303
+        2  327..327  crank drift, kind 0 | both refuse | 1, 304
+        3  647..647  crank drift, kind 0 | both refuse | 1, 700
+        4  795..805  crank drift, kind 0 | both refuse | 1, AccountDataTooSmall
+        6  2750..2751  crank drift, kind 0 | both refuse | 1, ArithmeticOverflow
+      159  595..793  crank drift, kind 0 | both refuse | 1, IllegalOwner
+       15  575..646  crank drift, kind 0 | both refuse | 1, InvalidAccountData
+        1  244..244  crank drift, kind 0 | both refuse | 1, InvalidInstructionData
+        5  212..316  crank drift, kind 0 | both refuse | 1, NotEnoughAccountKeys
+       11  2160..2160  crank drift, kind 0 | both refuse | 1, PrivilegeEscalation
+        1  2160..2160  crank drift, kind 0 | both refuse | 1, ProgramFailedToComplete
+       32  609..644  crank drift, kind 0 | both refuse, other code | 1, 100 -> 1, InvalidAccountData
+       11  630..630  crank drift, kind 0 | both refuse, other code | 1, 110 -> 1, IllegalOwner
+       13  825..825  crank drift, kind 0 | both refuse, other code | 1, 300 -> 1, 103
+       14  630..630  crank drift, kind 0 | both refuse, other code | 1, 303 -> 1, IllegalOwner
+        1  649..649  crank drift, kind 0 | both refuse, other code | 1, 304 -> 1, 700
+        6  829..829  crank drift, kind 0 | both refuse, other code | 1, ArithmeticOverflow -> 1, 103
+        1  2160..2160  crank drift, kind 0 | both refuse, other code | 1, PrivilegeEscalation -> 1, ProgramFailedToComplete
+        1  2160..2160  crank drift, kind 0 | both refuse, other code | 1, ProgramFailedToComplete -> 1, PrivilegeEscalation
+        1  0..0  crank drift, kind 0 | config and market of the old seed under the new file | 1, PrivilegeEscalation
+        1  0..0  crank drift, kind 0 | kind byte right | accepted
+      254  0..0  crank drift, kind 0 | kind byte wrong | 1, 304
+        1  0..0  crank drift, kind 0 | kind byte wrong | 1, 700
+       20  920..920  crank drift, kind 1 | OLD ACCEPTS, NEW REFUSES | maxMove outside the range of Init | 1, 103
+     3435  2888..3427  crank drift, kind 1 | both accept, CU new
+     3435  2586..3182  crank drift, kind 1 | both accept, CU old
+        1  797..797  crank drift, kind 1 | both refuse | 1, 100
+        4  2406..2406  crank drift, kind 1 | both refuse | 1, 101
+      128  2423..2432  crank drift, kind 1 | both refuse | 1, 102
+       24  356..398  crank drift, kind 1 | both refuse | 1, 109
+      129  696..705  crank drift, kind 1 | both refuse | 1, 110
+        8  2970..2971  crank drift, kind 1 | both refuse | 1, 114
+      253  247..247  crank drift, kind 1 | both refuse | 1, 123
+       55  929..1214  crank drift, kind 1 | both refuse | 1, 300
+      138  766..775  crank drift, kind 1 | both refuse | 1, 302
+      128  671..680  crank drift, kind 1 | both refuse | 1, 303
+       41  327..862  crank drift, kind 1 | both refuse | 1, 304
+      256  834..843  crank drift, kind 1 | both refuse | 1, 305
+        3  655..655  crank drift, kind 1 | both refuse | 1, 700
+        3  805..805  crank drift, kind 1 | both refuse | 1, AccountDataTooSmall
+        6  2839..2840  crank drift, kind 1 | both refuse | 1, ArithmeticOverflow
+      159  598..801  crank drift, kind 1 | both refuse | 1, IllegalOwner
+       15  578..654  crank drift, kind 1 | both refuse | 1, InvalidAccountData
+        1  244..244  crank drift, kind 1 | both refuse | 1, InvalidInstructionData
+        5  213..317  crank drift, kind 1 | both refuse | 1, NotEnoughAccountKeys
+       11  2249..2249  crank drift, kind 1 | both refuse | 1, PrivilegeEscalation
+        1  2249..2249  crank drift, kind 1 | both refuse | 1, ProgramFailedToComplete
+       32  612..652  crank drift, kind 1 | both refuse, other code | 1, 100 -> 1, InvalidAccountData
+       11  633..633  crank drift, kind 1 | both refuse, other code | 1, 110 -> 1, IllegalOwner
+       13  916..916  crank drift, kind 1 | both refuse, other code | 1, 300 -> 1, 103
+       14  633..633  crank drift, kind 1 | both refuse, other code | 1, 303 -> 1, IllegalOwner
+        6  920..920  crank drift, kind 1 | both refuse, other code | 1, ArithmeticOverflow -> 1, 103
+        1  2249..2249  crank drift, kind 1 | both refuse, other code | 1, PrivilegeEscalation -> 1, ProgramFailedToComplete
+        1  2249..2249  crank drift, kind 1 | both refuse, other code | 1, ProgramFailedToComplete -> 1, PrivilegeEscalation
+        1  0..0  crank drift, kind 1 | config and market of the old seed under the new file | 1, PrivilegeEscalation
+        1  0..0  crank drift, kind 1 | kind byte right | accepted
+      254  0..0  crank drift, kind 1 | kind byte wrong | 1, 304
+        1  0..0  crank drift, kind 1 | kind byte wrong | 1, 700
+       20  899..899  crank drift, kind 2 | OLD ACCEPTS, NEW REFUSES | maxMove outside the range of Init | 1, 103
+     5368  2888..3400  crank drift, kind 2 | both accept, CU new
+     5368  2586..3178  crank drift, kind 2 | both accept, CU old
+        4  2379..2379  crank drift, kind 2 | both refuse | 1, 101
+      128  2396..2405  crank drift, kind 2 | both refuse | 1, 102
+       24  357..399  crank drift, kind 2 | both refuse | 1, 109
+      129  699..708  crank drift, kind 2 | both refuse | 1, 110
+        8  2943..2944  crank drift, kind 2 | both refuse | 1, 114
+      253  247..247  crank drift, kind 2 | both refuse | 1, 123
+       55  902..1187  crank drift, kind 2 | both refuse | 1, 300
+      138  769..778  crank drift, kind 2 | both refuse | 1, 302
+      128  674..683  crank drift, kind 2 | both refuse | 1, 303
+       54  327..861  crank drift, kind 2 | both refuse | 1, 304
+        3  658..658  crank drift, kind 2 | both refuse | 1, 700
+        2  798..806  crank drift, kind 2 | both refuse | 1, AccountDataTooSmall
+        6  2812..2813  crank drift, kind 2 | both refuse | 1, ArithmeticOverflow
+      159  601..804  crank drift, kind 2 | both refuse | 1, IllegalOwner
+       15  581..657  crank drift, kind 2 | both refuse | 1, InvalidAccountData
+        1  244..244  crank drift, kind 2 | both refuse | 1, InvalidInstructionData
+        5  214..318  crank drift, kind 2 | both refuse | 1, NotEnoughAccountKeys
+       11  2222..2222  crank drift, kind 2 | both refuse | 1, PrivilegeEscalation
+        1  2222..2222  crank drift, kind 2 | both refuse | 1, ProgramFailedToComplete
+       32  615..655  crank drift, kind 2 | both refuse, other code | 1, 100 -> 1, InvalidAccountData
+       11  636..636  crank drift, kind 2 | both refuse, other code | 1, 110 -> 1, IllegalOwner
+       13  895..895  crank drift, kind 2 | both refuse, other code | 1, 300 -> 1, 103
+       14  636..636  crank drift, kind 2 | both refuse, other code | 1, 303 -> 1, IllegalOwner
+        6  899..899  crank drift, kind 2 | both refuse, other code | 1, ArithmeticOverflow -> 1, 103
+        1  2222..2222  crank drift, kind 2 | both refuse, other code | 1, PrivilegeEscalation -> 1, ProgramFailedToComplete
+        1  2222..2222  crank drift, kind 2 | both refuse, other code | 1, ProgramFailedToComplete -> 1, PrivilegeEscalation
+        1  0..0  crank drift, kind 2 | config and market of the old seed under the new file | 1, PrivilegeEscalation
+        1  0..0  crank drift, kind 2 | kind byte right | accepted
+      254  0..0  crank drift, kind 2 | kind byte wrong | 1, 304
+        1  0..0  crank drift, kind 2 | kind byte wrong | 1, 700
+       20  864..864  crank drift, kind 3 | OLD ACCEPTS, NEW REFUSES | maxMove outside the range of Init | 1, 103
+     4076  2888..3364  crank drift, kind 3 | both accept, CU new
+     4076  2586..3825  crank drift, kind 3 | both accept, CU old
+        4  2343..2343  crank drift, kind 3 | both refuse | 1, 101
+      128  2360..2369  crank drift, kind 3 | both refuse | 1, 102
+       24  358..400  crank drift, kind 3 | both refuse | 1, 109
+      129  691..700  crank drift, kind 3 | both refuse | 1, 110
+        8  2907..2908  crank drift, kind 3 | both refuse | 1, 114
+      253  247..247  crank drift, kind 3 | both refuse | 1, 123
+       55  867..1153  crank drift, kind 3 | both refuse | 1, 300
+      138  761..770  crank drift, kind 3 | both refuse | 1, 302
+      128  666..675  crank drift, kind 3 | both refuse | 1, 303
+       41  327..824  crank drift, kind 3 | both refuse | 1, 304
+        3  650..650  crank drift, kind 3 | both refuse | 1, 700
+        3  798..798  crank drift, kind 3 | both refuse | 1, AccountDataTooSmall
+        6  2776..2777  crank drift, kind 3 | both refuse | 1, ArithmeticOverflow
+      159  598..796  crank drift, kind 3 | both refuse | 1, IllegalOwner
+       15  578..649  crank drift, kind 3 | both refuse | 1, InvalidAccountData
+        1  244..244  crank drift, kind 3 | both refuse | 1, InvalidInstructionData
+        5  215..319  crank drift, kind 3 | both refuse | 1, NotEnoughAccountKeys
+       11  2186..2186  crank drift, kind 3 | both refuse | 1, PrivilegeEscalation
+        1  2186..2186  crank drift, kind 3 | both refuse | 1, ProgramFailedToComplete
+       32  612..647  crank drift, kind 3 | both refuse, other code | 1, 100 -> 1, InvalidAccountData
+       11  633..633  crank drift, kind 3 | both refuse, other code | 1, 110 -> 1, IllegalOwner
+       13  860..860  crank drift, kind 3 | both refuse, other code | 1, 300 -> 1, 103
+       14  633..633  crank drift, kind 3 | both refuse, other code | 1, 303 -> 1, IllegalOwner
+        6  864..864  crank drift, kind 3 | both refuse, other code | 1, ArithmeticOverflow -> 1, 103
+        1  2186..2186  crank drift, kind 3 | both refuse, other code | 1, PrivilegeEscalation -> 1, ProgramFailedToComplete
+        1  2186..2186  crank drift, kind 3 | both refuse, other code | 1, ProgramFailedToComplete -> 1, PrivilegeEscalation
+        1  0..0  crank drift, kind 3 | config and market of the old seed under the new file | 1, PrivilegeEscalation
+        1  0..0  crank drift, kind 3 | kind byte right | accepted
+      254  0..0  crank drift, kind 3 | kind byte wrong | 1, 304
+        1  0..0  crank drift, kind 3 | kind byte wrong | 1, 700
+   503974  647..658  crank in a history, ended | both refuse | 1, 700
+   116844  2986..3837  crank in a history, feed down | both accept, CU new
+   116844  2782..5560  crank in a history, feed down | both accept, CU old
+   103882  989..1517  crank in a history, feed down | both refuse | 1, 300
+   240987  2712..3779  crank in a history, feed good | both accept, CU new
+   240987  2454..5273  crank in a history, feed good | both accept, CU old
+    26396  2617..3392  crank in a history, settling | both accept, CU new
+    26396  2338..2943  crank in a history, settling | both accept, CU old
+       20  832..832  crank live, kind 0 | OLD ACCEPTS, NEW REFUSES | maxMove outside the range of Init | 1, 103
+     2914  2888..3327  crank live, kind 0 | both accept, CU new
+     2914  2586..3005  crank live, kind 0 | both accept, CU old
+       16  797..797  crank live, kind 0 | both refuse | 1, 100
+        4  2292..2292  crank live, kind 0 | both refuse | 1, 101
+      128  2309..2318  crank live, kind 0 | both refuse | 1, 102
+       26  824..828  crank live, kind 0 | both refuse | 1, 103
+       24  355..397  crank live, kind 0 | both refuse | 1, 109
+      129  688..697  crank live, kind 0 | both refuse | 1, 110
+        8  2823..2827  crank live, kind 0 | both refuse | 1, 114
+      253  247..247  crank live, kind 0 | both refuse | 1, 123
+      138  758..767  crank live, kind 0 | both refuse | 1, 302
+      128  663..672  crank live, kind 0 | both refuse | 1, 303
+        2  327..327  crank live, kind 0 | both refuse | 1, 304
+        3  647..647  crank live, kind 0 | both refuse | 1, 700
+        4  795..805  crank live, kind 0 | both refuse | 1, AccountDataTooSmall
+       12  944..2696  crank live, kind 0 | both refuse | 1, ArithmeticOverflow
+      159  595..793  crank live, kind 0 | both refuse | 1, IllegalOwner
+       15  575..646  crank live, kind 0 | both refuse | 1, InvalidAccountData
+        1  244..244  crank live, kind 0 | both refuse | 1, InvalidInstructionData
+        5  212..316  crank live, kind 0 | both refuse | 1, NotEnoughAccountKeys
+       11  2135..2135  crank live, kind 0 | both refuse | 1, PrivilegeEscalation
+        1  2135..2135  crank live, kind 0 | both refuse | 1, ProgramFailedToComplete
+       32  609..644  crank live, kind 0 | both refuse, other code | 1, 100 -> 1, InvalidAccountData
+       11  630..630  crank live, kind 0 | both refuse, other code | 1, 110 -> 1, IllegalOwner
+       27  835..835  crank live, kind 0 | both refuse, other code | 1, 126 -> 1, 300
+       14  630..630  crank live, kind 0 | both refuse, other code | 1, 303 -> 1, IllegalOwner
+        1  649..649  crank live, kind 0 | both refuse, other code | 1, 304 -> 1, 700
+        6  832..832  crank live, kind 0 | both refuse, other code | 1, ArithmeticOverflow -> 1, 103
+        1  2135..2135  crank live, kind 0 | both refuse, other code | 1, PrivilegeEscalation -> 1, ProgramFailedToComplete
+        1  2135..2135  crank live, kind 0 | both refuse, other code | 1, ProgramFailedToComplete -> 1, PrivilegeEscalation
+        1  0..0  crank live, kind 0 | config and market of the old seed under the new file | 1, PrivilegeEscalation
+        1  0..0  crank live, kind 0 | kind byte right | accepted
+      254  0..0  crank live, kind 0 | kind byte wrong | 1, 304
+        1  0..0  crank live, kind 0 | kind byte wrong | 1, 700
+       20  1039..1039  crank live, kind 1 | OLD ACCEPTS, NEW REFUSES | maxMove outside the range of Init | 1, 103
+     3431  2888..3541  crank live, kind 1 | both accept, CU new
+     3431  2586..3099  crank live, kind 1 | both accept, CU old
+        1  797..797  crank live, kind 1 | both refuse | 1, 100
+        4  2506..2506  crank live, kind 1 | both refuse | 1, 101
+      128  2523..2532  crank live, kind 1 | both refuse | 1, 102
+       25  1032..1035  crank live, kind 1 | both refuse | 1, 103
+       24  356..398  crank live, kind 1 | both refuse | 1, 109
+      129  696..705  crank live, kind 1 | both refuse | 1, 110
+        8  3037..3041  crank live, kind 1 | both refuse | 1, 114
+      253  247..247  crank live, kind 1 | both refuse | 1, 123
+      138  766..775  crank live, kind 1 | both refuse | 1, 302
+      128  671..680  crank live, kind 1 | both refuse | 1, 303
+       55  327..906  crank live, kind 1 | both refuse | 1, 304
+      256  834..843  crank live, kind 1 | both refuse | 1, 305
+        3  655..655  crank live, kind 1 | both refuse | 1, 700
+        3  805..805  crank live, kind 1 | both refuse | 1, AccountDataTooSmall
+       12  1156..2910  crank live, kind 1 | both refuse | 1, ArithmeticOverflow
+      159  598..801  crank live, kind 1 | both refuse | 1, IllegalOwner
+       15  578..654  crank live, kind 1 | both refuse | 1, InvalidAccountData
+        1  244..244  crank live, kind 1 | both refuse | 1, InvalidInstructionData
+        5  213..317  crank live, kind 1 | both refuse | 1, NotEnoughAccountKeys
+       11  2349..2349  crank live, kind 1 | both refuse | 1, PrivilegeEscalation
+        1  2349..2349  crank live, kind 1 | both refuse | 1, ProgramFailedToComplete
+       32  612..652  crank live, kind 1 | both refuse, other code | 1, 100 -> 1, InvalidAccountData
+       11  633..633  crank live, kind 1 | both refuse, other code | 1, 110 -> 1, IllegalOwner
+       27  1048..1048  crank live, kind 1 | both refuse, other code | 1, 126 -> 1, 300
+       14  633..633  crank live, kind 1 | both refuse, other code | 1, 303 -> 1, IllegalOwner
+        6  1039..1039  crank live, kind 1 | both refuse, other code | 1, ArithmeticOverflow -> 1, 103
+        1  2349..2349  crank live, kind 1 | both refuse, other code | 1, PrivilegeEscalation -> 1, ProgramFailedToComplete
+        1  2349..2349  crank live, kind 1 | both refuse, other code | 1, ProgramFailedToComplete -> 1, PrivilegeEscalation
+        1  0..0  crank live, kind 1 | config and market of the old seed under the new file | 1, PrivilegeEscalation
+        1  0..0  crank live, kind 1 | kind byte right | accepted
+      254  0..0  crank live, kind 1 | kind byte wrong | 1, 304
+        1  0..0  crank live, kind 1 | kind byte wrong | 1, 700
+       20  951..951  crank live, kind 2 | OLD ACCEPTS, NEW REFUSES | maxMove outside the range of Init | 1, 103
+     5348  2888..3435  crank live, kind 2 | both accept, CU new
+     5348  2586..3094  crank live, kind 2 | both accept, CU old
+        4  2400..2400  crank live, kind 2 | both refuse | 1, 101
+      128  2417..2426  crank live, kind 2 | both refuse | 1, 102
+       25  944..1105  crank live, kind 2 | both refuse | 1, 103
+       24  357..399  crank live, kind 2 | both refuse | 1, 109
+      129  699..708  crank live, kind 2 | both refuse | 1, 110
+        8  2931..2935  crank live, kind 2 | both refuse | 1, 114
+      253  247..247  crank live, kind 2 | both refuse | 1, 123
+      138  769..778  crank live, kind 2 | both refuse | 1, 302
+      128  674..683  crank live, kind 2 | both refuse | 1, 303
+       56  327..877  crank live, kind 2 | both refuse | 1, 304
+        3  658..658  crank live, kind 2 | both refuse | 1, 700
+        2  798..806  crank live, kind 2 | both refuse | 1, AccountDataTooSmall
+       40  935..2804  crank live, kind 2 | both refuse | 1, ArithmeticOverflow
+      159  601..804  crank live, kind 2 | both refuse | 1, IllegalOwner
+       15  581..657  crank live, kind 2 | both refuse | 1, InvalidAccountData
+        1  244..244  crank live, kind 2 | both refuse | 1, InvalidInstructionData
+        5  214..318  crank live, kind 2 | both refuse | 1, NotEnoughAccountKeys
+       11  2243..2243  crank live, kind 2 | both refuse | 1, PrivilegeEscalation
+        1  2243..2243  crank live, kind 2 | both refuse | 1, ProgramFailedToComplete
+       32  615..655  crank live, kind 2 | both refuse, other code | 1, 100 -> 1, InvalidAccountData
+       11  636..636  crank live, kind 2 | both refuse, other code | 1, 110 -> 1, IllegalOwner
+       27  954..954  crank live, kind 2 | both refuse, other code | 1, 126 -> 1, 300
+       14  636..636  crank live, kind 2 | both refuse, other code | 1, 303 -> 1, IllegalOwner
+        6  951..951  crank live, kind 2 | both refuse, other code | 1, ArithmeticOverflow -> 1, 103
+        1  2243..2243  crank live, kind 2 | both refuse, other code | 1, PrivilegeEscalation -> 1, ProgramFailedToComplete
+        1  2243..2243  crank live, kind 2 | both refuse, other code | 1, ProgramFailedToComplete -> 1, PrivilegeEscalation
+        1  0..0  crank live, kind 2 | config and market of the old seed under the new file | 1, PrivilegeEscalation
+        1  0..0  crank live, kind 2 | kind byte right | accepted
+      254  0..0  crank live, kind 2 | kind byte wrong | 1, 304
+        1  0..0  crank live, kind 2 | kind byte wrong | 1, 700
+       20  921..921  crank live, kind 3 | OLD ACCEPTS, NEW REFUSES | maxMove outside the range of Init | 1, 103
+     4064  2888..3416  crank live, kind 3 | both accept, CU new
+     4064  2586..4971  crank live, kind 3 | both accept, CU old
+        4  2381..2381  crank live, kind 3 | both refuse | 1, 101
+      128  2398..2407  crank live, kind 3 | both refuse | 1, 102
+       25  914..917  crank live, kind 3 | both refuse | 1, 103
+       24  358..400  crank live, kind 3 | both refuse | 1, 109
+      129  691..700  crank live, kind 3 | both refuse | 1, 110
+        8  2912..2916  crank live, kind 3 | both refuse | 1, 114
+      253  247..247  crank live, kind 3 | both refuse | 1, 123
+      138  761..770  crank live, kind 3 | both refuse | 1, 302
+      128  666..675  crank live, kind 3 | both refuse | 1, 303
+       41  327..824  crank live, kind 3 | both refuse | 1, 304
+        3  650..650  crank live, kind 3 | both refuse | 1, 700
+        3  798..798  crank live, kind 3 | both refuse | 1, AccountDataTooSmall
+       34  847..2785  crank live, kind 3 | both refuse | 1, ArithmeticOverflow
+      159  598..796  crank live, kind 3 | both refuse | 1, IllegalOwner
+       15  578..649  crank live, kind 3 | both refuse | 1, InvalidAccountData
+        1  244..244  crank live, kind 3 | both refuse | 1, InvalidInstructionData
+        5  215..319  crank live, kind 3 | both refuse | 1, NotEnoughAccountKeys
+       11  2224..2224  crank live, kind 3 | both refuse | 1, PrivilegeEscalation
+        1  2224..2224  crank live, kind 3 | both refuse | 1, ProgramFailedToComplete
+       32  612..647  crank live, kind 3 | both refuse, other code | 1, 100 -> 1, InvalidAccountData
+       11  633..633  crank live, kind 3 | both refuse, other code | 1, 110 -> 1, IllegalOwner
+       27  924..924  crank live, kind 3 | both refuse, other code | 1, 126 -> 1, 300
+       14  633..633  crank live, kind 3 | both refuse, other code | 1, 303 -> 1, IllegalOwner
+        6  921..921  crank live, kind 3 | both refuse, other code | 1, ArithmeticOverflow -> 1, 103
+        1  2224..2224  crank live, kind 3 | both refuse, other code | 1, PrivilegeEscalation -> 1, ProgramFailedToComplete
+        1  2224..2224  crank live, kind 3 | both refuse, other code | 1, ProgramFailedToComplete -> 1, PrivilegeEscalation
+        1  0..0  crank live, kind 3 | config and market of the old seed under the new file | 1, PrivilegeEscalation
+        1  0..0  crank live, kind 3 | kind byte right | accepted
+      254  0..0  crank live, kind 3 | kind byte wrong | 1, 304
+        1  0..0  crank live, kind 3 | kind byte wrong | 1, 700
+       20  748..748  crank settling | OLD ACCEPTS, NEW REFUSES | maxMove outside the range of Init | 1, 103
+     3226  2825..3206  crank settling | both accept, CU new
+     3226  2524..2857  crank settling | both accept, CU old
+        4  2170..2170  crank settling | both refuse | 1, 101
+      128  2187..2196  crank settling | both refuse | 1, 102
+       13  744..744  crank settling | both refuse | 1, 103
+       24  359..399  crank settling | both refuse | 1, 109
+      129  690..699  crank settling | both refuse | 1, 110
+        8  2701..2705  crank settling | both refuse | 1, 114
+      253  247..247  crank settling | both refuse | 1, 123
+      128  665..674  crank settling | both refuse | 1, 303
+        3  647..647  crank settling | both refuse | 1, 700
+        6  2573..2574  crank settling | both refuse | 1, ArithmeticOverflow
+       25  597..632  crank settling | both refuse | 1, IllegalOwner
+       15  577..648  crank settling | both refuse | 1, InvalidAccountData
+        1  244..244  crank settling | both refuse | 1, InvalidInstructionData
+        5  216..320  crank settling | both refuse | 1, NotEnoughAccountKeys
+       13  2013..2013  crank settling | both refuse | 1, PrivilegeEscalation
+        1  2013..2013  crank settling | both refuse | 1, ProgramFailedToComplete
+       32  611..646  crank settling | both refuse, other code | 1, 100 -> 1, InvalidAccountData
+       11  632..632  crank settling | both refuse, other code | 1, 110 -> 1, IllegalOwner
+       27  751..751  crank settling | both refuse, other code | 1, 126 -> 1, 300
+       14  632..632  crank settling | both refuse, other code | 1, 303 -> 1, IllegalOwner
+        6  748..748  crank settling | both refuse, other code | 1, ArithmeticOverflow -> 1, 103
+        1  649..649  crank settling | both refuse, other code | 1, PrivilegeEscalation -> 1, 700
+        1  2013..2013  crank settling | both refuse, other code | 1, ProgramFailedToComplete -> 1, PrivilegeEscalation
+        1  0..0  crank settling | config and market of the old seed under the new file | 1, PrivilegeEscalation
+        1  0..0  crank settling | kind byte right | accepted
+      251  0..0  crank settling | kind byte wrong | 1, 304
+        4  0..0  crank settling | kind byte wrong | 1, 700
+     2748  742..755  crank state 1 | OLD ACCEPTS, NEW REFUSES | mark outside the range of Init | 1, 103
+    22194  746..759  crank state 1 | OLD ACCEPTS, NEW REFUSES | maxMove outside the range of Init | 1, 103
+   449904  2573..3622  crank state 1 | both accept, CU new
+   449904  2311..3173  crank state 1 | both accept, CU old
+    14678  2143..2389  crank state 1 | both refuse | 1, 101
+      890  742..753  crank state 1 | both refuse | 1, 103
+     1068  742..759  crank state 1 | both refuse, other code | 1, 101 -> 1, 103
+     2072  751..762  crank state 1 | both refuse, other code | 1, 101 -> 1, 300
+     3773  742..759  crank state 1 | both refuse, other code | 1, 126 -> 1, 103
+    64144  751..762  crank state 1 | both refuse, other code | 1, 126 -> 1, 300
+   152486  2707..3430  crank state 1 | outcome a step to the settled price
+   297418  2573..3622  crank state 1 | outcome reached the settled price
+   280491  647..658  crank state 2 | both refuse | 1, 700
+     5962  989..1507  crank+crank in one transaction | both refuse | 1, 300
+    28858  647..658  crank+crank in one transaction | both refuse | 1, 700
+     6823  3669..4725  crank+crank in one transaction | both refuse | 2, 300
+      114  3333..3824  crank+crank in one transaction | both refuse | 2, 700
+    15311  3394..4677  crank+crank in one transaction | both refuse, other code | 2, 126 -> 2, 300
+    33505  6903..10173  crank+trade in one transaction | both accept, CU new
+    33505  6645..11850  crank+trade in one transaction | both accept, CU old
+     8958  989..1512  crank+trade in one transaction | both refuse | 1, 300
+    43800  647..658  crank+trade in one transaction | both refuse | 1, 700
+     4500  0..11  cranks at the edge in a world
+    55884  1..306087598  drift down
+    60960  1..399170962  drift up
+        3  819..819  init with settle feed | OLD ACCEPTS, NEW REFUSES | band wider than the margins carry | 1, 103
+       53  809..810  init with settle feed | OLD ACCEPTS, NEW REFUSES | margins out of order | 1, 103
+     5072  1520..1645  init with settle feed | both accept, CU new
+     5072  1503..1628  init with settle feed | both accept, CU old
+       16  779..779  init with settle feed | both refuse | 1, 100
+        4  781..781  init with settle feed | both refuse | 1, 101
+      128  798..807  init with settle feed | both refuse | 1, 102
+      241  471..862  init with settle feed | both refuse | 1, 103
+       32  417..896  init with settle feed | both refuse | 1, 109
+      255  260..260  init with settle feed | both refuse | 1, 123
+        4  825..837  init with settle feed | both refuse | 1, 304
+       13  874..885  init with settle feed | both refuse | 1, 704
+       20  546..744  init with settle feed | both refuse | 1, 705
+       17  473..473  init with settle feed | both refuse | 1, AccountAlreadyInitialized
+        2  466..903  init with settle feed | both refuse | 1, AccountNotRentExempt
+       42  449..768  init with settle feed | both refuse | 1, IllegalOwner
+       15  431..778  init with settle feed | both refuse | 1, InvalidAccountData
+       73  257..370  init with settle feed | both refuse | 1, InvalidInstructionData
+        1  429..429  init with settle feed | both refuse | 1, MissingRequiredSignature
+        5  212..316  init with settle feed | both refuse | 1, NotEnoughAccountKeys
+        2  353..353  init with settle feed | both refuse, other code | 1, 100 -> 1, 304
+    23776  783..812  init | OLD ACCEPTS, NEW REFUSES | band 0 | 1, 103
+   122869  793..819  init | OLD ACCEPTS, NEW REFUSES | band wider than the margins carry | 1, 103
+    63524  783..810  init | OLD ACCEPTS, NEW REFUSES | margins out of order | 1, 103
+   241257  1465..1595  init | both accept, CU new
+   241257  1448..1578  init | both accept, CU old
+       16  753..753  init | both refuse | 1, 100
+        4  755..755  init | both refuse | 1, 101
+      128  772..781  init | both refuse | 1, 102
+   374574  449..862  init | both refuse | 1, 103
+       54  391..924  init | both refuse | 1, 109
+      255  247..247  init | both refuse | 1, 123
+    18755  797..837  init | both refuse | 1, 304
+    23057  822..885  init | both refuse | 1, 704
+       17  520..718  init | both refuse | 1, 705
+       17  447..447  init | both refuse | 1, AccountAlreadyInitialized
+        7  440..939  init | both refuse | 1, AccountNotRentExempt
+       36  427..742  init | both refuse | 1, IllegalOwner
+       15  405..752  init | both refuse | 1, InvalidAccountData
+       73  244..344  init | both refuse | 1, InvalidInstructionData
+        1  403..403  init | both refuse | 1, MissingRequiredSignature
+        5  212..316  init | both refuse | 1, NotEnoughAccountKeys
+        2  327..327  init | both refuse, other code | 1, 100 -> 1, 304
+    16563  783..819  init | both refuse, other code | 1, 304 -> 1, 103
+    20601  783..819  init | both refuse, other code | 1, 704 -> 1, 103
+   171422  1005..1196  scale, Chainlink | both accept, CU new
+   171422  876..2052  scale, Chainlink | both accept, CU old
+    21749  854..995  scale, Chainlink | both refuse | 1, 103
+    16530  778..797  scale, Chainlink | both refuse | 1, 304
+    10712  891..896  scale, Chainlink | both refuse | 1, 703
+     4587  810..855  scale, Chainlink | both refuse | 1, ArithmeticOverflow
+    98387  899..950  scale, Custom | both accept, CU new
+    98387  807..858  scale, Custom | both accept, CU old
+    42438  743..746  scale, Custom | both refuse | 1, 103
+    73076  779..830  scale, Custom | both refuse | 1, 301
+    11099  781..781  scale, Custom | both refuse | 1, 703
+    95228  1063..1202  scale, Pyth | both accept, CU new
+    95228  885..1058  scale, Pyth | both accept, CU old
+     7301  896..983  scale, Pyth | both refuse | 1, 103
+    68787  991..1082  scale, Pyth | both refuse | 1, 301
+    41986  774..828  scale, Pyth | both refuse | 1, 304
+     4209  960..1033  scale, Pyth | both refuse | 1, 703
+     7486  935..935  scale, Pyth | both refuse | 1, ArithmeticOverflow
+        3  935..935  scale, Pyth | both refuse, other code | 1, 103 -> 1, ArithmeticOverflow
+   106408  933..1080  scale, Switchboard | both accept, CU new
+   106408  881..2999  scale, Switchboard | both accept, CU old
+    28191  780..878  scale, Switchboard | both refuse | 1, 103
+    49541  823..963  scale, Switchboard | both refuse | 1, 301
+       20  743..743  scale, Switchboard | both refuse | 1, 304
+     6522  818..827  scale, Switchboard | both refuse | 1, 703
+    34318  767..820  scale, Switchboard | both refuse | 1, ArithmeticOverflow
+    12080  997..1198  settle Chainlink | both accept, CU new
+    12080  867..2055  settle Chainlink | both accept, CU old
+     6720  667..667  settle Chainlink | both refuse | 1, 101
+     5199  854..997  settle Chainlink | both refuse | 1, 103
+    59195  808..816  settle Chainlink | both refuse | 1, 300
+    28074  738..799  settle Chainlink | both refuse | 1, 304
+   209691  616..616  settle Chainlink | both refuse | 1, 701
+    56682  672..672  settle Chainlink | both refuse | 1, 702
+     8518  883..1085  settle Chainlink | both refuse | 1, 703
+    14118  614..614  settle Chainlink | both refuse | 1, 706
+    25944  734..767  settle Chainlink | both refuse | 1, AccountDataTooSmall
+     2165  810..857  settle Chainlink | both refuse | 1, ArithmeticOverflow
+      869  813..816  settle Chainlink | both refuse, other code | 1, 103 -> 1, 300
+      186  813..816  settle Chainlink | both refuse, other code | 1, 304 -> 1, 300
+     3260  813..816  settle Chainlink | both refuse, other code | 1, 702 -> 1, 300
+      373  813..815  settle Chainlink | both refuse, other code | 1, ArithmeticOverflow -> 1, 300
+       27  742..754  settle Chainlink+crank | OLD ACCEPTS, NEW REFUSES | mark outside the range of Init | 1, 103
+      230  746..759  settle Chainlink+crank | OLD ACCEPTS, NEW REFUSES | maxMove outside the range of Init | 1, 103
+     4846  2609..3609  settle Chainlink+crank | both accept, CU new
+     4846  2338..3158  settle Chainlink+crank | both accept, CU old
+       14  742..750  settle Chainlink+crank | both refuse | 1, 103
+      383  647..658  settle Chainlink+crank | both refuse | 1, 700
+       38  742..759  settle Chainlink+crank | both refuse, other code | 1, 126 -> 1, 103
+      622  751..762  settle Chainlink+crank | both refuse, other code | 1, 126 -> 1, 300
+     6160  616..616  settle Chainlink+second | both refuse | 1, 701
+    14212  888..950  settle Custom | both accept, CU new
+    14212  797..860  settle Custom | both accept, CU old
+      920  724..726  settle Custom | both refuse | 1, 100
+     6588  656..656  settle Custom | both refuse | 1, 101
+     6558  741..746  settle Custom | both refuse | 1, 103
+    89181  736..741  settle Custom | both refuse | 1, 300
+     9626  769..830  settle Custom | both refuse | 1, 301
+   209276  605..605  settle Custom | both refuse | 1, 701
+    57884  661..661  settle Custom | both refuse | 1, 702
+    10154  771..835  settle Custom | both refuse | 1, 703
+    14213  603..603  settle Custom | both refuse | 1, 706
+     7311  723..725  settle Custom | both refuse | 1, AccountDataTooSmall
+     1054  739..741  settle Custom | both refuse, other code | 1, 103 -> 1, 300
+     5472  739..741  settle Custom | both refuse, other code | 1, 702 -> 1, 300
+     1738  301..301  settle Custom | both refuse, other code | 1, 706 -> 1, 304
+       35  742..755  settle Custom+crank | OLD ACCEPTS, NEW REFUSES | mark outside the range of Init | 1, 103
+      249  746..758  settle Custom+crank | OLD ACCEPTS, NEW REFUSES | maxMove outside the range of Init | 1, 103
+     5630  2609..3621  settle Custom+crank | both accept, CU new
+     5630  2338..3172  settle Custom+crank | both accept, CU old
+        9  742..746  settle Custom+crank | both refuse | 1, 103
+      442  647..658  settle Custom+crank | both refuse | 1, 700
+       29  742..758  settle Custom+crank | both refuse, other code | 1, 126 -> 1, 103
+      722  751..762  settle Custom+crank | both refuse, other code | 1, 126 -> 1, 300
+     7116  605..605  settle Custom+second | both refuse | 1, 701
+     9158  1055..1208  settle Pyth | both accept, CU new
+     9158  873..1083  settle Pyth | both accept, CU old
+     6790  664..664  settle Pyth | both refuse | 1, 101
+     5777  896..995  settle Pyth | both refuse | 1, 103
+    68594  811..851  settle Pyth | both refuse | 1, 300
+     6608  982..1088  settle Pyth | both refuse | 1, 301
+    22726  739..840  settle Pyth | both refuse | 1, 304
+      893  761..771  settle Pyth | both refuse | 1, 305
+   211624  613..613  settle Pyth | both refuse | 1, 701
+    75761  669..1004  settle Pyth | both refuse | 1, 702
+     6363  937..1092  settle Pyth | both refuse | 1, 703
+    13927  611..611  settle Pyth | both refuse | 1, 706
+     7349  734..735  settle Pyth | both refuse | 1, AccountDataTooSmall
+     1141  897..968  settle Pyth | both refuse | 1, ArithmeticOverflow
+      120  883..946  settle Pyth | both refuse, other code | 1, 103 -> 1, ArithmeticOverflow
+       21  742..754  settle Pyth+crank | OLD ACCEPTS, NEW REFUSES | mark outside the range of Init | 1, 103
+      153  746..758  settle Pyth+crank | OLD ACCEPTS, NEW REFUSES | maxMove outside the range of Init | 1, 103
+     3620  2608..3609  settle Pyth+crank | both accept, CU new
+     3620  2338..3158  settle Pyth+crank | both accept, CU old
+        8  742..750  settle Pyth+crank | both refuse | 1, 103
+      260  647..658  settle Pyth+crank | both refuse | 1, 700
+       26  742..758  settle Pyth+crank | both refuse, other code | 1, 126 -> 1, 103
+      466  751..762  settle Pyth+crank | both refuse, other code | 1, 126 -> 1, 300
+     4554  613..613  settle Pyth+second | both refuse | 1, 701
+     7993  924..1082  settle Switchboard | both accept, CU new
+     7993  872..3002  settle Switchboard | both accept, CU old
+     6602  659..659  settle Switchboard | both refuse | 1, 101
+     5349  780..880  settle Switchboard | both refuse | 1, 103
+    66659  773..781  settle Switchboard | both refuse | 1, 300
+     6354  815..965  settle Switchboard | both refuse | 1, 301
+    35422  728..748  settle Switchboard | both refuse | 1, 304
+   211371  608..608  settle Switchboard | both refuse | 1, 701
+    57300  664..664  settle Switchboard | both refuse | 1, 702
+     5685  810..969  settle Switchboard | both refuse | 1, 703
+    14085  606..606  settle Switchboard | both refuse | 1, 706
+     7272  726..728  settle Switchboard | both refuse | 1, AccountDataTooSmall
+     7073  767..874  settle Switchboard | both refuse | 1, ArithmeticOverflow
+      932  778..781  settle Switchboard | both refuse, other code | 1, 103 -> 1, 300
+     3300  778..781  settle Switchboard | both refuse, other code | 1, 702 -> 1, 300
+     1220  778..781  settle Switchboard | both refuse, other code | 1, ArithmeticOverflow -> 1, 300
+       20  742..754  settle Switchboard+crank | OLD ACCEPTS, NEW REFUSES | mark outside the range of Init | 1, 103
+      162  746..759  settle Switchboard+crank | OLD ACCEPTS, NEW REFUSES | maxMove outside the range of Init | 1, 103
+     3169  2608..3609  settle Switchboard+crank | both accept, CU new
+     3169  2338..3172  settle Switchboard+crank | both accept, CU old
+        4  742..746  settle Switchboard+crank | both refuse | 1, 103
+      225  647..658  settle Switchboard+crank | both refuse | 1, 700
+       28  746..758  settle Switchboard+crank | both refuse, other code | 1, 126 -> 1, 103
+      406  751..762  settle Switchboard+crank | both refuse, other code | 1, 126 -> 1, 300
+     4014  608..608  settle Switchboard+second | both refuse | 1, 701
+     2241  896..1135  settle in a history | both accept, CU new
+     2241  805..1967  settle in a history | both accept, CU old
+      587  739..843  settle in a history | both refuse | 1, 300
+      192  777..1069  settle in a history | both refuse | 1, 301
+    70801  605..616  settle in a history | both refuse | 1, 701
+    10301  661..979  settle in a history | both refuse | 1, 702
+     4190  603..614  settle in a history | both refuse | 1, 706
+        2  779..814  settle in a history | both refuse, other code | 1, 702 -> 1, 300
+      757  3488..4371  settle+crank in one transaction | both accept, CU new
+      757  3100..4758  settle+crank in one transaction | both accept, CU old
+      241  739..843  settle+crank in one transaction | both refuse | 1, 300
+       89  777..1069  settle+crank in one transaction | both refuse | 1, 301
+    30298  605..616  settle+crank in one transaction | both refuse | 1, 701
+     4227  661..930  settle+crank in one transaction | both refuse | 1, 702
+     1765  603..614  settle+crank in one transaction | both refuse | 1, 706
+      201  1395..1633  settle+crank in one transaction | both refuse | 2, 700
+     3012  897..1065  settle, kind 0 | both accept, CU new
+     3012  807..975  settle, kind 0 | both accept, CU old
+       16  726..726  settle, kind 0 | both refuse | 1, 100
+        4  656..656  settle, kind 0 | both refuse | 1, 101
+       13  746..746  settle, kind 0 | both refuse | 1, 103
+       18  326..353  settle, kind 0 | both refuse | 1, 109
+      129  646..655  settle, kind 0 | both refuse | 1, 110
+      253  234..234  settle, kind 0 | both refuse | 1, 123
+       31  738..741  settle, kind 0 | both refuse | 1, 300
+       22  779..779  settle, kind 0 | both refuse | 1, 301
+      135  680..689  settle, kind 0 | both refuse | 1, 302
+      128  621..630  settle, kind 0 | both refuse | 1, 303
+        3  301..301  settle, kind 0 | both refuse | 1, 304
+        4  605..605  settle, kind 0 | both refuse | 1, 701
+       28  661..661  settle, kind 0 | both refuse | 1, 702
+       23  781..835  settle, kind 0 | both refuse | 1, 703
+        4  603..603  settle, kind 0 | both refuse | 1, 706
+        4  725..734  settle, kind 0 | both refuse | 1, AccountDataTooSmall
+        6  826..826  settle, kind 0 | both refuse | 1, ArithmeticOverflow
+      156  551..715  settle, kind 0 | both refuse | 1, IllegalOwner
+       15  531..602  settle, kind 0 | both refuse | 1, InvalidAccountData
+        1  231..231  settle, kind 0 | both refuse | 1, InvalidInstructionData
+        4  211..289  settle, kind 0 | both refuse | 1, NotEnoughAccountKeys
+       32  565..600  settle, kind 0 | both refuse, other code | 1, 100 -> 1, InvalidAccountData
+        8  586..586  settle, kind 0 | both refuse, other code | 1, 110 -> 1, IllegalOwner
+       11  586..586  settle, kind 0 | both refuse, other code | 1, 303 -> 1, IllegalOwner
+        1  0..0  settle, kind 0 | config and market of the old seed under the new file | accepted
+        1  0..0  settle, kind 0 | kind byte right | accepted
+      255  0..0  settle, kind 0 | kind byte wrong | 1, 304
+     3499  1137..1304  settle, kind 1 | both accept, CU new
+     3499  886..1078  settle, kind 1 | both accept, CU old
+        1  724..724  settle, kind 1 | both refuse | 1, 100
+        4  664..664  settle, kind 1 | both refuse | 1, 101
+       12  970..970  settle, kind 1 | both refuse | 1, 103
+       18  327..354  settle, kind 1 | both refuse | 1, 109
+      129  654..663  settle, kind 1 | both refuse | 1, 110
+      253  234..234  settle, kind 1 | both refuse | 1, 123
+       57  817..845  settle, kind 1 | both refuse | 1, 300
+       22  1018..1018  settle, kind 1 | both refuse | 1, 301
+      135  688..697  settle, kind 1 | both refuse | 1, 302
+      128  629..638  settle, kind 1 | both refuse | 1, 303
+       55  301..834  settle, kind 1 | both refuse | 1, 304
+      256  762..771  settle, kind 1 | both refuse | 1, 305
+        4  613..613  settle, kind 1 | both refuse | 1, 701
+       31  669..976  settle, kind 1 | both refuse | 1, 702
+       24  1020..1074  settle, kind 1 | both refuse | 1, 703
+        4  611..611  settle, kind 1 | both refuse | 1, 706
+        3  735..735  settle, kind 1 | both refuse | 1, AccountDataTooSmall
+        6  1065..1065  settle, kind 1 | both refuse | 1, ArithmeticOverflow
+      156  554..723  settle, kind 1 | both refuse | 1, IllegalOwner
+       15  534..610  settle, kind 1 | both refuse | 1, InvalidAccountData
+        1  231..231  settle, kind 1 | both refuse | 1, InvalidInstructionData
+        4  212..290  settle, kind 1 | both refuse | 1, NotEnoughAccountKeys
+       32  568..608  settle, kind 1 | both refuse, other code | 1, 100 -> 1, InvalidAccountData
+        8  589..589  settle, kind 1 | both refuse, other code | 1, 110 -> 1, IllegalOwner
+       11  589..589  settle, kind 1 | both refuse, other code | 1, 303 -> 1, IllegalOwner
+        1  0..0  settle, kind 1 | config and market of the old seed under the new file | accepted
+        1  0..0  settle, kind 1 | kind byte right | accepted
+      255  0..0  settle, kind 1 | kind byte wrong | 1, 304
+     5468  1006..1174  settle, kind 2 | both accept, CU new
+     5468  911..1079  settle, kind 2 | both accept, CU old
+        4  667..667  settle, kind 2 | both refuse | 1, 101
+       12  858..996  settle, kind 2 | both refuse | 1, 103
+       18  328..355  settle, kind 2 | both refuse | 1, 109
+      129  657..666  settle, kind 2 | both refuse | 1, 110
+      253  234..234  settle, kind 2 | both refuse | 1, 123
+       31  811..816  settle, kind 2 | both refuse | 1, 300
+      135  691..700  settle, kind 2 | both refuse | 1, 302
+      128  632..641  settle, kind 2 | both refuse | 1, 303
+       56  301..799  settle, kind 2 | both refuse | 1, 304
+        4  616..616  settle, kind 2 | both refuse | 1, 701
+       28  672..672  settle, kind 2 | both refuse | 1, 702
+       23  893..946  settle, kind 2 | both refuse | 1, 703
+        4  614..614  settle, kind 2 | both refuse | 1, 706
+        2  726..736  settle, kind 2 | both refuse | 1, AccountDataTooSmall
+       34  850..941  settle, kind 2 | both refuse | 1, ArithmeticOverflow
+      156  557..726  settle, kind 2 | both refuse | 1, IllegalOwner
+       15  537..613  settle, kind 2 | both refuse | 1, InvalidAccountData
+        1  231..231  settle, kind 2 | both refuse | 1, InvalidInstructionData
+        4  213..291  settle, kind 2 | both refuse | 1, NotEnoughAccountKeys
+       32  571..611  settle, kind 2 | both refuse, other code | 1, 100 -> 1, InvalidAccountData
+        8  592..592  settle, kind 2 | both refuse, other code | 1, 110 -> 1, IllegalOwner
+       11  592..592  settle, kind 2 | both refuse, other code | 1, 303 -> 1, IllegalOwner
+        1  0..0  settle, kind 2 | config and market of the old seed under the new file | accepted
+        1  0..0  settle, kind 2 | kind byte right | accepted
+      255  0..0  settle, kind 2 | kind byte wrong | 1, 304
+     4163  982..1150  settle, kind 3 | both accept, CU new
+     4163  1914..2082  settle, kind 3 | both accept, CU old
+        4  659..659  settle, kind 3 | both refuse | 1, 101
+       12  833..833  settle, kind 3 | both refuse | 1, 103
+       18  329..356  settle, kind 3 | both refuse | 1, 109
+      129  649..658  settle, kind 3 | both refuse | 1, 110
+      253  234..234  settle, kind 3 | both refuse | 1, 123
+       31  775..780  settle, kind 3 | both refuse | 1, 300
+       21  869..914  settle, kind 3 | both refuse | 1, 301
+      135  683..692  settle, kind 3 | both refuse | 1, 302
+      128  624..633  settle, kind 3 | both refuse | 1, 303
+       41  301..747  settle, kind 3 | both refuse | 1, 304
+        4  608..608  settle, kind 3 | both refuse | 1, 701
+       28  664..664  settle, kind 3 | both refuse | 1, 702
+       23  869..922  settle, kind 3 | both refuse | 1, 703
+        4  606..606  settle, kind 3 | both refuse | 1, 706
+        3  728..728  settle, kind 3 | both refuse | 1, AccountDataTooSmall
+       28  769..914  settle, kind 3 | both refuse | 1, ArithmeticOverflow
+      156  554..718  settle, kind 3 | both refuse | 1, IllegalOwner
+       15  534..605  settle, kind 3 | both refuse | 1, InvalidAccountData
+        1  231..231  settle, kind 3 | both refuse | 1, InvalidInstructionData
+        4  214..292  settle, kind 3 | both refuse | 1, NotEnoughAccountKeys
+       32  568..603  settle, kind 3 | both refuse, other code | 1, 100 -> 1, InvalidAccountData
+        8  589..589  settle, kind 3 | both refuse, other code | 1, 110 -> 1, IllegalOwner
+       11  589..589  settle, kind 3 | both refuse, other code | 1, 303 -> 1, IllegalOwner
+        1  0..0  settle, kind 3 | config and market of the old seed under the new file | accepted
+        1  0..0  settle, kind 3 | kind byte right | accepted
+      255  0..0  settle, kind 3 | kind byte wrong | 1, 304
+    31646  1..1  trades | accepted, mode 0
+     8591  1..1  trades | accepted, mode 1
+   157783  2..2  trades | accepted, mode 2
+   149399  2..2  trades | accepted, mode 3
+   347419  2937..10580  trades | both accept, CU new
+   347419  2937..10580  trades | both accept, CU old
+    11371  1003..2759  trades | both refuse | 1, 103
+   179904  971..990  trades | both refuse | 1, 106
+     4500  1465..1567  world init | both accept, CU new
+     4500  1448..1550  world init | both accept, CU old
+     4500  2..292  worlds
