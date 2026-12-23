@@ -1,0 +1,144 @@
+     8692  0..0  Init + first targets | old accepts | new accepts
+     4501  0..0  Init + first targets | old accepts | new refuses (kind 3 or 4)
+   106807  0..0  Init + first targets | old refuses | new refuses
+        1  5..5  matrix | AddFirst
+      696  0..0  matrix | AddFirst | refused
+        1  6..6  matrix | AddTarget
+      783  0..0  matrix | AddTarget | refused
+        1  5..5  matrix | ApplyRate
+      679  0..0  matrix | ApplyRate | refused
+        1  6..6  matrix | ApplyWeight
+      792  0..0  matrix | ApplyWeight | refused
+        1  8..8  matrix | Claim
+      945  0..0  matrix | Claim | refused
+        1  2..2  matrix | CloseApplied
+      416  0..0  matrix | CloseApplied | refused
+        1  3..3  matrix | CloseCheckpoint
+      500  0..0  matrix | CloseCheckpoint | refused
+        1  3..3  matrix | Init
+      678  0..0  matrix | Init | refused
+        1  6..6  matrix | OpenCheckpoint
+      784  0..0  matrix | OpenCheckpoint | refused
+        1  5..5  matrix | OpenPool
+      664  0..0  matrix | OpenPool | refused
+        1  6..6  matrix | Submit
+      796  0..0  matrix | Submit | refused
+        1  4..4  matrix | VetoAdd
+      653  0..0  matrix | VetoAdd | refused
+        1  2..2  matrix | VetoRate
+      469  0..0  matrix | VetoRate | refused
+        1  3..3  matrix | VetoWeight
+      579  0..0  matrix | VetoWeight | refused
+       18  1288..9456  setup | new accepts, CU
+        1  13776..13776  setup | old accepts, CU
+
+STILL ACCEPTED after one change, places put together (number of different changes)
+    131 Claim | account 5 some byte turned
+    103 Init | data some byte changed
+     99 ApplyRate | account 1 some byte turned
+     98 VetoRate | account 1 some byte turned
+     84 Submit | account 4 some byte turned
+     84 OpenCheckpoint | account 3 some byte turned
+     67 ApplyWeight | account 1 some byte turned
+     67 AddTarget | account 1 some byte turned
+     66 VetoWeight | account 1 some byte turned
+     66 VetoAdd | account 1 some byte turned
+     48 Claim | account 4 some byte turned
+     41 Init | account 1 some byte turned
+     36 AddFirst | data some byte changed
+      1 Submit | twice, lamports sent to account 3 in between
+      1 Submit | twice, lamports sent to account 2 in between
+      1 Submit | twice in one transaction
+      1 Submit | data some byte changed
+      1 OpenPool | account 3 = owner 3
+      1 OpenPool | account 3 = owner 2
+      1 OpenPool | account 3 = owner 1
+      1 OpenPool | account 3 = fee payer
+      1 CloseCheckpoint | data some byte changed
+      1 CloseApplied | account 0 = mark 4
+      1 CloseApplied | account 0 = mark 0
+      1 Claim | account 5 = coins of 3
+      1 Claim | account 5 = coins of 2
+      1 Claim | account 5 = coins of 1
+      1 ApplyWeight | account 3 = owner 3
+      1 ApplyWeight | account 3 = owner 2
+      1 ApplyWeight | account 3 = owner 0
+      1 ApplyWeight | account 3 = fee payer
+      1 ApplyRate | account 3 = owner 3
+      1 ApplyRate | account 3 = owner 2
+      1 ApplyRate | account 3 = owner 0
+      1 ApplyRate | account 3 = fee payer
+      1 AddTarget | account 2 = owner 3
+      1 AddTarget | account 2 = owner 2
+      1 AddTarget | account 2 = owner 0
+      1 AddTarget | account 2 = fee payer
+      1 AddFirst | account 2 = owner 3
+      1 AddFirst | account 2 = owner 2
+      1 AddFirst | account 2 = owner 1
+      1 AddFirst | account 2 = fee payer
+
+RENT OF A CLOSED MARK SENT TO A STRANGER
+rent of a mark to a stranger | new | refused, the stranger has 0 lamports
+rent of a mark to a stranger | old | accepted, the stranger has 1056640 lamports
+
+VETO, FIRST TARGETS AFTER THE START, LAMPORTS AT A MARK (what | program | result)
+test boring_tests::inc13::i13_a_more ... I13 more | veto of an add, same target, another number | old | another proposal waits
+more | veto of an add, same number, another target | old | InstructionError(1, Custom(708))
+more | veto of an add, same target, another number | new | another proposal waits
+more | veto of an add, same number, another target | new | InstructionError(1, InvalidArgument)
+more | AddFirst after the start, last false | new | InstructionError(1, InvalidAccountData)
+more | AddFirst after the start, last true | new | InstructionError(1, InvalidAccountData)
+more | ApplyRate, 1 lamports at the mark | old | accepted
+more | ApplyRate, 1 lamports at the mark | new | accepted
+more | ApplyRate, 890880 lamports at the mark | old | accepted
+more | ApplyRate, 890880 lamports at the mark | new | accepted
+more | ApplyRate, 10000000 lamports at the mark | old | accepted
+more | ApplyRate, 10000000 lamports at the mark | new | accepted
+
+RECEIPT MADE AGAIN BY ANOTHER HOLDER (what | program | result)
+test boring_tests::inc13::i13_a_holder ... I13 holder case 0 | pool of epoch 0 | old | accepted
+holder case 0 | pool of epoch 0 | new | accepted
+holder case 0 | first holder submits | old | accepted
+holder case 0 | first holder submits | new | accepted
+holder case 0 | second holder submits in the same epoch | old | accepted
+holder case 0 | second holder submits in the same epoch | new | score of another owner
+holder case 0 | second holder claims epoch 0 | old | accepted
+holder case 0 | second holder claims epoch 0 | new | not the checkpoint's owner
+holder case 0 | first holder claims epoch 0 | old | not the checkpoint's owner
+holder case 0 | first holder claims epoch 0 | new | accepted
+holder case 1 | pool of epoch 0 | old | accepted
+holder case 1 | pool of epoch 0 | new | accepted
+holder case 1 | first holder submits | old | accepted
+holder case 1 | first holder submits | new | accepted
+holder case 1 | pool of epoch 1 | old | accepted
+holder case 1 | pool of epoch 1 | new | accepted
+holder case 1 | second holder submits epoch 1, first score open | old | unclaimed score
+holder case 1 | second holder submits epoch 1, first score open | new | unclaimed score
+holder case 1 | second holder claims epoch 0 | old | not the checkpoint's owner
+holder case 1 | second holder claims epoch 0 | new | not the checkpoint's owner
+holder case 1 | first holder claims epoch 0 | old | accepted
+holder case 1 | first holder claims epoch 0 | new | accepted
+holder case 2 | pool of epoch 0 | old | accepted
+holder case 2 | pool of epoch 0 | new | accepted
+holder case 2 | first holder submits | old | accepted
+holder case 2 | first holder submits | new | accepted
+holder case 2 | pool of epoch 1 | old | accepted
+holder case 2 | pool of epoch 1 | new | accepted
+holder case 2 | second holder claims epoch 0 | old | not the checkpoint's owner
+holder case 2 | second holder claims epoch 0 | new | not the checkpoint's owner
+holder case 2 | first holder claims epoch 0 | old | accepted
+holder case 2 | first holder claims epoch 0 | new | accepted
+holder case 2 | second holder submits epoch 1, first score claimed | old | accepted
+holder case 2 | second holder submits epoch 1, first score claimed | new | accepted
+holder case 3 | pool of epoch 0 | old | accepted
+holder case 3 | pool of epoch 0 | new | accepted
+holder case 3 | first holder submits | old | accepted
+holder case 3 | first holder submits | new | accepted
+holder case 3 | pool of epoch 1 | old | accepted
+holder case 3 | pool of epoch 1 | new | accepted
+holder case 3 | second holder submits epoch 1 with the forfeit byte | old | accepted
+holder case 3 | second holder submits epoch 1 with the forfeit byte | new | score of another owner
+holder case 3 | second holder claims epoch 0 | old | scored in another epoch
+holder case 3 | second holder claims epoch 0 | new | not the checkpoint's owner
+holder case 3 | first holder claims epoch 0 | old | not the checkpoint's owner
+holder case 3 | first holder claims epoch 0 | new | accepted

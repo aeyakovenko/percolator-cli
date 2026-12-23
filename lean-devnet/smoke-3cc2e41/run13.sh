@@ -1,0 +1,3 @@
+#!/bin/bash
+# run13.sh <test filter> <worlds per thread> <seed>: Incentives, old (0c6c67f) and new (3cc2e41) side by side (inc13.rs, inc13w.rs)
+. $(dirname $0)/env.sh; systemd-run --user --scope -q -p MemoryMax=16G env H_I13R=${RW:-0} H_I13A=${A:-0} H_I13=$2 H_I13S=$3 H_I13N=${STEPS:-300} H_CORE=$F/frozen-3cc2e41/percolator.so H_INS=$F/frozen-3cc2e41/insurance_module.so H_OLD=${OLD:-$F/frozen-0c6c67f/incentives_module.so} H_NEW=${NEW:-$F/frozen-3cc2e41/incentives_module.so} CARGO_MANIFEST_DIR=$D/n13/svm-runner nice timeout ${TMO:-900} $D/tests-n13 --test-threads=${THREADS:-3} --nocapture $1 2>&1 | grep -aE -A3 "I13|E12T|panicked|test result" | grep -av "^--"

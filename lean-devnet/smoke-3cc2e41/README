@@ -1,0 +1,61 @@
+percolator-lean: the Incentives module as fourteen declared handlers (24d7cf0), file 3cc2e41 (1b8cd613, 66,976 bytes) against the old program in 0c6c67f (95884637, 39,936 bytes).
+LiteSVM only, nothing sent to a network. Records, op numbers and error codes differ, so the two are compared by meaning: one reference model for each program, both checked after every transaction, and the two models may differ only for a listed reason.
+
+RESULT
+  No way found to take or strand funds, or to count the same money twice.
+  Both programs did what their model says in every transaction: accept or refuse, all records, coins paid, lamports.
+  Three of the four announced differences are there; for the third I found nothing that can be seen from outside. Six more were not announced (below). None of them pays anybody more than the pool cap or money that was not there.
+
+THE FOUR ANNOUNCED DIFFERENCES
+  1. A withdrawal request no longer stops the count of slots. Confirmed. The shares in the request earn nothing in either program; the shares not requested go on earning in the new one.
+  2. After a new rate or weight the record may give another value for the previous epoch. Consequence, not spelled out in the announcement: the old program refuses the apply while the previous epoch can still be submitted (error 819), the new one accepts it. Pools already open keep their cap in both.
+  3. VetoAdd matches the proposal's number and the target key. True, but the old program refuses the same two cases as well (another number for the same target; the same number for another target).
+  4. The applies create their marks themselves. Confirmed. A new target has no mark of its own: its record is the mark.
+
+NOT ANNOUNCED
+  5. A rate or weight proposal with a lower number than the one applied last is refused. The old program accepts it. A passed proposal can so be overtaken by a later one and never take force.
+  6. No pool for a target with weight 0 (old: a pool with cap 0).
+  7. Target kinds 3 and 4 are refused (old: could be registered, could never score).
+  8. A receipt closed and made again at the same address by another holder, while the first holder has a score (tried, last part of attack.txt; it never happened in the random worlds):
+     old: the second holder can submit and claim the first one's score in the same epoch, or wipe it out in the next epoch with the forfeit byte. New: both refused, the first holder is paid. Better than before.
+     The second holder cannot submit for that receipt until the first has claimed; another receipt address works. Using an address again needs the receipt's own key.
+  9. The rent of a closed mark goes back to whoever paid it. Old: to any address the caller names (tried: a stranger got 1,056,640 lamports). This is better than before.
+  10. The rent of a vetoed target goes back to its payer. Old: it stays in an empty record.
+  Also new: the first targets come one by one (op 5) after Init, at least one is needed, and a checkpoint can be opened without a submission (op 13).
+
+THE WITHDRAWAL REQUEST (inc13r.rs, real.txt)
+  6,000 worlds with receipts of the real Insurance and Vault programs, 300 steps each: deposit, top up, request, cancel, partial and full withdrawal, close, and 28,844 times the withdrawn money put into another receipt in the same slot.
+  Rule checked at every submission: the shares counted were in the receipt and not requested in every slot paid for, and no slot of a receipt is counted twice. Never broken.
+  Reason in the source: deposit and cancel both restart the time of the receipt, and a withdrawal lowers its shares.
+  Control: with a receipt program that forgets that restart, the rule fails in both programs. So Incentives relies on this in every receipt program it is given.
+  The check is made per receipt. Because the amounts come from the real programs, no receipt being paid for more than it held also means the sum over all receipts is not more.
+  New against old: more share-slots counted in 4,414 of the 6,000 worlds, fewer in 2. One of the two comes from the harness (below). In the other the holder had a score from the epoch before, which must be claimed first.
+
+RANDOM WORLDS (inc13.rs, inc13w.rs, worlds.txt)
+  17,930 worlds of 300 steps, seed 31. New program: 1.21 million accepted and 1.72 million refused transactions; old: 1.20 and 1.74 million (70790 of the accepted ones do nothing: the old program has no op 13). 0 mismatches.
+  8,963 of them leave out steps with a listed difference and hide requests from the receipts; there both programs must have equal pools, scores, checkpoints and payouts. They had.
+  Times jump to the first and last slot of an epoch, of the submissions and of the claims. Lamports were sent 69,146 times to the address of a checkpoint, pool, target or mark, before or after it was made: no harm.
+  Few cases: 734 vetoes of a new target.
+  In worlds whose schedule goes beyond 2^64 coins the mint gets full and the last scores cannot be claimed. Same in both programs. Such a checkpoint closes only by giving up the score.
+
+ATTACKS ON THE NEW PROGRAM ALONE (inc13a.rs, attack.txt)
+  Init and first targets: 120,000 random and wrong parameter sets, no surprise.
+  All 14 ops, one thing changed at a time: every account replaced by every other address of the world, exchanged, left out, added; another owner or size; no signature, not writable; data shorter, longer, changed; all other op numbers; every byte of foreign records; the same call twice in one transaction, also with lamports sent in between; closed and then used again.
+  First targets after the schedule has started: refused.
+  9,434 changes refused, 1,292 still accepted: another payer who signs, another token account chosen by the claimant, another mark closed with rent to its own payer, a second submission in the same slot, and single bits that are not read or keep the values valid.
+
+WOULD THE TESTS NOTICE? (planted.txt)
+  Unbroken copy: nothing noticed. 120 broken copies: 96 noticed, 24 not. An endless loop at the same place shows that 22 of the 24 are reached. These 22 had 900 worlds, 400 worlds with real receipts, Init and the matrix again: still not noticed.
+  Read closely: one inverted jump (7285), a second check for a weight above 10,000, which the applies already rule out. The others are single instructions, many of them only in the error value, which the tests do not compare. Three lie in Submit (6593), Claim (5621) and OpenPool (7049): a value loaded for a test against 0, and two zeros written to fresh stack. I read those briefly; the rest were not traced one by one.
+
+CU of accepted calls, new (old); creation of a record varies with the search for its address
+  Submit 1,278 to 28,517 (4,395 to 54,944). Claim 3,907 to 26,580 (2,284 to 2,464). OpenPool 5,054 to 37,773 (6,531 to 64,767). CloseCheckpoint 726 to 737 (609 to 620). CloseApplied 595 (2,328 to 26,328).
+  ApplyRate 5,097 to 36,302 (6,570 to 55,780). ApplyWeight 5,254 to 36,456 (6,709 to 55,915). AddTarget 5,168 to 24,370 (9,481 to 68,885). VetoRate 650 to 659 (607). VetoWeight 809 to 819 (742 to 743). VetoAdd 886 to 895 (2,300 to 15,801).
+
+ONE THING IN THE HARNESS
+  In one transaction a signature counts for every instruction. The new side sometimes needs a signature where the old side has it from making the checkpoint in the same transaction. The rows "not signed" come from that.
+
+NOT COVERED
+  Devnet. Records with data but no lamports (closed earlier in the same transaction): LiteSVM drops such accounts. The source checks the lamports of proposals and receipts; the checkpoint was tried by closing and using it in one transaction. The real Governance program: proposals are written by hand, so whether their numbers always rise was not checked (matters for 5). Moving a running distribution from the old program to the new one: the records have other sizes. Token-2022. Calls from another program. Insurance and Vault with trading losses in the same story.
+
+RUN AGAIN   export KIT=<folder with these files and the test files of ../smoke-56ffa7f>, mkdir -p $KIT/logs $KIT/mut; READ=<clone of percolator-lean> ./root.sh n13 3cc2e41 <folder with the 3cc2e41 files>; litesvm needs the feature persistence-internal; add "mod flow8", "mod vault", "mod inc13" in boring_tests.rs; ./build13.sh; ./all13i.sh; ./plant13i.sh $(cat p13i) (the first run makes mut/i13/base.txt from the unbroken copy). A "t" after the number puts an endless loop there; W and RW set the worlds.

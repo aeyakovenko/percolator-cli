@@ -1,0 +1,245 @@
+       61  6370..21370  Apply add | new accepts, CU
+     1347  2377..23377  Apply add | new refuses | deadline over | 1, InvalidArgument
+       11  2393..9893  Apply add | new refuses | kind above 2 | 1, InvalidArgument
+      180  2248..11248  Apply add | new refuses | not passed | 1, InvalidArgument
+       33  2408..23408  Apply add | new refuses | over the whole | 1, InvalidArgument
+       56  2660..14660  Apply add | new refuses | target exists | 1, AccountAlreadyInitialized
+       86  2393..14396  Apply add | new refuses | target exists | 1, InvalidArgument
+       37  2396..9896  Apply add | new refuses | too many targets | 1, InvalidArgument
+       49  2391..11391  Apply add | new refuses | value above the whole | 1, InvalidArgument
+       65  14885..35885  Apply add | old accepts, CU
+       10  3859..12859  Apply add | old refuses | applied already | 1, Custom(814
+      101  9271..28771  Apply add | old refuses | deadline over | 2, Custom(800
+      566  9272..52772  Apply add | old refuses | deadline over | 2, Custom(820
+       83  14675..35675  Apply add | old refuses | deadline over | 3, Custom(800
+      590  14676..50676  Apply add | old refuses | deadline over | 3, Custom(820
+        4  14816..23816  Apply add | old refuses | kind above 2 | 3, Custom(800
+       86  5915..14915  Apply add | old refuses | not passed | 2, Custom(813
+       94  11319..27819  Apply add | old refuses | not passed | 3, Custom(813
+       34  14829..44829  Apply add | old refuses | over the whole | 3, Custom(800
+      140  9411..36411  Apply add | old refuses | target exists | 2, AccountAlreadyInitialized
+       38  14818..41818  Apply add | old refuses | too many targets | 3, Custom(815
+       27  9271..24271  Apply add | old refuses | value above the whole | 2, Custom(800
+       22  14675..38675  Apply add | old refuses | value above the whole | 3, Custom(800
+      559  6299..21299  Apply rate | new accepts, CU
+       28  2606..10106  Apply rate | new refuses | applied already | 1, AccountAlreadyInitialized
+       18  2325..15825  Apply rate | new refuses | applied already | 1, InvalidArgument
+     2779  2227..20325  Apply rate | new refuses | deadline over | 1, InvalidArgument
+      299  2219..14219  Apply rate | new refuses | not passed | 1, InvalidArgument
+        1  2227..2227  Apply rate | new refuses | older proposal after a newer one | 1, InvalidArgument
+       81  2339..11339  Apply rate | new refuses | value above the whole | 1, InvalidArgument
+      558  7775..28775  Apply rate | old accepts, CU
+       46  2287..9787  Apply rate | old refuses | applied already | 1, Custom(814
+      367  7699..31699  Apply rate | old refuses | deadline over | 2, Custom(800
+     2412  7700..37700  Apply rate | old refuses | deadline over | 2, Custom(820
+        2  7771..7771  Apply rate | old refuses | grace window | 2, Custom(819
+      299  5915..17915  Apply rate | old refuses | not passed | 2, Custom(813
+       81  7699..34699  Apply rate | old refuses | value above the whole | 2, Custom(800
+      182  6456..21456  Apply weight | new accepts, CU
+        9  2766..7266  Apply weight | new refuses | applied already | 1, AccountAlreadyInitialized
+        5  2464..3964  Apply weight | new refuses | applied already | 1, InvalidArgument
+     1397  2219..17219  Apply weight | new refuses | deadline over | 1, IllegalOwner
+     1295  2367..15964  Apply weight | new refuses | deadline over | 1, InvalidArgument
+      315  2219..12719  Apply weight | new refuses | no target | 1, IllegalOwner
+      191  2219..17219  Apply weight | new refuses | not passed | 1, IllegalOwner
+      143  2313..12813  Apply weight | new refuses | not passed | 1, InvalidArgument
+       62  2498..9998  Apply weight | new refuses | over the whole | 1, InvalidArgument
+       57  2219..8219  Apply weight | new refuses | value above the whole | 1, IllegalOwner
+       39  2478..12978  Apply weight | new refuses | value above the whole | 1, InvalidArgument
+      181  7914..34914  Apply weight | old accepts, CU
+       13  2287..9787  Apply weight | old refuses | applied already | 1, Custom(814
+      413  7699..37699  Apply weight | old refuses | deadline over | 2, Custom(800
+     2280  7700..34700  Apply weight | old refuses | deadline over | 2, Custom(820
+        1  16905..16905  Apply weight | old refuses | grace window | 2, Custom(819
+      315  7832..31832  Apply weight | old refuses | no target | 2, IllegalOwner
+      334  5915..17915  Apply weight | old refuses | not passed | 2, Custom(813
+       62  7911..22912  Apply weight | old refuses | over the whole | 2, Custom(800
+       96  7699..28699  Apply weight | old refuses | value above the whole | 2, Custom(800
+    76383  3907..20416  Claim | new accepts, CU
+      746  2463..14463  Claim | new refuses | claimed already | 1, InvalidArgument
+     4147  2539..17548  Claim | new refuses | claims are not open | 1, InvalidArgument
+      164  4099..14601  Claim | new refuses | mint is full | 1, Custom(14
+     3798  2272..18772  Claim | new refuses | no checkpoint | 1, IllegalOwner
+       68  2214..8214  Claim | new refuses | no checkpoint | 1, MissingRequiredSignature
+      626  2272..18772  Claim | new refuses | no pool | 1, IllegalOwner
+       12  2214..5214  Claim | new refuses | no pool | 1, MissingRequiredSignature
+     2554  2465..18965  Claim | new refuses | no score | 1, InvalidArgument
+      191  2214..12714  Claim | new refuses | not signed | 1, MissingRequiredSignature
+      325  2450..12950  Claim | new refuses | not the checkpoint's owner | 1, IllegalOwner
+      405  2461..14461  Claim | new refuses | scored in another epoch | 1, InvalidArgument
+    59975  2284..2464  Claim | old accepts, CU
+      602  1002..1013  Claim | old refuses | claimed already | 1, Custom(808
+     3266  997..1008  Claim | old refuses | claims are not open | 1, Custom(809
+      209  2579..2584  Claim | old refuses | mint is full | 1, Custom(14
+     4470  586..633  Claim | old refuses | no checkpoint | 1, IllegalOwner
+      261  586..586  Claim | old refuses | no pool | 1, IllegalOwner
+     2822  997..1008  Claim | old refuses | no score | 1, Custom(809
+    16847  1004..1015  Claim | old refuses | no score | 1, Custom(810
+      189  664..664  Claim | old refuses | not signed | 1, MissingRequiredSignature
+      310  781..781  Claim | old refuses | not the checkpoint's owner | 1, Custom(816
+      244  1000..1011  Claim | old refuses | scored in another epoch | 1, Custom(808
+      224  997..1008  Claim | old refuses | scored in another epoch | 1, Custom(809
+      631  595..595  CloseA | new accepts, CU
+      990  436..436  CloseA | new refuses | a new target has no mark of its own | 1, IllegalOwner
+       28  483..483  CloseA | new refuses | deadline not over | 1, InvalidArgument
+     3788  436..436  CloseA | new refuses | no mark | 1, IllegalOwner
+      634  2328..15828  CloseA | old accepts, CU
+       29  2286..9786  CloseA | old refuses | deadline not over | 1, Custom(800
+     4774  443..443  CloseA | old refuses | no mark | 1, IllegalOwner
+    94760  726..737  CloseC | new accepts, CU
+     2049  614..624  CloseC | new refuses | claims are not open | 1, InvalidArgument
+     2622  472..472  CloseC | new refuses | no checkpoint | 1, IllegalOwner
+       47  448..448  CloseC | new refuses | no checkpoint | 1, MissingRequiredSignature
+      122  448..448  CloseC | new refuses | not signed | 1, MissingRequiredSignature
+      260  564..564  CloseC | new refuses | not the checkpoint's owner | 1, IllegalOwner
+     2820  579..579  CloseC | new refuses | unclaimed score | 1, InvalidArgument
+    76689  609..620  CloseC | old accepts, CU
+     2521  602..612  CloseC | old refuses | claims are not open | 1, Custom(809
+    20816  345..345  CloseC | old refuses | no checkpoint | 1, IllegalOwner
+      114  363..363  CloseC | old refuses | not signed | 1, MissingRequiredSignature
+      242  422..422  CloseC | old refuses | not the checkpoint's owner | 1, Custom(816
+     2298  437..437  CloseC | old refuses | unclaimed score | 1, Custom(810
+        4  0..0  DIFFERENCE | Apply add | only the new one refuses | kind above 2
+        1  0..0  DIFFERENCE | Apply rate | only the new one refuses | older proposal after a newer one
+        2  0..0  DIFFERENCE | Apply rate | only the old one refuses | grace window
+        1  0..0  DIFFERENCE | Apply weight | only the old one refuses | grace window
+       18  0..0  DIFFERENCE | Claim | only the new one refuses | mint is full
+      106  0..0  DIFFERENCE | Claim | only the old one refuses | mint is full
+       71  0..0  DIFFERENCE | Claim | only the old one refuses | no checkpoint
+    16157  0..0  DIFFERENCE | Claim | only the old one refuses | no score
+       92  0..0  DIFFERENCE | Claim | only the old one refuses | scored in another epoch
+        5  0..0  DIFFERENCE | CloseA | only the new one refuses | a new target has no mark of its own
+        2  0..0  DIFFERENCE | CloseA | only the old one refuses | no mark
+      122  0..0  DIFFERENCE | CloseC | only the new one refuses | unclaimed score
+       19  0..0  DIFFERENCE | CloseC | only the old one refuses | claims are not open
+    18118  0..0  DIFFERENCE | CloseC | only the old one refuses | no checkpoint
+       56  0..0  DIFFERENCE | CloseC | only the old one refuses | unclaimed score
+     3291  0..0  DIFFERENCE | Open | only the new one refuses | checkpoint exists
+      763  0..0  DIFFERENCE | Open | only the new one refuses | no receipt
+       79  0..0  DIFFERENCE | Pool | only the new one refuses | pool for weight 0
+       10  0..0  DIFFERENCE | Submit | only the new one refuses | not signed
+      181  0..0  DIFFERENCE | Submit | only the new one refuses | unclaimed score
+       51  0..0  DIFFERENCE | Submit | only the old one refuses | empty pool
+       37  0..0  DIFFERENCE | Submit | only the old one refuses | older epoch
+       73  0..0  DIFFERENCE | Submit | only the old one refuses | unclaimed score
+     6128  0..0  Insurance cancel | accepted
+    27664  0..0  Insurance cancel | refused
+     2644  0..0  Insurance close | accepted
+    31270  0..0  Insurance close | refused
+    67451  0..0  Insurance deposit | accepted
+    14930  0..0  Insurance request | accepted
+    52201  0..0  Insurance request | refused
+    28886  0..0  Insurance withdraw | accepted
+    38510  0..0  Insurance withdraw | refused
+    37722  6366..25868  Open | new accepts, CU
+     3291  2662..17664  Open | new refuses | checkpoint exists | 1, AccountAlreadyInitialized
+      763  2210..24710  Open | new refuses | no receipt | 1, InvalidAccountData
+    41776  150..150  Open | old accepts, CU
+   164077  6256..33273  Pool | new accepts, CU
+      470  2152..17152  Pool | new refuses | no target | 1, IllegalOwner
+      746  2255..21755  Pool | new refuses | not the running epoch | 1, InvalidArgument
+    16314  2563..22414  Pool | new refuses | pool exists | 1, AccountAlreadyInitialized
+      105  2267..9767  Pool | new refuses | pool for weight 0 | 1, InvalidArgument
+   164156  7736..55757  Pool | old accepts, CU
+      470  5799..16299  Pool | old refuses | no target | 2, IllegalOwner
+      345  2250..12750  Pool | old refuses | not the running epoch | 1, AccountAlreadyInitialized
+      401  7658..31658  Pool | old refuses | not the running epoch | 2, Custom(803
+    16340  2250..24750  Pool | old refuses | pool exists | 1, AccountAlreadyInitialized
+   384690  1278..30001  Submit | new accepts, CU
+      217  1068..1070  Submit | new refuses | empty pool | 1, InvalidArgument
+      425  7284..17784  Submit | new refuses | empty pool | 2, InvalidArgument
+     5567  625..625  Submit | new refuses | no pool | 1, IllegalOwner
+     1531  6841..20343  Submit | new refuses | no pool | 2, IllegalOwner
+      319  625..625  Submit | new refuses | no receipt | 1, IllegalOwner
+     4154  680..24710  Submit | new refuses | no receipt | 1, InvalidAccountData
+      750  589..15690  Submit | new refuses | no target | 1, IllegalOwner
+      121  625..625  Submit | new refuses | not signed | 1, IllegalOwner
+      234  683..683  Submit | new refuses | not signed | 1, MissingRequiredSignature
+      551  625..854  Submit | new refuses | not the receipt's owner | 1, IllegalOwner
+        9  683..683  Submit | new refuses | not the receipt's owner | 1, MissingRequiredSignature
+      133  6841..15841  Submit | new refuses | not the receipt's owner | 2, IllegalOwner
+        2  6901..8401  Submit | new refuses | not the receipt's owner | 2, MissingRequiredSignature
+      658  1103..1114  Submit | new refuses | older epoch | 1, InvalidArgument
+      325  625..12763  Submit | new refuses | receipt of something else | 1, IllegalOwner
+        1  683..683  Submit | new refuses | receipt of something else | 1, MissingRequiredSignature
+     3258  1100..1111  Submit | new refuses | submissions are over | 1, InvalidArgument
+      605  7316..19329  Submit | new refuses | submissions are over | 2, InvalidArgument
+      919  1164..1178  Submit | new refuses | unclaimed score | 1, InvalidArgument
+   384720  4398..57774  Submit | old accepts, CU
+       22  4280..22283  Submit | old refuses | empty pool | 1, Custom(800
+        4  4271..8776  Submit | old refuses | empty pool | 1, Custom(807
+       10  4257..16257  Submit | old refuses | empty pool | 1, Custom(818
+      498  9634..38134  Submit | old refuses | empty pool | 2, Custom(800
+      186  9625..29130  Submit | old refuses | empty pool | 2, Custom(818
+     5181  551..551  Submit | old refuses | no pool | 1, IllegalOwner
+     1901  5953..22453  Submit | old refuses | no pool | 2, IllegalOwner
+      697  708..708  Submit | old refuses | no receipt | 1, Custom(804
+      304  551..551  Submit | old refuses | no receipt | 1, IllegalOwner
+     2383  6110..21110  Submit | old refuses | no receipt | 2, Custom(804
+     1089  5953..19453  Submit | old refuses | no receipt | 2, IllegalOwner
+      505  504..504  Submit | old refuses | no target | 1, IllegalOwner
+      245  5906..23906  Submit | old refuses | no target | 2, IllegalOwner
+      112  551..551  Submit | old refuses | not signed | 1, IllegalOwner
+      216  901..905  Submit | old refuses | not signed | 1, MissingRequiredSignature
+      340  919..924  Submit | old refuses | not the receipt's owner | 1, Custom(816
+      185  551..551  Submit | old refuses | not the receipt's owner | 1, IllegalOwner
+        8  901..905  Submit | old refuses | not the receipt's owner | 1, MissingRequiredSignature
+       95  6292..15297  Submit | old refuses | not the receipt's owner | 2, Custom(816
+       64  5953..14953  Submit | old refuses | not the receipt's owner | 2, IllegalOwner
+        3  6278..6278  Submit | old refuses | not the receipt's owner | 2, MissingRequiredSignature
+      695  4254..25268  Submit | old refuses | older epoch | 1, Custom(806
+       12  708..708  Submit | old refuses | receipt of something else | 1, Custom(804
+      249  551..551  Submit | old refuses | receipt of something else | 1, IllegalOwner
+        3  6110..12110  Submit | old refuses | receipt of something else | 2, Custom(804
+       62  5953..14953  Submit | old refuses | receipt of something else | 2, IllegalOwner
+     3120  4243..23757  Submit | old refuses | submissions are over | 1, Custom(818
+      749  9625..38125  Submit | old refuses | submissions are over | 2, Custom(818
+      811  4271..26776  Submit | old refuses | unclaimed score | 1, Custom(807
+    23396  0..0  Vault cancel | accepted
+    10144  0..0  Vault cancel | refused
+    47163  0..0  Vault deposit | accepted
+    20338  0..0  Vault deposit | refused
+    29577  0..0  Vault request | accepted
+    37731  0..0  Vault request | refused
+     7345  0..0  Vault settle | accepted
+    26624  0..0  Vault settle | refused
+    26392  0..0  Vault withdraw | accepted
+    41021  0..0  Vault withdraw | refused
+       15  701..701  Veto add | new refuses | another proposal waits | 1, InvalidArgument
+       13  553..553  Veto add | new refuses | no target | 1, IllegalOwner
+      450  553..553  Veto add | new refuses | not vetoed | 1, IllegalOwner
+      465  647..647  Veto add | new refuses | not vetoed | 1, InvalidArgument
+       15  2276..5276  Veto add | old refuses | another proposal waits | 1, Custom(800
+       13  638..638  Veto add | old refuses | no target | 1, IllegalOwner
+      915  433..433  Veto add | old refuses | not vetoed | 1, Custom(813
+       75  519..519  Veto rate | new refuses | another proposal waits | 1, InvalidArgument
+     1886  514..514  Veto rate | new refuses | not vetoed | 1, InvalidArgument
+       75  605..605  Veto rate | old refuses | another proposal waits | 1, Custom(800
+     1886  433..433  Veto rate | old refuses | not vetoed | 1, Custom(813
+       33  658..658  Veto weight | new refuses | another proposal waits | 1, InvalidArgument
+       37  512..512  Veto weight | new refuses | no target | 1, IllegalOwner
+      885  512..512  Veto weight | new refuses | not vetoed | 1, IllegalOwner
+      812  605..605  Veto weight | new refuses | not vetoed | 1, InvalidArgument
+       33  731..731  Veto weight | old refuses | another proposal waits | 1, Custom(800
+       37  640..640  Veto weight | old refuses | no target | 1, IllegalOwner
+     1697  433..433  Veto weight | old refuses | not vetoed | 1, Custom(813
+     9290  3916..20416  last claim | new accepts, CU
+      799  4099..14603  last claim | new refuses | mint is full | 1, Custom(14
+     7010  2295..2464  last claim | old accepts, CU
+      478  2466..2584  last claim | old refuses | mint is full | 1, Custom(14
+      110  595..595  last close of a mark | new accepts, CU
+      170  2328..12828  last close of a mark | old accepts, CU
+    17683  727..736  last close | new accepts, CU
+    16827  618..619  last close | old accepts, CU
+      799  737..737  last close, given up | new accepts, CU
+      478  620..620  last close, given up | old accepts, CU
+      799  0..0  new | not claimable: the mint has 2^64 coins
+     6000  0..55  new | submissions that counted, real receipts, per world
+    60342  0..0  old | fewer slots because of a request
+      478  0..0  old | not claimable: the mint has 2^64 coins
+     6000  0..51  old | submissions that counted, real receipts, per world
+        2  0..0  real receipts: the new program counts fewer share-slots than the old one
+     4414  0..0  real receipts: the new program counts more share-slots than the old one
+    28844  0..0  withdrawn and put into another receipt in the same slot
+     3000  3..11  worlds with real receipts of Insurance
+     3000  2..4  worlds with real receipts of Vault

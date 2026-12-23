@@ -1,0 +1,171 @@
+BROKEN COPIES
+7190 | 7190 if r1 == 0 goto 7529 | worlds: I13 BAD new refuses Pool, the model accepts: InstructionError(1, InvalidAccountData) [Pool(0, 0, 3
+7274 | 7274 if r2 == 0 goto 7281 | worlds: I13 BAD new refuses Pool, the model accepts: InstructionError(1, InvalidArgument) [Pool(0, 0, 3)] 
+7399 | 7399 if r1 != 0 goto 7445 | worlds: I13 BAD new refuses Pool, the model accepts: InstructionError(1, Custom(0)) [Pool(0, 0, 3)] slot 1
+7389 | 7389 if r1 != 0 goto 7449 | worlds: I13 BAD new refuses Pool, the model accepts: InstructionError(1, Custom(0)) [Pool(0, 0, 3)] slot 1
+7160 | 7160 if r0 < 9 goto 7584 | worlds: I13 BAD new refuses Pool, the model accepts: InstructionError(1, InvalidInstructionData) [Pool(0, 
+2881 | 2881 if r1 != 255 goto 3530 | worlds: I13 BAD new refuses Apply add, the model accepts: InstructionError(1, InvalidAccountData) [Apply(8
+1514 | 1514 if r1 > r2 goto 1852 | worlds: I13 BAD new refuses Apply weight, the model accepts: InstructionError(1, InvalidArgument) [Apply(9
+3054 | 3054 if r1 == 0 goto 3398 | worlds: I13 BAD new refuses Apply add, the model accepts: InstructionError(1, InvalidArgument) [Apply(8, 3
+8036 | 8036 if r1 > 6 goto 8050 | worlds: I13 BAD new refuses Submit, the model accepts: InstructionError(1, InvalidArgument) [Submit(1, 2, 
+2536 | 2536 if r1 != 1195593289 goto 2784 | worlds: I13 BAD new refuses Veto weight, the model accepts: InstructionError(1, InvalidAccountData) [Veto(
+1444 | 1444 if r1 != 0 goto 1937 | worlds: I13 BAD new refuses Apply weight, the model accepts: InstructionError(1, Custom(0)) [Apply(9, 3)] 
+5805 | 5805 if r1 == 0 goto 6045 | worlds: I13 BAD new refuses Claim, the model accepts: InstructionError(1, InvalidArgument) [Claim(3, 0, 10
+748 | 748 if r1 != 0 goto 807 | worlds: I13 BAD new refuses Submit, the model accepts: InstructionError(1, Custom(0)) [Submit(1, 2, 6, 0, 
+2512 | 2512 if r1 != 0 goto 2814 | worlds: I13 BAD new refuses Veto weight, the model accepts: InstructionError(1, UnsupportedSysvar) [Veto(1
+8161 | 8161 if r1 != 0 goto 8165 | worlds: I13 BAD new accepts CloseA, the model refuses: a new target has no mark of its own: [CloseA(1)] sl
+436 | 436 if r1 != 255 goto 982 | worlds: I13 BAD new refuses Submit, the model accepts: InstructionError(1, InvalidAccountData) [Submit(1, 
+4873 | 4873 if r2 != 255 goto 5475 | worlds: I13 BAD new refuses Apply rate, the model accepts: InstructionError(1, InvalidAccountData) [Apply(
+3125 | 3125 if r0 > r1 goto 3378 | worlds: I13 BAD new refuses Apply add, the model accepts: InstructionError(1, ArithmeticOverflow) [Apply(8
+127 | 127 if r3 == 0 goto 133 | worlds: I13 BAD start of a world: 1 Cfg { init: 123456789, ramp: 1, term: 123456789, len: 3, gen: 10423718
+6608 | 6608 if r0 > r1 goto 6774 | worlds: I13 BAD new refuses Submit, the model accepts: InstructionError(2, ArithmeticOverflow) [Submit(1, 
+1430 | 1430 if r3 != 0 goto 1941 | worlds: I13 BAD new refuses Apply weight, the model accepts: InstructionError(1, Custom(0)) [Apply(9, 3)] 
+4999 | 4999 if r3 == 0 goto 5002 | worlds: I13 BAD new refuses Apply rate, the model accepts: InstructionError(1, InvalidAccountData) [Apply(
+1125 | 1125 if r0 < r5 goto 1127 | worlds: I13 BAD new refuses Claim, the model accepts: InstructionError(1, InvalidArgument) [Claim(3, 0, 10
+3003 | 3003 if r2 < 144 goto 3457 | worlds: I13 BAD new refuses Apply add, the model accepts: InstructionError(1, InvalidAccountData) [Apply(8
+4954 | 4954 if r1 == 0 goto 5445 | worlds: I13 BAD new refuses Apply rate, the model accepts: InstructionError(1, InvalidSeeds) [Apply(5, 1)]
+1478 | 1478 if r0 != 1 goto 1892 | worlds: I13 BAD new refuses Apply weight, the model accepts: InstructionError(1, InvalidInstructionData) [
+2898 | 2898 if r1 != 255 goto 3515 | worlds: I13 BAD new refuses Apply add, the model accepts: InstructionError(1, InvalidAccountData) [Apply(8
+3952 | 3952 if r1 < 3 goto 4243 | worlds: I13 BAD new refuses CloseC, the model accepts: InstructionError(1, NotEnoughAccountKeys) [CloseC(1
+5578 | 5578 if r1 != 255 goto 6214 | worlds: I13 BAD new refuses Claim, the model accepts: InstructionError(1, InvalidAccountData) [Claim(3, 0,
+8265 | 8265 if r1 != 0 goto 8269 | worlds: I13 BAD new accepts Submit, the model refuses: no pool: [Submit(2, 1, 7, 0, 3, true)] slot 1042371
+6254 | 6254 if r1 > 6 goto 7018 | worlds: I13 BAD new refuses Submit, the model accepts: InstructionError(2, InvalidArgument) [Submit(1, 2, 
+6341 | 6341 if r1 != 208 goto 6961 | worlds: I13 BAD new refuses Submit, the model accepts: InstructionError(2, InvalidAccountData) [Submit(1, 
+4612 | 4612 if r1 != 0 goto 4663 | worlds: I13 BAD start of a world: 1 Cfg { init: 123456789, ramp: 1, term: 123456789, len: 3, gen: 10423718
+2646 | 2646 if r1 <= r2 goto 2652 | worlds: I13 BAD new refuses Veto weight, the model accepts: InstructionError(1, ArithmeticOverflow) [Veto(
+3991 | 3991 if r1 == 0 goto 4209 | worlds: I13 BAD new refuses CloseC, the model accepts: InstructionError(1, InvalidAccountData) [CloseC(1, 
+2542 | 2542 if r1 != 1347573319 goto 2769 | worlds: I13 BAD new refuses Veto weight, the model accepts: InstructionError(1, InvalidAccountData) [Veto(
+7143 | 7143 if r1 != 0 goto 7598 | worlds: I13 BAD new refuses Pool, the model accepts: InstructionError(1, InvalidSeeds) [Pool(0, 0, 3)] slo
+4869 | 4869 if r0 < 5 goto 5480 | worlds: I13 BAD new refuses Apply rate, the model accepts: InstructionError(1, NotEnoughAccountKeys) [Appl
+7198 | 7198 if r0 != 9 goto 7514 | worlds: I13 BAD new refuses Pool, the model accepts: InstructionError(1, InvalidInstructionData) [Pool(0, 
+1407 | 1407 if r2 < 208 goto 1970 | worlds: I13 BAD new refuses Apply weight, the model accepts: InstructionError(1, InvalidAccountData) [Appl
+3549 | 3549 if r1 > 2 goto 3770 | worlds: I13 BAD new refuses Veto rate, the model accepts: InstructionError(1, InvalidArgument) [Veto(18)] 
+3822 | 3822 if r1 == 0 goto 3908 | worlds: I13 BAD new refuses CloseA, the model accepts: InstructionError(1, IllegalOwner) [CloseA(5)] slot 
+6458 | 6458 if r1 != r2 goto 6828 | worlds: I13 BAD new refuses Submit, the model accepts: InstructionError(2, InvalidAccountData) [Submit(1, 
+7710 | 7710 if r1 != 0 goto 7983 | worlds: I13 BAD start of a world: 1 Cfg { init: 123456789, ramp: 1, term: 123456789, len: 3, gen: 10423718
+7071 | 7071 if r1 != 255 goto 7618 | worlds: I13 BAD new refuses Pool, the model accepts: InstructionError(1, InvalidAccountData) [Pool(0, 0, 3
+4995 | 4995 if r2 != 1347573319 goto 5397 | worlds: I13 BAD new refuses Apply rate, the model accepts: InstructionError(1, InvalidAccountData) [Apply(
+6279 | 6279 if r1 != 255 goto 7001 | worlds: I13 BAD new refuses Submit, the model accepts: InstructionError(2, Custom(1)) [Submit(1, 2, 6, 0, 
+6616 | 6616 if r2 > r3 goto 6764 | worlds: I13 BAD new refuses Submit, the model accepts: InstructionError(2, ArithmeticOverflow) [Submit(1, 
+8190 | 8190 if r1 != 0 goto 8194 | worlds: I13 BAD start of a world: 1 Cfg { init: 123456789, ramp: 1, term: 123456789, len: 3, gen: 10423718
+2904 | 2904 if r1 != 255 goto 3510 | worlds: I13 BAD new refuses Apply add, the model accepts: InstructionError(1, InvalidAccountData) [Apply(8
+1462 | 1462 if r1 < 168 goto 1912 | worlds: I13 BAD new refuses Apply weight, the model accepts: InstructionError(1, InvalidAccountData) [Appl
+4967 | 4967 if r1 == 0 goto 4973 | worlds: I13 BAD new refuses Apply rate, the model accepts: InstructionError(1, InvalidAccountData) [Apply(
+7309 | 7309 if r0 == 0 goto 7317 | worlds: I13 BAD new record: pool: 0 0 Pool { cap: 69938270, total: 0, minted: 0, l: 1178560 } 1178560 [0, 
+8030 | 8030 if r1 == 10 goto 8104 | worlds: I13 BAD new refuses Submit, the model accepts: InstructionError(1, InvalidArgument) [Submit(1, 2, 
+4985 | 4985 if r1 == 0 goto 5422 | worlds: I13 BAD new refuses Apply rate, the model accepts: InstructionError(1, AccountNotRentExempt) [Appl
+5846 | 5846 if r1 > r2 goto 6026 | worlds: I13 BAD new refuses Claim, the model accepts: InstructionError(1, ArithmeticOverflow) [Claim(3, 0,
+3121 | 3121 if r0 > r5 goto 3383 | worlds: I13 BAD new refuses Apply add, the model accepts: InstructionError(1, InvalidArgument) [Apply(8, 3
+2118 | 2118 if r2 < 208 goto 2420 | worlds: I13 BAD new refuses Veto add, the model accepts: InstructionError(1, InvalidAccountData) [Veto(8)]
+5763 | 5763 if r1 == 0 goto 6090 | worlds: I13 BAD new refuses Claim, the model accepts: InstructionError(1, InvalidAccountData) [Claim(3, 0,
+2120 | 2120 if r2 != 1195593289 goto 2415 | worlds: I13 BAD new refuses Veto add, the model accepts: InstructionError(1, InvalidAccountData) [Veto(8)]
+4021 | 4021 if r1 == 0 goto 4169 | worlds: I13 BAD new refuses CloseC, the model accepts: InstructionError(1, IllegalOwner) [CloseC(1, 1, 1, 
+2236 | 2236 if r1 != 0 goto 2292 | worlds: I13 BAD new refuses Veto add, the model accepts: InstructionError(1, Custom(0)) [Veto(8)] slot 105
+5037 | 5037 if r1 == 0 goto 5358 | worlds: I13 BAD new refuses Apply rate, the model accepts: InstructionError(1, IllegalOwner) [Apply(5, 1)]
+6594 | 6594 if r0 <= 0 goto 6788 | worlds: I13 BAD new refuses Submit, the model accepts: InstructionError(2, InvalidArgument) [Submit(1, 2, 
+2632 | 2632 if r1 >= r5 goto 2670 | worlds: I13 BAD new accepts Veto weight, the model refuses: in force already: [Veto(4)] slot 640723521 Cfg
+4529 | 4529 r3 = [r10-392] op79 | worlds: I13 BAD new record: config: Cfg { init: 123456789, ramp: 1, term: 123456789, len: 3, gen: 255, del
+6563d | 6563 r0 = r6 opbf | worlds: I13 BAD new record: checkpoint: 1 Chk { claimed: false, t: 2, owner: 1, last: 6, seen: 1042371857,
+3011 | 3011 if r2 != 144 goto 3014 | worlds: I13 BAD new refuses Apply add, the model accepts: InstructionError(1, InvalidAccountData) [Apply(8
+5545 | 5545 [r10-600] = r0 op7b | worlds: I13 BAD new refuses Claim, the model accepts: InstructionError(1, NotEnoughAccountKeys) [Claim(3, 
+6244d | 6244 r5 = imm64 0 | worlds: panicked at src/inc13w.rs:6:347:
+6433 | 6433 [r10-136] = r0 op7b | worlds: I13 BAD new refuses Submit, the model accepts: InstructionError(2, InvalidAccountData) [Submit(1, 
+2086 | 2086 if r0 != 0 goto 2444 | worlds: I13 BAD new refuses Veto add, the model accepts: InstructionError(1, UnsupportedSysvar) [Veto(8)] 
+2170 | 2170 if r0 != 1 goto 2351 | worlds: I13 BAD new refuses Veto add, the model accepts: InstructionError(1, InvalidInstructionData) [Veto
+2059 | 2059 if r1 != 255 goto 2455 | worlds: I13 BAD new refuses Veto add, the model accepts: InstructionError(1, Custom(1)) [Veto(8)] slot 105
+2165 | 2165 r1 = [r10-64] op79 | worlds: I13 BAD new refuses Veto add, the model accepts: InstructionError(1, ProgramFailedToComplete) [Vet
+764 | 764 [r8+112] = r5 op7b | worlds: I13 BAD new refuses Submit, the model accepts: InstructionError(2, IllegalOwner) [Submit(1, 2, 6, 
+4902d | 4902 r0 = [r1+0] op79 | worlds: I13 BAD new refuses Apply rate, the model accepts: InstructionError(1, ProgramFailedToComplete) [A
+7416d | 7416 [r8+112] = r5 op7b | worlds: I13 BAD new record: pool: 0 0 Pool { cap: 69938270, total: 0, minted: 0, l: 1178560 } 1178560 [0, 
+7171 | 7171 r1 = [r6+96] op61 | worlds: I13 BAD new refuses Pool, the model accepts: InstructionError(1, InvalidAccountData) [Pool(0, 0, 3
+5241 | 5241 [r8+104] = r5 op7b | worlds: I13 BAD new record: mark: 5 Mark { id: 6, close: 1042371873, payer: 1, l: 1259840 } after [Apply(5
+7285 | 7285 if r2 <= r5 goto 7288 | NOT NOTICED
+4464 | 4464 [r10-512] = r0 op7b | worlds: I13 BAD new record: target: 0 Tgt { live: true, kind: 0, prog: 111V4D5zGGPzhpX2QHduCfQfYQLv3gY5jrv
+8244 | 8244 r0 = 0 opb7 | worlds: I13 BAD new refuses Claim, the model accepts: InstructionError(1, Custom(0)) [Claim(3, 0, 10, 2, t
+2662 | 2662 [r7+0] = 0 op7a | NOT NOTICED
+455d | 455 [r10-352] = r0 op7b | worlds: I13 BAD new refuses Submit, the model accepts: InstructionError(1, ProgramFailedToComplete) [Submi
+1423d | 1423 r3 = 1 opb7 | NOT NOTICED
+1546 | 1546 r0 = [r9+8] op79 | worlds: I13 BAD new record: mark: 9 Mark { id: 10, close: 1042371916, payer: 3, l: 1259840 } after [Apply(
+2665 | 2665 r5 = imm64 0 | NOT NOTICED
+2541d | 2541 r1 = [r9+88] op61 | worlds: I13 BAD new refuses Veto weight, the model accepts: InstructionError(1, InvalidAccountData) [Veto(
+5062 | 5062 r0 = [r6+264] op79 | worlds: I13 BAD new record: config: Cfg { init: 123456789, ramp: 1, term: 123456789, len: 3, gen: 10423718
+7293 | 7293 r1 = [r10-400] op79 | worlds: I13 BAD new record: pool: 2 2 Pool { cap: 13728394, total: 0, minted: 0, l: 1178560 } 1178560 [2, 
+2890d | 2890 [r10-336] = r0 op7b | worlds: I13 BAD new refuses Apply add, the model accepts: InstructionError(1, ProgramFailedToComplete) [Ap
+1731d | 1731 r5 = [r10-496] op79 | worlds: I13 BAD new record: mark: 9 Mark { id: 10, close: 1042371916, payer: 3, l: 1259840 } after [Apply(
+8010 | 8010 [r10-16] = 0 op7a | NOT NOTICED
+1426d | 1426 [r10-408] = r5 op7b | NOT NOTICED
+4222 | 4222 r0 = 1 opb7 | NOT NOTICED
+4026d | 4026 r1 = [r6+96] op61 | worlds: I13 BAD new refuses CloseC, the model accepts: InstructionError(1, InvalidAccountData) [CloseC(1, 
+8072 | 8072 r1 = r0 opbf | worlds: I13 BAD new refuses Apply weight, the model accepts: InstructionError(1, Custom(0)) [Apply(9, 3)] 
+29d | 29 r1 = r0 opbf | NOT NOTICED
+4313 | 4313 [r10-352] = r0 op7b | worlds: I13 BAD start of a world: 1 Cfg { init: 123456789, ramp: 1, term: 123456789, len: 3, gen: 10423718
+5889d | 5889 r5 = imm64 1189202905 | worlds: panicked at src/inc13w.rs:6:347:
+4840d | 4840 r7 = r2 opbf | NOT NOTICED
+2262 | 2262 [r8+72] = 0 op7a | worlds: I13 BAD new refuses Veto add, the model accepts: InstructionError(1, UnbalancedInstruction) [Veto(
+5621d | 5621 [r10-28] = 0 op72 | NOT NOTICED
+2863d | 2863 [r10-160] = 0 op7a | NOT NOTICED
+4698 | 4698 r5 = imm64 0 | NOT NOTICED
+7966d | 7966 [r7+8] = r5 op7b | NOT NOTICED
+7192d | 7192 r1 = [r1+2] op71 | NOT NOTICED
+5608 | 5608 [r10-648] = r0 op7b | worlds: I13 BAD new refuses Claim, the model accepts: InstructionError(1, ProgramFailedToComplete) [Claim(
+8212 | 8212 r2 += -16 op7 | NOT NOTICED
+7472 | 7472 r0 = 1 opb7 | NOT NOTICED
+447d | 447 r1 = r6 opbf | worlds: I13 BAD new refuses Submit, the model accepts: InstructionError(1, ProgramFailedToComplete) [Submi
+1503d | 1503 r1 = r0 opbf | NOT NOTICED
+8052d | 8052 [r7+8] = r5 op7b | NOT NOTICED
+8292d | 8292 r0 = 1 opb7 | NOT NOTICED
+6880 | 6880 [r7+8] = r5 op7b | NOT NOTICED
+2373d | 2373 [r7+8] = r5 op7b | NOT NOTICED
+2691d | 2691 [r7+8] = r5 op7b | NOT NOTICED
+7049 | 7049 [r10-152] = 0 op7a | NOT NOTICED
+6593d | 6593 r0 = [r10-144] op79 | NOT NOTICED
+
+ENDLESS LOOP AT THE PLACES NOT NOTICED
+2665t | 2665 r5 = imm64 0 | worlds: panicked at src/inc13w.rs:6:347:
+1503t | 1503 r1 = r0 opbf | worlds: I13 BAD new refuses Apply weight, the model accepts: InstructionError(1, ProgramFailedToComplete) 
+29t | 29 r1 = r0 opbf | worlds: I13 BAD start of a world: 1 Cfg { init: 123456789, ramp: 1, term: 123456789, len: 3, gen: 10423718
+2863t | 2863 [r10-160] = 0 op7a | worlds: I13 BAD new refuses Apply add, the model accepts: InstructionError(1, ProgramFailedToComplete) [Ap
+4698t | 4698 r5 = imm64 0 | worlds: panicked at src/inc13w.rs:6:347:
+4840t | 4840 r7 = r2 opbf | worlds: I13 BAD new refuses Apply rate, the model accepts: InstructionError(1, ProgramFailedToComplete) [A
+5621t | 5621 [r10-28] = 0 op72 | worlds: I13 BAD new refuses Claim, the model accepts: InstructionError(1, ProgramFailedToComplete) [Claim(
+6593t | 6593 r0 = [r10-144] op79 | worlds: I13 BAD new refuses Submit, the model accepts: InstructionError(2, ProgramFailedToComplete) [Submi
+7049t | 7049 [r10-152] = 0 op7a | worlds: I13 BAD new refuses Pool, the model accepts: InstructionError(1, ProgramFailedToComplete) [Pool(0,
+2662t | 2662 [r7+0] = 0 op7a | worlds: I13 BAD new refuses Veto weight, the model accepts: InstructionError(1, ProgramFailedToComplete) [
+7192t | 7192 r1 = [r1+2] op71 | worlds: I13 BAD new refuses Pool, the model accepts: InstructionError(1, ProgramFailedToComplete) [Pool(0,
+7285t | 7285 if r2 <= r5 goto 7288 | worlds: I13 BAD new refuses Pool, the model accepts: InstructionError(1, ProgramFailedToComplete) [Pool(0,
+1426t | 1426 [r10-408] = r5 op7b | matrix: matrix | ApplyWeight | aborts | account 2 not writable
+1423t | 1423 r3 = 1 opb7 | matrix: matrix | ApplyWeight | aborts | account 2 not writable
+8010t | 8010 [r10-16] = 0 op7a | worlds: I13 BAD start of a world: 1 Cfg { init: 123456789, ramp: 1, term: 123456789, len: 3, gen: 10423718
+8212t | 8212 r2 += -16 op7 | worlds: I13 BAD new refuses Apply rate, the model accepts: InstructionError(1, ProgramFailedToComplete) [A
+6880t | 6880 [r7+8] = r5 op7b | matrix: matrix | Submit | aborts | account 3 has another size
+7966t | 7966 [r7+8] = r5 op7b | matrix: matrix | Init | aborts | account 0 not writable
+2373t | 2373 [r7+8] = r5 op7b | matrix: matrix | VetoAdd | aborts | account 2 = empty account of the program, 168 bytes
+7472t | 7472 r0 = 1 opb7 | NOT NOTICED
+4222t | 4222 r0 = 1 opb7 | NOT NOTICED
+2691t | 2691 [r7+8] = r5 op7b | matrix: matrix | VetoWeight | aborts | account 1 byte 48 turned
+8052t | 8052 [r7+8] = r5 op7b | matrix: matrix | Claim | aborts | op 13
+8292t | 8292 r0 = 1 opb7 | matrix: matrix | AddTarget | aborts | op 1
+
+THE 22 REACHED ONES AGAIN: 900 worlds, 400 worlds with real receipts, Init and matrix
+1423d | 1423 r3 = 1 opb7 | NOT NOTICED
+4840d | 4840 r7 = r2 opbf | NOT NOTICED
+2662 | 2662 [r7+0] = 0 op7a | NOT NOTICED
+8010 | 8010 [r10-16] = 0 op7a | NOT NOTICED
+2665 | 2665 r5 = imm64 0 | NOT NOTICED
+1426d | 1426 [r10-408] = r5 op7b | NOT NOTICED
+29d | 29 r1 = r0 opbf | NOT NOTICED
+7285 | 7285 if r2 <= r5 goto 7288 | NOT NOTICED
+5621d | 5621 [r10-28] = 0 op72 | NOT NOTICED
+4698 | 4698 r5 = imm64 0 | NOT NOTICED
+7192d | 7192 r1 = [r1+2] op71 | NOT NOTICED
+8212 | 8212 r2 += -16 op7 | NOT NOTICED
+2863d | 2863 [r10-160] = 0 op7a | NOT NOTICED
+7966d | 7966 [r7+8] = r5 op7b | NOT NOTICED
+8052d | 8052 [r7+8] = r5 op7b | NOT NOTICED
+1503d | 1503 r1 = r0 opbf | NOT NOTICED
+8292d | 8292 r0 = 1 opb7 | NOT NOTICED
+7049 | 7049 [r10-152] = 0 op7a | NOT NOTICED
+6593d | 6593 r0 = [r10-144] op79 | NOT NOTICED
+6880 | 6880 [r7+8] = r5 op7b | NOT NOTICED
+2691d | 2691 [r7+8] = r5 op7b | NOT NOTICED
+2373d | 2373 [r7+8] = r5 op7b | NOT NOTICED

@@ -1,0 +1,812 @@
+     5852  5168..24370  Apply add | new accepts, CU
+    10185  2377..21877  Apply add | new refuses | deadline over | 1, InvalidArgument
+       91  2393..11393  Apply add | new refuses | kind above 2 | 1, InvalidArgument
+     6666  2248..20248  Apply add | new refuses | not passed | 1, InvalidArgument
+      718  2408..14408  Apply add | new refuses | over the whole | 1, InvalidArgument
+     1507  2660..17660  Apply add | new refuses | target exists | 1, AccountAlreadyInitialized
+     1932  2393..18908  Apply add | new refuses | target exists | 1, InvalidArgument
+      926  2396..17396  Apply add | new refuses | too many targets | 1, InvalidArgument
+     1025  2391..17391  Apply add | new refuses | value above the whole | 1, InvalidArgument
+     5853  9481..68885  Apply add | old accepts, CU
+     1149  3859..26359  Apply add | old refuses | applied already | 1, Custom(814
+      663  8066..46771  Apply add | old refuses | deadline over | 2, Custom(800
+     4435  8067..48272  Apply add | old refuses | deadline over | 2, Custom(820
+      711  12265..41675  Apply add | old refuses | deadline over | 3, Custom(800
+     3844  13471..71676  Apply add | old refuses | deadline over | 3, Custom(820
+       33  14816..41816  Apply add | old refuses | kind above 2 | 3, Custom(800
+      322  511..511  Apply add | old refuses | not passed | 1, Custom(813
+     3385  4710..22415  Apply add | old refuses | not passed | 2, Custom(813
+     2959  10114..30819  Apply add | old refuses | not passed | 3, Custom(813
+        9  9425..21425  Apply add | old refuses | over the whole | 2, Custom(800
+      734  13624..53829  Apply add | old refuses | over the whole | 3, Custom(800
+     2829  8206..54411  Apply add | old refuses | target exists | 2, AccountAlreadyInitialized
+        1  21414..21414  Apply add | old refuses | too many targets | 2, Custom(815
+      950  13613..47818  Apply add | old refuses | too many targets | 3, Custom(815
+      497  8066..36271  Apply add | old refuses | value above the whole | 2, Custom(800
+      528  13470..41675  Apply add | old refuses | value above the whole | 3, Custom(800
+    51159  5097..36302  Apply rate | new accepts, CU
+     5339  2603..20606  Apply rate | new refuses | applied already | 1, AccountAlreadyInitialized
+     3442  2227..18825  Apply rate | new refuses | applied already | 1, InvalidArgument
+    17025  2227..23325  Apply rate | new refuses | deadline over | 1, InvalidArgument
+    13305  2219..23219  Apply rate | new refuses | not passed | 1, InvalidArgument
+      116  2227..12727  Apply rate | new refuses | older proposal after a newer one | 1, InvalidArgument
+     1945  2227..17339  Apply rate | new refuses | value above the whole | 1, InvalidArgument
+    50547  6570..55780  Apply rate | old accepts, CU
+     8693  2287..21787  Apply rate | old refuses | applied already | 1, Custom(814
+     2840  6494..43699  Apply rate | old refuses | deadline over | 2, Custom(800
+    14230  6495..46700  Apply rate | old refuses | deadline over | 2, Custom(820
+      771  6566..40771  Apply rate | old refuses | grace window | 2, Custom(819
+     1729  511..511  Apply rate | old refuses | not passed | 1, Custom(813
+    11576  4710..26915  Apply rate | old refuses | not passed | 2, Custom(813
+     1945  6494..37699  Apply rate | old refuses | value above the whole | 2, Custom(800
+    20093  5254..36456  Apply weight | new accepts, CU
+     2014  2759..16266  Apply weight | new refuses | applied already | 1, AccountAlreadyInitialized
+     1214  2367..23464  Apply weight | new refuses | applied already | 1, InvalidArgument
+    10353  2219..21719  Apply weight | new refuses | deadline over | 1, IllegalOwner
+     8789  2367..23464  Apply weight | new refuses | deadline over | 1, InvalidArgument
+     5809  2219..21719  Apply weight | new refuses | no target | 1, IllegalOwner
+     6716  2219..21719  Apply weight | new refuses | not passed | 1, IllegalOwner
+     6605  2313..18813  Apply weight | new refuses | not passed | 1, InvalidArgument
+       34  2367..9867  Apply weight | new refuses | older proposal after a newer one | 1, InvalidArgument
+     1352  2498..18998  Apply weight | new refuses | over the whole | 1, InvalidArgument
+      970  2219..15719  Apply weight | new refuses | value above the whole | 1, IllegalOwner
+      965  2367..21978  Apply weight | new refuses | value above the whole | 1, InvalidArgument
+    20029  6709..55915  Apply weight | old accepts, CU
+     3229  2287..23287  Apply weight | old refuses | applied already | 1, Custom(814
+     2916  6494..40699  Apply weight | old refuses | deadline over | 2, Custom(800
+    16233  6495..49700  Apply weight | old refuses | deadline over | 2, Custom(820
+       84  7905..25905  Apply weight | old refuses | grace window | 2, Custom(819
+       46  7845..28846  Apply weight | old refuses | no target | 2, Custom(701
+     5763  6627..55833  Apply weight | old refuses | no target | 2, IllegalOwner
+      651  511..511  Apply weight | old refuses | not passed | 1, Custom(813
+    12670  4710..25415  Apply weight | old refuses | not passed | 2, Custom(813
+     1358  6706..49911  Apply weight | old refuses | over the whole | 2, Custom(800
+     1935  6494..37699  Apply weight | old refuses | value above the whole | 2, Custom(800
+    76852  3907..26580  Claim | new accepts, CU
+     5697  2463..21963  Claim | new refuses | claimed already | 1, InvalidArgument
+     8472  2539..25048  Claim | new refuses | claims are not open | 1, InvalidArgument
+      153  4096..11600  Claim | new refuses | mint is full | 1, Custom(14
+   131959  2272..24816  Claim | new refuses | no checkpoint | 1, IllegalOwner
+     2701  2214..20214  Claim | new refuses | no checkpoint | 1, MissingRequiredSignature
+     3684  2272..20272  Claim | new refuses | no pool | 1, IllegalOwner
+       75  2214..14214  Claim | new refuses | no pool | 1, MissingRequiredSignature
+    11040  2465..24965  Claim | new refuses | no score | 1, InvalidArgument
+      687  2214..12714  Claim | new refuses | not signed | 1, MissingRequiredSignature
+     1339  2450..17450  Claim | new refuses | not the checkpoint's owner | 1, IllegalOwner
+      986  2461..24961  Claim | new refuses | scored in another epoch | 1, InvalidArgument
+    67049  2284..2464  Claim | old accepts, CU
+     5025  1002..1013  Claim | old refuses | claimed already | 1, Custom(808
+     7328  997..1008  Claim | old refuses | claims are not open | 1, Custom(809
+      110  2567..2583  Claim | old refuses | mint is full | 1, Custom(14
+   139953  586..633  Claim | old refuses | no checkpoint | 1, IllegalOwner
+     1831  586..586  Claim | old refuses | no pool | 1, IllegalOwner
+     5677  997..1008  Claim | old refuses | no score | 1, Custom(809
+    13658  1004..1015  Claim | old refuses | no score | 1, Custom(810
+      639  664..664  Claim | old refuses | not signed | 1, MissingRequiredSignature
+     1225  781..781  Claim | old refuses | not the checkpoint's owner | 1, Custom(816
+      599  1000..1011  Claim | old refuses | scored in another epoch | 1, Custom(808
+      551  997..1008  Claim | old refuses | scored in another epoch | 1, Custom(809
+    29035  595..595  CloseA | new accepts, CU
+    11604  436..436  CloseA | new refuses | a new target has no mark of its own | 1, IllegalOwner
+     4426  483..483  CloseA | new refuses | deadline not over | 1, InvalidArgument
+    39538  436..436  CloseA | new refuses | no mark | 1, IllegalOwner
+    28914  2328..26328  CloseA | old accepts, CU
+     4746  2286..26286  CloseA | old refuses | deadline not over | 1, Custom(800
+    50943  443..443  CloseA | old refuses | no mark | 1, IllegalOwner
+   120223  726..737  CloseC | new accepts, CU
+     4972  614..624  CloseC | new refuses | claims are not open | 1, InvalidArgument
+    88533  472..472  CloseC | new refuses | no checkpoint | 1, IllegalOwner
+     1846  448..448  CloseC | new refuses | no checkpoint | 1, MissingRequiredSignature
+      543  448..448  CloseC | new refuses | not signed | 1, MissingRequiredSignature
+     1010  564..564  CloseC | new refuses | not the checkpoint's owner | 1, IllegalOwner
+     8697  579..579  CloseC | new refuses | unclaimed score | 1, InvalidArgument
+    88423  609..620  CloseC | old accepts, CU
+     5578  602..612  CloseC | old refuses | claims are not open | 1, Custom(809
+   122729  345..345  CloseC | old refuses | no checkpoint | 1, IllegalOwner
+      494  363..363  CloseC | old refuses | not signed | 1, MissingRequiredSignature
+      899  422..422  CloseC | old refuses | not the checkpoint's owner | 1, Custom(816
+     7701  437..437  CloseC | old refuses | unclaimed score | 1, Custom(810
+       19  0..0  DIFFERENCE left out of a pure world | Apply add | only the new one refuses | kind above 2
+      119  0..0  DIFFERENCE left out of a pure world | Apply rate | only the new one refuses | older proposal after a newer one
+     1130  0..0  DIFFERENCE left out of a pure world | Apply rate | only the old one refuses | grace window
+       14  0..0  DIFFERENCE left out of a pure world | Apply weight | only the new one refuses | older proposal after a newer one
+      130  0..0  DIFFERENCE left out of a pure world | Apply weight | only the old one refuses | grace window
+      224  0..0  DIFFERENCE left out of a pure world | CloseA | only the new one refuses | a new target has no mark of its own
+     4288  0..0  DIFFERENCE left out of a pure world | Pool | only the new one refuses | pool for weight 0
+        8  0..0  DIFFERENCE left out of a pure world | several in one transaction | only the new one refuses | a new target has no mark of its own
+        2  0..0  DIFFERENCE left out of a pure world | several in one transaction | only the new one refuses | kind above 2
+        5  0..0  DIFFERENCE left out of a pure world | several in one transaction | only the new one refuses | older proposal after a newer one
+       64  0..0  DIFFERENCE left out of a pure world | several in one transaction | only the new one refuses | pool for weight 0
+        4  0..0  DIFFERENCE left out of a pure world | several in one transaction | only the old one refuses | grace window
+       14  0..0  DIFFERENCE | Apply add | only the new one refuses | kind above 2
+        1  0..0  DIFFERENCE | Apply add | only the new one refuses | target exists
+        5  0..0  DIFFERENCE | Apply add | only the old one refuses | applied already
+        7  0..0  DIFFERENCE | Apply add | only the old one refuses | over the whole
+        2  0..0  DIFFERENCE | Apply add | only the old one refuses | target exists
+       48  0..0  DIFFERENCE | Apply rate | only the new one refuses | applied already
+       96  0..0  DIFFERENCE | Apply rate | only the new one refuses | older proposal after a newer one
+       29  0..0  DIFFERENCE | Apply rate | only the old one refuses | applied already
+      727  0..0  DIFFERENCE | Apply rate | only the old one refuses | grace window
+        2  0..0  DIFFERENCE | Apply weight | only the new one refuses | applied already
+        1  0..0  DIFFERENCE | Apply weight | only the new one refuses | no target
+       13  0..0  DIFFERENCE | Apply weight | only the new one refuses | older proposal after a newer one
+        9  0..0  DIFFERENCE | Apply weight | only the old one refuses | applied already
+       68  0..0  DIFFERENCE | Apply weight | only the old one refuses | grace window
+        1  0..0  DIFFERENCE | Apply weight | only the old one refuses | no target
+        2  0..0  DIFFERENCE | Apply weight | only the old one refuses | over the whole
+        1  0..0  DIFFERENCE | Claim | only the new one refuses | claimed already
+       16  0..0  DIFFERENCE | Claim | only the new one refuses | mint is full
+        1  0..0  DIFFERENCE | Claim | only the new one refuses | no score
+       42  0..0  DIFFERENCE | Claim | only the old one refuses | claimed already
+        6  0..0  DIFFERENCE | Claim | only the old one refuses | mint is full
+      513  0..0  DIFFERENCE | Claim | only the old one refuses | no checkpoint
+       10  0..0  DIFFERENCE | Claim | only the old one refuses | no pool
+     8994  0..0  DIFFERENCE | Claim | only the old one refuses | no score
+      256  0..0  DIFFERENCE | Claim | only the old one refuses | scored in another epoch
+      195  0..0  DIFFERENCE | CloseA | only the new one refuses | a new target has no mark of its own
+        4  0..0  DIFFERENCE | CloseA | only the new one refuses | no mark
+      320  0..0  DIFFERENCE | CloseA | only the old one refuses | no mark
+        5  0..0  DIFFERENCE | CloseC | only the new one refuses | claims are not open
+        1  0..0  DIFFERENCE | CloseC | only the new one refuses | no checkpoint
+      479  0..0  DIFFERENCE | CloseC | only the new one refuses | unclaimed score
+       63  0..0  DIFFERENCE | CloseC | only the old one refuses | claims are not open
+    32124  0..0  DIFFERENCE | CloseC | only the old one refuses | no checkpoint
+       98  0..0  DIFFERENCE | CloseC | only the old one refuses | unclaimed score
+     7056  0..0  DIFFERENCE | Open | only the new one refuses | checkpoint exists
+     1012  0..0  DIFFERENCE | Open | only the new one refuses | no receipt
+    15907  0..0  DIFFERENCE | Open | only the new one refuses | no target
+       15  0..0  DIFFERENCE | Pool | only the new one refuses | no target
+       13  0..0  DIFFERENCE | Pool | only the new one refuses | pool exists
+     2917  0..0  DIFFERENCE | Pool | only the new one refuses | pool for weight 0
+       25  0..0  DIFFERENCE | Pool | only the old one refuses | no target
+      233  0..0  DIFFERENCE | Pool | only the old one refuses | pool exists
+       46  0..0  DIFFERENCE | Submit | only the new one refuses | empty pool
+       15  0..0  DIFFERENCE | Submit | only the new one refuses | no pool
+       19  0..0  DIFFERENCE | Submit | only the new one refuses | not signed
+      296  0..0  DIFFERENCE | Submit | only the new one refuses | unclaimed score
+      762  0..0  DIFFERENCE | Submit | only the old one refuses | empty pool
+       80  0..0  DIFFERENCE | Submit | only the old one refuses | no pool
+        4  0..0  DIFFERENCE | Submit | only the old one refuses | no receipt
+       10  0..0  DIFFERENCE | Submit | only the old one refuses | no target
+        2  0..0  DIFFERENCE | Submit | only the old one refuses | not signed
+       41  0..0  DIFFERENCE | Submit | only the old one refuses | older epoch
+       54  0..0  DIFFERENCE | Submit | only the old one refuses | unclaimed score
+        3  0..0  DIFFERENCE | Veto add | only the new one refuses | no target
+        1  0..0  DIFFERENCE | Veto add | only the old one refuses | no target
+       13  0..0  DIFFERENCE | Veto rate | only the new one refuses | another proposal waits
+        5  0..0  DIFFERENCE | Veto rate | only the new one refuses | in force already
+       80  0..0  DIFFERENCE | Veto rate | only the old one refuses | another proposal waits
+        1  0..0  DIFFERENCE | Veto weight | only the new one refuses | another proposal waits
+       12  0..0  DIFFERENCE | Veto weight | only the old one refuses | another proposal waits
+        1  0..0  DIFFERENCE | Veto weight | only the old one refuses | in force already
+        8  0..0  DIFFERENCE | several in one transaction | only the new one refuses | a new target has no mark of its own
+      480  0..0  DIFFERENCE | several in one transaction | only the new one refuses | checkpoint exists
+        2  0..0  DIFFERENCE | several in one transaction | only the new one refuses | empty pool
+        1  0..0  DIFFERENCE | several in one transaction | only the new one refuses | kind above 2
+        1  0..0  DIFFERENCE | several in one transaction | only the new one refuses | mint is full
+        2  0..0  DIFFERENCE | several in one transaction | only the new one refuses | no mark
+       40  0..0  DIFFERENCE | several in one transaction | only the new one refuses | no receipt
+      453  0..0  DIFFERENCE | several in one transaction | only the new one refuses | no target
+        9  0..0  DIFFERENCE | several in one transaction | only the new one refuses | older proposal after a newer one
+        1  0..0  DIFFERENCE | several in one transaction | only the new one refuses | pool exists
+      104  0..0  DIFFERENCE | several in one transaction | only the new one refuses | pool for weight 0
+       69  0..0  DIFFERENCE | several in one transaction | only the new one refuses | unclaimed score
+        1  0..0  DIFFERENCE | several in one transaction | only the old one refuses | claimed already
+        2  0..0  DIFFERENCE | several in one transaction | only the old one refuses | claims are not open
+        5  0..0  DIFFERENCE | several in one transaction | only the old one refuses | empty pool
+        3  0..0  DIFFERENCE | several in one transaction | only the old one refuses | grace window
+      156  0..0  DIFFERENCE | several in one transaction | only the old one refuses | no checkpoint
+        1  0..0  DIFFERENCE | several in one transaction | only the old one refuses | no pool
+       59  0..0  DIFFERENCE | several in one transaction | only the old one refuses | no score
+        4  0..0  DIFFERENCE | several in one transaction | only the old one refuses | scored in another epoch
+    46815  5164..27368  Open | new accepts, CU
+     7056  2662..23664  Open | new refuses | checkpoint exists | 1, AccountAlreadyInitialized
+     1012  2210..18710  Open | new refuses | no receipt | 1, InvalidAccountData
+    15907  2190..23190  Open | new refuses | no target | 1, IllegalOwner
+    70790  150..150  Open | old accepts, CU
+   465525  5054..37773  Pool | new accepts, CU
+   160633  2152..29152  Pool | new refuses | no target | 1, IllegalOwner
+     4138  2255..21755  Pool | new refuses | not the running epoch | 1, InvalidArgument
+    72773  2555..28071  Pool | new refuses | pool exists | 1, AccountAlreadyInitialized
+     3395  2264..20271  Pool | new refuses | pool for weight 0 | 1, InvalidArgument
+   468212  6531..64767  Pool | old accepts, CU
+        3  415..415  Pool | old refuses | no target | 1, Custom(701
+     1369  4607..22312  Pool | old refuses | no target | 2, Custom(701
+   159269  4594..35799  Pool | old refuses | no target | 2, IllegalOwner
+     1357  2250..14250  Pool | old refuses | not the running epoch | 1, AccountAlreadyInitialized
+     2781  6453..40658  Pool | old refuses | not the running epoch | 2, Custom(803
+    73473  2250..27750  Pool | old refuses | pool exists | 1, AccountAlreadyInitialized
+   310471  1278..28517  Submit | new accepts, CU
+     2605  1068..1070  Submit | new refuses | empty pool | 1, InvalidArgument
+    10489  6082..28288  Submit | new refuses | empty pool | 2, InvalidArgument
+    41485  625..625  Submit | new refuses | no pool | 1, IllegalOwner
+    42999  5639..27843  Submit | new refuses | no pool | 2, IllegalOwner
+       57  625..625  Submit | new refuses | no receipt | 1, IllegalOwner
+    12986  680..23210  Submit | new refuses | no receipt | 1, InvalidAccountData
+   207719  589..23190  Submit | new refuses | no target | 1, IllegalOwner
+      860  625..625  Submit | new refuses | not signed | 1, IllegalOwner
+      743  683..683  Submit | new refuses | not signed | 1, MissingRequiredSignature
+     2457  625..854  Submit | new refuses | not the receipt's owner | 1, IllegalOwner
+       21  683..683  Submit | new refuses | not the receipt's owner | 1, MissingRequiredSignature
+     2002  5639..20343  Submit | new refuses | not the receipt's owner | 2, IllegalOwner
+        9  6901..11401  Submit | new refuses | not the receipt's owner | 2, MissingRequiredSignature
+      958  1103..1114  Submit | new refuses | older epoch | 1, InvalidArgument
+     3919  625..15763  Submit | new refuses | receipt of something else | 1, IllegalOwner
+     1336  766..23278  Submit | new refuses | receipt of something else | 1, InvalidAccountData
+     1590  808..18821  Submit | new refuses | receipt of something else | 1, InvalidArgument
+        4  683..683  Submit | new refuses | receipt of something else | 1, MissingRequiredSignature
+    10133  1100..1111  Submit | new refuses | submissions are over | 1, InvalidArgument
+     4535  6114..28329  Submit | new refuses | submissions are over | 2, InvalidArgument
+     2541  1164..1345  Submit | new refuses | unclaimed score | 1, InvalidArgument
+   309894  4395..54944  Submit | old accepts, CU
+      958  4276..23776  Submit | old refuses | empty pool | 1, Custom(800
+       13  4263..13268  Submit | old refuses | empty pool | 1, Custom(806
+      152  4271..17776  Submit | old refuses | empty pool | 1, Custom(807
+      312  4252..16257  Submit | old refuses | empty pool | 1, Custom(818
+     9469  8429..54639  Submit | old refuses | empty pool | 2, Custom(800
+     3506  8420..45630  Submit | old refuses | empty pool | 2, Custom(818
+    35615  551..551  Submit | old refuses | no pool | 1, IllegalOwner
+    48488  4748..28453  Submit | old refuses | no pool | 2, IllegalOwner
+       43  708..708  Submit | old refuses | no receipt | 1, Custom(804
+       49  551..551  Submit | old refuses | no receipt | 1, IllegalOwner
+     6375  4905..28610  Submit | old refuses | no receipt | 2, Custom(804
+       13  6123..9123  Submit | old refuses | no receipt | 2, Custom(805
+     6604  4748..28453  Submit | old refuses | no receipt | 2, IllegalOwner
+       16  517..517  Submit | old refuses | no target | 1, Custom(701
+     1654  504..504  Submit | old refuses | no target | 1, IllegalOwner
+     2206  4714..29919  Submit | old refuses | no target | 2, Custom(701
+   203826  4701..29906  Submit | old refuses | no target | 2, IllegalOwner
+      736  551..551  Submit | old refuses | not signed | 1, IllegalOwner
+      688  901..905  Submit | old refuses | not signed | 1, MissingRequiredSignature
+     1055  919..924  Submit | old refuses | not the receipt's owner | 1, Custom(816
+     1097  551..551  Submit | old refuses | not the receipt's owner | 1, IllegalOwner
+       19  901..905  Submit | old refuses | not the receipt's owner | 1, MissingRequiredSignature
+      863  5087..19797  Submit | old refuses | not the receipt's owner | 2, Custom(816
+     1444  4748..23953  Submit | old refuses | not the receipt's owner | 2, IllegalOwner
+       11  6274..12278  Submit | old refuses | not the receipt's owner | 2, MissingRequiredSignature
+      997  4254..25268  Submit | old refuses | older epoch | 1, Custom(806
+      195  708..761  Submit | old refuses | receipt of something else | 1, Custom(804
+      998  551..551  Submit | old refuses | receipt of something else | 1, IllegalOwner
+     1188  4905..19610  Submit | old refuses | receipt of something else | 2, Custom(804
+     4468  4748..25453  Submit | old refuses | receipt of something else | 2, IllegalOwner
+     9619  4243..32752  Submit | old refuses | submissions are over | 1, Custom(818
+     5053  8411..51630  Submit | old refuses | submissions are over | 2, Custom(818
+     2295  4271..20776  Submit | old refuses | unclaimed score | 1, Custom(807
+      734  886..895  Veto add | new accepts, CU
+    19217  701..701  Veto add | new refuses | another proposal waits | 1, InvalidArgument
+     1264  770..770  Veto add | new refuses | in force already | 1, InvalidArgument
+    16215  553..553  Veto add | new refuses | no target | 1, IllegalOwner
+     3787  553..553  Veto add | new refuses | not vetoed | 1, IllegalOwner
+     5003  647..647  Veto add | new refuses | not vetoed | 1, InvalidArgument
+      736  2300..15801  Veto add | old accepts, CU
+    19221  2276..20276  Veto add | old refuses | another proposal waits | 1, Custom(800
+     1266  2276..29276  Veto add | old refuses | in force already | 1, Custom(800
+      489  651..651  Veto add | old refuses | no target | 1, Custom(701
+    15718  638..638  Veto add | old refuses | no target | 1, IllegalOwner
+     8790  433..433  Veto add | old refuses | not vetoed | 1, Custom(813
+     6069  650..659  Veto rate | new accepts, CU
+    59202  519..519  Veto rate | new refuses | another proposal waits | 1, InvalidArgument
+     9577  554..554  Veto rate | new refuses | in force already | 1, InvalidArgument
+    17279  514..514  Veto rate | new refuses | not vetoed | 1, InvalidArgument
+     6007  607..607  Veto rate | old accepts, CU
+    59300  605..607  Veto rate | old refuses | another proposal waits | 1, Custom(800
+     9541  605..605  Veto rate | old refuses | in force already | 1, Custom(800
+    17279  433..433  Veto rate | old refuses | not vetoed | 1, Custom(813
+     2507  809..819  Veto weight | new accepts, CU
+    31759  658..658  Veto weight | new refuses | another proposal waits | 1, InvalidArgument
+     4199  700..700  Veto weight | new refuses | in force already | 1, InvalidArgument
+    36408  512..512  Veto weight | new refuses | no target | 1, IllegalOwner
+     9054  512..512  Veto weight | new refuses | not vetoed | 1, IllegalOwner
+     8488  605..605  Veto weight | new refuses | not vetoed | 1, InvalidArgument
+     2495  742..743  Veto weight | old accepts, CU
+    31784  731..732  Veto weight | old refuses | another proposal waits | 1, Custom(800
+     4194  731..731  Veto weight | old refuses | in force already | 1, Custom(800
+      379  653..653  Veto weight | old refuses | no target | 1, Custom(701
+    36021  640..640  Veto weight | old refuses | no target | 1, IllegalOwner
+    17542  433..433  Veto weight | old refuses | not vetoed | 1, Custom(813
+    17859  1..10000000  lamports sent to the address of a checkpoint, before or after it is made
+    16202  1..10000000  lamports sent to the address of a mark, before or after it is made
+    17466  1..10000000  lamports sent to the address of a pool, before or after it is made
+    17619  1..10000000  lamports sent to the address of a target, before or after it is made
+    10428  3916..26580  last claim | new accepts, CU
+      268  3986..14602  last claim | new refuses | mint is full | 1, Custom(14
+     8620  2295..2464  last claim | old accepts, CU
+      190  2466..2584  last claim | old refuses | mint is full | 1, Custom(14
+    42423  595..595  last close of a mark | new accepts, CU
+    47796  2328..26328  last close of a mark | old accepts, CU
+    24110  727..736  last close | new accepts, CU
+    20549  618..619  last close | old accepts, CU
+      268  737..737  last close, given up | new accepts, CU
+      190  620..620  last close, given up | old accepts, CU
+    15939  1..18446744070090275184  new | coins paid in a world
+      268  0..0  new | not claimable: the mint has 2^64 coins
+    17930  0..35  new | submissions that counted, per world
+    15618  1..18446744070090275184  old | coins paid in a world
+    31055  0..0  old | fewer slots because of a request
+      190  0..0  old | not claimable: the mint has 2^64 coins
+    17930  0..35  old | submissions that counted, per world
+     2976  1172..39132  several in one transaction | new accepts, CU
+     4269  436..436  several in one transaction | new refuses | a new target has no mark of its own | 1, IllegalOwner
+      407  881..17401  several in one transaction | new refuses | a new target has no mark of its own | 2, IllegalOwner
+       79  1468..23189  several in one transaction | new refuses | a new target has no mark of its own | 3, IllegalOwner
+       10  6716..23324  several in one transaction | new refuses | a new target has no mark of its own | 4, IllegalOwner
+        2  16651..19878  several in one transaction | new refuses | a new target has no mark of its own | 5, IllegalOwner
+     3643  519..701  several in one transaction | new refuses | another proposal waits | 1, InvalidArgument
+      367  964..15982  several in one transaction | new refuses | another proposal waits | 2, InvalidArgument
+       80  2807..20919  several in one transaction | new refuses | another proposal waits | 3, InvalidArgument
+        9  8638..26209  several in one transaction | new refuses | another proposal waits | 4, InvalidArgument
+        2  16876..17591  several in one transaction | new refuses | another proposal waits | 5, InvalidArgument
+     2476  2603..22266  several in one transaction | new refuses | applied already | 1, AccountAlreadyInitialized
+     1791  2227..18825  several in one transaction | new refuses | applied already | 1, InvalidArgument
+      319  3051..38758  several in one transaction | new refuses | applied already | 2, AccountAlreadyInitialized
+      194  2672..29596  several in one transaction | new refuses | applied already | 2, InvalidArgument
+       57  4882..39195  several in one transaction | new refuses | applied already | 3, AccountAlreadyInitialized
+       35  4535..26594  several in one transaction | new refuses | applied already | 3, InvalidArgument
+        8  12783..20792  several in one transaction | new refuses | applied already | 4, AccountAlreadyInitialized
+        3  10833..24404  several in one transaction | new refuses | applied already | 4, InvalidArgument
+        1  17089..17089  several in one transaction | new refuses | applied already | 5, InvalidArgument
+        1  25941..25941  several in one transaction | new refuses | applied already | 6, AccountAlreadyInitialized
+     3331  2662..17662  several in one transaction | new refuses | checkpoint exists | 1, AccountAlreadyInitialized
+      447  3109..23795  several in one transaction | new refuses | checkpoint exists | 2, AccountAlreadyInitialized
+       91  4947..25023  several in one transaction | new refuses | checkpoint exists | 3, AccountAlreadyInitialized
+       11  13427..23699  several in one transaction | new refuses | checkpoint exists | 4, AccountAlreadyInitialized
+        1  18070..18070  several in one transaction | new refuses | checkpoint exists | 6, AccountAlreadyInitialized
+        1  16984..16984  several in one transaction | new refuses | checkpoint of another target | 4, IllegalOwner
+     2716  2463..20463  several in one transaction | new refuses | claimed already | 1, InvalidArgument
+      462  2908..24393  several in one transaction | new refuses | claimed already | 2, InvalidArgument
+       59  5723..52859  several in one transaction | new refuses | claimed already | 3, InvalidArgument
+       18  12082..29041  several in one transaction | new refuses | claimed already | 4, InvalidArgument
+        1  16445..16445  several in one transaction | new refuses | claimed already | 5, InvalidArgument
+     5719  614..22048  several in one transaction | new refuses | claims are not open | 1, InvalidArgument
+      641  1068..23663  several in one transaction | new refuses | claims are not open | 2, InvalidArgument
+      162  2266..26109  several in one transaction | new refuses | claims are not open | 3, InvalidArgument
+       17  9116..23951  several in one transaction | new refuses | claims are not open | 4, InvalidArgument
+        6  14689..32369  several in one transaction | new refuses | claims are not open | 5, InvalidArgument
+     1464  483..483  several in one transaction | new refuses | deadline not over | 1, InvalidArgument
+      166  928..15632  several in one transaction | new refuses | deadline not over | 2, InvalidArgument
+       36  5396..23420  several in one transaction | new refuses | deadline not over | 3, InvalidArgument
+        5  13902..22999  several in one transaction | new refuses | deadline not over | 4, InvalidArgument
+     3587  2219..18719  several in one transaction | new refuses | deadline over | 1, IllegalOwner
+    13477  2227..23464  several in one transaction | new refuses | deadline over | 1, InvalidArgument
+      337  2664..24850  several in one transaction | new refuses | deadline over | 2, IllegalOwner
+     1432  2672..30992  several in one transaction | new refuses | deadline over | 2, InvalidArgument
+       55  4500..24981  several in one transaction | new refuses | deadline over | 3, IllegalOwner
+      267  3355..31194  several in one transaction | new refuses | deadline over | 3, InvalidArgument
+        7  10727..24394  several in one transaction | new refuses | deadline over | 4, IllegalOwner
+       33  7309..26401  several in one transaction | new refuses | deadline over | 4, InvalidArgument
+        8  17079..41392  several in one transaction | new refuses | deadline over | 5, InvalidArgument
+        1  24304..24304  several in one transaction | new refuses | deadline over | 6, InvalidArgument
+      941  1062..1070  several in one transaction | new refuses | empty pool | 1, InvalidArgument
+     3017  1513..23788  several in one transaction | new refuses | empty pool | 2, InvalidArgument
+      320  7733..26940  several in one transaction | new refuses | empty pool | 3, InvalidArgument
+       25  9960..33220  several in one transaction | new refuses | empty pool | 4, InvalidArgument
+      253  554..770  several in one transaction | new refuses | in force already | 1, InvalidArgument
+       41  999..12677  several in one transaction | new refuses | in force already | 2, InvalidArgument
+        5  7916..11118  several in one transaction | new refuses | in force already | 3, InvalidArgument
+       46  2393..12893  several in one transaction | new refuses | kind above 2 | 1, InvalidArgument
+        6  2978..11524  several in one transaction | new refuses | kind above 2 | 2, InvalidArgument
+       74  4087..8602  several in one transaction | new refuses | mint is full | 1, Custom(14
+       10  5302..16563  several in one transaction | new refuses | mint is full | 2, Custom(14
+        1  16134..16134  several in one transaction | new refuses | mint is full | 3, Custom(14
+    77094  472..24772  several in one transaction | new refuses | no checkpoint | 1, IllegalOwner
+     7080  917..33204  several in one transaction | new refuses | no checkpoint | 2, IllegalOwner
+     1012  1494..36906  several in one transaction | new refuses | no checkpoint | 3, IllegalOwner
+      120  3904..33757  several in one transaction | new refuses | no checkpoint | 4, IllegalOwner
+        9  11904..35444  several in one transaction | new refuses | no checkpoint | 5, IllegalOwner
+    14684  436..436  several in one transaction | new refuses | no mark | 1, IllegalOwner
+     1509  881..21569  several in one transaction | new refuses | no mark | 2, IllegalOwner
+      275  1599..21698  several in one transaction | new refuses | no mark | 3, IllegalOwner
+       37  7651..22918  several in one transaction | new refuses | no mark | 4, IllegalOwner
+        6  10079..21604  several in one transaction | new refuses | no mark | 5, IllegalOwner
+        1  16405..16405  several in one transaction | new refuses | no mark | 6, IllegalOwner
+    22123  625..20272  several in one transaction | new refuses | no pool | 1, IllegalOwner
+    20590  1070..27843  several in one transaction | new refuses | no pool | 2, IllegalOwner
+     2454  1655..32464  several in one transaction | new refuses | no pool | 3, IllegalOwner
+      366  5604..31738  several in one transaction | new refuses | no pool | 4, IllegalOwner
+       43  11268..47497  several in one transaction | new refuses | no pool | 5, IllegalOwner
+        4  26920..31599  several in one transaction | new refuses | no pool | 6, IllegalOwner
+        1  29258..29258  several in one transaction | new refuses | no pool | 7, IllegalOwner
+       21  625..625  several in one transaction | new refuses | no receipt | 1, IllegalOwner
+     4957  680..23210  several in one transaction | new refuses | no receipt | 1, InvalidAccountData
+        1  8258..8258  several in one transaction | new refuses | no receipt | 2, IllegalOwner
+      461  1822..36825  several in one transaction | new refuses | no receipt | 2, InvalidAccountData
+        1  12887..12887  several in one transaction | new refuses | no receipt | 3, IllegalOwner
+       75  9560..25619  several in one transaction | new refuses | no receipt | 3, InvalidAccountData
+        9  12210..20210  several in one transaction | new refuses | no receipt | 4, InvalidAccountData
+        1  20012..20012  several in one transaction | new refuses | no receipt | 5, InvalidAccountData
+        1  23051..23051  several in one transaction | new refuses | no receipt | 6, InvalidAccountData
+     5144  2465..20465  several in one transaction | new refuses | no score | 1, InvalidArgument
+      588  2910..28278  several in one transaction | new refuses | no score | 2, InvalidArgument
+      100  3487..30434  several in one transaction | new refuses | no score | 3, InvalidArgument
+       12  10966..31526  several in one transaction | new refuses | no score | 4, InvalidArgument
+   127326  512..23190  several in one transaction | new refuses | no target | 1, IllegalOwner
+    10502  957..39775  several in one transaction | new refuses | no target | 2, IllegalOwner
+     1489  2849..32424  several in one transaction | new refuses | no target | 3, IllegalOwner
+      163  7078..35171  several in one transaction | new refuses | no target | 4, IllegalOwner
+       24  9666..41925  several in one transaction | new refuses | no target | 5, IllegalOwner
+        4  17545..32602  several in one transaction | new refuses | no target | 6, IllegalOwner
+     2350  2219..20219  several in one transaction | new refuses | not passed | 1, IllegalOwner
+     9968  2219..20248  several in one transaction | new refuses | not passed | 1, InvalidArgument
+      208  2664..23350  several in one transaction | new refuses | not passed | 2, IllegalOwner
+     1031  2664..27927  several in one transaction | new refuses | not passed | 2, InvalidArgument
+       49  3381..21613  several in one transaction | new refuses | not passed | 3, IllegalOwner
+      198  3335..31043  several in one transaction | new refuses | not passed | 3, InvalidArgument
+        3  10770..16023  several in one transaction | new refuses | not passed | 4, IllegalOwner
+       28  10163..26797  several in one transaction | new refuses | not passed | 4, InvalidArgument
+        2  20846..27490  several in one transaction | new refuses | not passed | 5, InvalidArgument
+     1103  564..24950  several in one transaction | new refuses | not the checkpoint's owner | 1, IllegalOwner
+      196  1009..28397  several in one transaction | new refuses | not the checkpoint's owner | 2, IllegalOwner
+      151  2349..22504  several in one transaction | new refuses | not the checkpoint's owner | 3, IllegalOwner
+       37  8516..23429  several in one transaction | new refuses | not the checkpoint's owner | 4, IllegalOwner
+        6  18349..28105  several in one transaction | new refuses | not the checkpoint's owner | 5, IllegalOwner
+     1166  625..854  several in one transaction | new refuses | not the receipt's owner | 1, IllegalOwner
+     1014  1070..20341  several in one transaction | new refuses | not the receipt's owner | 2, IllegalOwner
+      128  2915..29805  several in one transaction | new refuses | not the receipt's owner | 3, IllegalOwner
+       25  8788..25732  several in one transaction | new refuses | not the receipt's owner | 4, IllegalOwner
+        1  20066..20066  several in one transaction | new refuses | not the receipt's owner | 5, IllegalOwner
+     1751  2255..18755  several in one transaction | new refuses | not the running epoch | 1, InvalidArgument
+      255  2700..24904  several in one transaction | new refuses | not the running epoch | 2, InvalidArgument
+       42  5486..32524  several in one transaction | new refuses | not the running epoch | 3, InvalidArgument
+        4  15255..24763  several in one transaction | new refuses | not the running epoch | 4, InvalidArgument
+        2  18378..30378  several in one transaction | new refuses | not the running epoch | 5, InvalidArgument
+     4434  512..553  several in one transaction | new refuses | not vetoed | 1, IllegalOwner
+    11632  514..647  several in one transaction | new refuses | not vetoed | 1, InvalidArgument
+      410  957..17819  several in one transaction | new refuses | not vetoed | 2, IllegalOwner
+     1253  959..23471  several in one transaction | new refuses | not vetoed | 2, InvalidArgument
+       60  2239..23299  several in one transaction | new refuses | not vetoed | 3, IllegalOwner
+      207  1668..24381  several in one transaction | new refuses | not vetoed | 3, InvalidArgument
+        8  9183..17508  several in one transaction | new refuses | not vetoed | 4, IllegalOwner
+       29  3521..28041  several in one transaction | new refuses | not vetoed | 4, InvalidArgument
+        1  23323..23323  several in one transaction | new refuses | not vetoed | 5, IllegalOwner
+        3  14679..23151  several in one transaction | new refuses | not vetoed | 5, InvalidArgument
+        1  16381..16381  several in one transaction | new refuses | not vetoed | 6, IllegalOwner
+      381  1103..1114  several in one transaction | new refuses | older epoch | 1, InvalidArgument
+       51  1559..11745  several in one transaction | new refuses | older epoch | 2, InvalidArgument
+       22  3401..14642  several in one transaction | new refuses | older epoch | 3, InvalidArgument
+        4  9110..26715  several in one transaction | new refuses | older epoch | 4, InvalidArgument
+        2  18747..19681  several in one transaction | new refuses | older epoch | 5, InvalidArgument
+      134  2227..11227  several in one transaction | new refuses | older proposal after a newer one | 1, InvalidArgument
+       17  2814..15876  several in one transaction | new refuses | older proposal after a newer one | 2, InvalidArgument
+        3  9828..24989  several in one transaction | new refuses | older proposal after a newer one | 3, InvalidArgument
+      745  2408..14505  several in one transaction | new refuses | over the whole | 1, InvalidArgument
+       67  2943..17613  several in one transaction | new refuses | over the whole | 2, InvalidArgument
+       20  6257..23771  several in one transaction | new refuses | over the whole | 3, InvalidArgument
+        1  20477..20477  several in one transaction | new refuses | over the whole | 4, InvalidArgument
+        2  21716..24713  several in one transaction | new refuses | over the whole | 5, InvalidArgument
+    24772  2555..23587  several in one transaction | new refuses | pool exists | 1, AccountAlreadyInitialized
+     4786  3016..50721  several in one transaction | new refuses | pool exists | 2, AccountAlreadyInitialized
+     1064  4315..46302  several in one transaction | new refuses | pool exists | 3, AccountAlreadyInitialized
+      122  7503..34121  several in one transaction | new refuses | pool exists | 4, AccountAlreadyInitialized
+       10  12542..27463  several in one transaction | new refuses | pool exists | 5, AccountAlreadyInitialized
+        2  23103..26421  several in one transaction | new refuses | pool exists | 6, AccountAlreadyInitialized
+     2406  2264..17267  several in one transaction | new refuses | pool for weight 0 | 1, InvalidArgument
+      172  2844..27989  several in one transaction | new refuses | pool for weight 0 | 2, InvalidArgument
+       24  4554..18724  several in one transaction | new refuses | pool for weight 0 | 3, InvalidArgument
+     1646  625..15763  several in one transaction | new refuses | receipt of something else | 1, IllegalOwner
+      469  766..15778  several in one transaction | new refuses | receipt of something else | 1, InvalidAccountData
+      585  808..15820  several in one transaction | new refuses | receipt of something else | 1, InvalidArgument
+      203  1070..24886  several in one transaction | new refuses | receipt of something else | 2, IllegalOwner
+       53  1963..24910  several in one transaction | new refuses | receipt of something else | 2, InvalidAccountData
+       73  1386..21951  several in one transaction | new refuses | receipt of something else | 2, InvalidArgument
+       24  7348..26548  several in one transaction | new refuses | receipt of something else | 3, IllegalOwner
+        7  9813..20678  several in one transaction | new refuses | receipt of something else | 3, InvalidAccountData
+        6  8162..15682  several in one transaction | new refuses | receipt of something else | 3, InvalidArgument
+        1  13010..13010  several in one transaction | new refuses | receipt of something else | 4, IllegalOwner
+        2  21765..26284  several in one transaction | new refuses | receipt of something else | 4, InvalidAccountData
+        4  10273..21337  several in one transaction | new refuses | receipt of something else | 4, InvalidArgument
+        1  1333..1333  several in one transaction | new refuses | score of another owner | 1, InvalidArgument
+        1  2357..2357  several in one transaction | new refuses | score of another owner | 2, InvalidArgument
+      477  2461..15961  several in one transaction | new refuses | scored in another epoch | 1, InvalidArgument
+      187  2906..17599  several in one transaction | new refuses | scored in another epoch | 2, InvalidArgument
+       51  4751..22957  several in one transaction | new refuses | scored in another epoch | 3, InvalidArgument
+        9  13566..23504  several in one transaction | new refuses | scored in another epoch | 4, InvalidArgument
+        2  20416..20534  several in one transaction | new refuses | scored in another epoch | 5, InvalidArgument
+     4624  1100..1111  several in one transaction | new refuses | submissions are over | 1, InvalidArgument
+     2691  1554..28329  several in one transaction | new refuses | submissions are over | 2, InvalidArgument
+      438  2254..28915  several in one transaction | new refuses | submissions are over | 3, InvalidArgument
+       56  9048..28791  several in one transaction | new refuses | submissions are over | 4, InvalidArgument
+       11  10185..28308  several in one transaction | new refuses | submissions are over | 5, InvalidArgument
+      575  2660..13160  several in one transaction | new refuses | target exists | 1, AccountAlreadyInitialized
+      760  2393..14408  several in one transaction | new refuses | target exists | 1, InvalidArgument
+       60  3105..16617  several in one transaction | new refuses | target exists | 2, AccountAlreadyInitialized
+       74  2981..31838  several in one transaction | new refuses | target exists | 2, InvalidArgument
+       10  4944..28395  several in one transaction | new refuses | target exists | 3, AccountAlreadyInitialized
+       16  7739..22152  several in one transaction | new refuses | target exists | 3, InvalidArgument
+        2  12668..17169  several in one transaction | new refuses | target exists | 4, AccountAlreadyInitialized
+        2  8879..19955  several in one transaction | new refuses | target exists | 4, InvalidArgument
+      263  2396..11396  several in one transaction | new refuses | too many targets | 1, InvalidArgument
+       23  2973..18162  several in one transaction | new refuses | too many targets | 2, InvalidArgument
+        2  12758..17430  several in one transaction | new refuses | too many targets | 3, InvalidArgument
+     5267  579..1345  several in one transaction | new refuses | unclaimed score | 1, InvalidArgument
+      796  1024..24701  several in one transaction | new refuses | unclaimed score | 2, InvalidArgument
+      156  2310..24568  several in one transaction | new refuses | unclaimed score | 3, InvalidArgument
+       20  4001..22336  several in one transaction | new refuses | unclaimed score | 4, InvalidArgument
+        1  18297..18297  several in one transaction | new refuses | unclaimed score | 5, InvalidArgument
+      313  2219..21719  several in one transaction | new refuses | value above the whole | 1, IllegalOwner
+     1353  2227..17478  several in one transaction | new refuses | value above the whole | 1, InvalidArgument
+       31  2806..21842  several in one transaction | new refuses | value above the whole | 2, IllegalOwner
+      131  2836..20599  several in one transaction | new refuses | value above the whole | 2, InvalidArgument
+        3  9573..14078  several in one transaction | new refuses | value above the whole | 3, IllegalOwner
+       29  3928..25076  several in one transaction | new refuses | value above the whole | 3, InvalidArgument
+        3  13890..16211  several in one transaction | new refuses | value above the whole | 4, InvalidArgument
+        1  39799..39799  several in one transaction | new refuses | value above the whole | 6, InvalidArgument
+     3915  150..62518  several in one transaction | old accepts, CU
+     3734  605..14277  several in one transaction | old refuses | another proposal waits | 1, Custom(800
+      152  1073..19877  several in one transaction | old refuses | another proposal waits | 2, Custom(800
+      271  8187..33887  several in one transaction | old refuses | another proposal waits | 3, Custom(800
+       19  8676..27024  several in one transaction | old refuses | another proposal waits | 4, Custom(800
+       12  15957..34164  several in one transaction | old refuses | another proposal waits | 5, Custom(800
+        2  25245..31804  several in one transaction | old refuses | another proposal waits | 6, Custom(800
+     4819  2287..23287  several in one transaction | old refuses | applied already | 1, Custom(814
+      183  2746..23052  several in one transaction | old refuses | applied already | 2, Custom(814
+      453  4723..59413  several in one transaction | old refuses | applied already | 3, Custom(814
+       42  10360..55241  several in one transaction | old refuses | applied already | 4, Custom(814
+       22  17015..45212  several in one transaction | old refuses | applied already | 5, Custom(814
+        4  19709..62779  several in one transaction | old refuses | applied already | 6, Custom(814
+        1  45413..45413  several in one transaction | old refuses | applied already | 7, Custom(814
+        1  732..732  several in one transaction | old refuses | checkpoint of another target | 1, Custom(802
+        1  28171..28171  several in one transaction | old refuses | checkpoint of another target | 4, Custom(802
+     2455  1002..1013  several in one transaction | old refuses | claimed already | 1, Custom(808
+      225  1461..12838  several in one transaction | old refuses | claimed already | 2, Custom(808
+      219  3637..38778  several in one transaction | old refuses | claimed already | 3, Custom(808
+       32  9079..36880  several in one transaction | old refuses | claimed already | 4, Custom(808
+       11  18299..32135  several in one transaction | old refuses | claimed already | 5, Custom(808
+        3  19671..30394  several in one transaction | old refuses | claimed already | 6, Custom(808
+        1  30534..30534  several in one transaction | old refuses | claimed already | 7, Custom(808
+     5625  602..1008  several in one transaction | old refuses | claims are not open | 1, Custom(809
+      407  1079..21381  several in one transaction | old refuses | claims are not open | 2, Custom(809
+      363  3672..29236  several in one transaction | old refuses | claims are not open | 3, Custom(809
+       47  8694..32891  several in one transaction | old refuses | claims are not open | 4, Custom(809
+       10  17846..57364  several in one transaction | old refuses | claims are not open | 5, Custom(809
+        2  28675..47098  several in one transaction | old refuses | claims are not open | 6, Custom(809
+        1  26854..26854  several in one transaction | old refuses | claims are not open | 7, Custom(809
+     1617  2286..24786  several in one transaction | old refuses | deadline not over | 1, Custom(800
+       59  2754..29056  several in one transaction | old refuses | deadline not over | 2, Custom(800
+      143  4900..41411  several in one transaction | old refuses | deadline not over | 3, Custom(800
+       18  10372..27815  several in one transaction | old refuses | deadline not over | 4, Custom(800
+       12  17528..49190  several in one transaction | old refuses | deadline not over | 5, Custom(800
+        2  24159..41285  several in one transaction | old refuses | deadline not over | 6, Custom(800
+        1  41591..41591  several in one transaction | old refuses | deadline not over | 7, Custom(800
+       22  6528..12528  several in one transaction | old refuses | deadline over | 2, Custom(0
+     2448  6494..43699  several in one transaction | old refuses | deadline over | 2, Custom(800
+    13187  6495..49700  several in one transaction | old refuses | deadline over | 2, Custom(820
+        2  8683..9996  several in one transaction | old refuses | deadline over | 3, Custom(0
+      366  8167..41675  several in one transaction | old refuses | deadline over | 3, Custom(800
+     1898  8168..53676  several in one transaction | old refuses | deadline over | 3, Custom(820
+        1  17141..17141  several in one transaction | old refuses | deadline over | 4, Custom(0
+      210  8638..63378  several in one transaction | old refuses | deadline over | 4, Custom(800
+      990  10347..57822  several in one transaction | old refuses | deadline over | 4, Custom(820
+        1  27960..27960  several in one transaction | old refuses | deadline over | 5, Custom(0
+       30  18781..51703  several in one transaction | old refuses | deadline over | 5, Custom(800
+      158  15771..69300  several in one transaction | old refuses | deadline over | 5, Custom(820
+        8  26589..47485  several in one transaction | old refuses | deadline over | 6, Custom(800
+       40  22757..59411  several in one transaction | old refuses | deadline over | 6, Custom(820
+        1  57779..57779  several in one transaction | old refuses | deadline over | 7, Custom(800
+       15  31686..55699  several in one transaction | old refuses | deadline over | 7, Custom(820
+        2  46087..55538  several in one transaction | old refuses | deadline over | 8, Custom(820
+      288  4276..23781  several in one transaction | old refuses | empty pool | 1, Custom(800
+        3  7263..11763  several in one transaction | old refuses | empty pool | 1, Custom(806
+       50  4271..23776  several in one transaction | old refuses | empty pool | 1, Custom(807
+      116  4252..17757  several in one transaction | old refuses | empty pool | 1, Custom(818
+     2513  4751..44134  several in one transaction | old refuses | empty pool | 2, Custom(800
+        1  7921..7921  several in one transaction | old refuses | empty pool | 2, Custom(807
+     1190  4725..42630  several in one transaction | old refuses | empty pool | 2, Custom(818
+       73  10107..28371  several in one transaction | old refuses | empty pool | 3, Custom(800
+       11  13372..26869  several in one transaction | old refuses | empty pool | 3, Custom(807
+       28  10093..35042  several in one transaction | old refuses | empty pool | 3, Custom(818
+      324  15358..68239  several in one transaction | old refuses | empty pool | 4, Custom(800
+       86  16021..57725  several in one transaction | old refuses | empty pool | 4, Custom(818
+       11  19388..43477  several in one transaction | old refuses | empty pool | 5, Custom(800
+        2  20703..26957  several in one transaction | old refuses | empty pool | 5, Custom(818
+       15  26368..63827  several in one transaction | old refuses | empty pool | 6, Custom(800
+        3  27832..33820  several in one transaction | old refuses | empty pool | 6, Custom(818
+        3  36476..54474  several in one transaction | old refuses | empty pool | 7, Custom(800
+        1  52532..52532  several in one transaction | old refuses | empty pool | 8, Custom(800
+      105  7771..22771  several in one transaction | old refuses | grace window | 2, Custom(819
+        8  8239..16534  several in one transaction | old refuses | grace window | 3, Custom(819
+        9  15716..33883  several in one transaction | old refuses | grace window | 4, Custom(819
+      267  605..5276  several in one transaction | old refuses | in force already | 1, Custom(800
+       22  1066..14036  several in one transaction | old refuses | in force already | 2, Custom(800
+       19  8208..23381  several in one transaction | old refuses | in force already | 3, Custom(800
+        3  14285..18611  several in one transaction | old refuses | in force already | 4, Custom(800
+        1  9412..9412  several in one transaction | old refuses | kind above 2 | 2, Custom(800
+       18  14816..41816  several in one transaction | old refuses | kind above 2 | 3, Custom(800
+        1  20592..20592  several in one transaction | old refuses | kind above 2 | 4, Custom(800
+        1  37404..37404  several in one transaction | old refuses | kind above 2 | 5, Custom(800
+       57  2567..2582  several in one transaction | old refuses | mint is full | 1, Custom(14
+        2  4892..8351  several in one transaction | old refuses | mint is full | 2, Custom(14
+        6  13413..24314  several in one transaction | old refuses | mint is full | 3, Custom(14
+    82929  345..633  several in one transaction | old refuses | no checkpoint | 1, IllegalOwner
+     2671  804..19862  several in one transaction | old refuses | no checkpoint | 2, IllegalOwner
+     5566  1282..53183  several in one transaction | old refuses | no checkpoint | 3, IllegalOwner
+      354  8411..39368  several in one transaction | old refuses | no checkpoint | 4, IllegalOwner
+      247  10873..39571  several in one transaction | old refuses | no checkpoint | 5, IllegalOwner
+       14  19019..35027  several in one transaction | old refuses | no checkpoint | 6, IllegalOwner
+        3  28210..31478  several in one transaction | old refuses | no checkpoint | 7, IllegalOwner
+    19188  443..443  several in one transaction | old refuses | no mark | 1, IllegalOwner
+       16  2631..7131  several in one transaction | old refuses | no mark | 2, AccountNotRentExempt
+      803  900..24202  several in one transaction | old refuses | no mark | 2, IllegalOwner
+     1327  1380..38068  several in one transaction | old refuses | no mark | 3, IllegalOwner
+        3  13244..25242  several in one transaction | old refuses | no mark | 4, AccountNotRentExempt
+       97  3691..30311  several in one transaction | old refuses | no mark | 4, IllegalOwner
+       65  15617..37184  several in one transaction | old refuses | no mark | 5, IllegalOwner
+        8  16133..33054  several in one transaction | old refuses | no mark | 6, IllegalOwner
+        3  28344..47277  several in one transaction | old refuses | no mark | 7, IllegalOwner
+    19010  551..586  several in one transaction | old refuses | no pool | 1, IllegalOwner
+    21871  1010..28453  several in one transaction | old refuses | no pool | 2, IllegalOwner
+     2268  1489..41148  several in one transaction | old refuses | no pool | 3, IllegalOwner
+     1748  6890..52570  several in one transaction | old refuses | no pool | 4, IllegalOwner
+      210  9106..47688  several in one transaction | old refuses | no pool | 5, IllegalOwner
+       78  19344..46681  several in one transaction | old refuses | no pool | 6, IllegalOwner
+       15  23332..48857  several in one transaction | old refuses | no pool | 7, IllegalOwner
+        5  33858..51313  several in one transaction | old refuses | no pool | 8, IllegalOwner
+        1  50949..50949  several in one transaction | old refuses | no pool | 9, IllegalOwner
+       13  708..708  several in one transaction | old refuses | no receipt | 1, Custom(804
+       18  551..551  several in one transaction | old refuses | no receipt | 1, IllegalOwner
+     2119  4905..25610  several in one transaction | old refuses | no receipt | 2, Custom(804
+        1  9123..9123  several in one transaction | old refuses | no receipt | 2, Custom(805
+     2576  4748..25453  several in one transaction | old refuses | no receipt | 2, IllegalOwner
+       42  6570..23880  several in one transaction | old refuses | no receipt | 3, Custom(804
+       59  6413..27631  several in one transaction | old refuses | no receipt | 3, IllegalOwner
+      193  13707..36738  several in one transaction | old refuses | no receipt | 4, Custom(804
+      188  12353..39060  several in one transaction | old refuses | no receipt | 4, IllegalOwner
+        1  24862..24862  several in one transaction | old refuses | no receipt | 5, Custom(804
+       13  15700..35688  several in one transaction | old refuses | no receipt | 5, IllegalOwner
+        9  21336..38484  several in one transaction | old refuses | no receipt | 6, Custom(804
+        7  22690..37012  several in one transaction | old refuses | no receipt | 6, IllegalOwner
+        2  28609..34452  several in one transaction | old refuses | no receipt | 7, Custom(804
+        2  28285..56121  several in one transaction | old refuses | no receipt | 7, IllegalOwner
+     2499  997..1008  several in one transaction | old refuses | no score | 1, Custom(809
+     2831  1004..1015  several in one transaction | old refuses | no score | 1, Custom(810
+      132  1476..23278  several in one transaction | old refuses | no score | 2, Custom(809
+      107  1483..12773  several in one transaction | old refuses | no score | 2, Custom(810
+      138  5155..42125  several in one transaction | old refuses | no score | 3, Custom(809
+      294  3628..32956  several in one transaction | old refuses | no score | 3, Custom(810
+       12  12299..35374  several in one transaction | old refuses | no score | 4, Custom(809
+       14  9099..29545  several in one transaction | old refuses | no score | 4, Custom(810
+       10  16577..36748  several in one transaction | old refuses | no score | 5, Custom(809
+       15  16231..46249  several in one transaction | old refuses | no score | 5, Custom(810
+        1  21429..21429  several in one transaction | old refuses | no score | 6, Custom(810
+       69  415..653  several in one transaction | old refuses | no target | 1, Custom(701
+     2363  504..640  several in one transaction | old refuses | no target | 1, IllegalOwner
+     1097  4607..29919  several in one transaction | old refuses | no target | 2, Custom(701
+   121483  972..40832  several in one transaction | old refuses | no target | 2, IllegalOwner
+       49  6280..29572  several in one transaction | old refuses | no target | 3, Custom(701
+     3511  3281..35117  several in one transaction | old refuses | no target | 3, IllegalOwner
+       66  13415..33455  several in one transaction | old refuses | no target | 4, Custom(701
+     7345  6736..57918  several in one transaction | old refuses | no target | 4, IllegalOwner
+        4  16906..34801  several in one transaction | old refuses | no target | 5, Custom(701
+      365  12783..54703  several in one transaction | old refuses | no target | 5, IllegalOwner
+        1  33006..33006  several in one transaction | old refuses | no target | 6, Custom(701
+      351  15998..62456  several in one transaction | old refuses | no target | 6, IllegalOwner
+       16  21492..37858  several in one transaction | old refuses | no target | 7, IllegalOwner
+       10  31128..46405  several in one transaction | old refuses | no target | 8, IllegalOwner
+     1033  511..511  several in one transaction | old refuses | not passed | 1, Custom(813
+        9  6528..15528  several in one transaction | old refuses | not passed | 2, Custom(0
+    10539  971..25415  several in one transaction | old refuses | not passed | 2, Custom(813
+        1  27298..27298  several in one transaction | old refuses | not passed | 3, Custom(0
+     1578  6374..31185  several in one transaction | old refuses | not passed | 3, Custom(813
+      812  10197..46573  several in one transaction | old refuses | not passed | 4, Custom(813
+      128  13932..48721  several in one transaction | old refuses | not passed | 5, Custom(813
+       33  21129..50308  several in one transaction | old refuses | not passed | 6, Custom(813
+        7  26109..63111  several in one transaction | old refuses | not passed | 7, Custom(813
+        2  31726..42794  several in one transaction | old refuses | not passed | 8, Custom(813
+     1050  422..781  several in one transaction | old refuses | not the checkpoint's owner | 1, Custom(816
+       78  890..24189  several in one transaction | old refuses | not the checkpoint's owner | 2, Custom(816
+      208  5160..34031  several in one transaction | old refuses | not the checkpoint's owner | 3, Custom(816
+       26  8508..36815  several in one transaction | old refuses | not the checkpoint's owner | 4, Custom(816
+       21  17667..40153  several in one transaction | old refuses | not the checkpoint's owner | 5, Custom(816
+        3  25280..32941  several in one transaction | old refuses | not the checkpoint's owner | 6, Custom(816
+        1  36101..36101  several in one transaction | old refuses | not the checkpoint's owner | 7, Custom(816
+      473  919..924  several in one transaction | old refuses | not the receipt's owner | 1, Custom(816
+      578  551..551  several in one transaction | old refuses | not the receipt's owner | 1, IllegalOwner
+      395  1387..27689  several in one transaction | old refuses | not the receipt's owner | 2, Custom(816
+      683  1010..16453  several in one transaction | old refuses | not the receipt's owner | 2, IllegalOwner
+       60  8261..31615  several in one transaction | old refuses | not the receipt's owner | 3, Custom(816
+       83  3215..23158  several in one transaction | old refuses | not the receipt's owner | 3, IllegalOwner
+       46  10848..33418  several in one transaction | old refuses | not the receipt's owner | 4, Custom(816
+       60  8617..26248  several in one transaction | old refuses | not the receipt's owner | 4, IllegalOwner
+        6  15878..30135  several in one transaction | old refuses | not the receipt's owner | 5, Custom(816
+        9  17018..29850  several in one transaction | old refuses | not the receipt's owner | 5, IllegalOwner
+        1  39531..39531  several in one transaction | old refuses | not the receipt's owner | 6, Custom(816
+        2  21122..26333  several in one transaction | old refuses | not the receipt's owner | 6, IllegalOwner
+      635  2250..12750  several in one transaction | old refuses | not the running epoch | 1, AccountAlreadyInitialized
+       36  2719..18509  several in one transaction | old refuses | not the running epoch | 2, AccountAlreadyInitialized
+     1172  6453..52658  several in one transaction | old refuses | not the running epoch | 2, Custom(803
+       72  9846..33863  several in one transaction | old refuses | not the running epoch | 3, AccountAlreadyInitialized
+       57  8118..27803  several in one transaction | old refuses | not the running epoch | 3, Custom(803
+        2  20000..20629  several in one transaction | old refuses | not the running epoch | 4, AccountAlreadyInitialized
+      105  12381..44115  several in one transaction | old refuses | not the running epoch | 4, Custom(803
+        4  23478..34474  several in one transaction | old refuses | not the running epoch | 5, AccountAlreadyInitialized
+       10  15737..31393  several in one transaction | old refuses | not the running epoch | 5, Custom(803
+        1  35737..35737  several in one transaction | old refuses | not the running epoch | 6, AccountAlreadyInitialized
+        4  25880..30901  several in one transaction | old refuses | not the running epoch | 6, Custom(803
+        2  38990..41147  several in one transaction | old refuses | not the running epoch | 7, Custom(803
+    16452  433..433  several in one transaction | old refuses | not vetoed | 1, Custom(813
+      647  892..27254  several in one transaction | old refuses | not vetoed | 2, Custom(813
+     1203  1371..44148  several in one transaction | old refuses | not vetoed | 3, Custom(813
+       95  8498..36168  several in one transaction | old refuses | not vetoed | 4, Custom(813
+       58  11982..39757  several in one transaction | old refuses | not vetoed | 5, Custom(813
+       11  19131..48929  several in one transaction | old refuses | not vetoed | 6, Custom(813
+        4  25437..34620  several in one transaction | old refuses | not vetoed | 7, Custom(813
+      385  4259..25254  several in one transaction | old refuses | older epoch | 1, Custom(806
+       43  8520..38531  several in one transaction | old refuses | older epoch | 2, Custom(806
+       28  11875..42381  several in one transaction | old refuses | older epoch | 3, Custom(806
+        6  16128..35647  several in one transaction | old refuses | older epoch | 4, Custom(806
+        3  24505..38325  several in one transaction | old refuses | older epoch | 5, Custom(806
+        3  33960..48267  several in one transaction | old refuses | older epoch | 6, Custom(806
+      514  6706..28912  several in one transaction | old refuses | over the whole | 2, Custom(800
+      283  8382..50829  several in one transaction | old refuses | over the whole | 3, Custom(800
+       48  15297..39524  several in one transaction | old refuses | over the whole | 4, Custom(800
+       18  15986..49937  several in one transaction | old refuses | over the whole | 5, Custom(800
+        8  23134..50153  several in one transaction | old refuses | over the whole | 6, Custom(800
+        1  42727..42727  several in one transaction | old refuses | over the whole | 7, Custom(800
+    25444  2250..26250  several in one transaction | old refuses | pool exists | 1, AccountAlreadyInitialized
+     1227  2710..35015  several in one transaction | old refuses | pool exists | 2, AccountAlreadyInitialized
+     4220  4863..56363  several in one transaction | old refuses | pool exists | 3, AccountAlreadyInitialized
+      226  10315..46531  several in one transaction | old refuses | pool exists | 4, AccountAlreadyInitialized
+      466  12527..58458  several in one transaction | old refuses | pool exists | 5, AccountAlreadyInitialized
+       18  22634..49263  several in one transaction | old refuses | pool exists | 6, AccountAlreadyInitialized
+       33  25041..62548  several in one transaction | old refuses | pool exists | 7, AccountAlreadyInitialized
+      126  708..761  several in one transaction | old refuses | receipt of something else | 1, Custom(804
+      519  551..551  several in one transaction | old refuses | receipt of something else | 1, IllegalOwner
+      455  1177..18163  several in one transaction | old refuses | receipt of something else | 2, Custom(804
+     1714  1019..22453  several in one transaction | old refuses | receipt of something else | 2, IllegalOwner
+       31  6578..16388  several in one transaction | old refuses | receipt of something else | 3, Custom(804
+      108  6421..32181  several in one transaction | old refuses | receipt of something else | 3, IllegalOwner
+       43  13721..37749  several in one transaction | old refuses | receipt of something else | 4, Custom(804
+      120  8620..43556  several in one transaction | old refuses | receipt of something else | 4, IllegalOwner
+        1  16027..16027  several in one transaction | old refuses | receipt of something else | 5, Custom(804
+        7  15757..40338  several in one transaction | old refuses | receipt of something else | 5, IllegalOwner
+        3  24364..29362  several in one transaction | old refuses | receipt of something else | 6, Custom(804
+        7  24332..41705  several in one transaction | old refuses | receipt of something else | 6, IllegalOwner
+      173  1000..1011  several in one transaction | old refuses | scored in another epoch | 1, Custom(808
+      275  997..1008  several in one transaction | old refuses | scored in another epoch | 1, Custom(809
+      100  3321..17283  several in one transaction | old refuses | scored in another epoch | 2, Custom(808
+       43  1476..14278  several in one transaction | old refuses | scored in another epoch | 2, Custom(809
+       40  8608..31628  several in one transaction | old refuses | scored in another epoch | 3, Custom(808
+       43  8615..21548  several in one transaction | old refuses | scored in another epoch | 3, Custom(809
+       16  12890..34275  several in one transaction | old refuses | scored in another epoch | 4, Custom(808
+        2  9086..16914  several in one transaction | old refuses | scored in another epoch | 4, Custom(809
+        3  25101..40716  several in one transaction | old refuses | scored in another epoch | 5, Custom(808
+        7  16238..34230  several in one transaction | old refuses | scored in another epoch | 5, Custom(809
+        1  37268..37268  several in one transaction | old refuses | scored in another epoch | 6, Custom(808
+        1  25690..25690  several in one transaction | old refuses | scored in another epoch | 6, Custom(809
+        1  43180..43180  several in one transaction | old refuses | scored in another epoch | 7, Custom(808
+     4489  4243..31252  several in one transaction | old refuses | submissions are over | 1, Custom(818
+     2623  4720..42630  several in one transaction | old refuses | submissions are over | 2, Custom(818
+      559  5163..46881  several in one transaction | old refuses | submissions are over | 3, Custom(818
+      245  10568..59237  several in one transaction | old refuses | submissions are over | 4, Custom(818
+       46  17701..47581  several in one transaction | old refuses | submissions are over | 5, Custom(818
+       12  29319..56555  several in one transaction | old refuses | submissions are over | 6, Custom(818
+        2  36162..38170  several in one transaction | old refuses | submissions are over | 7, Custom(818
+     1140  8206..42411  several in one transaction | old refuses | target exists | 2, AccountAlreadyInitialized
+       49  9870..45185  several in one transaction | old refuses | target exists | 3, AccountAlreadyInitialized
+       84  16534..40025  several in one transaction | old refuses | target exists | 4, AccountAlreadyInitialized
+        7  20487..34843  several in one transaction | old refuses | target exists | 5, AccountAlreadyInitialized
+        5  26279..39619  several in one transaction | old refuses | target exists | 6, AccountAlreadyInitialized
+        1  16914..16914  several in one transaction | old refuses | too many targets | 2, Custom(815
+      274  13613..53818  several in one transaction | old refuses | too many targets | 3, Custom(815
+       11  16963..35583  several in one transaction | old refuses | too many targets | 4, Custom(815
+       11  22425..43435  several in one transaction | old refuses | too many targets | 5, Custom(815
+        1  32553..32553  several in one transaction | old refuses | too many targets | 6, Custom(815
+     1098  4271..29776  several in one transaction | old refuses | unclaimed score | 1, Custom(807
+     3612  437..437  several in one transaction | old refuses | unclaimed score | 1, Custom(810
+       76  4741..29535  several in one transaction | old refuses | unclaimed score | 2, Custom(807
+      236  896..24202  several in one transaction | old refuses | unclaimed score | 2, Custom(810
+      173  6884..45569  several in one transaction | old refuses | unclaimed score | 3, Custom(807
+      320  8033..41372  several in one transaction | old refuses | unclaimed score | 3, Custom(810
+       18  16180..34328  several in one transaction | old refuses | unclaimed score | 4, Custom(807
+       27  8512..31226  several in one transaction | old refuses | unclaimed score | 4, Custom(810
+       14  23970..45489  several in one transaction | old refuses | unclaimed score | 5, Custom(807
+        9  18633..39171  several in one transaction | old refuses | unclaimed score | 5, Custom(810
+        1  35283..35283  several in one transaction | old refuses | unclaimed score | 7, Custom(810
+     1554  6494..40699  several in one transaction | old refuses | value above the whole | 2, Custom(800
+      218  8167..41675  several in one transaction | old refuses | value above the whole | 3, Custom(800
+      115  15285..36890  several in one transaction | old refuses | value above the whole | 4, Custom(800
+       14  20611..46624  several in one transaction | old refuses | value above the whole | 5, Custom(800
+        8  22899..54497  several in one transaction | old refuses | value above the whole | 6, Custom(800
+        1  54847..54847  several in one transaction | old refuses | value above the whole | 7, Custom(800
+        1  59582..59582  several in one transaction | old refuses | value above the whole | 9, Custom(800
+     8967  0..0  worlds, full
+     8963  0..0  worlds, pure
