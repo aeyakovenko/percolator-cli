@@ -5031,6 +5031,8 @@ add("TypedGovernanceSpecs.gov_unlock_owner_only_and_disjoint_from_voting", [_G +
 # follow a definition. certified_ewmaOracle_crank_sound is worded anew: CrankProgram (what every successful crank read, called and wrote, with
 # the exact price of crankPlan) and the step bound, in place of the trace over program memory; it assumes CpiPolicyNested. Proof build at
 # 86d5cfb: PROOF-EXIT=0, no sorryAx. No verdict changed.
+# 86d5cfb..f932590 (Reward swap; EWMA file touched): 2 EWMA rows flagged, statements word for word the same. New bytes: ewma_oracle and
+# reward_module; the other 10 programs are byte-identical. Proof build at f932590: PROOF-EXIT=0, no sorryAx. No verdict changed.
 R = list({r[0]: r for r in R}.values())  # a later add() for the same row overrides an earlier one (re-reviews)
 with open(os.path.join(HERE, "replacements.tsv"), "w", encoding="utf-8") as fh:
     sha = pl.git("rev-parse", "--short=7", REV).decode().strip()
