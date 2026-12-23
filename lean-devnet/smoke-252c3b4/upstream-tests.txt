@@ -1,0 +1,236 @@
+
+running 153 tests
+test boring_tests::insurance_deposit_tests::deposit_needs_a_receipt_with_lamports ... ok
+test boring_tests::insurance_deposit_tests::deposit_keeps_the_minimum_with_padded_data ... ok
+test boring_tests::insurance_deposit_tests::deposit_never_mints_zero_shares ... ok
+test boring_tests::ewma_crank_tests::ewma_custom_and_settling_cranks ... ok
+test boring_tests::insurance_deposit_tests::deposit_refuses_an_oversized_receipt ... ok
+test boring_tests::insurance_deposit_tests::deposit_refuses_itself_as_core ... ok
+test boring_tests::insurance_deposit_tests::deposit_takes_exactly_ten_accounts ... ok
+test boring_tests::insurance_exit_tests::cancel_needs_a_request ... ok
+test boring_tests::insurance_exit_tests::extra_accounts_are_refused ... ok
+test boring_tests::insurance_exit_tests::only_the_owner_can_forfeit ... ok
+test boring_tests::insurance_exit_tests::forfeit_only_worthless_shares ... ok
+test boring_tests::tests::boring_01_deposit_withdraw_roundtrip ... ok
+test boring_tests::tests::boring_02_simple_long_short_pnl ... ok
+test boring_tests::tests::boring_04_position_flip_long_to_short ... ok
+test boring_tests::tests::boring_03_scale_in_and_partial_closes ... ok
+test boring_tests::tests::boring_05_exec_price_bid_ask_spread ... ok
+test boring_tests::tests::boring_06_funding_rate_both_directions ... ok
+test boring_tests::tests::boring_08_partial_and_full_liquidation ... ok
+test boring_tests::tests::boring_07_exit_orders_permutations ... ok
+test boring_tests::tests::boring_100_issue266_ins_withdraw_padded_min_payout ... ok
+test boring_tests::tests::boring_09_liquidation_takeover_vault_style ... ok
+test boring_tests::insurance_exit_tests::request_or_forfeit ... ok
+test boring_tests::tests::boring_102_issue336_near_bankrupt_leg_is_taken_over_in_time ... ok
+test boring_tests::tests::boring_103_issue338_rejects_healthy_hedge_takeover ... ok
+test boring_tests::tests::boring_104_issue378_armed_snapshot_cannot_shrink_to_dust ... ok
+test boring_tests::tests::boring_10_cross_margin_offset_and_profit_reuse ... ok
+test boring_tests::tests::boring_11_withdraw_margin_checks_and_freshness ... ok
+test boring_tests::tests::boring_12_matcher_amm_single_signer_fills ... ok
+test boring_tests::tests::boring_13_insurance_lp_deposit_yield_withdraw ... ok
+test boring_tests::tests::boring_101_issue265_cross_portfolio_liquidation_health ... ok
+test boring_tests::tests::boring_14_market_winddown_exit_and_tombstone ... ok
+test boring_tests::tests::boring_15_security_revival_and_dirty_init_regressions ... ok
+test boring_tests::tests::boring_16_audited_security_regressions ... ok
+test boring_tests::tests::boring_18_mode4_netting_flip_and_adversarial_edge_cases ... ok
+test boring_tests::tests::boring_17_ins_fronting_lp_nav_sweep_and_freeze_flag ... ok
+test boring_tests::tests::boring_19_flash_arb_crossing_limit_order_matchers ... ok
+test boring_tests::tests::boring_20_pr8_bankrupt_settlement_blocked_regression ... ok
+test boring_tests::tests::boring_21_issue107_partial_liq_post_fee_solvency ... ok
+test boring_tests::tests::boring_23_pr9_mode1_qty_bounded_by_leg_cap ... ok
+test boring_tests::tests::boring_22_issue110_self_made_market_overflow_dos_blocked ... ok
+test boring_tests::tests::boring_24_issue113_windowed_ins_draw_and_5slot_censorship ... ok
+test boring_tests::tests::boring_25_network_outage_reprice_exit_snap_and_zero_ins_drain ... ok
+test boring_tests::tests::boring_27_builtin_percolator_funding_and_wash_attack_immunity ... ok
+test boring_tests::tests::boring_26_percolator_product_ux_outage_matrix ... ok
+test boring_tests::tests::boring_29_same_slot_staleness_kill_and_always_on_oracle_amm_vault ... ok
+test boring_tests::tests::boring_31_oracle_amm_lof_hardening ... ok
+test boring_tests::tests::boring_32_issue117_active_oi_insurance_withdraw_liveness ... ok
+test boring_tests::tests::boring_33_issue121_pv_symmetric_nav_no_newcomer_loss ... ok
+test boring_tests::tests::boring_28_critical_exploit_kill_suite_and_positive_pnl_principal_exit ... ok
+test boring_tests::tests::boring_34_btc_eth_multi_market_oracle_amm_vault_and_bounty_invariants ... ok
+test boring_tests::tests::boring_30_user_pov_adversarial_counterexamples ... ok
+test boring_tests::tests::boring_35_ev_plus_glft_cross_beta_vpin_and_quad_impact ... ok
+test boring_tests::tests::boring_37_issue124_funding_dt_gt_decay_slots_wash_negative_ev ... ok
+test boring_tests::tests::boring_38_issue126_mode1_spread_im_strip_blocked ... ok
+test boring_tests::tests::boring_36_issue122_unlatched_deficit_self_handoff_force_haircut_blocked ... ok
+test boring_tests::tests::boring_40_issue13_and_full_audit_regressions ... ok
+test boring_tests::tests::boring_42_issue14_oracle_amm_non_reducing_clamp_fail_closed ... ok
+test boring_tests::tests::boring_39_bounty5_dumb_operator_isolation ... ok
+test boring_tests::tests::boring_41_ewma_oracle_after_hours_and_terminal_resolution ... ok
+test boring_tests::tests::boring_44_pdd_s4_s5_s6_s8_s9_issue16_regressions ... ok
+test boring_tests::tests::boring_45_s10_winddown_nonexact_adl_terminates ... ok
+test boring_tests::tests::boring_43_clean_room_defensive_audit_regressions ... ok
+test boring_tests::tests::boring_47_change2_buffer_absorbs_bad_debt_and_keeps_trading ... ok
+test boring_tests::tests::boring_46_s10_clear_dead_leg_cap_zero_sweep ... ok
+test boring_tests::tests::boring_49_change2_buffer_charge_repays_front_and_orphan_sweep ... ok
+test boring_tests::tests::boring_50_change4_cross_market_default_blocked_by_keeper_refresh ... ok
+test boring_tests::tests::boring_48_change2_buffer_empty_triggers_winddown_and_counters ... ok
+test boring_tests::tests::boring_53_issue20_k200_spread_decoupling ... ok
+test boring_tests::tests::boring_54_amm_open_cap_decoupled_and_unbanded_reduce_only ... ok
+test boring_tests::tests::boring_55_issue24_resolve_market_zeroes_ins_fronted_with_nonzero_pos_pnl ... ok
+test boring_tests::tests::boring_51_change4_keeper_refresh_window_4_5_vs_6_7_moves ... ok
+test boring_tests::tests::boring_56_issue25_oracle_adapter_funding_gate_and_clamp ... ok
+test boring_tests::tests::boring_58_issue30_oracle_amm_rejects_attacker_portfolio_op22 ... ok
+test boring_tests::tests::boring_59_issue35_late_depositor_guard ... ok
+test boring_tests::tests::boring_60_issue36_init_pool_cooldown_bound ... ok
+test boring_tests::tests::boring_61_issue36_fresh_receipt_requires_signer ... ok
+test boring_tests::tests::boring_57_issue25_clear_dead_leg_blocks_selective_bankruptcy ... ok
+test boring_tests::tests::boring_63_overnight_audit_pdd_regressions ... ok
+test boring_tests::tests::boring_64_companion_pdd_regressions ... ok
+test boring_tests::tests::boring_66_companion_grok_f3_f6_f7_f8_regressions ... ok
+test boring_tests::tests::boring_67_grok_round6_ewma_token2022_regressions ... ok
+test boring_tests::tests::boring_62_post_adl_margin_accuracy_and_bleed_bound ... ok
+test boring_tests::tests::boring_68_ins_min_shares_and_withdraw_timer ... ok
+test boring_tests::tests::boring_70_reward_excess_rollover_and_ewma_age_cap ... ok
+test boring_tests::tests::boring_69_vault_amm_cooldown_and_reward_counters ... ok
+test boring_tests::tests::boring_71_lane_b_pdd_53_56 ... ok
+test boring_tests::tests::boring_73_matcher_limit_56_fixes ... ok
+test boring_tests::tests::boring_74_vault_amm_52_56_fixes ... ok
+test boring_tests::tests::boring_75_issue54_f3_reincarnated_market_blocked ... ok
+test boring_tests::tests::boring_72_lane_a_core_56_fixes ... ok
+test boring_tests::tests::boring_77_issue58_start_epoch_min_batch_above_max_pot ... ok
+test boring_tests::tests::boring_76_after_hours_premium_and_empty_quote_guard ... ok
+test boring_tests::tests::boring_78_genesis_deadlock_fix ... ok
+test boring_tests::tests::boring_79_governance_veto_pending_activation ... ok
+test boring_tests::tests::boring_83_incentives_cross_pool_isolation ... ok
+test boring_tests::tests::boring_84_incentives_zero_cap_and_rounding ... ok
+test boring_tests::tests::boring_85_create_proposal_requires_prop_signer ... ok
+test boring_tests::tests::boring_80_two_bankrupt_legs_winddown_exit ... ok
+test boring_tests::tests::boring_86_incentives_submit_watermark_protection ... ok
+test boring_tests::tests::boring_86b_incentives_queued_shares_earn_nothing ... ok
+test boring_tests::tests::boring_87_instant_vault_ramp_deposit_blocked ... ok
+test boring_tests::tests::boring_88_stop_limit_latch_after_partial_fill ... ok
+test boring_tests::tests::boring_90_vault_ins_issue98_regressions ... ok
+test boring_tests::tests::boring_89_ewma_oracle_after_hours_band ... ok
+test boring_tests::tests::boring_91_reward_issue98_regressions ... ok
+test boring_tests::tests::boring_94_ins_withdraw_min_payout ... ok
+test boring_tests::tests::boring_93_token2022_kyc_stable_collateral ... ok
+test boring_tests::tests::boring_96_issue192_cap0_dust_clear_at_max_oi ... ok
+test boring_tests::tests::boring_95_op17_resolved_exit_game_contention ... ok
+test boring_tests::tests::boring_96_vault_dust_pending_permissionless_settle_reopens_amm ... ok
+test boring_tests::tests::boring_97_vault_top_up_and_requeue_cannot_pin_amm_exit ... ok
+test boring_tests::tests::boring_97_issue236_adl_counterparty_dust_full_close ... ok
+test boring_tests::tests::boring_98_issue238_saturated_ins_nav_overflow ... ok
+test boring_tests::tests::boring_99_issue235_short_account_guards ... ok
+test boring_tests::tests::boring_stale_sibling_gain_not_credited_342 ... ok
+test boring_tests::tests::boring_funded_sibling_gain_trade_credit_342 ... ok
+test boring_tests::tests::companion_matcher_notional_weighted_discount ... ok
+test boring_tests::tests::companion_oracle_adapter_hybrid_horizon ... ok
+test boring_tests::tests::companion_vault_fresh_receipt_signer ... ok
+test boring_tests::unfunded_companion_tests::core_records_need_lamports ... ok
+test boring_tests::unfunded_companion_tests::ewma_config_needs_lamports ... ok
+test boring_tests::tests::test_92_issue113_vault_withdraw_spot_safety ... ok
+test boring_tests::unfunded_companion_tests::oracle_adapter_and_amm_context_need_lamports ... ok
+test boring_tests::unfunded_companion_tests::matcher_records_need_lamports ... ok
+test boring_tests::unfunded_companion_tests::vault_records_need_lamports ... ok
+test boring_tests::unfunded_companion_tests::reward_records_need_lamports ... ok
+test canonical_address_tests::governance_lock_tests::a_realm_takes_only_a_vault_of_its_own ... ok
+test canonical_address_tests::governance_lock_tests::a_proposal_of_an_unknown_kind_is_refused ... ok
+test canonical_address_tests::second_applied_proposal_address_is_rejected ... ok
+test canonical_address_tests::governance_lock_tests::voted_stake_is_locked_until_the_vote_ends ... ok
+test canonical_address_tests::second_vote_record_address_is_rejected ... ok
+test canonical_address_tests::second_receipt_checkpoint_address_is_rejected ... ok
+test canonical_address_tests::unfunded_record_tests::prefunded_record_address_still_gets_rent ... ok
+test canonical_address_tests::unfunded_record_tests::a_vote_makes_its_record_and_the_voter_pays ... ok
+test canonical_address_tests::unfunded_record_tests::unfunded_realm_or_config_is_refused ... ok
+test close_checkpoint_tests::claimed_checkpoint_closes_to_its_owner ... ok
+test close_checkpoint_tests::refilled_checkpoint_stays_closed ... ok
+test close_checkpoint_tests::only_the_owner_closes_and_only_after_claims_open ... ok
+test close_checkpoint_tests::unclaimed_score_needs_the_forfeit_byte ... ok
+test core_tests::a_bad_market_stays_alone ... FAILED
+test core_tests::a_dead_price_ends_the_market ... FAILED
+test boring_tests::tests::boring_52_change3_k_scale_eliminates_reduced_side_bleed ... ok
+test core_tests::a_gain_in_another_market ... FAILED
+test core_tests::a_hedge_over_two_markets ... FAILED
+test core_tests::a_price_in_the_same_slot ... FAILED
+test core_tests::a_prop_amm_fills_at_its_price ... FAILED
+test core_tests::a_takeover_in_two_parts ... FAILED
+test core_tests::one_market_two_owners ... FAILED
+test core_tests::eight_markets_in_one_portfolio ... FAILED
+test core_tests::one_side_of_a_hedge ... FAILED
+test core_tests::one_wrong_account ... FAILED
+test core_tests::the_buffer_pays ... FAILED
+test ewma_port_tests::ewma_oracle_suite ... ok
+
+failures:
+
+---- core_tests::a_bad_market_stays_alone stdout ----
+
+thread 'core_tests::a_bad_market_stays_alone' (2987362) panicked at src/core_tests.rs:35:87:
+called `Result::unwrap()` on an `Err` value: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- core_tests::a_dead_price_ends_the_market stdout ----
+
+thread 'core_tests::a_dead_price_ends_the_market' (2987364) panicked at src/core_tests.rs:35:87:
+called `Result::unwrap()` on an `Err` value: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+
+---- core_tests::a_gain_in_another_market stdout ----
+
+thread 'core_tests::a_gain_in_another_market' (2987376) panicked at src/core_tests.rs:35:87:
+called `Result::unwrap()` on an `Err` value: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+
+---- core_tests::a_hedge_over_two_markets stdout ----
+
+thread 'core_tests::a_hedge_over_two_markets' (2987379) panicked at src/core_tests.rs:35:87:
+called `Result::unwrap()` on an `Err` value: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+
+---- core_tests::a_price_in_the_same_slot stdout ----
+
+thread 'core_tests::a_price_in_the_same_slot' (2987380) panicked at src/core_tests.rs:35:87:
+called `Result::unwrap()` on an `Err` value: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+
+---- core_tests::a_prop_amm_fills_at_its_price stdout ----
+
+thread 'core_tests::a_prop_amm_fills_at_its_price' (2987381) panicked at src/core_tests.rs:35:87:
+called `Result::unwrap()` on an `Err` value: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+
+---- core_tests::a_takeover_in_two_parts stdout ----
+
+thread 'core_tests::a_takeover_in_two_parts' (2987382) panicked at src/core_tests.rs:35:87:
+called `Result::unwrap()` on an `Err` value: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+
+---- core_tests::one_market_two_owners stdout ----
+
+thread 'core_tests::one_market_two_owners' (2987384) panicked at src/core_tests.rs:35:87:
+called `Result::unwrap()` on an `Err` value: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+
+---- core_tests::eight_markets_in_one_portfolio stdout ----
+
+thread 'core_tests::eight_markets_in_one_portfolio' (2987383) panicked at src/core_tests.rs:35:87:
+called `Result::unwrap()` on an `Err` value: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+
+---- core_tests::one_side_of_a_hedge stdout ----
+
+thread 'core_tests::one_side_of_a_hedge' (2987385) panicked at src/core_tests.rs:35:87:
+called `Result::unwrap()` on an `Err` value: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+
+---- core_tests::one_wrong_account stdout ----
+
+thread 'core_tests::one_wrong_account' (2987386) panicked at src/core_tests.rs:35:87:
+called `Result::unwrap()` on an `Err` value: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+
+---- core_tests::the_buffer_pays stdout ----
+
+thread 'core_tests::the_buffer_pays' (2987387) panicked at src/core_tests.rs:35:87:
+called `Result::unwrap()` on an `Err` value: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+
+
+failures:
+    core_tests::a_bad_market_stays_alone
+    core_tests::a_dead_price_ends_the_market
+    core_tests::a_gain_in_another_market
+    core_tests::a_hedge_over_two_markets
+    core_tests::a_price_in_the_same_slot
+    core_tests::a_prop_amm_fills_at_its_price
+    core_tests::a_takeover_in_two_parts
+    core_tests::eight_markets_in_one_portfolio
+    core_tests::one_market_two_owners
+    core_tests::one_side_of_a_hedge
+    core_tests::one_wrong_account
+    core_tests::the_buffer_pays
+
+test result: FAILED. 141 passed; 12 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.47s
+

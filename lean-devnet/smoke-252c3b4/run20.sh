@@ -1,0 +1,3 @@
+#!/bin/bash
+# run20.sh <worlds per thread> <transactions> <seed>: Governance histories (gov20.rs), three threads. OLD, NEW = files; H_OLDER=1 for an old file from before the declared handlers; H_ALONE=1: no old file
+. $(dirname $0)/env.sh; systemd-run --user --scope -q -p MemoryMax=16G env H_G20$([ "${SET:-world}" = inc ] && echo I; [ "$SET" = made ] && echo C; [ "$SET" = voters ] && echo V)=$1 H_INC=${INC:-$F/frozen-439f81a/incentives_module.so} H_G20N=$2 H_G20S=$3 H_OLD=${OLD:-$F/frozen-439f81a/governance_module.so} H_NEW=${NEW:-$F/frozen-252c3b4/governance_module.so} CARGO_MANIFEST_DIR=$D/n13/svm-runner nice timeout ${TMO:-900} $D/tests-n13 --test-threads=3 --nocapture gov20::g20_${SET:-world} 2>&1 | grep -aE "^G20|panicked|test result"

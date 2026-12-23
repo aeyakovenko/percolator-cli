@@ -1,0 +1,58 @@
+percolator-lean: the whole Governance program, 252c3b4 (4097d42b, 30,688 bytes) against the version just before (bfe8857b, 30,920 bytes) and against the last version before any declared handler (f9b71023).
+LiteSVM only, nothing sent to a network. The old files get the calls and the state translated (other numbers, other layout of realm and record); the meaning is compared. Operations 3 to 9 are also compared with a model written from the promises.
+
+RESULT
+  No way found to take or strand staked coins, to vote twice, or to stop somebody else from voting or closing a record.
+  One consequence that nobody announced needs a decision: some voters who could vote before cannot vote now (WHO CAN VOTE).
+
+WHO CAN VOTE (that the voter pays was announced, what follows from it was not; runs.txt, g-voters)
+  The voter now pays the rent of the record (618,000 lamports with this bank's rent), through the System program. In the old program anybody could pay, in AllocVoteRecord. So these voters are refused now and were not before:
+    - an address that holds data or belongs to another program, for example a vault or multisig that signs with its own state account. A signer without data that belongs to the System program (the usual PDA signer) should be able to vote if it has lamports; I did not test it from inside another program.
+    - an address with too few lamports. After paying it must be empty or keep the rent of an empty account.
+    - a voter that is passed read-only.
+  Their coins are not stuck: Unlock works as before. There is a way round for the first two: somebody sends the rent to the address of the record first, then the vote passes. Whoever writes a client for such voters has to know this.
+  It fails to vote; it does not lose funds. Decide whether it is meant so. If yes, one line in AUDIT.md would do.
+
+QUESTIONS
+  1. Staked coins: after every step vault >= sum of the escrows; no escrow changed without its owner; again and again, and at the end of every world, every owner took everything out after the lock. No exception.
+  2. Voting twice: never. The yes votes of an open vote never exceeded the coins locked until its end in escrows of those who voted. Tried: escrows, records and proposals closed and made again, also in one transaction; proposal addresses used again; coins moved to another voter; the slots around the end.
+  3. Stopping others: lamports sent to the record address first do not stop a vote. A record can be closed when the vote is over, and also when the proposal is closed or its address holds nothing, another proposal or another account. During the vote it cannot be closed; that is intended. A forged proposal is refused or does not help: the rent goes to the voter, who has to sign.
+  4. Pass and veto: same decisions in 1.8 million made-up states near every limit (votes, supply, snapshot, slots, 2^64). A veto changed only its target.
+  5. Incentives (1b8cd613) beside old and new Governance: same answer to every call, same accounts. It takes no realm as an account; it only compares the realm's key in the proposal, whose layout did not change.
+
+OTHER DIFFERENCES FROM THE VERSION JUST BEFORE
+  Announced: an old record at a proposal address that is used again blocks the vote until the voter closes it (close and vote fit in one transaction). CloseVoteRecord takes exactly three accounts.
+  Not announced, all harmless as far as I can see:
+    - CloseVoteRecord also works when the address of the proposal holds something else of this program; the old one refused (709) until that was gone. An improvement.
+    - A record can be closed and made again in one transaction; before, not.
+    - CastVote and CloseProposal with more accounts than needed: only the old one accepts. CloseProposal is not on the list.
+    - Lamports sent in the same transaction bring a closed record back as a dead account only in the old one.
+    - Error codes of refused calls, mostly Vote: 714 -> 704 or AccountAlreadyInitialized, 708 -> InvalidSeeds, wrong size or owner of the record in other orders. Clients that read codes should look at runs.txt ("both refuse").
+  Compute units: Vote 5,029 to 13,732 (old, allocation included, up to 22,715), CloseVoteRecord 674 to 717 (2,080 to 9,779), the others at most 3 less.
+
+AGAINST f9b71023 (what I had not compared yet)
+  The same, and: a veto that names another number than its target has is refused now (#401); kinds above 3 are refused; an address can be closed and used again in one transaction; Init refuses a vault marked as wrapped SOL; Lock no longer looks at bytes of vault and mint (known, ../smoke-56ffa7f).
+
+HOW MUCH WAS RUN (runs.txt)
+  Histories: 3,000,000 transactions in 7,500 worlds (3 realms, 5 voters, 12 addresses used in turn for escrows and proposals): 109,327 votes, 134,009 locks, 86,756 records closed alone, 4,722 passed, 373 vetoes. Before 743,449 of the calls one byte, word, size, owner or balance was changed by hand; in 60,033 of these the old file was not called, only the model. Against f9b71023: 1,200,000 transactions.
+  Made-up states for Finalize, Veto and the two Closes: 1,800,000, and 900,000 against f9b71023.
+  One thing wrong: accepted calls again with every other owner, every other account (also one that signs), every flag and every byte of accounts up to 200 bytes: 2,579,030 calls, 221,924 of them on the record and compared with the model only; 993,355 calls against f9b71023. What is still accepted is accepted by the old file or the model too: another realm or proposal address in Propose, another own or new escrow in Lock, Unlock and Vote, another token account in Lock and Unlock, any receiver of the rent in CloseProposal, a proposal that may also be closed, and other owners of wallets and of the mint (its address is fixed by the realm).
+  Checks of Vote by themselves: every other address that signs in the place of the record, and a forged escrow whose lock is already long enough (2,460 times). All refused by the program.
+  Incentives: 1,800,000 transactions; 1,606 rates, 681 weights, 725 targets, 149 cancels accepted.
+  Upstream's own tests of this commit: 141 pass, 12 fail, all in core_tests, because a file is not there; the same 12 failed with other files.
+
+WOULD THE TESTS NOTICE? (planted.txt)
+  Unbroken copy: nothing noticed.
+    374 conditional jumps turned round: 373 noticed. This says little, most of them stop every good call.
+    the same 374 jumps left out, so that the check is gone: 169 noticed, 205 not. In CloseVoteRecord 13 of 26, in Vote 14 of 37.
+    all 50 comparisons of two addresses left out: 36 noticed, 14 not.
+    930 other instructions left out: 558 noticed.
+  Not noticed in Vote and CloseVoteRecord, by kind: the owner checks of proposal, escrow and record; the smallest size before the exact size; writable flags; counts of accounts and length of the data; doubled account entries; accounts without lamports; errors handed on from the System program and from the address and rent helpers; an address compared with itself.
+  The owner checks matter most. Without the one of the escrow in Vote, Solana still refuses the forged escrow (ExternalAccountDataModified), because the program writes to it. That was measured, with the features that this bank switches on. For the other 12 owner checks it is the same reasoning (the operation writes the account), not a test by itself. The 14th comparison is voter against record.
+  I sorted the rest by kind and read about 25 places in the code. I did not trace each one.
+  Gaps in my own tests that came out of this and are closed: the check that the record is at its address (my record never signed, so the System program refused it anyway), the owner of the realm in Veto, a forged mint in Veto, the state of mint and vault in Init, and a sum over 2^64 in Vote. For a while the runs with one thing wrong did not call the old file for changed bytes and owners, so Init, Lock and Unlock were compared with nothing there. The numbers above are from after the repairs; the histories, the made-up states and Incentives did not depend on them.
+
+NOT COVERED
+  Devnet. A bank with the older rent rule (threshold 2.0): the branch for it is never taken here. Real multisig programs as voters: I made the accounts by hand. Token-2022. An order of calls that my generator does not make. Calls from inside another program. Existing realms and records of the old program under the new one: the layouts differ and I did not try it.
+
+RUN AGAIN   the runner and helpers of ../smoke-3cc2e41 (KIT, build13.sh, frozen folders), add "mod gov20" next to "mod inc13"; ./build13.sh 40; ./all20.sh; ./plant20.sh <n | nd | clean>.
