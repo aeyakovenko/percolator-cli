@@ -1,0 +1,3 @@
+#!/bin/bash
+# run14.sh <test filter> <cases per thread> <stories per thread> <seed>: limit order book, old (8d988dc7) and new side by side (lim14.rs)
+. $(dirname $0)/env.sh; systemd-run --user --scope -q -p MemoryMax=16G env H_L14=$2 H_L14W=$3 H_L14S=$4 H_L14N=${STEPS:-200} H_L14C=${C:-0} H_FWD=$D/fwd.so H_CORE=$F/frozen-3cc2e41/percolator.so H_OLD=${OLD:-$F/frozen-3cc2e41/limit_matcher.so} H_NEW=${NEW:-$F/frozen-8556642/limit_matcher.so} CARGO_MANIFEST_DIR=$D/n13/svm-runner nice timeout ${TMO:-900} $D/tests-n13 --test-threads=${THREADS:-3} --nocapture $1 2>&1 | grep -aE -A3 "L14|E12T|panicked|test result" | grep -av "^--"

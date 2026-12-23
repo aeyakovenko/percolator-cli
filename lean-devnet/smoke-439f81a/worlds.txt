@@ -1,0 +1,260 @@
+== any: count, least, largest, what
+   267008  621..682  Cancel | new accepts, CU
+    33296  471..471  Cancel | new refuses | slot | 1, Custom(304
+   267008  410..428  Cancel | old accepts, CU
+    33296  326..326  Cancel | old refuses | slot | 1, Custom(304
+   150667  1134..1134  CancelAll | new accepts, CU
+   150667  884..884  CancelAll | old accepts, CU
+    26428  653..655  Crank | new accepts, CU
+    14644  529..529  Crank | new refuses | already fired | 1, Custom(305
+    91810  523..523  Crank | new refuses | another market | 1, Custom(306
+     2908  547..547  Crank | new refuses | mark 0 | 1, Custom(106
+    74622  503..503  Crank | new refuses | market not active | 1, Custom(101
+    35554  516..517  Crank | new refuses | not a trailing order | 1, Custom(305
+    24689  506..506  Crank | new refuses | slot | 1, Custom(304
+    28969  541..546  Crank | new refuses | stale | 1, Custom(106
+    29336  538..540  Crank | old accepts, CU
+     7317  502..505  Crank | old refuses | already fired | 1, Custom(106
+     7327  531..531  Crank | old refuses | already fired | 1, Custom(305
+    45508  502..505  Crank | old refuses | another market | 1, Custom(106
+    46302  525..525  Crank | old refuses | another market | 1, Custom(306
+    74622  352..352  Crank | old refuses | market not active | 1, Custom(101
+    17804  502..505  Crank | old refuses | not a trailing order | 1, Custom(106
+    17750  518..519  Crank | old refuses | not a trailing order | 1, Custom(305
+    12459  502..505  Crank | old refuses | slot | 1, Custom(106
+    12230  508..508  Crank | old refuses | slot | 1, Custom(304
+    28969  502..505  Crank | old refuses | stale | 1, Custom(106
+     2908  0..0  DIFFERENCE | Crank | mark 0 | old accepts new mark 0
+     6790  0..0  DIFFERENCE | Fill | byte 240 set | old paused new accepts
+     6492  0..0  DIFFERENCE | Fill | part of a TWAP slice | old accepts new accepts
+    19873  0..0  DIFFERENCE | Fill | part of a TWAP slice | old accepts new no order
+        4  0..0  DIFFERENCE | Fill | part of a TWAP slice | old accepts new overflow
+       99  0..0  DIFFERENCE | Fill | part of a TWAP slice | old no order new accepts
+       95  0..0  DIFFERENCE | Fill | the old one overflows | old overflow new accepts
+        2  0..0  DIFFERENCE | Fill | watermark + distance beyond 2^64 | old accepts new no order
+   335582  2612..10143  Fill | new accepts, CU
+  1138976  2549..10246  Fill | new refuses | no order | 1, Custom(301
+     9209  2213..6903  Fill | new refuses | not an offer | 1, Custom(103
+     1796  2480..6968  Fill | new refuses | overflow | 1, ArithmeticOverflow
+    14880  1800..1869  Fill | new refuses | shape of the request | 1, InvalidInstructionData
+   348477  2274..10612  Fill | old accepts, CU
+  1095591  2345..10615  Fill | old refuses | no order | 1, Custom(301
+     9130  2022..6763  Fill | old refuses | not an offer | 1, Custom(103
+     2611  2258..6443  Fill | old refuses | overflow | 1, ArithmeticOverflow
+    29754  1701..1704  Fill | old refuses | paused | 1, Custom(300
+      210  1701..1704  Fill | old refuses | shape of the request | 1, Custom(300
+    14670  1662..1992  Fill | old refuses | shape of the request | 1, InvalidInstructionData
+    90184  1369..1369  Init | new accepts, CU
+    59887  490..490  Init | new refuses | not empty | 1, AccountAlreadyInitialized
+    90184  1216..1216  Init | old accepts, CU
+    59887  351..351  Init | old refuses | not empty | 1, AccountAlreadyInitialized
+   260291  729..847  Place | new accepts, CU
+    16935  499..500  Place | new refuses | kind | 1, Custom(305
+   260198  517..549  Place | new refuses | link | 1, Custom(304
+    44161  501..525  Place | new refuses | numbers | 1, Custom(103
+    17306  497..498  Place | new refuses | slot | 1, Custom(304
+   260291  521..601  Place | old accepts, CU
+    16935  351..351  Place | old refuses | kind | 1, Custom(305
+   260198  366..399  Place | old refuses | link | 1, Custom(304
+    44161  353..375  Place | old refuses | numbers | 1, Custom(103
+    17306  349..349  Place | old refuses | slot | 1, Custom(304
+    33296  0..0  both refuse Cancel | same code
+    12459  0..0  both refuse Crank | other code 1, Custom(106 -> 1, Custom(304
+    25121  0..0  both refuse Crank | other code 1, Custom(106 -> 1, Custom(305
+    45508  0..0  both refuse Crank | other code 1, Custom(106 -> 1, Custom(306
+   187200  0..0  both refuse Crank | same code
+      768  0..0  both refuse Fill | other code 1, ArithmeticOverflow -> 1, Custom(301
+      125  0..0  both refuse Fill | other code 1, Custom(103 -> 1, Custom(301
+       40  0..0  both refuse Fill | other code 1, Custom(300 -> 1, ArithmeticOverflow
+      204  0..0  both refuse Fill | other code 1, Custom(300 -> 1, Custom(103
+    22720  0..0  both refuse Fill | other code 1, Custom(300 -> 1, Custom(301
+      210  0..0  both refuse Fill | other code 1, Custom(300 -> 1, InvalidInstructionData
+        4  0..0  both refuse Fill | other code 1, Custom(301 -> 1, ArithmeticOverflow
+  1120911  0..0  both refuse Fill | same code
+    59887  0..0  both refuse Init | same code
+   338600  0..0  both refuse Place | same code
+   300304  0..0  same bytes in both | Cancel
+   150667  0..0  same bytes in both | CancelAll
+   296716  0..0  same bytes in both | Crank
+  1467088  0..0  same bytes in both | Fill
+   150071  0..0  same bytes in both | Init
+   598891  0..0  same bytes in both | Place
+
+== story: count, least, largest, what
+   694687  621..682  Cancel | new accepts, CU
+   694687  410..428  Cancel | old accepts, CU
+    23787  1134..1134  CancelAll | new accepts, CU
+    23787  884..884  CancelAll | old accepts, CU
+    79586  653..655  Crank | new accepts, CU
+     1794  529..529  Crank | new refuses | already fired | 1, Custom(305
+    86881  523..523  Crank | new refuses | another market | 1, Custom(306
+     4329  547..547  Crank | new refuses | mark 0 | 1, Custom(106
+   308782  516..517  Crank | new refuses | not a trailing order | 1, Custom(305
+    83915  538..540  Crank | old accepts, CU
+     1794  531..531  Crank | old refuses | already fired | 1, Custom(305
+    86881  525..525  Crank | old refuses | another market | 1, Custom(306
+   308782  518..519  Crank | old refuses | not a trailing order | 1, Custom(305
+     4329  0..0  DIFFERENCE | Crank | mark 0 | old accepts new mark 0
+      821  0..0  DIFFERENCE | Fill | part of a TWAP slice | old accepts new accepts
+    12102  0..0  DIFFERENCE | Fill | part of a TWAP slice | old accepts new no order
+       36  0..0  DIFFERENCE | Fill | part of a TWAP slice | old no order new accepts
+       52  0..0  DIFFERENCE | Fill | the old one overflows | old overflow new accepts
+   149236  2613..8435  Fill | new accepts, CU
+  2213523  2549..9052  Fill | new refuses | no order | 1, Custom(301
+    12407  2213..5232  Fill | new refuses | not an offer | 1, Custom(103
+      334  2482..5117  Fill | new refuses | overflow | 1, ArithmeticOverflow
+    23935  1800..1869  Fill | new refuses | shape of the request | 1, InvalidInstructionData
+   161250  2275..8497  Fill | old accepts, CU
+  2200847  2345..9580  Fill | old refuses | no order | 1, Custom(301
+    12487  2022..4877  Fill | old refuses | not an offer | 1, Custom(103
+      916  2259..4660  Fill | old refuses | overflow | 1, ArithmeticOverflow
+    23935  1662..1992  Fill | old refuses | shape of the request | 1, InvalidInstructionData
+    24000  1369..1369  Init | new accepts, CU
+    24000  1216..1216  Init | old accepts, CU
+   699325  729..847  Place | new accepts, CU
+    34052  499..500  Place | new refuses | kind | 1, Custom(305
+   418253  517..549  Place | new refuses | link | 1, Custom(304
+    14114  501..525  Place | new refuses | numbers | 1, Custom(103
+    34975  497..498  Place | new refuses | slot | 1, Custom(304
+   699325  521..601  Place | old accepts, CU
+    34052  351..351  Place | old refuses | kind | 1, Custom(305
+   418253  366..399  Place | old refuses | link | 1, Custom(304
+    14114  353..375  Place | old refuses | numbers | 1, Custom(103
+    34975  349..349  Place | old refuses | slot | 1, Custom(304
+     5413  0..0  a linked pair filled | equal size
+    77727  0..0  a linked pair filled | unequal size
+    24981  0..0  a linked pair of unequal size filled for more than the smaller order in one call
+   397457  0..0  both refuse Crank | same code
+      530  0..0  both refuse Fill | other code 1, ArithmeticOverflow -> 1, Custom(301
+       80  0..0  both refuse Fill | other code 1, Custom(103 -> 1, Custom(301
+  2237487  0..0  both refuse Fill | same code
+   501394  0..0  both refuse Place | same code
+     9830  0..0  filled in a story | TWAP | linked part
+     4200  0..0  filled in a story | TWAP | linked whole
+     9749  0..0  filled in a story | TWAP | part
+     4270  0..0  filled in a story | TWAP | whole
+    23028  0..0  filled in a story | limit | linked part
+    15140  0..0  filled in a story | limit | linked whole
+    22720  0..0  filled in a story | limit | part
+    15641  0..0  filled in a story | limit | whole
+     8168  0..0  filled in a story | stop | linked part
+     3974  0..0  filled in a story | stop | linked whole
+     7822  0..0  filled in a story | stop | part
+     4311  0..0  filled in a story | stop | whole
+     8993  0..0  filled in a story | take-profit | linked part
+     4780  0..0  filled in a story | take-profit | linked whole
+     8678  0..0  filled in a story | take-profit | part
+     5049  0..0  filled in a story | take-profit | whole
+     4771  0..0  filled in a story | trailing | linked part
+     2385  0..0  filled in a story | trailing | linked whole
+     4560  0..0  filled in a story | trailing | part
+     2364  0..0  filled in a story | trailing | whole
+    69932  626..682  last Cancel | new accepts, CU
+    69932  414..428  last Cancel | old accepts, CU
+    28330  0..0  live order at the end | can be filled
+    33021  0..0  live order at the end | expired
+        1  0..0  live order at the end | no offer found that it takes | ?? Ord8 { on: 1, kind: 1, buys: 1, flags: 0, link: 255, market: 2, limit: 0, trig: 1000000000000, rem: 1000000, exp: 0, param: 100, last: 0 }
+        1  0..0  live order at the end | no offer found that it takes | ?? Ord8 { on: 1, kind: 1, buys: 1, flags: 0, link: 255, market: 2, limit: 0, trig: 1000000000000, rem: 3, exp: 0, param: 50, last: 0 }
+        1  0..0  live order at the end | no offer found that it takes | ?? Ord8 { on: 1, kind: 1, buys: 1, flags: 0, link: 3, market: 2, limit: 0, trig: 999999999999, rem: 3, exp: 0, param: 1, last: 0 }
+        1  0..0  live order at the end | no offer found that it takes | ?? Ord8 { on: 1, kind: 1, buys: 1, flags: 8, link: 255, market: 1, limit: 0, trig: 1000000000000, rem: 1000000, exp: 0, param: 100, last: 0 }
+        1  0..0  live order at the end | no offer found that it takes | ?? Ord8 { on: 1, kind: 1, buys: 1, flags: 8, link: 255, market: 2, limit: 0, trig: 1000000000000, rem: 1000000, exp: 0, param: 1, last: 0 }
+        1  0..0  live order at the end | no offer found that it takes | ?? Ord8 { on: 1, kind: 3, buys: 1, flags: 0, link: 5, market: 2, limit: 0, trig: 1000000000000, rem: 8, exp: 0, param: 50, last: 0 }
+        1  0..0  live order at the end | no offer found that it takes | ?? Ord8 { on: 1, kind: 3, buys: 1, flags: 0, link: 5, market: 2, limit: 0, trig: 999999999999, rem: 3000001, exp: 1804, param: 5000, last: 0 }
+        1  0..0  live order at the end | no offer found that it takes | ?? Ord8 { on: 1, kind: 3, buys: 1, flags: 8, link: 3, market: 1, limit: 0, trig: 1000000000000, rem: 101, exp: 0, param: 1, last: 0 }
+      216  0..0  live order at the end | no offer found that it takes | a TWAP waiting time beyond the end of time
+       47  0..0  live order at the end | no offer found that it takes | a TWAP whose next slice is due after its expiry
+       80  0..0  live order at the end | no offer found that it takes | a trailing sell with a watermark of 1
+     4568  0..0  live order at the end | no offer found that it takes | post only without a limit
+     1324  0..0  live order at the end | no offer found that it takes | stop: the trigger lies beyond its limit
+      335  0..0  live order at the end | no offer found that it takes | take-profit: the trigger lies beyond its limit
+     2003  0..0  live order at the end | no offer found that it takes | trailing: the trigger lies beyond its limit
+   694687  0..0  same bytes in both | Cancel
+    23787  0..0  same bytes in both | CancelAll
+   477043  0..0  same bytes in both | Crank
+  2386424  0..0  same bytes in both | Fill
+    24000  0..0  same bytes in both | Init
+  1200719  0..0  same bytes in both | Place
+    69932  0..0  same bytes in both | last Cancel
+
+== real: count, least, largest, what
+    89573  0..0  real Cancel | new accepted
+    89573  0..0  real Cancel | old accepted
+    13505  0..0  real CancelAll | new accepted
+    13505  0..0  real CancelAll | old accepted
+    12813  0..0  real Crank | new accepted
+      490  0..0  real Crank | new refused | already fired | 1, Custom(305
+     2132  0..0  real Crank | new refused | another market | 1, Custom(306
+   164781  0..0  real Crank | new refused | not a trailing order | 1, Custom(305
+       97  0..0  real Crank | new refused | stale | 1, Custom(106
+    12813  0..0  real Crank | old accepted
+        2  0..0  real Crank | old refused | already fired | 1, Custom(106
+      488  0..0  real Crank | old refused | already fired | 1, Custom(305
+       10  0..0  real Crank | old refused | another market | 1, Custom(106
+     2122  0..0  real Crank | old refused | another market | 1, Custom(306
+     4497  0..0  real Crank | old refused | not a trailing order | 1, Custom(106
+   160284  0..0  real Crank | old refused | not a trailing order | 1, Custom(305
+       97  0..0  real Crank | old refused | stale | 1, Custom(106
+       83  0..0  real DIFFERENCE | TradeWithMatcher | part of a TWAP slice | old false new true
+    10042  0..0  real DIFFERENCE | TradeWithMatcher | part of a TWAP slice | old true new false
+     1597  0..0  real DIFFERENCE | TradeWithMatcher | part of a TWAP slice | old true new true
+   495948  0..0  real Place | new accepted
+     2321  0..0  real Place | new refused | kind | 1, Custom(305
+    25998  0..0  real Place | new refused | link | 1, Custom(304
+      955  0..0  real Place | new refused | numbers | 1, Custom(103
+    15510  0..0  real Place | new refused | slot | 1, Custom(304
+   495948  0..0  real Place | old accepted
+     2321  0..0  real Place | old refused | kind | 1, Custom(305
+    25998  0..0  real Place | old refused | link | 1, Custom(304
+      955  0..0  real Place | old refused | numbers | 1, Custom(103
+    15510  0..0  real Place | old refused | slot | 1, Custom(304
+    82068  0..0  real TradeWithMatcher | new accepted, 1 fills
+     4176  0..0  real TradeWithMatcher | new accepted, 2 fills
+      583  0..0  real TradeWithMatcher | new accepted, 3 fills
+        1  0..0  real TradeWithMatcher | new refused | no order | 1, Custom(103
+   733327  0..0  real TradeWithMatcher | new refused | no order | 1, Custom(301
+        2  0..0  real TradeWithMatcher | new refused | not an offer | 1, Custom(103
+     3087  0..0  real TradeWithMatcher | new: the book would fill, Core refuses | 1, Custom(103
+     1175  0..0  real TradeWithMatcher | new: the book would fill, Core refuses | 1, Custom(106
+    25210  0..0  real TradeWithMatcher | new: the book would fill, Core refuses | 1, Custom(107
+     3602  0..0  real TradeWithMatcher | new: the book would fill, Core refuses | 1, Custom(108
+    35887  0..0  real TradeWithMatcher | new: the book would fill, Core refuses | 1, Custom(121
+     5256  0..0  real TradeWithMatcher | new: the book would fill, Core refuses | 1, Custom(122
+     3670  0..0  real TradeWithMatcher | new: the book would fill, Core refuses | 1, Custom(125
+     1420  0..0  real TradeWithMatcher | new: the book would fill, Core refuses | 1, Custom(130
+    90861  0..0  real TradeWithMatcher | old accepted, 1 fills
+     5122  0..0  real TradeWithMatcher | old accepted, 2 fills
+      803  0..0  real TradeWithMatcher | old accepted, 3 fills
+        1  0..0  real TradeWithMatcher | old refused | no order | 1, Custom(103
+   715869  0..0  real TradeWithMatcher | old refused | no order | 1, Custom(301
+        2  0..0  real TradeWithMatcher | old refused | not an offer | 1, Custom(103
+     3306  0..0  real TradeWithMatcher | old: the book would fill, Core refuses | 1, Custom(103
+     1272  0..0  real TradeWithMatcher | old: the book would fill, Core refuses | 1, Custom(106
+    27303  0..0  real TradeWithMatcher | old: the book would fill, Core refuses | 1, Custom(107
+     3651  0..0  real TradeWithMatcher | old: the book would fill, Core refuses | 1, Custom(108
+    39974  0..0  real TradeWithMatcher | old: the book would fill, Core refuses | 1, Custom(121
+     5761  0..0  real TradeWithMatcher | old: the book would fill, Core refuses | 1, Custom(122
+     4110  0..0  real TradeWithMatcher | old: the book would fill, Core refuses | 1, Custom(125
+     1429  0..0  real TradeWithMatcher | old: the book would fill, Core refuses | 1, Custom(130
+     4686  0..0  real fill | TWAP | mode 0 | positions moved by exactly the fill
+      287  0..0  real fill | TWAP | mode 1 | positions moved by exactly the fill
+     9388  0..0  real fill | TWAP | mode 4 | positions moved by exactly the fill
+    14295  0..0  real fill | limit | mode 0 | positions moved by exactly the fill
+     1120  0..0  real fill | limit | mode 1 | positions moved by exactly the fill
+    28582  0..0  real fill | limit | mode 4 | positions moved by exactly the fill
+     3581  0..0  real fill | stop | mode 0 | positions moved by exactly the fill
+      260  0..0  real fill | stop | mode 1 | positions moved by exactly the fill
+     7414  0..0  real fill | stop | mode 4 | positions moved by exactly the fill
+     4010  0..0  real fill | take-profit | mode 0 | positions moved by exactly the fill
+      355  0..0  real fill | take-profit | mode 1 | positions moved by exactly the fill
+     8114  0..0  real fill | take-profit | mode 4 | positions moved by exactly the fill
+     3258  0..0  real fill | trailing | mode 0 | positions moved by exactly the fill
+      272  0..0  real fill | trailing | mode 1 | positions moved by exactly the fill
+     6547  0..0  real fill | trailing | mode 4 | positions moved by exactly the fill
+     9000  0..0  real worlds
+    89573  0..0  real | Cancel | every account equal in both banks
+    13505  0..0  real | CancelAll | every account equal in both banks
+   180313  0..0  real | Crank | every account equal in both banks
+   540732  0..0  real | Place | every account equal in both banks
+   887742  0..0  real | TradeWithMatcher | every account equal in both banks
+ 10125421  0..0  real | refresh Ok(())
+

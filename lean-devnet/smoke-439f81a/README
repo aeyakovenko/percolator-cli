@@ -1,0 +1,45 @@
+percolator-lean: the limit order book as declared handlers (48694c1), file from the build of 439f81a (207a6e9a, 26,136 bytes) against the old matcher of 3cc2e41 (8d988dc7, 22,296 bytes).
+LiteSVM only, nothing sent to a network. The book's format did not change, so all 896 bytes are compared after every call. Core is f0b7160b.
+
+RESULT
+  No way found to take or strand funds through the new file. In 7.9 million calls it did what a model written from the promises and the old source says, byte for byte, and so did the old file with its own few rules.
+
+WHAT CHANGED
+  1. TWAP: the old book let an offer take part of a slice, and the waiting time began again. So anybody could slow down a TWAP order with tiny fills. The new one wants an offer for the whole slice (or for the whole rest). With real Core this decided 11,722 calls: 10,042 were filled only by the old one, 83 only by the new one, 1,597 by both but differently. The other side of it: a slice larger than any taker offers is never filled; the owner has to cancel.
+  2. Crank at mark 0: the old one accepts and sets the watermark of a buy to 0, the new one refuses. Core never makes a mark of 0.
+  3. Byte 240 (paused): the old one refuses fills if it is set, the new one does not look. No call of either file sets it.
+  4. More accounts than needed: the old one accepts, the new one refuses.
+  5. Not announced: the old one refused a whole fill when a product it did not need went over 2^64. The new one works it out only where needed and goes on. Only with made-up requests; not once with real Core.
+  6. Not announced, and out of reach: a trailing distance so large that the sum wraps round made the old one fire. Placing allows at most 50%.
+  7. Error codes, when a call is wrong in more than one way: Crank checks the slot, kind and market before the age of the price (106 became 304, 305 or 306), and Fill says 301 in place of a few 103 and overflows.
+  8. Compute units: Place 208 to 246 more, Cancel 211 to 254, CancelAll 250, Crank 115 to 117, Init 153. Fill in the histories (the stand-in for Core included): 2,613 to 8,435, before 2,275 to 8,497.
+
+ANNOUNCED, BUT I SEE NO DIFFERENCE
+  Links that are always mutual, cutting the old link when placing over a linked slot, and the checks of the numbers of each kind: the old file already did the same, byte for byte.
+
+ATTACKS ON THE NEW FILE
+  Worse than the limit, or beyond the size: checked by itself in 24,000 books of 200 steps, over all fills of an order, with links and up to 8 offers in one call. Never. Two linked orders together never filled for more than the larger one. They can fill for more than the smaller one (24,981 times in one call). The promises say so, but owners who link a stop of 1 to a target of 3 should know.
+  A fill without Core: refused when called directly, before or after a good fill, by the owner, from another program, and when another program calls Core (616 cases, on top of trades that pass). Also with a forged instructions account that says Core is running, at an address that has 0 to 3 of the four words of the real one.
+  Core's own call with one thing swapped (684 trades that pass): another matcher program, another book, another portfolio, no instructions account. All refused.
+  Crank: a stale, closed, resolved or winding-down market, one updated in the future, of another DEX, another program or another id: refused. Anybody can crank anybody's book with the right market; that is intended and moves the watermark only the good way.
+  Somebody else's book or portfolio: refused. What the matrix still accepts (attack.txt, STILL ACCEPTED) is the owner's other books, bytes that nobody reads, and accounts that Core checks. The stand-in for Core in that test does not check them.
+  Orders that can neither be filled nor cancelled: none. At the end of every book each live order was cancelled, 69,932 of 69,932.
+
+ORDERS THAT ARE ACCEPTED BUT CAN NEVER BE FILLED (the same in the old file; the owner can cancel them)
+  Post-only without a limit. A stop, take-profit or trailing order whose trigger lies beyond its own limit. A TWAP whose next slice is due after its expiry, or never. A trailing sell with a watermark of 1. A buy that triggers only at $1,000,000.
+  "Never" means: my search for an offer found none. No funds are in the book, but the owner thinks he has a stop. Refusing the first two when placing would be cheap.
+
+HOW MUCH WAS RUN (worlds.txt, attack.txt)
+  any: 3,000,000 calls of all six kinds on books with any bytes, also such as the program never makes.
+  story: 24,000 books from Init, 200 random steps each. The old file gets the new one's bytes before each step.
+  real: 9,000 worlds of 200 steps with real Core, three markets, four traders, two makers. Two banks that differ only in the matcher; every account compared. 899,464 TradeWithMatcher calls, 86,827 accepted by the new file, 92,169 fills. In each the positions of both sides moved by exactly the quoted size. In most of the others no order fitted.
+  matrix: 2,898 changed calls refused, 4,102 accepted, of which 3,916 differ only in one byte of an account.
+
+WOULD THE TESTS NOTICE? (planted.txt)
+  Unbroken copy: nothing noticed. 635 faults: all 385 conditional jumps turned round, 250 other places. 518 noticed at first. One gap mattered: six turned jumps in the check of the instructions account went unnoticed until I added the forged accounts. They are noticed now, with 14 others. 96 are not, and 71 of those are reached.
+  22 of the 96 are in multiplications and divisions beyond 64 bits, which Core's numbers never need. The others I looked at are error codes, values loaded again and the high byte of counts; I did not trace each one.
+
+NOT COVERED
+  Devnet. The stand-in for Core (fwd.c) and Core with its own checks are two different tests; the matrix used only the stand-in. This program calling itself. Markets winding down or with ADL in the worlds with real Core. How the matcher behaves together with a liquidator.
+
+RUN AGAIN   the runner and helpers of ../smoke-3cc2e41 (KIT, build13.sh, frozen folders), add "mod lim14" next to "mod inc13"; ./fwd.sh; ./build13.sh 60; ./all14.sh; ./plant14.sh <n>.

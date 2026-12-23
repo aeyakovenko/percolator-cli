@@ -1,0 +1,871 @@
+== 635 faults, first round
+10 | 10 if r1 == 1 goto 93 | any: L14 BAD new refuses CancelAll, the model accepts: InstructionError(1, InvalidInstructionData) [4] now 5000 [(0, Ord8 {
+7 | 7 if r2 < 1 goto 137 | any: L14 BAD new refuses CancelAll, the model accepts: InstructionError(1, InvalidInstructionData) [4] now 5000 [(0, Ord8 {
+9 | 9 if r1 == 0 goto 112 | any: L14 BAD new refuses CancelAll, the model accepts: InstructionError(1, NotEnoughAccountKeys) [4] now 5000 [(0, Ord8 { o
+11 | 11 if r1 == 2 goto 74 | any: L14 BAD new refuses CancelAll, the model accepts: InstructionError(1, NotEnoughAccountKeys) [4] now 5000 [(0, Ord8 { o
+13 | 13 if r1 == 4 goto 36 | any: L14 BAD new refuses CancelAll, the model accepts: InstructionError(1, Custom(123)) [4] now 5000 [(0, Ord8 { on: 1, kin
+12 | 12 if r1 == 3 goto 55 | any: L14 BAD new refuses CancelAll, the model accepts: InstructionError(1, InvalidInstructionData) [4] now 5000 [(0, Ord8 {
+17 | 17 if r1 <= 2 goto 21 | any: L14 BAD new refuses Crank, the model accepts: InstructionError(1, InvalidArgument) [5, 4] now 5000 [(0, Ord8 { on: 1, 
+14 | 14 if r1 != 5 goto 34 | any: L14 BAD new refuses Crank, the model accepts: InstructionError(1, Custom(123)) [5, 4] now 5000 [(0, Ord8 { on: 1, kind
+16 | 16 if r1 < 2 goto 134 | any: L14 BAD new refuses Crank, the model accepts: InstructionError(1, NotEnoughAccountKeys) [5, 4] now 5000 [(0, Ord8 { on
+26 | 26 if r1 == 0 goto 130 | any: L14 BAD new accepts Crank, the model refuses: another market: [5, 5] now 5000 [(0, Ord8 { on: 1, kind: 0, buys: 1, fla
+37 | 37 if r1 < 2 goto 134 | any: L14 BAD new refuses CancelAll, the model accepts: InstructionError(1, NotEnoughAccountKeys) [4] now 5000 [(0, Ord8 { o
+38 | 38 if r1 <= 2 goto 42 | any: L14 BAD new refuses CancelAll, the model accepts: InstructionError(1, InvalidArgument) [4] now 5000 [(0, Ord8 { on: 1,
+47 | 47 if r1 == 0 goto 130 | any: L14 BAD new refuses CancelAll, the model accepts: InstructionError(1, Custom(0)) [4] now 5000 [(0, Ord8 { on: 1, kind:
+56 | 56 if r1 < 2 goto 134 | any: L14 BAD new refuses Cancel, the model accepts: InstructionError(1, NotEnoughAccountKeys) [3, 7] now 5000 [(0, Ord8 { o
+57 | 57 if r1 <= 2 goto 61 | any: L14 BAD new refuses Cancel, the model accepts: InstructionError(1, InvalidArgument) [3, 7] now 5000 [(0, Ord8 { on: 1,
+66 | 66 if r1 == 0 goto 130 | any: L14 BAD new accepts Cancel, the model refuses: slot: [3, 8] now 5000 [(0, Ord8 { on: 1, kind: 3, buys: 48, flags: 0, l
+49 | 49 if r1 == 0 goto 51 | NOT NOTICED
+75 | 75 if r1 < 3 goto 134 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, NotEnoughAccountKeys) [2, 2, 0, 0, 0, 0, 0, 0, 249, 1
+76 | 76 if r1 <= 3 goto 80 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, InvalidArgument) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167, 1
+85 | 85 if r1 == 0 goto 130 | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 3, 0, 0, 0, 0, 0, 0, 238, 224, 218, 135, 123, 0, 0, 0, 136,
+68 | 68 if r1 == 0 goto 70 | NOT NOTICED
+94 | 94 if r1 < 2 goto 134 | any: L14 BAD new refuses Place, the model accepts: InstructionError(1, NotEnoughAccountKeys) [1, 6, 1, 0, 0, 255, 1, 0, 0, 
+95 | 95 if r1 <= 2 goto 99 | any: L14 BAD new refuses Place, the model accepts: InstructionError(1, InvalidArgument) [1, 6, 1, 0, 0, 255, 1, 0, 0, 0, 0,
+104 | 104 if r1 == 0 goto 130 | any: L14 BAD new accepts Place, the model refuses: link: [1, 7, 4, 1, 3, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+28 | 28 if r1 == 0 goto 30 | NOT NOTICED
+113 | 113 if r1 < 4 goto 134 | any: L14 BAD new refuses Init, the model accepts: InstructionError(1, NotEnoughAccountKeys) [0] now 5000 [(0, Ord8 { on: 0,
+87 | 87 if r1 == 0 goto 89 | NOT NOTICED
+123 | 123 if r1 == 0 goto 130 | any: L14 BAD new accepts Init, the model refuses: not empty: [0] now 5000 [(0, Ord8 { on: 1, kind: 0, buys: 1, flags: 1, li
+114 | 114 if r1 <= 4 goto 118 | any: L14 BAD new refuses Init, the model accepts: InstructionError(1, InvalidArgument) [0] now 5000 [(0, Ord8 { on: 0, kind
+141 | 141 if r2 == 255 goto 146 | any: L14 BAD a call that aborts: new Fill InstructionError(1, ProgramFailedToComplete)
+153 | 153 if r6 == 0 goto 158 | any: L14 BAD new refuses CancelAll, the model accepts: InstructionError(1, NotEnoughAccountKeys) [4] now 5000 [(0, Ord8 { o
+106 | 106 if r1 == 0 goto 108 | NOT NOTICED
+163 | 163 if r3 == r4 goto 165 | matrix: > STILL ACCEPTED | Cancel | account 0 = somebody else's book | new
+170 | 170 if r3 == r4 goto 173 | any: L14 BAD new refuses CancelAll, the model accepts: InstructionError(1, IllegalOwner) [4] now 5000 [(0, Ord8 { on: 1, ki
+175 | 175 if r3 == r4 goto 178 | any: L14 BAD new refuses CancelAll, the model accepts: InstructionError(1, IllegalOwner) [4] now 5000 [(0, Ord8 { on: 1, ki
+181 | 181 if r1 == r2 goto 183 | any: L14 BAD new refuses CancelAll, the model accepts: InstructionError(1, IllegalOwner) [4] now 5000 [(0, Ord8 { on: 1, ki
+191 | 191 if r8 < 2 goto 407 | any: L14 BAD new refuses Crank, the model accepts: InstructionError(1, NotEnoughAccountKeys) [5, 4] now 5000 [(0, Ord8 { on
+195 | 195 if r2 != 255 goto 404 | any: L14 BAD new refuses Crank, the model accepts: InstructionError(1, Custom(109)) [5, 4] now 5000 [(0, Ord8 { on: 1, kind
+199 | 199 if r1 != 255 goto 401 | any: L14 BAD new refuses Crank, the model accepts: InstructionError(1, Custom(109)) [5, 4] now 5000 [(0, Ord8 { on: 1, kind
+214 | 214 if r1 != 0 goto 396 | any: L14 BAD new refuses Crank, the model accepts: InstructionError(1, UnsupportedSysvar) [5, 4] now 5000 [(0, Ord8 { on: 1
+218 | 218 if r0 < 2 goto 391 | any: L14 BAD new refuses Crank, the model accepts: InstructionError(1, InvalidInstructionData) [5, 4] now 5000 [(0, Ord8 { 
+125 | 125 if r1 == 0 goto 127 | NOT NOTICED
+220 | 220 if r1 == 0 goto 386 | any: L14 BAD new refuses Crank, the model accepts: InstructionError(1, InvalidAccountData) [5, 4] now 5000 [(0, Ord8 { on: 
+230 | 230 if r1 == 0 goto 381 | any: L14 BAD new refuses Crank, the model accepts: InstructionError(1, IllegalOwner) [5, 4] now 5000 [(0, Ord8 { on: 1, kin
+232 | 232 if r1 == 0 goto 376 | any: L14 BAD new refuses Crank, the model accepts: InstructionError(1, AccountNotRentExempt) [5, 4] now 5000 [(0, Ord8 { on
+234 | 234 if r1 < 896 goto 371 | any: L14 BAD new refuses Crank, the model accepts: InstructionError(1, InvalidAccountData) [5, 4] now 5000 [(0, Ord8 { on: 
+238 | 238 if r1 != 1413829197 goto 368 | any: L14 BAD new refuses Crank, the model accepts: InstructionError(1, Custom(100)) [5, 4] now 5000 [(0, Ord8 { on: 1, kind
+240 | 240 if r1 != 896 goto 363 | any: L14 BAD new refuses Crank, the model accepts: InstructionError(1, InvalidAccountData) [5, 4] now 5000 [(0, Ord8 { on: 
+244 | 244 if r1 != 1347701581 goto 357 | any: L14 BAD new refuses Crank, the model accepts: InstructionError(1, Custom(306)) [5, 4] now 5000 [(0, Ord8 { on: 1, kind
+242 | 242 if r1 < 464 goto 360 | any: L14 BAD new refuses Crank, the model accepts: InstructionError(1, Custom(306)) [5, 4] now 5000 [(0, Ord8 { on: 1, kind
+246 | 246 if r1 != 464 goto 354 | any: L14 BAD new refuses Crank, the model accepts: InstructionError(1, Custom(306)) [5, 4] now 5000 [(0, Ord8 { on: 1, kind
+248 | 248 if r1 == 0 goto 351 | any: L14 BAD new refuses Crank, the model accepts: InstructionError(1, Custom(306)) [5, 4] now 5000 [(0, Ord8 { on: 1, kind
+255 | 255 if r1 == 0 goto 348 | any: L14 BAD new refuses Crank, the model accepts: InstructionError(1, Custom(306)) [5, 4] now 5000 [(0, Ord8 { on: 1, kind
+262 | 262 if r1 == 0 goto 345 | any: L14 BAD new refuses Crank, the model accepts: InstructionError(1, Custom(306)) [5, 4] now 5000 [(0, Ord8 { on: 1, kind
+264 | 264 if r1 != 0 goto 342 | any: L14 BAD new refuses Crank, the model accepts: InstructionError(1, Custom(101)) [5, 4] now 5000 [(0, Ord8 { on: 1, kind
+267 | 267 if r1 >= 8 goto 339 | any: L14 BAD new refuses Crank, the model accepts: InstructionError(1, Custom(304)) [5, 4] now 5000 [(0, Ord8 { on: 1, kind
+277 | 277 if r2 == 0 goto 336 | any: L14 BAD new refuses Crank, the model accepts: InstructionError(1, Custom(305)) [5, 4] now 5000 [(0, Ord8 { on: 1, kind
+278 | 278 if r3 != 3 goto 336 | any: L14 BAD new accepts Crank, the model refuses: not a trailing order: [5, 4] now 5000 [(0, Ord8 { on: 1, kind: 0, buys: 
+284 | 284 if r2 != r3 goto 333 | any: L14 BAD new accepts Crank, the model refuses: another market: [5, 5] now 5000 [(0, Ord8 { on: 1, kind: 0, buys: 1, fla
+290 | 290 if r2 != 0 goto 330 | any: L14 BAD new refuses Crank, the model accepts: InstructionError(1, Custom(305)) [5, 4] now 5000 [(0, Ord8 { on: 1, kind
+302 | 302 if r4 > r5 goto 327 | any: L14 BAD new refuses Crank, the model accepts: InstructionError(1, Custom(106)) [5, 4] now 5000 [(0, Ord8 { on: 1, kind
+307 | 307 if r4 > r6 goto 327 | any: L14 BAD new refuses Crank, the model accepts: InstructionError(1, Custom(106)) [5, 4] now 5000 [(0, Ord8 { on: 1, kind
+309 | 309 if r2 == 0 goto 314 | any: L14 BAD new Crank: the book is not as the model says: bytes [600, 601] request [5, 4]
+308 | 308 if r3 == 0 goto 327 | any: L14 BAD new refuses Crank, the model accepts: InstructionError(1, Custom(106)) [5, 4] now 5000 [(0, Ord8 { on: 1, kind
+314 | 314 if r1 <= r3 goto 317 | any: L14 BAD new Crank: the book is not as the model says: bytes [600, 601] request [5, 4]
+310 | 310 if r1 <= r3 goto 312 | any: L14 BAD new Crank: the book is not as the model says: bytes [840, 841] request [5, 7]
+412 | 412 if r3 == 0 goto 419 | any: L14 BAD new CancelAll: the book is not as the model says: bytes [256, 258, 264, 272, 273, 274, 275, 276, 280, 281, 282
+424 | 424 if r8 < 2 goto 538 | any: L14 BAD new refuses CancelAll, the model accepts: InstructionError(1, NotEnoughAccountKeys) [4] now 5000 [(0, Ord8 { o
+428 | 428 if r2 != 255 goto 535 | any: L14 BAD new refuses CancelAll, the model accepts: InstructionError(1, Custom(109)) [4] now 5000 [(0, Ord8 { on: 1, kin
+446 | 446 if r1 != 0 goto 527 | any: L14 BAD new refuses CancelAll, the model accepts: InstructionError(1, UnsupportedSysvar) [4] now 5000 [(0, Ord8 { on: 
+432 | 432 if r1 != 255 goto 532 | any: L14 BAD new refuses CancelAll, the model accepts: InstructionError(1, Custom(109)) [4] now 5000 [(0, Ord8 { on: 1, kin
+452 | 452 if r1 == 0 goto 517 | any: L14 BAD new refuses CancelAll, the model accepts: InstructionError(1, InvalidAccountData) [4] now 5000 [(0, Ord8 { on:
+450 | 450 if r1 == 0 goto 522 | any: L14 BAD new refuses CancelAll, the model accepts: InstructionError(1, MissingRequiredSignature) [4] now 5000 [(0, Ord8
+463 | 463 if r1 == 0 goto 507 | any: L14 BAD new refuses CancelAll, the model accepts: InstructionError(1, AccountNotRentExempt) [4] now 5000 [(0, Ord8 { o
+461 | 461 if r1 == 0 goto 512 | any: L14 BAD new refuses CancelAll, the model accepts: InstructionError(1, IllegalOwner) [4] now 5000 [(0, Ord8 { on: 1, ki
+467 | 467 if r1 != 1413829197 goto 499 | any: L14 BAD new refuses CancelAll, the model accepts: InstructionError(1, Custom(100)) [4] now 5000 [(0, Ord8 { on: 1, kin
+465 | 465 if r1 < 896 goto 502 | any: L14 BAD new refuses CancelAll, the model accepts: InstructionError(1, InvalidAccountData) [4] now 5000 [(0, Ord8 { on:
+476 | 476 if r1 != 0 goto 480 | any: L14 BAD new refuses CancelAll, the model accepts: InstructionError(1, Custom(111)) [4] now 5000 [(0, Ord8 { on: 1, kin
+469 | 469 if r1 != 896 goto 494 | any: L14 BAD new refuses CancelAll, the model accepts: InstructionError(1, InvalidAccountData) [4] now 5000 [(0, Ord8 { on:
+546 | 546 if r8 < 2 goto 830 | any: L14 BAD new refuses Cancel, the model accepts: InstructionError(1, NotEnoughAccountKeys) [3, 7] now 5000 [(0, Ord8 { o
+550 | 550 if r2 != 255 goto 827 | any: L14 BAD new refuses Cancel, the model accepts: InstructionError(1, Custom(109)) [3, 7] now 5000 [(0, Ord8 { on: 1, kin
+554 | 554 if r1 != 255 goto 824 | any: L14 BAD new refuses Cancel, the model accepts: InstructionError(1, Custom(109)) [3, 7] now 5000 [(0, Ord8 { on: 1, kin
+569 | 569 if r1 != 0 goto 819 | any: L14 BAD new refuses Cancel, the model accepts: InstructionError(1, UnsupportedSysvar) [3, 7] now 5000 [(0, Ord8 { on: 
+575 | 575 if r1 == 0 goto 809 | any: L14 BAD new refuses Cancel, the model accepts: InstructionError(1, MissingRequiredSignature) [3, 7] now 5000 [(0, Ord8
+573 | 573 if r0 < 2 goto 814 | any: L14 BAD new refuses Cancel, the model accepts: InstructionError(1, InvalidInstructionData) [3, 7] now 5000 [(0, Ord8 {
+587 | 587 if r1 == 0 goto 799 | any: L14 BAD new refuses Cancel, the model accepts: InstructionError(1, IllegalOwner) [3, 7] now 5000 [(0, Ord8 { on: 1, ki
+577 | 577 if r1 == 0 goto 804 | any: L14 BAD new refuses Cancel, the model accepts: InstructionError(1, InvalidAccountData) [3, 7] now 5000 [(0, Ord8 { on:
+591 | 591 if r1 < 896 goto 789 | any: L14 BAD new refuses Cancel, the model accepts: InstructionError(1, InvalidAccountData) [3, 7] now 5000 [(0, Ord8 { on:
+589 | 589 if r1 == 0 goto 794 | any: L14 BAD new refuses Cancel, the model accepts: InstructionError(1, AccountNotRentExempt) [3, 7] now 5000 [(0, Ord8 { o
+595 | 595 if r1 != 1413829197 goto 786 | any: L14 BAD new refuses Cancel, the model accepts: InstructionError(1, Custom(100)) [3, 7] now 5000 [(0, Ord8 { on: 1, kin
+597 | 597 if r1 != 896 goto 781 | any: L14 BAD new refuses Cancel, the model accepts: InstructionError(1, InvalidAccountData) [3, 7] now 5000 [(0, Ord8 { on:
+604 | 604 if r1 == 0 goto 778 | any: L14 BAD new refuses Cancel, the model accepts: InstructionError(1, Custom(111)) [3, 7] now 5000 [(0, Ord8 { on: 1, kin
+607 | 607 if r6 >= 8 goto 775 | any: L14 BAD new accepts Cancel, the model refuses: slot: [3, 8] now 5000 [(0, Ord8 { on: 1, kind: 3, buys: 48, flags: 0, l
+614 | 614 if r3 == 0 goto 726 | any: L14 BAD new Cancel: the book is not as the model says: bytes [420] request [3, 3]
+619 | 619 if r3 >= 8 goto 726 | any: L14 BAD new Cancel: the book is not as the model says: bytes [420] request [3, 3]
+620 | 620 if r3 == r6 goto 726 | any: L14 BAD new Cancel: the book is not as the model says: bytes [420] request [3, 3]
+630 | 630 if r5 == 0 goto 726 | any: L14 BAD new Cancel: the book is not as the model says: bytes [740] request [3, 4]
+631 | 631 if r9 != r6 goto 726 | any: L14 BAD new Cancel: the book is not as the model says: bytes [420] request [3, 3]
+873 | 873 if r1 >= r3 goto 1030 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, ArithmeticOverflow) [2, 1, 0, 0, 0, 0, 0, 0, 77, 50, 
+872 | 872 if r1 == 0 goto 1036 | any: L14 BAD new accepts Fill, the model refuses: overflow: [2, 1, 0, 0, 0, 0, 0, 0, 82, 176, 146, 161, 13, 0, 0, 0, 136, 1
+165 | 165 if r3 == r4 goto 168 | matrix: > STILL ACCEPTED | Cancel | account 0 byte 144 turned | new
+886 | 886 if r6 < r5 goto 888 | NOT NOTICED
+892 | 892 if r6 < r5 goto 894 | NOT NOTICED
+876 | 876 if r3 < r5 goto 880 | NOT NOTICED
+898 | 898 if r6 < r5 goto 900 | NOT NOTICED
+914 | 914 if r2 == 0 goto 926 | any: L14 BAD new Fill: the book is not as the model says: bytes [16, 17, 18] request [2, 1, 0, 0, 0, 0, 0, 0, 8, 62, 154, 1
+904 | 904 if r6 < r5 goto 906 | NOT NOTICED
+910 | 910 if r6 < r5 goto 912 | NOT NOTICED
+940 | 940 if r7 == 0 goto 945 | NOT NOTICED
+954 | 954 if r0 <= r4 goto 965 | NOT NOTICED
+946 | 946 if r7 == 0 goto 951 | NOT NOTICED
+963 | 963 if r0 < r5 goto 965 | NOT NOTICED
+973 | 973 if r0 <= r4 goto 980 | NOT NOTICED
+978 | 978 if r8 < r5 goto 980 | NOT NOTICED
+969 | 969 if r8 < r5 goto 971 | NOT NOTICED
+986 | 986 if r7 == 0 goto 990 | NOT NOTICED
+998 | 998 if r0 <= r2 goto 1007 | NOT NOTICED
+1005 | 1005 if r6 < r5 goto 1007 | NOT NOTICED
+991 | 991 if r7 == 0 goto 996 | NOT NOTICED
+1011 | 1011 if r1 < r5 goto 1013 | NOT NOTICED
+1036 | 1036 if r3 == 0 goto 1040 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(301)) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167, 153, 
+1049 | 1049 if r8 == 0 goto 1086 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, ArithmeticOverflow) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167
+1050 | 1050 if r6 == 0 goto 1083 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(301)) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167, 153, 
+1051 | 1051 if r7 == 0 goto 1080 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(301)) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167, 153, 
+1015 | 1015 if r0 <= r2 goto 1023 | NOT NOTICED
+1063 | 1063 if r1 != 0 goto 1068 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(0)) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167, 153, 7,
+1073 | 1073 if r8 == 0 goto 1076 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(301)) [2, 1, 0, 0, 0, 0, 0, 0, 179, 95, 238, 2
+1095 | 1095 if r8 == 0 goto 1161 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, ArithmeticOverflow) [2, 1, 0, 0, 0, 0, 0, 0, 115, 32,
+1096 | 1096 if r6 == 0 goto 1158 | any: L14 BAD new Fill: the book is not as the model says: bytes [16, 17, 18, 24, 608] request [2, 1, 0, 0, 0, 0, 0, 0, 31, 
+1097 | 1097 if r7 == 0 goto 1155 | any: L14 BAD new Fill: the book is not as the model says: bytes [16, 17, 18, 24, 608] request [2, 1, 0, 0, 0, 0, 0, 0, 31, 
+1105 | 1105 if r1 != 0 goto 1151 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(0)) [2, 1, 0, 0, 0, 0, 0, 0, 115, 32, 207, 233
+1055 | 1055 if r1 <= r5 goto 1072 | any: L14 BAD new accepts Fill, the model refuses: overflow: [2, 1, 0, 0, 0, 0, 0, 0, 82, 176, 146, 161, 13, 0, 0, 0, 136, 1
+1021 | 1021 if r1 < r5 goto 1023 | NOT NOTICED
+1118 | 1118 if r1 <= r2 goto 1124 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, ArithmeticOverflow) [2, 2, 0, 0, 0, 0, 0, 0, 247, 6, 
+1131 | 1131 if r8 == 0 goto 1136 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(301)) [2, 2, 0, 0, 0, 0, 0, 0, 161, 255, 239, 
+1134 | 1134 if r2 != 0 goto 1137 | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 2, 0, 0, 0, 0, 0, 0, 195, 92, 191, 185, 110, 0, 0, 0, 136, 
+1110 | 1110 if r2 <= r5 goto 1130 | NOT NOTICED
+1139 | 1139 if r1 <= r2 goto 1145 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, ArithmeticOverflow) [2, 1, 0, 0, 0, 0, 0, 0, 115, 32,
+1166 | 1166 if r1 != 0 goto 1174 | any: L14 BAD new Fill: the book is not as the model says: bytes [16, 17, 18, 19] request [2, 1, 0, 0, 0, 0, 0, 0, 153, 30, 
+1167 | 1167 if r4 < r2 goto 1170 | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 1, 0, 0, 0, 0, 0, 0, 115, 119, 27, 249, 124, 0, 0, 0, 136, 
+1175 | 1175 if r4 < r2 goto 1177 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(301)) [2, 2, 0, 0, 0, 0, 0, 0, 115, 157, 235, 
+1178 | 1178 if r3 == 0 goto 1180 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(301)) [2, 2, 0, 0, 0, 0, 0, 0, 115, 157, 235, 
+1182 | 1182 if r1 != 0 goto 1192 | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 3, 0, 0, 0, 0, 0, 0, 74, 228, 165, 252, 214, 0, 0, 0, 136, 
+1183 | 1183 if r3 <= r4 goto 1185 | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 3, 0, 0, 0, 0, 0, 0, 74, 228, 165, 252, 214, 0, 0, 0, 136, 
+1187 | 1187 if r3 <= r2 goto 1190 | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 3, 0, 0, 0, 0, 0, 0, 74, 228, 165, 252, 214, 0, 0, 0, 136, 
+1192 | 1192 if r4 <= r3 goto 1194 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(301)) [2, 1, 0, 0, 0, 0, 0, 0, 111, 174, 90, 1
+1196 | 1196 if r2 <= r3 goto 1199 | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 2, 0, 0, 0, 0, 0, 0, 125, 133, 221, 26, 216, 0, 0, 0, 136, 
+1208 | 1208 if r1 == 0 goto 1211 | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 1, 0, 0, 0, 0, 0, 0, 48, 229, 28, 45, 55, 0, 0, 0, 136, 19,
+1215 | 1215 if r1 == 0 goto 1218 | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 1, 0, 0, 0, 0, 0, 0, 171, 56, 101, 45, 213, 0, 0, 0, 136, 1
+1232 | 1232 if r8 == r5 goto 1234 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(301)) [2, 1, 0, 0, 0, 0, 0, 0, 227, 134, 217, 
+1235 | 1235 if r8 == 0 goto 1404 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(301)) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167, 153, 
+1238 | 1238 if r8 == r5 goto 1240 | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 2, 0, 0, 0, 0, 0, 0, 147, 66, 89, 36, 106, 0, 0, 0, 136, 19
+1241 | 1241 if r8 == 1 goto 1347 | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 2, 0, 0, 0, 0, 0, 0, 254, 28, 230, 117, 19, 0, 0, 0, 136, 1
+1244 | 1244 if r8 == r5 goto 1246 | any: L14 BAD new Fill: the book is not as the model says: bytes [339, 368, 419, 448] request [2, 1, 0, 0, 0, 0, 0, 0, 111, 
+1247 | 1247 if r8 == 2 goto 1345 | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 2, 0, 0, 0, 0, 0, 0, 254, 28, 230, 117, 19, 0, 0, 0, 136, 1
+1248 | 1248 if r8 == 3 goto 1279 | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 1, 0, 0, 0, 0, 0, 0, 48, 229, 28, 45, 55, 0, 0, 0, 136, 19,
+1249 | 1249 if r8 != 4 goto 1276 | any: L14 BAD new Fill: the book is not as the model says: bytes [24, 25, 26, 496, 500, 528, 552, 553, 580, 608, 848, 849, 8
+1250 | 1250 if r9 == 0 goto 1273 | any: L14 BAD new Fill: the book is not as the model says: bytes [24, 25, 26, 496, 500, 528, 552, 553, 580, 608, 848, 849, 8
+1253 | 1253 if r1 == 0 goto 1264 | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 1, 0, 0, 0, 0, 0, 0, 48, 229, 28, 45, 55, 0, 0, 0, 136, 19,
+1115 | 1115 if r2 == r3 goto 1127 | NOT NOTICED
+1254 | 1254 if r1 > r3 goto 1261 | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 1, 0, 0, 0, 0, 0, 0, 234, 132, 234, 45, 148, 0, 0, 0, 136, 
+1257 | 1257 if r0 <= r3 goto 1264 | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 1, 0, 0, 0, 0, 0, 0, 48, 229, 28, 45, 55, 0, 0, 0, 136, 19,
+1282 | 1282 if r0 == r5 goto 1285 | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 2, 0, 0, 0, 0, 0, 0, 199, 29, 251, 54, 39, 0, 0, 0, 136, 19
+1279 | 1279 if r9 == 0 goto 1342 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(301)) [2, 1, 0, 0, 0, 0, 0, 0, 115, 32, 207, 2
+1288 | 1288 if r0 == 0 goto 1339 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(301)) [2, 1, 0, 0, 0, 0, 0, 0, 115, 32, 207, 2
+1296 | 1296 if r1 != 0 goto 1335 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(0)) [2, 1, 0, 0, 0, 0, 0, 0, 115, 32, 207, 233
+1299 | 1299 if r0 != 0 goto 1311 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(301)) [2, 1, 0, 0, 0, 0, 0, 0, 115, 32, 207, 2
+1300 | 1300 if r1 < r9 goto 1303 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(301)) [2, 1, 0, 0, 0, 0, 0, 0, 115, 32, 207, 2
+1306 | 1306 if r6 <= r2 goto 1308 | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 2, 0, 0, 0, 0, 0, 0, 254, 28, 230, 117, 19, 0, 0, 0, 136, 1
+1311 | 1311 if r9 <= r6 goto 1314 | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 2, 0, 0, 0, 0, 0, 0, 199, 29, 251, 54, 39, 0, 0, 0, 136, 19
+1317 | 1317 if r1 <= r2 goto 1319 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(301)) [2, 1, 0, 0, 0, 0, 0, 0, 169, 32, 206, 2
+1321 | 1321 if r0 != 0 goto 1326 | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 1, 0, 0, 0, 0, 0, 0, 171, 56, 101, 45, 213, 0, 0, 0, 136, 1
+1322 | 1322 if r1 != 0 goto 1326 | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 2, 0, 0, 0, 0, 0, 0, 254, 28, 230, 117, 19, 0, 0, 0, 136, 1
+1349 | 1349 if r0 != 0 goto 1354 | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 2, 0, 0, 0, 0, 0, 0, 147, 66, 89, 36, 106, 0, 0, 0, 136, 19
+1350 | 1350 if r8 == 1 goto 1353 | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 2, 0, 0, 0, 0, 0, 0, 147, 66, 89, 36, 106, 0, 0, 0, 136, 19
+1351 | 1351 if r1 == 0 goto 1355 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(301)) [2, 1, 0, 0, 0, 0, 0, 0, 227, 134, 217, 
+1354 | 1354 if r8 == 1 goto 1356 | any: L14 BAD new Fill: the book is not as the model says: bytes [339, 368, 419, 448] request [2, 1, 0, 0, 0, 0, 0, 0, 111, 
+1358 | 1358 if r0 != 0 goto 1366 | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 2, 0, 0, 0, 0, 0, 0, 147, 66, 89, 36, 106, 0, 0, 0, 136, 19
+1360 | 1360 if r9 > r6 goto 1363 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(301)) [2, 1, 0, 0, 0, 0, 0, 0, 111, 174, 90, 1
+1359 | 1359 if r1 != 0 goto 1362 | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 2, 0, 0, 0, 0, 0, 0, 147, 66, 89, 36, 106, 0, 0, 0, 136, 19
+1362 | 1362 if r6 <= r9 goto 1366 | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 2, 0, 0, 0, 0, 0, 0, 147, 66, 89, 36, 106, 0, 0, 0, 136, 19
+1373 | 1373 if r1 != 0 goto 1400 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(0)) [2, 2, 0, 0, 0, 0, 0, 0, 115, 157, 235, 12
+1382 | 1382 if r1 != 0 goto 1396 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(0)) [2, 2, 0, 0, 0, 0, 0, 0, 115, 157, 235, 12
+1384 | 1384 if r1 <= r8 goto 1387 | any: L14 BAD new Fill: the book is not as the model says: bytes [32] request [2, 2, 0, 0, 0, 0, 0, 0, 115, 157, 235, 126, 1
+1405 | 1405 if r0 == 0 goto 1434 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(301)) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167, 153, 
+1409 | 1409 if r1 == 0 goto 1430 | any: L14 BAD new Fill: the book is not as the model says: bytes [33, 34, 35] request [2, 2, 0, 0, 0, 0, 0, 0, 249, 167, 153
+1411 | 1411 if r0 != 0 goto 1421 | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 1, 0, 0, 0, 0, 0, 0, 48, 229, 28, 45, 55, 0, 0, 0, 136, 19,
+1413 | 1413 if r6 <= r5 goto 1417 | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 1, 0, 0, 0, 0, 0, 0, 48, 229, 28, 45, 55, 0, 0, 0, 136, 19,
+1452 | 1452 if r1 == r5 goto 1454 | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 3, 0, 0, 0, 0, 0, 0, 238, 224, 218, 135, 123, 0, 0, 0, 136,
+1422 | 1422 if r6 <= r5 goto 1427 | any: L14 BAD new Fill: the book is not as the model says: bytes [288, 448, 768] request [2, 2, 0, 0, 0, 0, 0, 0, 115, 157, 
+1455 | 1455 if r1 == 0 goto 1870 | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 3, 0, 0, 0, 0, 0, 0, 74, 228, 165, 252, 214, 0, 0, 0, 136, 
+1461 | 1461 if r0 == r1 goto 1464 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(301)) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167, 153, 
+1467 | 1467 if r0 != r1 goto 1866 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(301)) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167, 153, 
+1473 | 1473 if r0 == r5 goto 1475 | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 3, 0, 0, 0, 0, 0, 0, 238, 224, 218, 135, 123, 0, 0, 0, 136,
+1476 | 1476 if r0 == 0 goto 1862 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(301)) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167, 153, 
+1478 | 1478 if r1 == 0 goto 1490 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(301)) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167, 153, 
+1484 | 1484 if r0 > r1 goto 1487 | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 1, 0, 0, 0, 0, 0, 0, 48, 229, 28, 45, 55, 0, 0, 0, 136, 19,
+1481 | 1481 if r0 <= r1 goto 1483 | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 1, 0, 0, 0, 0, 0, 0, 48, 229, 28, 45, 55, 0, 0, 0, 136, 19,
+1497 | 1497 if r0 == 1 goto 1508 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(301)) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167, 153, 
+1498 | 1498 if r7 != 0 goto 1501 | any: L14 BAD new Fill: the book is not as the model says: bytes [32, 33, 34, 35, 40, 41, 42, 496, 528, 529, 530, 816, 848] 
+1501 | 1501 if r1 == 0 goto 1506 | any: L14 BAD new Fill: the book is not as the model says: bytes [32, 33, 34, 35, 40, 41, 42, 496, 528, 529, 530, 816, 848] 
+1510 | 1510 if r0 == 1 goto 1514 | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 1, 0, 0, 0, 0, 0, 0, 91, 152, 195, 4, 80, 0, 0, 0, 136, 19,
+1516 | 1516 if r1 == r5 goto 1518 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(301)) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167, 153, 
+1522 | 1522 if r2 == 0 goto 1525 | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 2, 0, 0, 0, 0, 0, 0, 42, 165, 247, 25, 149, 0, 0, 0, 136, 1
+1528 | 1528 if r2 != 0 goto 1531 | any: L14 BAD new Fill: the book is not as the model says: bytes [16, 17, 18, 19, 40, 528] request [2, 2, 0, 0, 0, 0, 0, 0, 
+1527 | 1527 if r0 != 0 goto 1533 | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 2, 0, 0, 0, 0, 0, 0, 42, 165, 247, 25, 149, 0, 0, 0, 136, 1
+1534 | 1534 if r3 != 0 goto 1859 | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 2, 0, 0, 0, 0, 0, 0, 42, 165, 247, 25, 149, 0, 0, 0, 136, 1
+1539 | 1539 if r4 == 0 goto 1549 | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 1, 0, 0, 0, 0, 0, 0, 48, 229, 28, 45, 55, 0, 0, 0, 136, 19,
+1540 | 1540 if r7 != 0 goto 1543 | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 1, 0, 0, 0, 0, 0, 0, 48, 229, 28, 45, 55, 0, 0, 0, 136, 19,
+1543 | 1543 if r1 != 0 goto 1546 | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 1, 0, 0, 0, 0, 0, 0, 48, 229, 28, 45, 55, 0, 0, 0, 136, 19,
+1554 | 1554 if r3 == 0 goto 1557 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(301)) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167, 153, 
+1555 | 1555 if r7 == 0 goto 1559 | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 1, 0, 0, 0, 0, 0, 0, 253, 227, 11, 26, 161, 0, 0, 0, 136, 1
+1558 | 1558 if r0 != 0 goto 1561 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(301)) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167, 153, 
+1562 | 1562 if r1 != 0 goto 1855 | any: L14 BAD new Fill: the book is not as the model says: bytes [24, 256, 288, 472, 473] request [2, 2, 0, 0, 0, 0, 0, 0, 2
+1571 | 1571 if r3 == 0 goto 1590 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(301)) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167, 153, 
+1574 | 1574 if r1 == r5 goto 1576 | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 1, 0, 0, 0, 0, 0, 0, 86, 174, 246, 129, 219, 0, 0, 0, 136, 
+1576 | 1576 if r1 == 0 goto 1586 | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 1, 0, 0, 0, 0, 0, 0, 116, 13, 156, 191, 44, 0, 0, 0, 136, 1
+1577 | 1577 if r2 != 0 goto 1581 | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 1, 0, 0, 0, 0, 0, 0, 86, 174, 246, 129, 219, 0, 0, 0, 136, 
+1579 | 1579 if r0 > r1 goto 1583 | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 1, 0, 0, 0, 0, 0, 0, 75, 239, 118, 2, 1, 0, 0, 0, 136, 19, 
+1582 | 1582 if r1 <= r5 goto 1590 | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 1, 0, 0, 0, 0, 0, 0, 86, 174, 246, 129, 219, 0, 0, 0, 136, 
+1597 | 1597 if r1 != 0 goto 1851 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(0)) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167, 153, 7,
+1601 | 1601 if r0 == 0 goto 1847 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(301)) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167, 153, 
+1605 | 1605 if r0 < r5 goto 1608 | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 2, 0, 0, 0, 0, 0, 0, 42, 165, 247, 25, 149, 0, 0, 0, 136, 1
+1613 | 1613 if r0 < r5 goto 1843 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(301)) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167, 153, 
+1620 | 1620 if r0 != 4 goto 1623 | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 1, 0, 0, 0, 0, 0, 0, 106, 149, 19, 210, 164, 0, 0, 0, 136, 
+1618 | 1618 if r0 == 1 goto 1621 | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 1, 0, 0, 0, 0, 0, 0, 106, 149, 19, 210, 164, 0, 0, 0, 136, 
+1136 | 1136 if r6 == 0 goto 1148 | NOT NOTICED
+1622 | 1622 if r0 != 0 goto 1644 | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 1, 0, 0, 0, 0, 0, 0, 48, 229, 28, 45, 55, 0, 0, 0, 136, 19,
+1631 | 1631 if r1 != 0 goto 1839 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(0)) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167, 153, 7,
+1635 | 1635 if r0 <= r5 goto 1640 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(301)) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167, 153, 
+1643 | 1643 if r1 < r2 goto 1835 | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 1, 0, 0, 0, 0, 0, 0, 48, 229, 28, 45, 55, 0, 0, 0, 136, 19,
+1645 | 1645 if r0 == 0 goto 1659 | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 1, 0, 0, 0, 0, 0, 0, 185, 143, 160, 172, 119, 0, 0, 0, 136,
+1647 | 1647 if r0 != 0 goto 1652 | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 1, 0, 0, 0, 0, 0, 0, 185, 143, 160, 172, 119, 0, 0, 0, 136,
+1650 | 1650 if r0 > r5 goto 1655 | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 1, 0, 0, 0, 0, 0, 0, 185, 143, 160, 172, 119, 0, 0, 0, 136,
+1654 | 1654 if r0 <= r5 goto 1659 | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 1, 0, 0, 0, 0, 0, 0, 116, 13, 156, 191, 44, 0, 0, 0, 136, 1
+1660 | 1660 if r1 == 4 goto 1663 | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 8, 0, 0, 0, 0, 0, 0, 194, 205, 157, 176, 115, 0, 0, 0, 136,
+1672 | 1672 if r4 == 0 goto 1674 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(301)) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167, 153, 
+1665 | 1665 if r2 <= r5 goto 1668 | any: L14 BAD new Fill: the book is not as the model says: bytes [24, 496, 500, 528, 529, 530, 531, 532, 533, 534, 535, 580,
+1673 | 1673 if r7 != 0 goto 1677 | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 1, 0, 0, 0, 0, 0, 0, 112, 255, 218, 215, 121, 0, 0, 0, 136,
+1674 | 1674 if r1 == 4 goto 1677 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(301)) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167, 153, 
+1680 | 1680 if r3 < r2 goto 1831 | any: L14 BAD new Fill: the book is not as the model says: bytes [24, 25, 26, 496, 500, 528, 552, 553, 580, 608, 848, 849, 8
+1682 | 1682 if r3 <= r2 goto 1684 | any: L14 BAD new Fill: the book is not as the model says: bytes [24, 25, 26, 40, 41, 42, 496, 528, 529, 530, 816, 848, 849,
+1685 | 1685 if r2 == 0 goto 1827 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(301)) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167, 153, 
+1694 | 1694 if r4 < r5 goto 1696 | any: L14 BAD new Fill: the book is not as the model says: bytes [32, 40, 472, 473, 496, 500, 528] request [2, 2, 0, 0, 0, 0
+1697 | 1697 if r4 < 8 goto 1700 | any: L14 BAD new Fill: the book is not as the model says: bytes [32, 40, 472, 473, 496, 500, 528] request [2, 2, 0, 0, 0, 0
+1717 | 1717 if r0 != 0 goto 1720 | any: L14 BAD new Fill: the book is not as the model says: bytes [32, 40, 472, 473, 496, 500, 528] request [2, 2, 0, 0, 0, 0
+1721 | 1721 if r4 == r5 goto 1733 | any: L14 BAD new Fill: the book is not as the model says: bytes [32, 40, 472, 473, 496, 500, 528] request [2, 2, 0, 0, 0, 0
+1723 | 1723 if r0 == 0 goto 1731 | any: L14 BAD new Fill: the book is not as the model says: bytes [32, 40, 472, 473, 496, 500, 528] request [2, 2, 0, 0, 0, 0
+1727 | 1727 if r0 == r5 goto 1729 | any: L14 BAD new Fill: the book is not as the model says: bytes [416, 420, 448] request [2, 1, 0, 0, 0, 0, 0, 0, 179, 95, 2
+1735 | 1735 if r2 <= r5 goto 1738 | any: L14 BAD new Fill: the book is not as the model says: bytes [32, 40, 416, 448, 449, 450, 451, 452, 453, 454, 455, 472, 
+1742 | 1742 if r0 == 0 goto 1762 | any: L14 BAD new Fill: the book is not as the model says: bytes [419] request [2, 1, 0, 0, 0, 0, 0, 0, 111, 174, 90, 189, 5
+1743 | 1743 if r7 != 0 goto 1746 | any: L14 BAD new Fill: the book is not as the model says: bytes [419] request [2, 1, 0, 0, 0, 0, 0, 0, 111, 174, 90, 189, 5
+1746 | 1746 if r1 == 1 goto 1751 | any: L14 BAD new Fill: the book is not as the model says: bytes [499] request [2, 2, 0, 0, 0, 0, 0, 0, 249, 167, 153, 7, 14
+1747 | 1747 if r1 == 2 goto 1751 | any: L14 BAD new Fill: the book is not as the model says: bytes [499] request [2, 2, 0, 0, 0, 0, 0, 0, 249, 167, 153, 7, 14
+1748 | 1748 if r1 == 3 goto 1751 | any: L14 BAD new Fill: the book is not as the model says: bytes [499] request [2, 2, 0, 0, 0, 0, 0, 0, 249, 167, 153, 7, 14
+1764 | 1764 if r0 == 0 goto 1767 | any: L14 BAD new Fill: the book is not as the model says: bytes [496, 816] request [2, 2, 0, 0, 0, 0, 0, 0, 249, 167, 153, 
+1778 | 1778 if r4 == 0 goto 1780 | any: L14 BAD new Fill: the book is not as the model says: bytes [420] request [2, 2, 0, 0, 0, 0, 0, 0, 115, 157, 235, 126, 
+1776 | 1776 if r0 != 0 goto 1778 | any: L14 BAD new Fill: the book is not as the model says: bytes [340] request [2, 2, 0, 0, 0, 0, 0, 0, 156, 1, 19, 200, 193
+1789 | 1789 if r1 != 4 goto 1792 | any: L14 BAD new Fill: the book is not as the model says: bytes [552, 553, 872, 873] request [2, 2, 0, 0, 0, 0, 0, 0, 249, 
+1793 | 1793 if r0 == 0 goto 1818 | any: L14 BAD new Fill: the book is not as the model says: bytes [416, 420, 448] request [2, 1, 0, 0, 0, 0, 0, 0, 179, 95, 2
+1794 | 1794 if r4 == 0 goto 1807 | any: L14 BAD new Fill: the book is not as the model says: bytes [416] request [2, 2, 0, 0, 0, 0, 0, 0, 249, 234, 110, 159, 
+1796 | 1796 if r0 == 0 goto 1799 | any: L14 BAD new Fill: the book is not as the model says: bytes [580] request [2, 1, 0, 0, 0, 0, 0, 0, 76, 25, 138, 48, 138
+1890 | 1890 if r6 >= r5 goto 1914 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(301)) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167, 153, 
+1900 | 1900 if r1 != 0 goto 1909 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(0)) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167, 153, 7,
+1902 | 1902 if r1 != 0 goto 1905 | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 3, 0, 0, 0, 0, 0, 0, 238, 224, 218, 135, 123, 0, 0, 0, 136,
+1928 | 1928 if r6 >= r9 goto 1968 | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 3, 0, 0, 0, 0, 0, 0, 238, 224, 218, 135, 123, 0, 0, 0, 136,
+1937 | 1937 if r1 == 0 goto 1940 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(103)) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167, 153, 
+1939 | 1939 if r1 != 4 goto 1964 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(103)) [2, 1, 0, 0, 0, 0, 0, 0, 178, 85, 147, 1
+1938 | 1938 if r1 == 1 goto 1940 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(103)) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167, 153, 
+1941 | 1941 if r4 <= 0 goto 1964 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(103)) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167, 153, 
+1940 | 1940 if r3 <= 0 goto 1964 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(103)) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167, 153, 
+1979 | 1979 if r0 < 3 goto 2401 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, NotEnoughAccountKeys) [2, 2, 0, 0, 0, 0, 0, 0, 249, 1
+1956 | 1956 if r1 != 0 goto 1959 | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 3, 0, 0, 0, 0, 0, 0, 238, 224, 218, 135, 123, 0, 0, 0, 136,
+1983 | 1983 if r2 != 255 goto 2398 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(109)) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167, 153, 
+1988 | 1988 if r1 != 255 goto 2395 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(109)) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167, 153, 
+1993 | 1993 if r1 != 255 goto 2392 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(109)) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167, 153, 
+2008 | 2008 if r1 != 0 goto 2387 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, UnsupportedSysvar) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167,
+2012 | 2012 if r0 < 80 goto 2382 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, InvalidInstructionData) [2, 2, 0, 0, 0, 0, 0, 0, 249,
+2014 | 2014 if r1 == 0 goto 2377 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, InvalidAccountData) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167
+2025 | 2025 if r1 == 0 goto 2372 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, IllegalOwner) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167, 153,
+2027 | 2027 if r1 == 0 goto 2367 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, AccountNotRentExempt) [2, 2, 0, 0, 0, 0, 0, 0, 249, 1
+2034 | 2034 if r1 != 1413829197 goto 2359 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(100)) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167, 153, 
+2029 | 2029 if r1 < 896 goto 2362 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, InvalidAccountData) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167
+2038 | 2038 if r1 < 976 goto 2349 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, InvalidAccountData) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167
+2036 | 2036 if r1 != 896 goto 2354 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, InvalidAccountData) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167
+2040 | 2040 if r1 != 1330398800 goto 2346 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(100)) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167, 153, 
+2042 | 2042 if r1 != 976 goto 2341 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, InvalidAccountData) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167
+2053 | 2053 if r0 < 1 goto 2336 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, InvalidInstructionData) [2, 2, 0, 0, 0, 0, 0, 0, 249,
+2055 | 2055 if r0 > 8 goto 2331 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, InvalidInstructionData) [2, 2, 0, 0, 0, 0, 0, 0, 249,
+2062 | 2062 if r1 == 0 goto 2323 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(302)) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167, 153, 
+2060 | 2060 if r1 > r5 goto 2326 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, InvalidInstructionData) [2, 2, 0, 0, 0, 0, 0, 0, 249,
+2071 | 2071 if r1 == 0 goto 2320 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(302)) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167, 153, 
+2080 | 2080 if r1 == 0 goto 2317 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(127)) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167, 153, 
+2087 | 2087 if r1 == 0 goto 2314 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(111)) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167, 153, 
+2096 | 2096 if r1 == 0 goto 2311 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(302)) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167, 153, 
+1678 | 1678 if r3 < r2 goto 1680 | NOT NOTICED
+2107 | 2107 if r1 == r5 goto 2112 | NOT NOTICED
+2110 | 2110 if r1 != r5 goto 2308 | NOT NOTICED
+2114 | 2114 if r2 == r5 goto 2119 | NOT NOTICED
+2117 | 2117 if r2 != r5 goto 2308 | NOT NOTICED
+2128 | 2128 if r4 != r5 goto 2308 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(303)) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167, 153, 
+2131 | 2131 if r1 < 6 goto 2305 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(303)) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167, 153, 
+2150 | 2150 if r4 >= r2 goto 2302 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(303)) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167, 153, 
+2156 | 2156 if r3 > r1 goto 2299 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(303)) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167, 153, 
+2171 | 2171 if r0 > r1 goto 2296 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(303)) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167, 153, 
+2182 | 2182 if r2 < 8 goto 2293 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(302)) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167, 153, 
+2183 | 2183 if r2 > 64 goto 2290 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(302)) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167, 153, 
+2121 | 2121 if r3 == r5 goto 2126 | NOT NOTICED
+2191 | 2191 if r3 > r1 goto 2287 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(302)) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167, 153, 
+2198 | 2198 if r1 == 0 goto 2284 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(302)) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167, 153, 
+2206 | 2206 if r1 == 0 goto 2281 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(302)) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167, 153, 
+2213 | 2213 if r1 == 0 goto 2278 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(302)) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167, 153, 
+2221 | 2221 if r1 == 0 goto 2275 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(302)) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167, 153, 
+2234 | 2234 if r2 < 20 goto 2272 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(302)) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167, 153, 
+2241 | 2241 if r1 != 23 goto 2269 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(302)) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167, 153, 
+2255 | 2255 if r1 != 0 goto 2265 | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 3, 0, 0, 0, 0, 0, 0, 238, 224, 218, 135, 123, 0, 0, 0, 136,
+2409 | 2409 if r8 < 2 goto 2989 | any: L14 BAD new refuses Place, the model accepts: InstructionError(1, NotEnoughAccountKeys) [1, 6, 1, 0, 0, 255, 1, 0, 0, 
+2413 | 2413 if r2 != 255 goto 2986 | any: L14 BAD new refuses Place, the model accepts: InstructionError(1, Custom(109)) [1, 6, 1, 0, 0, 255, 1, 0, 0, 0, 0, 0, 
+2418 | 2418 if r1 != 255 goto 2983 | any: L14 BAD new refuses Place, the model accepts: InstructionError(1, Custom(109)) [1, 6, 1, 0, 0, 255, 1, 0, 0, 0, 0, 0, 
+2434 | 2434 if r1 == r5 goto 2436 | any: L14 BAD new Place: the book is not as the model says: bytes [820] request [1, 5, 4, 1, 0, 7, 2, 0, 0, 0, 0, 0, 0, 0, 1
+2437 | 2437 if r1 != 0 goto 2978 | any: L14 BAD new refuses Place, the model accepts: InstructionError(1, UnsupportedSysvar) [1, 6, 1, 0, 0, 255, 1, 0, 0, 0, 
+2441 | 2441 if r0 < 54 goto 2973 | any: L14 BAD new refuses Place, the model accepts: InstructionError(1, InvalidInstructionData) [1, 6, 1, 0, 0, 255, 1, 0, 0
+2444 | 2444 if r1 == 0 goto 2968 | any: L14 BAD new refuses Place, the model accepts: InstructionError(1, MissingRequiredSignature) [1, 6, 1, 0, 0, 255, 1, 0,
+2446 | 2446 if r1 == 0 goto 2963 | any: L14 BAD new refuses Place, the model accepts: InstructionError(1, InvalidAccountData) [1, 6, 1, 0, 0, 255, 1, 0, 0, 0,
+2460 | 2460 if r1 == r5 goto 2462 | any: L14 BAD new Place: the book is not as the model says: bytes [737, 738, 739, 740] request [1, 6, 1, 0, 0, 255, 1, 0, 0,
+2456 | 2456 if r1 == 0 goto 2958 | any: L14 BAD new refuses Place, the model accepts: InstructionError(1, IllegalOwner) [1, 6, 1, 0, 0, 255, 1, 0, 0, 0, 0, 0,
+2463 | 2463 if r1 == 0 goto 2953 | any: L14 BAD new refuses Place, the model accepts: InstructionError(1, AccountNotRentExempt) [1, 6, 1, 0, 0, 255, 1, 0, 0, 
+2465 | 2465 if r1 < 896 goto 2948 | any: L14 BAD new refuses Place, the model accepts: InstructionError(1, InvalidAccountData) [1, 6, 1, 0, 0, 255, 1, 0, 0, 0,
+2469 | 2469 if r1 != 1413829197 goto 2945 | any: L14 BAD new refuses Place, the model accepts: InstructionError(1, Custom(100)) [1, 6, 1, 0, 0, 255, 1, 0, 0, 0, 0, 0, 
+2471 | 2471 if r1 != 896 goto 2940 | any: L14 BAD new refuses Place, the model accepts: InstructionError(1, InvalidAccountData) [1, 6, 1, 0, 0, 255, 1, 0, 0, 0,
+2497 | 2497 if r1 == 0 goto 2500 | any: L14 BAD new Place: the book is not as the model says: bytes [738] request [1, 6, 1, 0, 0, 255, 1, 0, 0, 0, 0, 0, 0, 0,
+2478 | 2478 if r1 == 0 goto 2937 | any: L14 BAD new refuses Place, the model accepts: InstructionError(1, Custom(111)) [1, 6, 1, 0, 0, 255, 1, 0, 0, 0, 0, 0, 
+2503 | 2503 if r0 > 4 goto 2931 | any: L14 BAD new refuses Place, the model accepts: InstructionError(1, Custom(305)) [1, 6, 1, 0, 0, 255, 1, 0, 0, 0, 0, 0, 
+2501 | 2501 if r6 >= 8 goto 2934 | any: L14 BAD new refuses Place, the model accepts: InstructionError(1, Custom(304)) [1, 6, 1, 0, 0, 255, 1, 0, 0, 0, 0, 0, 
+2505 | 2505 if r0 <= 0 goto 2928 | any: L14 BAD new refuses Place, the model accepts: InstructionError(1, Custom(103)) [1, 6, 1, 0, 0, 255, 1, 0, 0, 0, 0, 0, 
+2507 | 2507 if r0 <= 0 goto 2928 | any: L14 BAD new refuses Place, the model accepts: InstructionError(1, Custom(103)) [1, 6, 1, 0, 0, 255, 1, 0, 0, 0, 0, 0, 
+2516 | 2516 if r0 == 0 goto 2566 | any: L14 BAD new refuses Place, the model accepts: InstructionError(1, Custom(103)) [1, 1, 3, 1, 8, 255, 2, 0, 0, 0, 0, 0, 
+2511 | 2511 if r0 > r5 goto 2928 | any: L14 BAD new refuses Place, the model accepts: InstructionError(1, Custom(103)) [1, 6, 1, 0, 0, 255, 1, 0, 0, 0, 0, 0, 
+2124 | 2124 if r3 != r5 goto 2308 | NOT NOTICED
+2520 | 2520 if r0 == 2 goto 2550 | any: L14 BAD new refuses Place, the model accepts: InstructionError(1, Custom(103)) [1, 5, 4, 1, 0, 7, 2, 0, 0, 0, 0, 0, 0,
+2518 | 2518 if r0 == 1 goto 2550 | any: L14 BAD new refuses Place, the model accepts: InstructionError(1, Custom(103)) [1, 5, 4, 1, 0, 7, 2, 0, 0, 0, 0, 0, 0,
+2522 | 2522 if r0 == 3 goto 2530 | any: L14 BAD new accepts Place, the model refuses: numbers: [1, 4, 3, 0, 0, 255, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 
+2526 | 2526 if r0 > 0 goto 2568 | any: L14 BAD new refuses Place, the model accepts: InstructionError(1, Custom(103)) [1, 0, 4, 1, 0, 255, 2, 0, 0, 0, 0, 0, 
+2531 | 2531 if r0 <= 0 goto 2547 | any: L14 BAD new refuses Place, the model accepts: InstructionError(1, Custom(103)) [1, 1, 3, 1, 8, 255, 2, 0, 0, 0, 0, 0, 
+2535 | 2535 if r0 > r5 goto 2544 | any: L14 BAD new refuses Place, the model accepts: InstructionError(1, Custom(103)) [1, 1, 3, 1, 8, 255, 2, 0, 0, 0, 0, 0, 
+2536 | 2536 if r8 <= 0 goto 2541 | any: L14 BAD new refuses Place, the model accepts: InstructionError(1, Custom(103)) [1, 1, 3, 1, 8, 255, 2, 0, 0, 0, 0, 0, 
+2551 | 2551 if r0 <= 0 goto 2563 | any: L14 BAD new refuses Place, the model accepts: InstructionError(1, Custom(103)) [1, 6, 1, 0, 0, 255, 1, 0, 0, 0, 0, 0, 
+2537 | 2537 if r8 <= 5000 goto 2568 | any: L14 BAD new refuses Place, the model accepts: InstructionError(1, Custom(103)) [1, 1, 3, 1, 8, 255, 2, 0, 0, 0, 0, 0, 
+2555 | 2555 if r0 > r5 goto 2560 | any: L14 BAD new refuses Place, the model accepts: InstructionError(1, Custom(103)) [1, 6, 1, 0, 0, 255, 1, 0, 0, 0, 0, 0, 
+2556 | 2556 if r8 <= 10000 goto 2568 | any: L14 BAD new refuses Place, the model accepts: InstructionError(1, Custom(103)) [1, 6, 1, 0, 0, 255, 1, 0, 0, 0, 0, 0, 
+2569 | 2569 if r0 == 255 goto 2609 | any: L14 BAD new accepts Place, the model refuses: link: [1, 7, 4, 1, 3, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+2567 | 2567 if r0 <= 0 goto 2925 | any: L14 BAD new refuses Place, the model accepts: InstructionError(1, Custom(103)) [1, 6, 0, 1, 0, 255, 2, 0, 0, 0, 0, 0, 
+2573 | 2573 if r0 == r6 goto 2603 | any: L14 BAD new refuses Place, the model accepts: InstructionError(1, Custom(304)) [1, 5, 4, 1, 0, 7, 2, 0, 0, 0, 0, 0, 0,
+2571 | 2571 if r0 >= 8 goto 2606 | any: L14 BAD new refuses Place, the model accepts: InstructionError(1, Custom(304)) [1, 5, 4, 1, 0, 7, 2, 0, 0, 0, 0, 0, 0,
+2584 | 2584 if r2 == 0 goto 2600 | any: L14 BAD new accepts Place, the model refuses: link: [1, 4, 0, 0, 0, 5, 2, 0, 0, 0, 0, 0, 0, 0, 115, 39, 0, 0, 0, 0, 0,
+2586 | 2586 if r3 != r5 goto 2597 | any: L14 BAD new accepts Place, the model refuses: link: [1, 2, 4, 1, 4, 6, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+2591 | 2591 if r1 == r6 goto 2595 | any: L14 BAD new accepts Place, the model refuses: link: [1, 0, 2, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0,
+2590 | 2590 if r1 == 255 goto 2595 | any: L14 BAD new accepts Place, the model refuses: link: [1, 0, 2, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0,
+2664 | 2664 if r3 >= 8 goto 2824 | any: L14 BAD new Place: the book is not as the model says: bytes [820] request [1, 4, 0, 1, 5, 255, 2, 0, 0, 0, 0, 0, 0, 0,
+2659 | 2659 if r3 == 0 goto 2824 | any: L14 BAD new Place: the book is not as the model says: bytes [820] request [1, 4, 0, 1, 5, 255, 2, 0, 0, 0, 0, 0, 0, 0,
+2665 | 2665 if r3 == r6 goto 2824 | any: L14 BAD new Place: the book is not as the model says: bytes [820] request [1, 4, 0, 1, 5, 255, 2, 0, 0, 0, 0, 0, 0, 0,
+2675 | 2675 if r2 == 0 goto 2824 | any: L14 BAD new Place: the book is not as the model says: bytes [820] request [1, 4, 0, 1, 5, 255, 2, 0, 0, 0, 0, 0, 0, 0,
+2781 | 2781 if r0 != 0 goto 2791 | any: L14 BAD new Place: the book is not as the model says: bytes [577, 579, 580] request [1, 4, 0, 1, 5, 255, 2, 0, 0, 0, 0
+2676 | 2676 if r5 != r6 goto 2824 | any: L14 BAD new Place: the book is not as the model says: bytes [820] request [1, 4, 0, 1, 5, 255, 2, 0, 0, 0, 0, 0, 0, 0,
+2883 | 2883 if r0 != 0 goto 2893 | any: L14 BAD new Place: the book is not as the model says: bytes [737, 738, 739, 740] request [1, 6, 1, 0, 0, 255, 1, 0, 0,
+2999 | 2999 if r0 < 4 goto 3220 | any: L14 BAD new refuses Init, the model accepts: InstructionError(1, NotEnoughAccountKeys) [0] now 5000 [(0, Ord8 { on: 0,
+3007 | 3007 if r1 != 255 goto 3214 | any: L14 BAD new refuses Init, the model accepts: InstructionError(1, Custom(109)) [0] now 5000 [(0, Ord8 { on: 0, kind: 10
+3003 | 3003 if r2 != 255 goto 3217 | any: L14 BAD new refuses Init, the model accepts: InstructionError(1, Custom(109)) [0] now 5000 [(0, Ord8 { on: 0, kind: 10
+3013 | 3013 if r1 != 255 goto 3211 | any: L14 BAD new refuses Init, the model accepts: InstructionError(1, Custom(109)) [0] now 5000 [(0, Ord8 { on: 0, kind: 10
+3018 | 3018 if r1 != 255 goto 3208 | any: L14 BAD new refuses Init, the model accepts: InstructionError(1, Custom(109)) [0] now 5000 [(0, Ord8 { on: 0, kind: 10
+3033 | 3033 if r1 != 0 goto 3203 | any: L14 BAD new refuses Init, the model accepts: InstructionError(1, UnsupportedSysvar) [0] now 5000 [(0, Ord8 { on: 0, ki
+3037 | 3037 if r1 == 0 goto 3198 | any: L14 BAD new refuses Init, the model accepts: InstructionError(1, InvalidAccountData) [0] now 5000 [(0, Ord8 { on: 0, k
+3039 | 3039 if r1 == 0 goto 3193 | any: L14 BAD new refuses Init, the model accepts: InstructionError(1, MissingRequiredSignature) [0] now 5000 [(0, Ord8 { on
+3049 | 3049 if r1 == 0 goto 3188 | any: L14 BAD new refuses Init, the model accepts: InstructionError(1, IllegalOwner) [0] now 5000 [(0, Ord8 { on: 0, kind: 1
+3051 | 3051 if r1 == 0 goto 3183 | any: L14 BAD new refuses Init, the model accepts: InstructionError(1, AccountNotRentExempt) [0] now 5000 [(0, Ord8 { on: 0,
+3055 | 3055 if r1 != 0 goto 3173 | any: L14 BAD new accepts Init, the model refuses: not empty: [0] now 5000 [(0, Ord8 { on: 1, kind: 0, buys: 1, flags: 1, li
+3053 | 3053 if r1 < 896 goto 3178 | any: L14 BAD new refuses Init, the model accepts: InstructionError(1, InvalidAccountData) [0] now 5000 [(0, Ord8 { on: 0, k
+3057 | 3057 if r1 != 896 goto 3168 | any: L14 BAD new refuses Init, the model accepts: InstructionError(1, InvalidAccountData) [0] now 5000 [(0, Ord8 { on: 0, k
+3059 | 3059 if r1 == 0 goto 3163 | any: L14 BAD new refuses Init, the model accepts: InstructionError(1, MissingRequiredSignature) [0] now 5000 [(0, Ord8 { on
+3066 | 3066 if r1 == 0 goto 3160 | any: L14 BAD new refuses Init, the model accepts: InstructionError(1, Custom(306)) [0] now 5000 [(0, Ord8 { on: 0, kind: 10
+3068 | 3068 if r1 == 0 goto 3155 | any: L14 BAD new refuses Init, the model accepts: InstructionError(1, AccountNotRentExempt) [0] now 5000 [(0, Ord8 { on: 0,
+3070 | 3070 if r1 < 136 goto 3152 | any: L14 BAD new refuses Init, the model accepts: InstructionError(1, Custom(306)) [0] now 5000 [(0, Ord8 { on: 0, kind: 10
+3072 | 3072 if r1 != 1480934480 goto 3149 | any: L14 BAD new refuses Init, the model accepts: InstructionError(1, Custom(306)) [0] now 5000 [(0, Ord8 { on: 0, kind: 10
+671 | 671 r3 |= r5 op4f | any: L14 BAD new Cancel: the book is not as the model says: bytes [416, 420] request [3, 3]
+3074 | 3074 if r1 == 136 goto 3078 | any: L14 BAD new refuses Init, the model accepts: InstructionError(1, Custom(306)) [0] now 5000 [(0, Ord8 { on: 0, kind: 10
+1480 | 1480 r2 = 1 opb7 | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 1, 0, 0, 0, 0, 0, 0, 48, 229, 28, 45, 55, 0, 0, 0, 136, 19,
+3014 | 3014 r1 = [r10-56] op79 | any: L14 BAD a call that aborts: new Init InstructionError(1, ProgramFailedToComplete)
+1536 | 1536 [r10-112] = r0 op7b | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 1, 0, 0, 0, 0, 0, 0, 185, 143, 160, 172, 119, 0, 0, 0, 136,
+1633 | 1633 r0 = [r10-136] op79 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(301)) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167, 153, 
+1757 | 1757 [r10-56] = r0 op7b | any: L14 BAD new Fill: the book is not as the model says: bytes [417, 418, 420] request [2, 2, 0, 0, 0, 0, 0, 0, 115, 157, 
+2524 | 2524 if r0 != 4 goto 2568 | NOT NOTICED
+483 | 483 r3 = 80 opb7 | NOT NOTICED
+2724 | 2724 r2 |= r3 op4f | any: L14 BAD new Place: the book is not as the model says: bytes [816, 817] request [1, 4, 0, 1, 5, 255, 2, 0, 0, 0, 0, 0, 
+2649 | 2649 [r10-192] = r0 op7b | NOT NOTICED
+2339 | 2339 r0 = 1 opb7 | NOT NOTICED
+2321 | 2321 r0 = 1 opb7 | matrix: > STILL ACCEPTED | Fill | account 3 owned by System program | new
+1588 | 1588 r0 = 0 opb7 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(0)) [2, 1, 0, 0, 0, 0, 0, 0, 111, 174, 90, 189
+1828 | 1828 [r8+8] = r5 op7b | NOT NOTICED
+1892 | 1892 r5 += -24 op7 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(301)) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167, 153, 
+1337 | 1337 r0 = 1 opb7 | any: L14 BAD new accepts Fill, the model refuses: overflow: [2, 1, 0, 0, 0, 0, 0, 0, 82, 176, 146, 161, 13, 0, 0, 0, 136, 1
+1567 | 1567 [r10-136] = r0 op7b | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 1, 0, 0, 0, 0, 0, 0, 185, 143, 160, 172, 119, 0, 0, 0, 136,
+718 | 718 r2 = [r10-56] op79 | NOT NOTICED
+2136 | 2136 r3 = [r10-144] op79 | NOT NOTICED
+2147 | 2147 r2 |= r3 op4f | NOT NOTICED
+943 | 943 r4 = r5 opbf | story: L14 BAD new accepts Fill, the model refuses: no order: [2, 1, 0, 0, 0, 0, 0, 0, 182, 163, 241, 218, 47, 0, 0, 0, 253, 
+2943 | 2943 r0 = 1 opb7 | matrix: > STILL ACCEPTED | Place | account 0 has another size | new
+1659 | 1659 r1 = [r6+1] op71 | any: L14 BAD new Fill: the book is not as the model says: bytes [552, 553] request [2, 1, 0, 0, 0, 0, 0, 0, 76, 25, 138, 48
+3137 | 3137 [r6+328] = r8 op7b | story: L14 BAD new Init: the book is not as the model says: bytes [232, 233, 234, 235, 236, 237, 238, 239] request [0]
+91 | 91 r0 = r1 opbf | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 2, 0, 0, 0, 0, 0, 0, 112, 85, 212, 242, 198, 0, 0, 0, 136, 
+468 | 468 r1 = [r6+88] op79 | any: L14 BAD new refuses CancelAll, the model accepts: InstructionError(1, InvalidAccountData) [4] now 5000 [(0, Ord8 { on:
+739 | 739 r1 = r6 opbf | any: L14 BAD new refuses Cancel, the model accepts: InstructionError(1, ProgramFailedToComplete) [3, 7] now 5000 [(0, Ord8 
+878 | 878 r6 = r3 opbf | NOT NOTICED
+211 | 211 r1 += -40 op7 | any: L14 BAD a call that aborts: new Crank InstructionError(1, ProgramFailedToComplete)
+549 | 549 r2 = [r6+8] op71 | any: L14 BAD new refuses Cancel, the model accepts: InstructionError(1, Custom(109)) [3, 7] now 5000 [(0, Ord8 { on: 1, kin
+1652 | 1652 r0 = [r10-144] op79 | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 1, 0, 0, 0, 0, 0, 0, 75, 239, 118, 2, 1, 0, 0, 0, 136, 19, 
+1223 | 1223 r0 = [r2+40] op79 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, ArithmeticOverflow) [2, 1, 0, 0, 0, 0, 0, 0, 153, 30,
+2250 | 2250 r2 = [r10-104] op79 | any: L14 BAD a call that aborts: new Fill InstructionError(1, ProgramFailedToComplete)
+966 | 966 r8 += r7 opf | NOT NOTICED
+2009 | 2009 r0 = [r10-40] op79 | NOT NOTICED
+615 | 615 r3 = r1 opbf | any: L14 BAD new refuses Cancel, the model accepts: InstructionError(1, ProgramFailedToComplete) [3, 7] now 5000 [(0, Ord8 
+690 | 690 r2 = r1 opbf | any: L14 BAD new refuses Cancel, the model accepts: InstructionError(1, ProgramFailedToComplete) [3, 3] now 5000 [(0, Ord8 
+2387 | 2387 r5 = imm64 0 | NOT NOTICED
+2163 | 2163 r3 <<= 8 op67 | matrix: < STILL ACCEPTED | Fill | twice in one transaction | new
+616 | 616 r3 += 260 op7 | any: L14 BAD new Cancel: the book is not as the model says: bytes [420] request [3, 3]
+2809 | 2809 r1 |= r2 op4f | any: L14 BAD new Place: the book is not as the model says: bytes [500] request [1, 2, 0, 6, 16, 3, 1, 0, 0, 0, 0, 0, 0, 0, 
+2600 | 2600 [r7+8] = 304 op7a | NOT NOTICED
+1146 | 1146 r0 = 0 opb7 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(0)) [2, 1, 0, 0, 0, 0, 0, 0, 115, 32, 207, 233
+1632 | 1632 r1 = [r10-16] op79 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(301)) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167, 153, 
+2661 | 2661 r3 += 260 op7 | any: L14 BAD new Place: the book is not as the model says: bytes [820] request [1, 4, 0, 1, 5, 255, 2, 0, 0, 0, 0, 0, 0, 0,
+1307 | 1307 r0 = 0 opb7 | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 2, 0, 0, 0, 0, 0, 0, 254, 28, 230, 117, 19, 0, 0, 0, 136, 1
+2801 | 2801 r2 = r6 opbf | any: L14 BAD new Place: the book is not as the model says: bytes [500, 501] request [1, 2, 0, 6, 16, 3, 1, 0, 0, 0, 0, 0, 0
+1700 | 1700 r5 = r4 opbf | any: L14 BAD new Fill: the book is not as the model says: bytes [32, 40, 472, 473, 496, 500, 528] request [2, 2, 0, 0, 0, 0
+2867 | 2867 r2 = r1 opbf | any: L14 BAD new refuses Place, the model accepts: InstructionError(1, ProgramFailedToComplete) [1, 6, 1, 0, 0, 255, 1, 0, 
+1526 | 1526 r0 = [r10-104] op79 | any: L14 BAD new Fill: the book is not as the model says: bytes [16, 17, 18, 19, 32, 33, 34, 35, 40, 41, 42, 528, 529, 530,
+652 | 652 r9 = r3 opbf | any: L14 BAD new refuses Cancel, the model accepts: InstructionError(1, ProgramFailedToComplete) [3, 3] now 5000 [(0, Ord8 
+732 | 732 r1 += 264 op7 | any: L14 BAD new Cancel: the book is not as the model says: bytes [824] request [3, 7]
+1068 | 1068 r1 = [r10-8] op79 | NOT NOTICED
+1686 | 1686 r0 = [r6+0] op79 | any: L14 BAD new Fill: the book is not as the model says: bytes [32, 33, 34, 35, 40, 41, 42, 496, 498, 528, 529, 530, 816, 
+1695 | 1695 r0 = 0 opb7 | any: L14 BAD new Fill: the book is not as the model says: bytes [419] request [2, 1, 0, 0, 0, 0, 0, 0, 111, 174, 90, 189, 5
+213 | 213 r1 = r0 opbf | any: L14 BAD new refuses Crank, the model accepts: InstructionError(1, UnsupportedSysvar) [5, 4] now 5000 [(0, Ord8 { on: 1
+2928 | 2928 [r7+8] = 103 op7a | NOT NOTICED
+2436 | 2436 [r10-56] = r0 op7b | any: L14 BAD new refuses Place, the model accepts: InstructionError(1, InvalidInstructionData) [1, 6, 1, 0, 0, 255, 1, 0, 0
+700 | 700 r2 += r8 opf | any: L14 BAD new refuses Cancel, the model accepts: InstructionError(1, ProgramFailedToComplete) [3, 3] now 5000 [(0, Ord8 
+586 | 586 r1 = r0 opbf | NOT NOTICED
+608 | 608 r1 = r6 opbf | any: L14 BAD new refuses Cancel, the model accepts: InstructionError(1, ProgramFailedToComplete) [3, 7] now 5000 [(0, Ord8 
+2509 | 2509 r5 = imm64 -727379968 | any: L14 BAD new accepts Place, the model refuses: numbers: [1, 5, 4, 1, 0, 255, 2, 0, 0, 0, 0, 0, 0, 0, 1, 16, 165, 212, 2
+2780 | 2780 r0 = [r10-56] op79 | any: L14 BAD new Place: the book is not as the model says: bytes [577, 579, 580] request [1, 4, 0, 1, 5, 255, 2, 0, 0, 0, 0
+3005 | 3005 r9 = r0 opbf | NOT NOTICED
+3060 | 3060 r1 = r8 opbf | any: L14 BAD new refuses Init, the model accepts: InstructionError(1, Custom(306)) [0] now 5000 [(0, Ord8 { on: 0, kind: 10
+948 | 948 r5 %= r7 op9f | NOT NOTICED
+2674 | 2674 r5 = [r5+0] op71 | any: L14 BAD new Place: the book is not as the model says: bytes [820] request [1, 4, 0, 1, 5, 255, 2, 0, 0, 0, 0, 0, 0, 0,
+988 | 988 r2 /= r7 op3f | NOT NOTICED
+2802 | 2802 r2 <<= 32 op67 | any: L14 BAD new Place: the book is not as the model says: bytes [500] request [1, 2, 0, 6, 16, 3, 1, 0, 0, 0, 0, 0, 0, 0, 
+2695 | 2695 r0 = [r5+0] op71 | any: L14 BAD new Place: the book is not as the model says: bytes [501] request [1, 0, 1, 0, 0, 255, 1, 0, 0, 0, 0, 0, 0, 0,
+2589 | 2589 r1 = [r1+0] op71 | any: L14 BAD new accepts Place, the model refuses: link: [1, 0, 2, 1, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0,
+2468 | 2468 r1 = [r6+96] op61 | any: L14 BAD new refuses Place, the model accepts: InstructionError(1, Custom(100)) [1, 6, 1, 0, 0, 255, 1, 0, 0, 0, 0, 0, 
+617 | 617 r3 += r8 opf | any: L14 BAD new Cancel: the book is not as the model says: bytes [420] request [3, 3]
+2276 | 2276 r0 = 1 opb7 | matrix: > STILL ACCEPTED | Fill | Percolator called by another Percolator | new
+2756 | 2756 r2 += 288 op7 | any: L14 BAD new Place: the book is not as the model says: bytes [608, 609] request [1, 4, 0, 1, 5, 255, 2, 0, 0, 0, 0, 0, 
+1863 | 1863 [r8+8] = r5 op7b | NOT NOTICED
+1424 | 1424 [r7+0] = r5 op7b | any: L14 BAD new Fill: the book is not as the model says: bytes [16] request [2, 1, 0, 0, 0, 0, 0, 0, 172, 192, 224, 94, 19
+2647 | 2647 r1 += r9 opf | any: L14 BAD new refuses Place, the model accepts: InstructionError(1, ProgramFailedToComplete) [1, 6, 1, 0, 0, 255, 1, 0, 
+1541 | 1541 [r10-120] = r9 op7b | NOT NOTICED
+2323 | 2323 [r7+8] = 302 op7a | NOT NOTICED
+847 | 847 r7 *= r1 op2f | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(301)) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167, 153, 
+2819 | 2819 r5 = 0 opb7 | NOT NOTICED
+2614 | 2614 r2 += 256 op7 | any: L14 BAD new Place: the book is not as the model says: bytes [818, 819, 820, 821, 824] request [1, 5, 4, 1, 0, 7, 2, 0,
+160 | 160 r3 = [r1+0] op79 | any: L14 BAD new refuses CancelAll, the model accepts: InstructionError(1, IllegalOwner) [4] now 5000 [(0, Ord8 { on: 1, ki
+447 | 447 r0 = [r10-40] op79 | NOT NOTICED
+2495 | 2495 [r10-120] = r0 op7b | any: L14 BAD new refuses Place, the model accepts: InstructionError(1, Custom(103)) [1, 6, 1, 0, 0, 255, 1, 0, 0, 0, 0, 0, 
+1608 | 1608 r0 = 1 opb7 | NOT NOTICED
+2067 | 2067 [r10-80] = r0 op7b | any: L14 BAD a call that aborts: new Fill InstructionError(1, ProgramFailedToComplete)
+2399 | 2399 r0 = 1 opb7 | NOT NOTICED
+2742 | 2742 r2 += r9 opf | any: L14 BAD new Place: the book is not as the model says: bytes [824] request [1, 7, 4, 1, 0, 255, 2, 0, 0, 0, 0, 0, 0, 0,
+171 | 171 r1 = 0 opb7 | matrix: > STILL ACCEPTED | Cancel | account 0 byte 152 turned | new
+1824 | 1824 [r8+8] = r5 op7b | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(301)) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167, 153, 
+3030 | 3030 r1 += -40 op7 | any: L14 BAD a call that aborts: new Init InstructionError(1, ProgramFailedToComplete)
+2180 | 2180 r3 <<= 8 op67 | NOT NOTICED
+297 | 297 r1 = [r8+0] op79 | any: L14 BAD new Crank: the book is not as the model says: bytes [600, 601] request [5, 4]
+2115 | 2115 r5 = imm64 81058357 | NOT NOTICED
+2735 | 2735 r3 = [r10-80] op79 | any: L14 BAD new Place: the book is not as the model says: bytes [580] request [1, 4, 0, 1, 5, 255, 2, 0, 0, 0, 0, 0, 0, 0,
+1537 | 1537 r4 = [r10-112] op79 | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 1, 0, 0, 0, 0, 0, 0, 48, 229, 28, 45, 55, 0, 0, 0, 136, 19,
+621 | 621 r3 *= 80 op27 | any: L14 BAD new Cancel: the book is not as the model says: bytes [420] request [3, 3]
+1112 | 1112 r2 *= r8 op2f | NOT NOTICED
+633 | 633 r9 += 257 op7 | any: L14 BAD new Cancel: the book is not as the model says: bytes [417] request [3, 3]
+256 | 256 r1 = r9 opbf | any: L14 BAD a call that aborts: new Crank InstructionError(1, ProgramFailedToComplete)
+1138 | 1138 r2 += 1 op7 | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 2, 0, 0, 0, 0, 0, 0, 195, 92, 191, 185, 110, 0, 0, 0, 136, 
+3190 | 3190 [r7+8] = r5 op7b | NOT NOTICED
+198 | 198 r1 = [r9+0] op71 | any: L14 BAD new refuses Crank, the model accepts: InstructionError(1, Custom(109)) [5, 4] now 5000 [(0, Ord8 { on: 1, kind
+1 | 1 r2 = [r6+0] op79 | any: L14 BAD a call that aborts: new Fill InstructionError(1, ProgramFailedToComplete)
+2896 | 2896 r1 |= r0 op4f | any: L14 BAD new Place: the book is not as the model says: bytes [816] request [1, 5, 4, 1, 0, 7, 2, 0, 0, 0, 0, 0, 0, 0, 1
+1705 | 1705 r0 = [r3+0] op79 | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 3, 0, 0, 0, 0, 0, 0, 74, 228, 165, 252, 214, 0, 0, 0, 136, 
+2284 | 2284 [r7+8] = 302 op7a | NOT NOTICED
+1878 | 1878 [r10-16] = 0 op7a | NOT NOTICED
+1509 | 1509 r0 = [r10-96] op79 | any: L14 BAD new Fill: the book is not as the model says: bytes [24, 25, 26, 368, 369, 370, 496, 500, 528, 552, 553, 580, 6
+257 | 257 r1 += 104 op7 | any: L14 BAD new refuses Crank, the model accepts: InstructionError(1, Custom(306)) [5, 4] now 5000 [(0, Ord8 { on: 1, kind
+2980 | 2980 [r7+8] = r5 op7b | NOT NOTICED
+1190 | 1190 r1 = r3 opbf | any: L14 BAD new Fill: the book is not as the model says: bytes [32, 33, 34, 35, 36] request [2, 2, 0, 0, 0, 0, 0, 0, 84, 4
+15 | 15 r1 = [r6+0] op79 | any: L14 BAD new refuses Crank, the model accepts: InstructionError(1, InvalidArgument) [5, 4] now 5000 [(0, Ord8 { on: 1, 
+1388 | 1388 r1 = [r10-32] op79 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(301)) [2, 1, 0, 0, 0, 0, 0, 0, 111, 174, 90, 1
+2137 | 2137 r3 = [r3+89] op71 | NOT NOTICED
+2868 | 2868 r2 += 304 op7 | any: L14 BAD new Place: the book is not as the model says: bytes [784, 785] request [1, 6, 1, 0, 0, 255, 1, 0, 0, 0, 0, 0, 
+1593 | 1593 r2 = [r10-88] op79 | any: L14 BAD a call that aborts: new Fill InstructionError(1, ProgramFailedToComplete)
+859 | 859 r5 = -1 opb4 | NOT NOTICED
+1491 | 1491 r0 = [r10-88] op79 | any: L14 BAD a call that aborts: new Fill InstructionError(1, ProgramFailedToComplete)
+1240 | 1240 [r10-80] = r0 op7b | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 2, 0, 0, 0, 0, 0, 0, 147, 66, 89, 36, 106, 0, 0, 0, 136, 19
+1978 | 1978 r0 = [r10-72] op79 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, NotEnoughAccountKeys) [2, 2, 0, 0, 0, 0, 0, 0, 249, 1
+1758 | 1758 r7 <<= 24 op67 | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 2, 0, 0, 0, 0, 0, 0, 235, 190, 185, 81, 191, 0, 0, 0, 136, 
+1502 | 1502 r1 = r7 opbf | NOT NOTICED
+235 | 235 r8 = r6 opbf | any: L14 BAD new refuses Crank, the model accepts: InstructionError(1, Custom(305)) [5, 4] now 5000 [(0, Ord8 { on: 1, kind
+1076 | 1076 r6 = 0 opb7 | NOT NOTICED
+3198 | 3198 r5 = imm64 0 | NOT NOTICED
+2902 | 2902 r1 |= r2 op4f | any: L14 BAD new Place: the book is not as the model says: bytes [817, 820] request [1, 5, 4, 1, 0, 7, 2, 0, 0, 0, 0, 0, 0,
+1171 | 1171 r5 -= r4 op1f | any: L14 BAD new Fill: the book is not as the model says: bytes [24, 25, 26, 496, 500, 528, 552, 553, 580, 608, 848, 849, 8
+2174 | 2174 r2 += r5 opf | any: L14 BAD a call that aborts: new Fill InstructionError(1, ProgramFailedToComplete)
+2826 | 2826 r2 = r1 opbf | any: L14 BAD new Place: the book is not as the model says: bytes [737, 738, 739, 740] request [1, 6, 1, 0, 0, 255, 1, 0, 0,
+2185 | 2185 r3 += 37 op7 | NOT NOTICED
+1468 | 1468 r0 = [r6+32] op79 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(301)) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167, 153, 
+931 | 931 r5 = -1 opb4 | NOT NOTICED
+2262 | 2262 [r7+0] = 0 op7a | NOT NOTICED
+3147 | 3147 r0 = 0 opb7 | any: L14 BAD new refuses Init, the model accepts: InstructionError(1, Custom(0)) [0] now 5000 [(0, Ord8 { on: 0, kind: 109,
+2285 | 2285 r0 = 1 opb7 | matrix: > STILL ACCEPTED | Fill | account 0 = Percolator | new
+2814 | 2814 [r0+0] = r1 op7b | any: L14 BAD new Place: the book is not as the model says: bytes [500, 504, 508] request [1, 2, 0, 6, 16, 3, 1, 0, 0, 0, 0,
+3115 | 3115 [r6+104] = 0 op7a | NOT NOTICED
+1886 | 1886 r0 = [r0+16] op79 | NOT NOTICED
+2733 | 2733 r3 <<= 24 op67 | any: L14 BAD new Place: the book is not as the model says: bytes [579] request [1, 4, 0, 1, 5, 255, 2, 0, 0, 0, 0, 0, 0, 0,
+2021 | 2021 r1 = r6 opbf | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, IllegalOwner) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167, 153,
+1482 | 1482 r2 = 0 opb7 | NOT NOTICED
+1584 | 1584 r0 = 0 opb7 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(0)) [2, 1, 0, 0, 0, 0, 0, 0, 210, 223, 179, 20
+655 | 655 r9 = [r9+0] op71 | any: L14 BAD new Cancel: the book is not as the model says: bytes [342] request [3, 2]
+2541 | 2541 [r7+8] = 103 op7a | NOT NOTICED
+1203 | 1203 r7 = r4 opbf | any: L14 BAD a call that aborts: new Fill InstructionError(1, ProgramFailedToComplete)
+588 | 588 r1 = [r6+80] op79 | NOT NOTICED
+837d | 837 r6 = r1 opbf | NOT NOTICED
+1266d | 1266 r3 = [r10-56] op79 | any: L14 BAD new Fill: the book is not as the model says: bytes [24, 25, 26, 496, 500, 528, 552, 553, 580, 608, 848, 849, 8
+1557d | 1557 r0 = [r10-120] op79 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(301)) [2, 1, 0, 0, 0, 0, 0, 0, 153, 30, 78, 24
+768 | 768 r3 = 0 opb7 | NOT NOTICED
+2639d | 2639 r0 = [r2+0] op71 | any: L14 BAD new Place: the book is not as the model says: bytes [741] request [1, 5, 0, 0, 31, 6, 1, 0, 0, 0, 0, 0, 0, 0, 
+750d | 750 [r1+0] = 0 op7a | any: L14 BAD new Cancel: the book is not as the model says: bytes [856, 857] request [3, 7]
+3109d | 3109 r1 = r6 opbf | any: L14 BAD new Init: the book is not as the model says: bytes [257, 258, 259, 260, 264, 280, 288, 289, 290, 296, 297, 304
+2244d | 2244 [r6+104] = r5 op7b | any: L14 BAD new Fill: the book is not as the model says: bytes [8] request [2, 2, 0, 0, 0, 0, 0, 0, 249, 167, 153, 7, 146,
+371 | 371 r5 = imm64 0 | NOT NOTICED
+668d | 668 r3 |= r5 op4f | any: L14 BAD new Cancel: the book is not as the model says: bytes [416, 417, 418] request [3, 3]
+2810d | 2810 r2 = [r10-192] op79 | NOT NOTICED
+348d | 348 [r7+8] = 306 op7a | NOT NOTICED
+3094d | 3094 r0 = [r10-56] op79 | any: L14 BAD new refuses Init, the model accepts: InstructionError(1, ProgramFailedToComplete) [0] now 5000 [(0, Ord8 { on:
+2508d | 2508 r0 = [r10-96] op79 | any: L14 BAD new accepts Place, the model refuses: numbers: [1, 7, 3, 0, 9, 255, 2, 0, 0, 0, 0, 0, 0, 0, 255, 1, 171, 254, 
+2475d | 2475 r2 += 240 op7 | any: L14 BAD new refuses Place, the model accepts: InstructionError(1, Custom(111)) [1, 6, 1, 0, 0, 255, 1, 0, 0, 0, 0, 0, 
+763d | 763 r6 += 328 op7 | any: L14 BAD new Cancel: the book is not as the model says: bytes [80, 81, 82, 83, 84, 85, 86, 87] request [3, 1]
+2629d | 2629 r0 = [r2+0] op71 | any: L14 BAD new Place: the book is not as the model says: bytes [818] request [1, 5, 4, 1, 0, 7, 2, 0, 0, 0, 0, 0, 0, 0, 1
+1332d | 1332 [r7+0] = r1 op7b | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(301)) [2, 1, 0, 0, 0, 0, 0, 0, 115, 32, 207, 2
+592d | 592 r8 = r6 opbf | any: L14 BAD new refuses Cancel, the model accepts: InstructionError(1, ProgramFailedToComplete) [3, 7] now 5000 [(0, Ord8 
+861d | 861 r5 = r2 opbf | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 1, 0, 0, 0, 0, 0, 0, 106, 149, 19, 210, 164, 0, 0, 0, 136, 
+1544d | 1544 [r10-120] = r1 op7b | NOT NOTICED
+1013d | 1013 r0 = imm64 0 | any: panicked at src/lim14.rs:75:337:
+147d | 147 r2 += 10343 op7 | any: L14 BAD new refuses CancelAll, the model accepts: InstructionError(1, NotEnoughAccountKeys) [4] now 5000 [(0, Ord8 { o
+2099d | 2099 r2 = [r10-144] op79 | any: L14 BAD a call that aborts: new Fill InstructionError(1, ProgramFailedToComplete)
+2184d | 2184 r3 = [r10-144] op79 | NOT NOTICED
+1331d | 1331 r1 = r0 opbf | NOT NOTICED
+3171d | 3171 r0 = 1 opb7 | NOT NOTICED
+2731d | 2731 r2 |= r3 op4f | any: L14 BAD new Place: the book is not as the model says: bytes [578] request [1, 4, 0, 1, 5, 255, 2, 0, 0, 0, 0, 0, 0, 0,
+1602d | 1602 r0 = imm64 -727379968 | any: panicked at src/lim14.rs:75:337:
+2737d | 2737 r2 |= r3 op4f | any: L14 BAD new Place: the book is not as the model says: bytes [580] request [1, 4, 0, 1, 5, 255, 2, 0, 0, 0, 0, 0, 0, 0,
+1929d | 1929 r1 = [r10-56] op79 | any: L14 BAD a call that aborts: new Fill InstructionError(1, ProgramFailedToComplete)
+320d | 320 r3 = 0 opb7 | NOT NOTICED
+2169d | 2169 [r10-152] = r0 op7b | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(302)) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167, 153, 
+2406d | 2406 r6 = r1 opbf | NOT NOTICED
+3098d | 3098 [r10-112] = r0 op7b | any: L14 BAD new Init: the book is not as the model says: bytes [211, 212, 213, 214, 215] request [0]
+627d | 627 r9 += 260 op7 | any: L14 BAD new Cancel: the book is not as the model says: bytes [420] request [3, 3]
+457d | 457 r1 = r6 opbf | any: L14 BAD new refuses CancelAll, the model accepts: InstructionError(1, ProgramFailedToComplete) [4] now 5000 [(0, Ord8 
+509d | 509 [r7+8] = r5 op7b | NOT NOTICED
+705d | 705 [r2+0] = 0 op7a | any: L14 BAD new Cancel: the book is not as the model says: bytes [544] request [3, 3]
+419d | 419 r0 = 0 opb7 | NOT NOTICED
+2517d | 2517 r0 = [r10-72] op79 | NOT NOTICED
+456d | 456 r2 += r5 opf | any: L14 BAD new refuses CancelAll, the model accepts: InstructionError(1, IllegalOwner) [4] now 5000 [(0, Ord8 { on: 1, ki
+0d | 0 r6 = r1 opbf | any: L14 BAD a call that aborts: new Fill InstructionError(1, ProgramFailedToComplete)
+351d | 351 [r7+8] = 306 op7a | NOT NOTICED
+306d | 306 r4 = r0 opbf | any: L14 BAD new refuses Crank, the model accepts: InstructionError(1, Custom(106)) [5, 4] now 5000 [(0, Ord8 { on: 1, kind
+1840d | 1840 [r8+16] = r1 op7b | NOT NOTICED
+1003d | 1003 r5 = r2 opbf | NOT NOTICED
+801d | 801 [r7+8] = r5 op7b | NOT NOTICED
+42d | 42 r2 = r10 opbf | any: L14 BAD new refuses CancelAll, the model accepts: InstructionError(1, ProgramFailedToComplete) [4] now 5000 [(0, Ord8 
+2237d | 2237 r5 = [r10-160] op79 | NOT NOTICED
+2732d | 2732 r3 = [r10-136] op79 | any: L14 BAD new Place: the book is not as the model says: bytes [579, 581] request [1, 4, 0, 1, 5, 255, 2, 0, 0, 0, 0, 0, 
+2846d | 2846 [r2+0] = r5 op7b | any: L14 BAD new Place: the book is not as the model says: bytes [744] request [1, 6, 0, 1, 0, 255, 2, 0, 0, 0, 0, 0, 0, 0,
+878d | 878 r6 = r3 opbf | NOT NOTICED
+2648d | 2648 r0 = [r1+0] op71 | NOT NOTICED
+1790d | 1790 r5 = [r10-72] op79 | any: L14 BAD new Fill: the book is not as the model says: bytes [552, 553] request [2, 1, 0, 0, 0, 0, 0, 0, 76, 25, 138, 48
+538d | 538 r5 = imm64 0 | any: panicked at src/lim14.rs:75:337:
+1634d | 1634 r5 = [r10-144] op79 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(301)) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167, 153, 
+1488d | 1488 r0 = 0 opb7 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(0)) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167, 153, 7,
+1702d | 1702 r5 += 256 op7 | any: L14 BAD new Fill: the book is not as the model says: bytes [4, 32, 40, 472, 473, 496, 500, 528] request [2, 2, 0, 0, 0
+2902d | 2902 r1 |= r2 op4f | any: L14 BAD new Place: the book is not as the model says: bytes [819] request [1, 6, 4, 0, 5, 7, 2, 0, 0, 0, 0, 0, 0, 0, 0
+164d | 164 r5 = 0 opb7 | matrix: > STILL ACCEPTED | Cancel | account 0 = somebody else's book | new
+3125d | 3125 r5 = [r10-96] op79 | any: L14 BAD new Init: the book is not as the model says: bytes [184, 185, 186, 187, 188, 189, 190, 191] request [0]
+3021d | 3021 r1 = r0 opbf | NOT NOTICED
+65d | 65 r1 = r0 opbf | any: L14 BAD new refuses Cancel, the model accepts: InstructionError(1, Custom(0)) [3, 7] now 5000 [(0, Ord8 { on: 1, kind:
+2d | 2 r1 = r6 opbf | NOT NOTICED
+691d | 691 r2 += 280 op7 | any: L14 BAD new Cancel: the book is not as the model says: bytes [520, 521, 522, 523] request [3, 3]
+741d | 741 r1 += r8 opf | any: L14 BAD new refuses Cancel, the model accepts: InstructionError(1, ProgramFailedToComplete) [3, 7] now 5000 [(0, Ord8 
+1419d | 1419 r0 = 0 opb7 | NOT NOTICED
+2137d | 2137 r3 = [r3+89] op71 | NOT NOTICED
+2252d | 2252 r4 = 0 opb7 | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 3, 0, 0, 0, 0, 0, 0, 238, 224, 218, 135, 123, 0, 0, 0, 136,
+2631d | 2631 r2 = r1 opbf | any: L14 BAD new refuses Place, the model accepts: InstructionError(1, ProgramFailedToComplete) [1, 6, 1, 0, 0, 255, 1, 0, 
+1769d | 1769 r5 = imm64 -1 | any: panicked at src/lim14.rs:75:337:
+1987d | 1987 r1 = [r1+0] op71 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(109)) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167, 153, 
+2347d | 2347 r0 = 1 opb7 | NOT NOTICED
+221d | 221 r1 = [r10-64] op79 | any: L14 BAD a call that aborts: new Crank InstructionError(1, ProgramFailedToComplete)
+2058d | 2058 r1 += 32 op7 | any: L14 BAD new accepts Fill, the model refuses: shape of the request: [2, 2, 0, 0, 0, 0, 0, 0, 212, 124, 192, 148, 192, 0
+1703d | 1703 r3 = [r10-32] op79 | any: L14 BAD a call that aborts: new Fill InstructionError(1, ProgramFailedToComplete)
+812d | 812 r0 = 1 opb7 | NOT NOTICED
+1871d | 1871 r0 = 0 opb7 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(0)) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167, 153, 7,
+1293d | 1293 r3 = 10000 opb7 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(301)) [2, 1, 0, 0, 0, 0, 0, 0, 66, 172, 201, 2
+1514d | 1514 r5 = 0 opb7 | NOT NOTICED
+2620d | 2620 [r10-144] = r0 op7b | any: L14 BAD new Place: the book is not as the model says: bytes [816] request [1, 5, 4, 1, 0, 7, 2, 0, 0, 0, 0, 0, 0, 0, 1
+200d | 200 r1 = r9 opbf | any: L14 BAD a call that aborts: new Crank InstructionError(1, ProgramFailedToComplete)
+466d | 466 r1 = [r6+96] op61 | any: L14 BAD new refuses CancelAll, the model accepts: InstructionError(1, Custom(100)) [4] now 5000 [(0, Ord8 { on: 1, kin
+2598d | 2598 r0 = 1 opb7 | any: L14 BAD new accepts Place, the model refuses: link: [1, 4, 1, 1, 9, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+3230d | -- | NOT NOTICED
+2992d | 2992 r0 = 1 opb7 | NOT NOTICED
+2492d | 2492 r0 = [r8+38] op79 | any: L14 BAD new Place: the book is not as the model says: bytes [768, 769, 770] request [1, 6, 1, 0, 0, 255, 1, 0, 0, 0, 0
+2024d | 2024 r1 = r0 opbf | NOT NOTICED
+1197d | 1197 r1 = 0 opb7 | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 2, 0, 0, 0, 0, 0, 0, 125, 133, 221, 26, 216, 0, 0, 0, 136, 
+226d | 226 r1 = r6 opbf | any: L14 BAD a call that aborts: new Crank InstructionError(1, ProgramFailedToComplete)
+2226d | 2226 r2 = r9 opbf | any: L14 BAD a call that aborts: new Fill InstructionError(1, ProgramFailedToComplete)
+2762d | 2762 r2 += r9 opf | any: L14 BAD new refuses Place, the model accepts: InstructionError(1, ProgramFailedToComplete) [1, 4, 0, 1, 5, 255, 2, 0, 
+1466d | 1466 r0 = [r10-56] op79 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(301)) [2, 2, 0, 0, 0, 0, 0, 0, 249, 167, 153, 
+1499d | 1499 r2 = r7 opbf | NOT NOTICED
+2265d | 2265 r1 = [r10-48] op79 | NOT NOTICED
+729d | 729 r1 += r8 opf | any: L14 BAD new refuses Cancel, the model accepts: InstructionError(1, ProgramFailedToComplete) [3, 7] now 5000 [(0, Ord8 
+1421d | 1421 r5 = [r10-56] op79 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(301)) [2, 1, 0, 0, 0, 0, 0, 0, 254, 42, 171, 2
+2285d | 2285 r0 = 1 opb7 | matrix: > STILL ACCEPTED | Fill | account 0 = Percolator | new
+1531d | 1531 r3 = [r10-104] op79 | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 2, 0, 0, 0, 0, 0, 0, 37, 184, 8, 220, 54, 0, 0, 0, 136, 19,
+2966d | 2966 r0 = 1 opb7 | NOT NOTICED
+1155d | 1155 [r9+0] = 0 op7a | NOT NOTICED
+
+== not noticed: again with more cases and the forged accounts
+1015 | 1015 if r0 <= r2 goto 1023 | NOT NOTICED
+1005 | 1005 if r6 < r5 goto 1007 | NOT NOTICED
+1003d | 1003 r5 = r2 opbf | NOT NOTICED
+1011 | 1011 if r1 < r5 goto 1013 | NOT NOTICED
+106 | 106 if r1 == 0 goto 108 | NOT NOTICED
+1076 | 1076 r6 = 0 opb7 | NOT NOTICED
+1021 | 1021 if r1 < r5 goto 1023 | NOT NOTICED
+1068 | 1068 r1 = [r10-8] op79 | NOT NOTICED
+1112 | 1112 r2 *= r8 op2f | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(301)) [2, 2, 0, 0, 0, 0, 0, 0, 60, 253, 45, 15
+1115 | 1115 if r2 == r3 goto 1127 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(301)) [2, 2, 0, 0, 0, 0, 0, 0, 60, 253, 45, 15
+1110 | 1110 if r2 <= r5 goto 1130 | NOT NOTICED
+1136 | 1136 if r6 == 0 goto 1148 | NOT NOTICED
+125 | 125 if r1 == 0 goto 127 | NOT NOTICED
+1155d | 1155 [r9+0] = 0 op7a | NOT NOTICED
+1331d | 1331 r1 = r0 opbf | NOT NOTICED
+1419d | 1419 r0 = 0 opb7 | NOT NOTICED
+1482 | 1482 r2 = 0 opb7 | NOT NOTICED
+1499d | 1499 r2 = r7 opbf | NOT NOTICED
+1502 | 1502 r1 = r7 opbf | NOT NOTICED
+1541 | 1541 [r10-120] = r9 op7b | NOT NOTICED
+1514d | 1514 r5 = 0 opb7 | NOT NOTICED
+1544d | 1544 [r10-120] = r1 op7b | NOT NOTICED
+1608 | 1608 r0 = 1 opb7 | NOT NOTICED
+1678 | 1678 if r3 < r2 goto 1680 | NOT NOTICED
+1828 | 1828 [r8+8] = r5 op7b | NOT NOTICED
+1840d | 1840 [r8+16] = r1 op7b | NOT NOTICED
+1863 | 1863 [r8+8] = r5 op7b | NOT NOTICED
+1878 | 1878 [r10-16] = 0 op7a | NOT NOTICED
+1886 | 1886 r0 = [r0+16] op79 | NOT NOTICED
+2009 | 2009 r0 = [r10-40] op79 | NOT NOTICED
+2024d | 2024 r1 = r0 opbf | NOT NOTICED
+2107 | 2107 if r1 == r5 goto 2112 | forged: L14 BAD forged: a fill without Percolator: new mask 1
+2114 | 2114 if r2 == r5 goto 2119 | forged: L14 BAD forged: a fill without Percolator: new mask 3
+2115 | 2115 r5 = imm64 81058357 | NOT NOTICED
+2117 | 2117 if r2 != r5 goto 2308 | forged: L14 BAD forged: a fill without Percolator: new mask 1
+2110 | 2110 if r1 != r5 goto 2308 | forged: L14 BAD forged: a fill without Percolator: new mask 0
+2121 | 2121 if r3 == r5 goto 2126 | forged: L14 BAD forged: a fill without Percolator: new mask 7
+2124 | 2124 if r3 != r5 goto 2308 | forged: L14 BAD forged: a fill without Percolator: new mask 3
+2137 | 2137 r3 = [r3+89] op71 | NOT NOTICED
+2136 | 2136 r3 = [r10-144] op79 | NOT NOTICED
+2137d | 2137 r3 = [r3+89] op71 | NOT NOTICED
+2147 | 2147 r2 |= r3 op4f | NOT NOTICED
+2180 | 2180 r3 <<= 8 op67 | NOT NOTICED
+2185 | 2185 r3 += 37 op7 | NOT NOTICED
+2184d | 2184 r3 = [r10-144] op79 | NOT NOTICED
+2237d | 2237 r5 = [r10-160] op79 | NOT NOTICED
+2262 | 2262 [r7+0] = 0 op7a | NOT NOTICED
+2284 | 2284 [r7+8] = 302 op7a | NOT NOTICED
+2265d | 2265 r1 = [r10-48] op79 | NOT NOTICED
+2339 | 2339 r0 = 1 opb7 | any: L14 BAD new accepts Fill, the model refuses: shape of the request: [2, 0, 0, 0, 0, 0, 0, 0, 60, 62, 19, 173, 227, 0, 0
+2323 | 2323 [r7+8] = 302 op7a | NOT NOTICED
+2347d | 2347 r0 = 1 opb7 | NOT NOTICED
+2387 | 2387 r5 = imm64 0 | NOT NOTICED
+2399 | 2399 r0 = 1 opb7 | NOT NOTICED
+2406d | 2406 r6 = r1 opbf | NOT NOTICED
+2517d | 2517 r0 = [r10-72] op79 | NOT NOTICED
+2524 | 2524 if r0 != 4 goto 2568 | any: L14 BAD new accepts Place, the model refuses: numbers: [1, 3, 4, 0, 3, 255, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 
+2541 | 2541 [r7+8] = 103 op7a | NOT NOTICED
+2648d | 2648 r0 = [r1+0] op71 | NOT NOTICED
+2600 | 2600 [r7+8] = 304 op7a | NOT NOTICED
+2649 | 2649 [r10-192] = r0 op7b | NOT NOTICED
+28 | 28 if r1 == 0 goto 30 | NOT NOTICED
+2810d | 2810 r2 = [r10-192] op79 | NOT NOTICED
+2819 | 2819 r5 = 0 opb7 | NOT NOTICED
+2966d | 2966 r0 = 1 opb7 | NOT NOTICED
+2928 | 2928 [r7+8] = 103 op7a | NOT NOTICED
+2980 | 2980 [r7+8] = r5 op7b | NOT NOTICED
+2992d | 2992 r0 = 1 opb7 | NOT NOTICED
+3005 | 3005 r9 = r0 opbf | NOT NOTICED
+2d | 2 r1 = r6 opbf | NOT NOTICED
+3171d | 3171 r0 = 1 opb7 | NOT NOTICED
+3190 | 3190 [r7+8] = r5 op7b | NOT NOTICED
+3021d | 3021 r1 = r0 opbf | NOT NOTICED
+3115 | 3115 [r6+104] = 0 op7a | NOT NOTICED
+320d | 320 r3 = 0 opb7 | NOT NOTICED
+3198 | 3198 r5 = imm64 0 | NOT NOTICED
+351d | 351 [r7+8] = 306 op7a | NOT NOTICED
+348d | 348 [r7+8] = 306 op7a | NOT NOTICED
+371 | 371 r5 = imm64 0 | NOT NOTICED
+419d | 419 r0 = 0 opb7 | NOT NOTICED
+483 | 483 r3 = 80 opb7 | NOT NOTICED
+447 | 447 r0 = [r10-40] op79 | NOT NOTICED
+49 | 49 if r1 == 0 goto 51 | NOT NOTICED
+509d | 509 [r7+8] = r5 op7b | NOT NOTICED
+586 | 586 r1 = r0 opbf | NOT NOTICED
+588 | 588 r1 = [r6+80] op79 | NOT NOTICED
+68 | 68 if r1 == 0 goto 70 | NOT NOTICED
+768 | 768 r3 = 0 opb7 | NOT NOTICED
+718 | 718 r2 = [r10-56] op79 | NOT NOTICED
+801d | 801 [r7+8] = r5 op7b | NOT NOTICED
+812d | 812 r0 = 1 opb7 | NOT NOTICED
+837d | 837 r6 = r1 opbf | NOT NOTICED
+859 | 859 r5 = -1 opb4 | NOT NOTICED
+87 | 87 if r1 == 0 goto 89 | NOT NOTICED
+878 | 878 r6 = r3 opbf | NOT NOTICED
+876 | 876 if r3 < r5 goto 880 | NOT NOTICED
+892 | 892 if r6 < r5 goto 894 | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 1, 0, 0, 0, 0, 0, 0, 160, 116, 227, 98, 184, 0, 0, 0, 136, 
+878d | 878 r6 = r3 opbf | NOT NOTICED
+910 | 910 if r6 < r5 goto 912 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(301)) [2, 1, 0, 0, 0, 0, 0, 0, 23, 35, 163, 19
+898 | 898 if r6 < r5 goto 900 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(301)) [2, 1, 0, 0, 0, 0, 0, 0, 23, 35, 163, 19
+886 | 886 if r6 < r5 goto 888 | NOT NOTICED
+940 | 940 if r7 == 0 goto 945 | any: L14 BAD new accepts Fill, the model refuses: no order: [2, 2, 0, 0, 0, 0, 0, 0, 199, 6, 240, 66, 9, 0, 0, 0, 136, 19, 
+904 | 904 if r6 < r5 goto 906 | NOT NOTICED
+946 | 946 if r7 == 0 goto 951 | NOT NOTICED
+931 | 931 r5 = -1 opb4 | NOT NOTICED
+954 | 954 if r0 <= r4 goto 965 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(301)) [2, 1, 0, 0, 0, 0, 0, 0, 239, 167, 142, 
+948 | 948 r5 %= r7 op9f | NOT NOTICED
+963 | 963 if r0 < r5 goto 965 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(301)) [2, 1, 0, 0, 0, 0, 0, 0, 239, 167, 142, 
+978 | 978 if r8 < r5 goto 980 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(301)) [2, 1, 0, 0, 0, 0, 0, 0, 239, 167, 142, 
+966 | 966 r8 += r7 opf | NOT NOTICED
+973 | 973 if r0 <= r4 goto 980 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(301)) [2, 1, 0, 0, 0, 0, 0, 0, 239, 167, 142, 
+969 | 969 if r8 < r5 goto 971 | NOT NOTICED
+986 | 986 if r7 == 0 goto 990 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(301)) [2, 1, 0, 0, 0, 0, 0, 0, 239, 167, 142, 
+988 | 988 r2 /= r7 op3f | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, Custom(301)) [2, 1, 0, 0, 0, 0, 0, 0, 239, 167, 142, 
+991 | 991 if r7 == 0 goto 996 | NOT NOTICED
+998 | 998 if r0 <= r2 goto 1007 | NOT NOTICED
+
+== not noticed: an endless loop in its place
+28t | 28 if r1 == 0 goto 30 | any: L14 BAD a call that aborts: new Crank InstructionError(1, ProgramFailedToComplete)
+2t | 2 r1 = r6 opbf | any: L14 BAD a call that aborts: new Fill InstructionError(1, ProgramFailedToComplete)
+68t | 68 if r1 == 0 goto 70 | any: L14 BAD a call that aborts: new Cancel InstructionError(1, ProgramFailedToComplete)
+87t | 87 if r1 == 0 goto 89 | any: L14 BAD a call that aborts: new Fill InstructionError(1, ProgramFailedToComplete)
+106t | 106 if r1 == 0 goto 108 | any: L14 BAD a call that aborts: new Place InstructionError(1, ProgramFailedToComplete)
+125t | 125 if r1 == 0 goto 127 | any: L14 BAD a call that aborts: new Init InstructionError(1, ProgramFailedToComplete)
+320t | 320 r3 = 0 opb7 | any: L14 BAD new refuses Crank, the model accepts: InstructionError(1, ProgramFailedToComplete) [5, 4] now 5000 [(0, Ord8 {
+348t | 348 [r7+8] = 306 op7a | NOT NOTICED
+49t | 49 if r1 == 0 goto 51 | NOT NOTICED
+371t | 371 r5 = imm64 0 | any: panicked at src/lim14.rs:75:337:
+419t | 419 r0 = 0 opb7 | any: L14 BAD new refuses CancelAll, the model accepts: InstructionError(1, ProgramFailedToComplete) [4] now 5000 [(0, Ord8 
+447t | 447 r0 = [r10-40] op79 | any: L14 BAD new refuses CancelAll, the model accepts: InstructionError(1, ProgramFailedToComplete) [4] now 5000 [(0, Ord8 
+483t | 483 r3 = 80 opb7 | any: L14 BAD new refuses CancelAll, the model accepts: InstructionError(1, ProgramFailedToComplete) [4] now 5000 [(0, Ord8 
+509t | 509 [r7+8] = r5 op7b | NOT NOTICED
+586t | 586 r1 = r0 opbf | any: L14 BAD a call that aborts: new Cancel InstructionError(1, ProgramFailedToComplete)
+588t | 588 r1 = [r6+80] op79 | any: L14 BAD a call that aborts: new Cancel InstructionError(1, ProgramFailedToComplete)
+351t | 351 [r7+8] = 306 op7a | NOT NOTICED
+768t | 768 r3 = 0 opb7 | any: L14 BAD new refuses Cancel, the model accepts: InstructionError(1, ProgramFailedToComplete) [3, 7] now 5000 [(0, Ord8 
+718t | 718 r2 = [r10-56] op79 | any: L14 BAD new refuses Cancel, the model accepts: InstructionError(1, ProgramFailedToComplete) [3, 3] now 5000 [(0, Ord8 
+801t | 801 [r7+8] = r5 op7b | NOT NOTICED
+837t | 837 r6 = r1 opbf | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, ProgramFailedToComplete) [2, 2, 0, 0, 0, 0, 0, 0, 249
+859t | 859 r5 = -1 opb4 | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, ProgramFailedToComplete) [2, 2, 0, 0, 0, 0, 0, 0, 249
+876t | 876 if r3 < r5 goto 880 | any: L14 BAD a call that aborts: new Fill InstructionError(1, ProgramFailedToComplete)
+812t | 812 r0 = 1 opb7 | NOT NOTICED
+886t | 886 if r6 < r5 goto 888 | any: L14 BAD a call that aborts: new Fill InstructionError(1, ProgramFailedToComplete)
+892t | 892 if r6 < r5 goto 894 | any: L14 BAD a call that aborts: new Fill InstructionError(1, ProgramFailedToComplete)
+898t | 898 if r6 < r5 goto 900 | any: L14 BAD a call that aborts: new Fill InstructionError(1, ProgramFailedToComplete)
+904t | 904 if r6 < r5 goto 906 | any: L14 BAD a call that aborts: new Fill InstructionError(1, ProgramFailedToComplete)
+910t | 910 if r6 < r5 goto 912 | any: L14 BAD a call that aborts: new Fill InstructionError(1, ProgramFailedToComplete)
+931t | 931 r5 = -1 opb4 | any: L14 BAD a call that aborts: new Fill InstructionError(1, ProgramFailedToComplete)
+940t | 940 if r7 == 0 goto 945 | any: L14 BAD a call that aborts: new Fill InstructionError(1, ProgramFailedToComplete)
+946t | 946 if r7 == 0 goto 951 | any: L14 BAD a call that aborts: new Fill InstructionError(1, ProgramFailedToComplete)
+948t | 948 r5 %= r7 op9f | any: L14 BAD a call that aborts: new Fill InstructionError(1, ProgramFailedToComplete)
+954t | 954 if r0 <= r4 goto 965 | any: L14 BAD a call that aborts: new Fill InstructionError(1, ProgramFailedToComplete)
+963t | 963 if r0 < r5 goto 965 | any: L14 BAD a call that aborts: new Fill InstructionError(1, ProgramFailedToComplete)
+878t | 878 r6 = r3 opbf | NOT NOTICED
+969t | 969 if r8 < r5 goto 971 | any: L14 BAD a call that aborts: new Fill InstructionError(1, ProgramFailedToComplete)
+973t | 973 if r0 <= r4 goto 980 | any: L14 BAD a call that aborts: new Fill InstructionError(1, ProgramFailedToComplete)
+978t | 978 if r8 < r5 goto 980 | any: L14 BAD a call that aborts: new Fill InstructionError(1, ProgramFailedToComplete)
+986t | 986 if r7 == 0 goto 990 | any: L14 BAD a call that aborts: new Fill InstructionError(1, ProgramFailedToComplete)
+988t | 988 r2 /= r7 op3f | any: L14 BAD a call that aborts: new Fill InstructionError(1, ProgramFailedToComplete)
+991t | 991 if r7 == 0 goto 996 | any: L14 BAD a call that aborts: new Fill InstructionError(1, ProgramFailedToComplete)
+998t | 998 if r0 <= r2 goto 1007 | any: L14 BAD a call that aborts: new Fill InstructionError(1, ProgramFailedToComplete)
+1003t | 1003 r5 = r2 opbf | any: L14 BAD a call that aborts: new Fill InstructionError(1, ProgramFailedToComplete)
+1005t | 1005 if r6 < r5 goto 1007 | any: L14 BAD a call that aborts: new Fill InstructionError(1, ProgramFailedToComplete)
+1011t | 1011 if r1 < r5 goto 1013 | any: L14 BAD a call that aborts: new Fill InstructionError(1, ProgramFailedToComplete)
+1015t | 1015 if r0 <= r2 goto 1023 | any: L14 BAD a call that aborts: new Fill InstructionError(1, ProgramFailedToComplete)
+966t | 966 r8 += r7 opf | NOT NOTICED
+1021t | 1021 if r1 < r5 goto 1023 | any: L14 BAD a call that aborts: new Fill InstructionError(1, ProgramFailedToComplete)
+1068t | 1068 r1 = [r10-8] op79 | any: L14 BAD a call that aborts: new Fill InstructionError(1, ProgramFailedToComplete)
+1110t | 1110 if r2 <= r5 goto 1130 | any: L14 BAD a call that aborts: new Fill InstructionError(1, ProgramFailedToComplete)
+1112t | 1112 r2 *= r8 op2f | any: L14 BAD a call that aborts: new Fill InstructionError(1, ProgramFailedToComplete)
+1115t | 1115 if r2 == r3 goto 1127 | any: L14 BAD a call that aborts: new Fill InstructionError(1, ProgramFailedToComplete)
+1076t | 1076 r6 = 0 opb7 | NOT NOTICED
+1136t | 1136 if r6 == 0 goto 1148 | NOT NOTICED
+1331t | 1331 r1 = r0 opbf | any: L14 BAD a call that aborts: new Fill InstructionError(1, ProgramFailedToComplete)
+1419t | 1419 r0 = 0 opb7 | any: L14 BAD a call that aborts: new Fill InstructionError(1, ProgramFailedToComplete)
+1482t | 1482 r2 = 0 opb7 | any: L14 BAD a call that aborts: new Fill InstructionError(1, ProgramFailedToComplete)
+1155t | 1155 [r9+0] = 0 op7a | NOT NOTICED
+1502t | 1502 r1 = r7 opbf | any: L14 BAD a call that aborts: new Fill InstructionError(1, ProgramFailedToComplete)
+1514t | 1514 r5 = 0 opb7 | any: L14 BAD a call that aborts: new Fill InstructionError(1, ProgramFailedToComplete)
+1499t | 1499 r2 = r7 opbf | NOT NOTICED
+1544t | 1544 [r10-120] = r1 op7b | any: L14 BAD a call that aborts: new Fill InstructionError(1, ProgramFailedToComplete)
+1608t | 1608 r0 = 1 opb7 | any: L14 BAD a call that aborts: new Fill InstructionError(1, ProgramFailedToComplete)
+1678t | 1678 if r3 < r2 goto 1680 | any: L14 BAD a call that aborts: new Fill InstructionError(1, ProgramFailedToComplete)
+1541t | 1541 [r10-120] = r9 op7b | NOT NOTICED
+1840t | 1840 [r8+16] = r1 op7b | any: L14 BAD a call that aborts: new Fill InstructionError(1, ProgramFailedToComplete)
+1828t | 1828 [r8+8] = r5 op7b | NOT NOTICED
+1863t | 1863 [r8+8] = r5 op7b | any: L14 BAD a call that aborts: new Fill InstructionError(1, ProgramFailedToComplete)
+1878t | 1878 [r10-16] = 0 op7a | any: L14 BAD a call that aborts: new Fill InstructionError(1, ProgramFailedToComplete)
+1886t | 1886 r0 = [r0+16] op79 | any: L14 BAD a call that aborts: new Fill InstructionError(1, ProgramFailedToComplete)
+2024t | 2024 r1 = r0 opbf | any: L14 BAD a call that aborts: new Fill InstructionError(1, ProgramFailedToComplete)
+2009t | 2009 r0 = [r10-40] op79 | any: L14 BAD a call that aborts: new Fill InstructionError(1, ProgramFailedToComplete)
+2107t | 2107 if r1 == r5 goto 2112 | any: L14 BAD a call that aborts: new Fill InstructionError(1, ProgramFailedToComplete)
+2114t | 2114 if r2 == r5 goto 2119 | any: L14 BAD a call that aborts: new Fill InstructionError(1, ProgramFailedToComplete)
+2115t | 2115 r5 = imm64 81058357 | any: panicked at src/lim14.rs:75:337:
+2117t | 2117 if r2 != r5 goto 2308 | NOT NOTICED
+2121t | 2121 if r3 == r5 goto 2126 | any: L14 BAD a call that aborts: new Fill InstructionError(1, ProgramFailedToComplete)
+2110t | 2110 if r1 != r5 goto 2308 | NOT NOTICED
+2136t | 2136 r3 = [r10-144] op79 | any: L14 BAD a call that aborts: new Fill InstructionError(1, ProgramFailedToComplete)
+2137t | 2137 r3 = [r3+89] op71 | any: L14 BAD a call that aborts: new Fill InstructionError(1, ProgramFailedToComplete)
+2147t | 2147 r2 |= r3 op4f | any: L14 BAD a call that aborts: new Fill InstructionError(1, ProgramFailedToComplete)
+2180t | 2180 r3 <<= 8 op67 | any: L14 BAD a call that aborts: new Fill InstructionError(1, ProgramFailedToComplete)
+2184t | 2184 r3 = [r10-144] op79 | any: L14 BAD a call that aborts: new Fill InstructionError(1, ProgramFailedToComplete)
+2185t | 2185 r3 += 37 op7 | any: L14 BAD a call that aborts: new Fill InstructionError(1, ProgramFailedToComplete)
+2237t | 2237 r5 = [r10-160] op79 | any: L14 BAD a call that aborts: new Fill InstructionError(1, ProgramFailedToComplete)
+2262t | 2262 [r7+0] = 0 op7a | any: L14 BAD new refuses Fill, the model accepts: InstructionError(1, ProgramFailedToComplete) [2, 2, 0, 0, 0, 0, 0, 0, 249
+2265t | 2265 r1 = [r10-48] op79 | any: L14 BAD a call that aborts: new Fill InstructionError(1, ProgramFailedToComplete)
+2284t | 2284 [r7+8] = 302 op7a | NOT NOTICED
+2124t | 2124 if r3 != r5 goto 2308 | NOT NOTICED
+2339t | 2339 r0 = 1 opb7 | NOT NOTICED
+2323t | 2323 [r7+8] = 302 op7a | NOT NOTICED
+2387t | 2387 r5 = imm64 0 | any: panicked at src/lim14.rs:75:337:
+2347t | 2347 r0 = 1 opb7 | NOT NOTICED
+2406t | 2406 r6 = r1 opbf | any: L14 BAD a call that aborts: new Place InstructionError(1, ProgramFailedToComplete)
+2517t | 2517 r0 = [r10-72] op79 | any: L14 BAD a call that aborts: new Place InstructionError(1, ProgramFailedToComplete)
+2524t | 2524 if r0 != 4 goto 2568 | any: L14 BAD a call that aborts: new Place InstructionError(1, ProgramFailedToComplete)
+2399t | 2399 r0 = 1 opb7 | NOT NOTICED
+2600t | 2600 [r7+8] = 304 op7a | any: L14 BAD a call that aborts: new Place InstructionError(1, ProgramFailedToComplete)
+2648t | 2648 r0 = [r1+0] op71 | any: L14 BAD new refuses Place, the model accepts: InstructionError(1, ProgramFailedToComplete) [1, 6, 1, 0, 0, 255, 1, 0, 
+2649t | 2649 [r10-192] = r0 op7b | any: L14 BAD new refuses Place, the model accepts: InstructionError(1, ProgramFailedToComplete) [1, 6, 1, 0, 0, 255, 1, 0, 
+2810t | 2810 r2 = [r10-192] op79 | any: L14 BAD new refuses Place, the model accepts: InstructionError(1, ProgramFailedToComplete) [1, 2, 0, 6, 16, 3, 1, 0, 0
+2819t | 2819 r5 = 0 opb7 | any: L14 BAD new refuses Place, the model accepts: InstructionError(1, ProgramFailedToComplete) [1, 2, 0, 6, 16, 3, 1, 0, 0
+2928t | 2928 [r7+8] = 103 op7a | any: L14 BAD a call that aborts: new Place InstructionError(1, ProgramFailedToComplete)
+2966t | 2966 r0 = 1 opb7 | NOT NOTICED
+2541t | 2541 [r7+8] = 103 op7a | NOT NOTICED
+2980t | 2980 [r7+8] = r5 op7b | NOT NOTICED
+3005t | 3005 r9 = r0 opbf | any: L14 BAD a call that aborts: new Init InstructionError(1, ProgramFailedToComplete)
+3021t | 3021 r1 = r0 opbf | any: L14 BAD a call that aborts: new Init InstructionError(1, ProgramFailedToComplete)
+3115t | 3115 [r6+104] = 0 op7a | any: L14 BAD new refuses Init, the model accepts: InstructionError(1, ProgramFailedToComplete) [0] now 5000 [(0, Ord8 { on:
+2992t | 2992 r0 = 1 opb7 | NOT NOTICED
+3190t | 3190 [r7+8] = r5 op7b | NOT NOTICED
+3198t | 3198 r5 = imm64 0 | any: panicked at src/lim14.rs:75:337:
+3171t | 3171 r0 = 1 opb7 | NOT NOTICED
+3230t | -- | NOT NOTICED
