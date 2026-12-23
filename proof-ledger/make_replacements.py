@@ -5017,6 +5017,16 @@ for _old, _new, _v, _why in [
 # 47 replacement names compared with 7450da7, all word for word the same. All 12 programs are byte-identical.
 # Proof build at bfde849: PROOF-EXIT=0, no sorryAx. No verdict changed.
 
+# bfde849..b9eb060 (Governance Ops 1 to 3 as declared handlers; Reward Ops 2 to 4 beside the old module): 7 rows flagged. Four Insurance and
+# Core rows only follow a definition, statement word for word the same. The three Governance rows now say it with the new promises, over
+# accounts and coins in place of program memory. governance_module.so has new bytes, the other 11 programs are byte-identical.
+# Proof build at b9eb060: PROOF-EXIT=0, no sorryAx. No verdict changed.
+_G = "Percolator.Governance.Proofs.Lock."
+_o, _n, _ov, _r = [r for r in R if r[0] == V + "TypedGovernanceSpecs.gov_unlock_owner_only_and_disjoint_from_voting"][-1]
+add("TypedGovernanceSpecs.gov_unlock_owner_only_and_disjoint_from_voting", [_G + "unlockPaysTheOwner", _G + "unlockWorks"], _ov,
+    "b9eb060 review: UnlockPaysTheOwner: only the owner, only after the lock, exactly the amount; nothing but escrow, vault and the named token "
+    "account changes. UnlockWorks: no proposal or realm state can stop it. || prior: " + _ov + ": " + _r[:600])
+
 R = list({r[0]: r for r in R}.values())  # a later add() for the same row overrides an earlier one (re-reviews)
 with open(os.path.join(HERE, "replacements.tsv"), "w", encoding="utf-8") as fh:
     sha = pl.git("rev-parse", "--short=7", REV).decode().strip()
