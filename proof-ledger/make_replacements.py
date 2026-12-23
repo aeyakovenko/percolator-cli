@@ -4968,6 +4968,11 @@ for _old, _why in [
 # legAdlDustNat is written out now and differs from the kernel only for quantities of 2^64 or more; legMarginNat never passes one
 # (the effective quantity is at most the leg's 64-bit rawBasis). No verdict changed.
 
+# 1fdb4c9..bec6b6e (#392 accounts must hold lamports, lean-svm 1023dc3): 166 rows flagged, 168 replacement names compared with 1fdb4c9.
+# 165 are word for word the same. handleClearDeadLeg_spec and clearDeadLegClose_ctx only write the cursor as Cursor.fixed.
+# op19_closeAccount_constructive has a new premise: the account that is closed has lamports (#392). An account without lamports does not
+# exist on chain, so no user loses a way to close. Proof build at bec6b6e: PROOF-EXIT=0, no sorryAx. No verdict changed.
+
 R = list({r[0]: r for r in R}.values())  # a later add() for the same row overrides an earlier one (re-reviews)
 with open(os.path.join(HERE, "replacements.tsv"), "w", encoding="utf-8") as fh:
     sha = pl.git("rev-parse", "--short=7", REV).decode().strip()
