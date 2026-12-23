@@ -1,0 +1,165 @@
+I21D nothing wrong: new ok old ok live ok
+I21D receipt belongs to System: new IllegalOwner old IllegalOwner live IllegalOwner
+I21D receipt belongs to Token: new IllegalOwner old IllegalOwner live IllegalOwner
+I21D receipt belongs to Core: new IllegalOwner old IllegalOwner live IllegalOwner
+I21D receipt belongs to another program: new IllegalOwner old IllegalOwner live IllegalOwner
+I21D receipt not writable: new InvalidAccountData old InvalidAccountData live InvalidAccountData
+I21D owner not writable: new InvalidAccountData old InvalidAccountData live InvalidAccountData
+I21D owner does not sign: new MissingRequiredSignature old MissingRequiredSignature live MissingRequiredSignature
+I21D receipt twice: new 109 old 109 live 109
+I21D owner twice: new 109 old 109 live 109
+I21D one account: new NotEnoughAccountKeys old NotEnoughAccountKeys live NotEnoughAccountKeys
+I21D no account: new NotEnoughAccountKeys old NotEnoughAccountKeys live NotEnoughAccountKeys
+I21D another owner signs: new 111 old 111 live 111
+I21D size 0: new InvalidAccountData old InvalidAccountData live InvalidAccountData
+I21D size 4: new InvalidAccountData old InvalidAccountData live InvalidAccountData
+I21D size 80: new InvalidAccountData old InvalidAccountData live InvalidAccountData
+I21D size 128: new InvalidAccountData old InvalidAccountData live InvalidAccountData
+I21D size 135: new InvalidAccountData old InvalidAccountData live InvalidAccountData
+I21D size 137: new InvalidAccountData old InvalidAccountData live InvalidAccountData
+I21D size 144: new InvalidAccountData old InvalidAccountData live InvalidAccountData
+I21D size 168: new InvalidAccountData old InvalidAccountData live InvalidAccountData
+I21D size 272: new InvalidAccountData old InvalidAccountData live InvalidAccountData
+I21D mark, byte 0: new 100 old 100 live 100
+I21D mark, byte 1: new 100 old 100 live 100
+I21D mark, byte 2: new 100 old 100 live 100
+I21D mark, byte 3: new 100 old 100 live 100
+I21D owner in the receipt, byte 48: new 111 old 111 live 111
+I21D owner in the receipt, byte 49: new 111 old 111 live 111
+I21D owner in the receipt, byte 50: new 111 old 111 live 111
+I21D owner in the receipt, byte 51: new 111 old 111 live 111
+I21D owner in the receipt, byte 52: new 111 old 111 live 111
+I21D owner in the receipt, byte 53: new 111 old 111 live 111
+I21D owner in the receipt, byte 54: new 111 old 111 live 111
+I21D owner in the receipt, byte 55: new 111 old 111 live 111
+I21D owner in the receipt, byte 56: new 111 old 111 live 111
+I21D owner in the receipt, byte 57: new 111 old 111 live 111
+I21D owner in the receipt, byte 58: new 111 old 111 live 111
+I21D owner in the receipt, byte 59: new 111 old 111 live 111
+I21D owner in the receipt, byte 60: new 111 old 111 live 111
+I21D owner in the receipt, byte 61: new 111 old 111 live 111
+I21D owner in the receipt, byte 62: new 111 old 111 live 111
+I21D owner in the receipt, byte 63: new 111 old 111 live 111
+I21D owner in the receipt, byte 64: new 111 old 111 live 111
+I21D owner in the receipt, byte 65: new 111 old 111 live 111
+I21D owner in the receipt, byte 66: new 111 old 111 live 111
+I21D owner in the receipt, byte 67: new 111 old 111 live 111
+I21D owner in the receipt, byte 68: new 111 old 111 live 111
+I21D owner in the receipt, byte 69: new 111 old 111 live 111
+I21D owner in the receipt, byte 70: new 111 old 111 live 111
+I21D owner in the receipt, byte 71: new 111 old 111 live 111
+I21D owner in the receipt, byte 72: new 111 old 111 live 111
+I21D owner in the receipt, byte 73: new 111 old 111 live 111
+I21D owner in the receipt, byte 74: new 111 old 111 live 111
+I21D owner in the receipt, byte 75: new 111 old 111 live 111
+I21D owner in the receipt, byte 76: new 111 old 111 live 111
+I21D owner in the receipt, byte 77: new 111 old 111 live 111
+I21D owner in the receipt, byte 78: new 111 old 111 live 111
+I21D owner in the receipt, byte 79: new 111 old 111 live 111
+I21D shares, byte 8: new 509 old 509 live 509
+I21D shares, byte 9: new 509 old 509 live 509
+I21D shares, byte 10: new 509 old 509 live 509
+I21D shares, byte 11: new 509 old 509 live 509
+I21D shares, byte 12: new 509 old 509 live 509
+I21D shares, byte 13: new 509 old 509 live 509
+I21D shares, byte 14: new 509 old 509 live 509
+I21D shares, byte 15: new 509 old 509 live 509
+I21D byte 4 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 5 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 6 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 7 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 16 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 17 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 18 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 19 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 20 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 21 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 22 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 23 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 24 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 25 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 26 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 27 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 28 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 29 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 30 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 31 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 32 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 33 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 34 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 35 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 36 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 37 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 38 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 39 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 40 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 41 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 42 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 43 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 44 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 45 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 46 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 47 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 80 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 81 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 82 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 83 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 84 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 85 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 86 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 87 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 88 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 89 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 90 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 91 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 92 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 93 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 94 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 95 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 96 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 97 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 98 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 99 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 100 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 101 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 102 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 103 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 104 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 105 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 106 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 107 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 108 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 109 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 110 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 111 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 112 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 113 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 114 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 115 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 116 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 117 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 118 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 119 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 120 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 121 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 122 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 123 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 124 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 125 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 126 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 127 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 128 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 129 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 130 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 131 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 132 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 133 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 134 that CloseReceipt does not read: new ok old ok live ok
+I21D byte 135 that CloseReceipt does not read: new ok old ok live ok
+I21D 1 accounts more: new InvalidArgument old ok live ok
+I21D 2 accounts more: new InvalidArgument old ok live ok
+I21D 3 accounts more: new InvalidArgument old ok live ok
+test boring_tests::ins21::i21_direct ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 223 filtered out; finished in 0.03s
+

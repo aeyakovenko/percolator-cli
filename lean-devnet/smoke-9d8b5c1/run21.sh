@@ -1,0 +1,3 @@
+#!/bin/bash
+# run21.sh world <worlds per thread> <steps> <seed> | made <cases per thread> 1 <seed>: Insurance, three threads (ins21.rs). NEW, OLD, LIVE = files; H_SWEEP=<percent>: one thing wrong
+. $(dirname $0)/env.sh; V=H_INS21; [ $1 = made ] && V=H_I21C; [ $1 = direct ] && V=H_I21D; systemd-run --user --scope -q -p MemoryMax=16G env $V=$2 H_I21N=$3 H_I21S=$4 H_CORE=$F/frozen-252c3b4/percolator.so H_INS=${NEW:-$F/frozen-252c3b4/insurance_module.so} H_IOLD=${OLD:-$F/frozen-3cc2e41/insurance_module.so} H_ILIVE=${LIVE:-$F/frozen-85709e4/insurance_module.so} CARGO_MANIFEST_DIR=$D/n13/svm-runner nice timeout ${TMO:-900} $D/tests-n21 --test-threads=3 --nocapture ins21::i21_$1 2>&1 | grep -aE -A2 "^G20|I21|panicked|test result" | grep -v "^--"

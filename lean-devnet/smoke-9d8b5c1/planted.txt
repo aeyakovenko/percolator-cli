@@ -1,0 +1,152 @@
+1081d | 1081 r1 = [r6+0] op79 | exact code: I21 BAD direct: nothing wrong: InvalidArgument instead of ok
+1080d | 1080 r7 = r2 opbf | exact code: I21 BAD direct: receipt belongs to System: 0 instead of IllegalOwner
+1082 | 1082 if r1 < 2 goto 1239 | exact code: I21 BAD direct: nothing wrong: NotEnoughAccountKeys instead of ok
+1083 | 1083 if r1 > 2 goto 1234 | exact code: I21 BAD direct: nothing wrong: InvalidArgument instead of ok
+1083d | 1083 if r1 > 2 goto 1234 | exact code: I21 BAD direct: 1 accounts more: ok instead of InvalidArgument
+1084d | 1084 r8 = [r6+0] op79 | exact code: I21 BAD direct: nothing wrong: NotEnoughAccountKeys instead of ok
+1085 | 1085 if r8 < 2 goto 1229 | exact code: I21 BAD direct: nothing wrong: NotEnoughAccountKeys instead of ok
+1086d | 1086 r1 = r6 opbf | exact code: I21 BAD direct: nothing wrong: ProgramFailedToComplete instead of ok
+1087d | 1087 r1 += 8 op7 | exact code: I21 BAD direct: nothing wrong: ProgramFailedToComplete instead of ok
+1088d | 1088 r2 = [r6+8] op71 | exact code: I21 BAD direct: nothing wrong: 109 instead of ok
+1089 | 1089 if r2 != 255 goto 1226 | exact code: I21 BAD direct: nothing wrong: 109 instead of ok
+1089d | 1089 if r2 != 255 goto 1226 | NOT NOTICED
+1090d | 1090 call -1077 | exact code: I21 BAD direct: nothing wrong: 109 instead of ok
+1091d | 1091 r9 = r0 opbf | exact code: I21 BAD direct: nothing wrong: ProgramFailedToComplete instead of ok
+1092d | 1092 r1 = [r9+0] op71 | exact code: I21 BAD direct: nothing wrong: 109 instead of ok
+1093 | 1093 if r1 != 255 goto 1223 | exact code: I21 BAD direct: nothing wrong: 109 instead of ok
+1093d | 1093 if r1 != 255 goto 1223 | exact code: I21 BAD direct: receipt twice: InvalidAccountData instead of 109
+1094d | 1094 r1 = r9 opbf | exact code: I21 BAD direct: nothing wrong: ProgramFailedToComplete instead of ok
+1095d | 1095 call -1082 | exact code: I21 BAD direct: nothing wrong: ProgramFailedToComplete instead of ok
+1082d | 1082 if r1 < 2 goto 1239 | NOT NOTICED
+1097d | 1097 r2 = r8 opbf | exact code: I21 BAD direct: nothing wrong: ProgramFailedToComplete instead of ok
+1098d | 1098 r2 += -2 op7 | exact code: I21 BAD direct: nothing wrong: ProgramFailedToComplete instead of ok
+1096d | 1096 r1 = r0 opbf | NOT NOTICED
+1100d | 1100 r8 = r0 opbf | exact code: I21 BAD direct: nothing wrong: ProgramFailedToComplete instead of ok
+1101d | 1101 r0 = [r8+0] op79 | exact code: I21 BAD direct: nothing wrong: ProgramFailedToComplete instead of ok
+1102d | 1102 [r10-48] = r0 op7b | exact code: I21 BAD direct: nothing wrong: InvalidInstructionData instead of ok
+1103d | 1103 r1 = r10 opbf | exact code: I21 BAD direct: nothing wrong: ProgramFailedToComplete instead of ok
+1104d | 1104 r1 += -40 op7 | made up: I21 BAD event of CloseReceipt: [54, 0, 0, 0, 0] [54, 5000000, 0, 0, 0] slot 100
+1105d | 1105 call -714383383 | exact code: I21 BAD direct: nothing wrong: UnsupportedSysvar instead of ok
+1106d | 1106 r1 = r0 opbf | exact code: I21 BAD direct: nothing wrong: UnsupportedSysvar instead of ok
+1107 | 1107 if r1 != 0 goto 1218 | exact code: I21 BAD direct: nothing wrong: UnsupportedSysvar instead of ok
+1085d | 1085 if r8 < 2 goto 1229 | NOT NOTICED
+1079d | 1079 r6 = r1 opbf | NOT NOTICED
+1109d | 1109 [r10-56] = r0 op7b | made up: I21 BAD event of CloseReceipt: [54, 0, 0, 0, 0] [54, 5000000, 0, 0, 0] slot 100
+1108d | 1108 r0 = [r10-40] op79 | made up: I21 BAD event of CloseReceipt: [54, 0, 0, 0, 0] [54, 5000000, 0, 0, 0] slot 100
+1111 | 1111 if r0 < 1 goto 1213 | exact code: I21 BAD direct: nothing wrong: InvalidInstructionData instead of ok
+1099d | 1099 call -1074 | NOT NOTICED
+1112d | 1112 r1 = [r6+10] op71 | exact code: I21 BAD direct: nothing wrong: InvalidAccountData instead of ok
+1113 | 1113 if r1 == 0 goto 1208 | exact code: I21 BAD direct: nothing wrong: InvalidAccountData instead of ok
+1113d | 1113 if r1 == 0 goto 1208 | exact code: I21 BAD direct: receipt not writable: ReadonlyLamportChange instead of InvalidAccountData
+1114d | 1114 r8 += 8 op7 | exact code: I21 BAD direct: nothing wrong: IllegalOwner instead of ok
+1115d | 1115 r5 = [r10-48] op79 | exact code: I21 BAD direct: nothing wrong: IllegalOwner instead of ok
+1116d | 1116 r2 = r8 opbf | exact code: I21 BAD direct: nothing wrong: ProgramFailedToComplete instead of ok
+1117d | 1117 r2 += r5 opf | exact code: I21 BAD direct: nothing wrong: IllegalOwner instead of ok
+1118d | 1118 r1 = r6 opbf | exact code: I21 BAD direct: nothing wrong: ProgramFailedToComplete instead of ok
+1119d | 1119 r1 += 48 op7 | exact code: I21 BAD direct: nothing wrong: IllegalOwner instead of ok
+1120d | 1120 call -1087 | exact code: I21 BAD direct: receipt belongs to System: ExternalAccountLamportSpend instead of IllegalOwner
+1107d | 1107 if r1 != 0 goto 1218 | NOT NOTICED
+1122 | 1122 if r1 == 0 goto 1203 | exact code: I21 BAD direct: nothing wrong: IllegalOwner instead of ok
+1122d | 1122 if r1 == 0 goto 1203 | exact code: I21 BAD direct: receipt belongs to System: ExternalAccountLamportSpend instead of IllegalOwner
+1110d | 1110 r0 = [r10-48] op79 | NOT NOTICED
+1124 | 1124 if r1 == 0 goto 1198 | exact code: I21 BAD direct: nothing wrong: AccountNotRentExempt instead of ok
+1111d | 1111 if r0 < 1 goto 1213 | NOT NOTICED
+1125d | 1125 r1 = [r6+88] op79 | exact code: I21 BAD direct: size 0: InvalidRealloc instead of InvalidAccountData
+1126 | 1126 if r1 < 136 goto 1193 | exact code: I21 BAD direct: nothing wrong: InvalidAccountData instead of ok
+1126d | 1126 if r1 < 136 goto 1193 | exact code: I21 BAD direct: size 0: InvalidRealloc instead of InvalidAccountData
+1127d | 1127 r1 = [r6+96] op61 | exact code: I21 BAD direct: nothing wrong: 100 instead of ok
+1128 | 1128 if r1 != 1381191241 goto 1190 | exact code: I21 BAD direct: nothing wrong: 100 instead of ok
+1128d | 1128 if r1 != 1381191241 goto 1190 | exact code: I21 BAD direct: mark, byte 0: ok instead of 100
+1129d | 1129 r1 = [r6+88] op79 | exact code: I21 BAD direct: nothing wrong: InvalidAccountData instead of ok
+1130 | 1130 if r1 != 136 goto 1185 | exact code: I21 BAD direct: nothing wrong: InvalidAccountData instead of ok
+1130d | 1130 if r1 != 136 goto 1185 | exact code: I21 BAD direct: size 137: ok instead of InvalidAccountData
+1131d | 1131 r1 = [r9+2] op71 | exact code: I21 BAD direct: owner not writable: ReadonlyLamportChange instead of InvalidAccountData
+1132 | 1132 if r1 == 0 goto 1180 | exact code: I21 BAD direct: nothing wrong: InvalidAccountData instead of ok
+1132d | 1132 if r1 == 0 goto 1180 | exact code: I21 BAD direct: owner not writable: ReadonlyLamportChange instead of InvalidAccountData
+1133d | 1133 r1 = [r9+1] op71 | exact code: I21 BAD direct: owner does not sign: ok instead of MissingRequiredSignature
+1134 | 1134 if r1 == 0 goto 1175 | exact code: I21 BAD direct: nothing wrong: MissingRequiredSignature instead of ok
+1134d | 1134 if r1 == 0 goto 1175 | exact code: I21 BAD direct: owner does not sign: ok instead of MissingRequiredSignature
+1135d | 1135 r1 = r6 opbf | exact code: I21 BAD direct: nothing wrong: ProgramFailedToComplete instead of ok
+1136d | 1136 r1 += 144 op7 | exact code: I21 BAD direct: nothing wrong: 111 instead of ok
+1137d | 1137 r2 = r9 opbf | exact code: I21 BAD direct: nothing wrong: ProgramFailedToComplete instead of ok
+1138d | 1138 r2 += 8 op7 | exact code: I21 BAD direct: nothing wrong: 111 instead of ok
+1139d | 1139 call -1106 | exact code: I21 BAD direct: another owner signs: ok instead of 111
+1121d | 1121 r1 = r0 opbf | NOT NOTICED
+1141 | 1141 if r1 == 0 goto 1172 | exact code: I21 BAD direct: nothing wrong: 111 instead of ok
+1141d | 1141 if r1 == 0 goto 1172 | exact code: I21 BAD direct: another owner signs: ok instead of 111
+1142d | 1142 r1 = [r6+104] op79 | exact code: I21 BAD direct: nothing wrong: 509 instead of ok
+1143 | 1143 if r1 != 0 goto 1169 | exact code: I21 BAD direct: nothing wrong: 509 instead of ok
+1143d | 1143 if r1 != 0 goto 1169 | exact code: I21 BAD direct: shares, byte 8: ok instead of 509
+1144d | 1144 r1 = [r6+80] op79 | exact code: I21 BAD direct: nothing wrong: UnbalancedInstruction instead of ok
+1145d | 1145 r2 = [r9+72] op79 | exact code: I21 BAD direct: nothing wrong: UnbalancedInstruction instead of ok
+1146d | 1146 r1 += r2 opf | exact code: I21 BAD direct: nothing wrong: ArithmeticOverflow instead of ok
+1147 | 1147 if r2 <= r1 goto 1153 | exact code: I21 BAD direct: nothing wrong: ArithmeticOverflow instead of ok
+1147d | 1147 if r2 <= r1 goto 1153 | exact code: I21 BAD direct: nothing wrong: ArithmeticOverflow instead of ok
+1148d | 1148 r5 = imm64 0 | exact code: panicked at src/flow8.rs:12:107:
+1123d | 1123 r1 = [r6+80] op79 | NOT NOTICED
+1124d | 1124 if r1 == 0 goto 1198 | NOT NOTICED
+1153d | 1153 [r9+72] = r1 op7b | exact code: I21 BAD direct: nothing wrong: UnbalancedInstruction instead of ok
+1154d | 1154 [r6+80] = 0 op7a | exact code: I21 BAD direct: nothing wrong: UnbalancedInstruction instead of ok
+1155d | 1155 [r6+88] = 0 op7a | exact code: I21 BAD direct: nothing wrong: ModifiedProgramId instead of ok
+1150d | 1150 [r7+8] = r5 op7b | NOT NOTICED
+1157d | 1157 [r6+56] = 0 op7a | histories: I21 BAD other refusal: step new Err((3, "0")) old Err((5, "508")): [([6], [(8n6UVghBnedvVrJPaCgP2EsosRZuAwnbv7tmUDLySJ
+1140d | 1140 r1 = r0 opbf | NOT NOTICED
+1156d | 1156 [r6+48] = 0 op7a | histories: I21 BAD other refusal: step new Err((3, "0")) old Err((5, "508")): [([6], [(C1LfZ4mKxZSJTvhRuV1mVc7hYvWyutH153V4nkadjz
+1159d | 1159 [r6+72] = 0 op7a | histories: I21 BAD other refusal: step new Err((3, "0")) old Err((5, "508")): [([6], [(E1FrKc2bNgCCECKkfnKsoK1mVGNEgpH7YLw7k2X73C
+1160d | 1160 r1 = 54 opb7 | made up: I21 BAD event differs: Program log: 0x100004c4b40, 0x64, 0x0, 0x0, 0x0 / Program log: 0x36, 0x4c4b40, 0x0, 0x0, 0x0
+1162d | 1162 r3 = 0 opb7 | made up: I21 BAD event of CloseReceipt: [54, 100, 2314885530818453536, 0, 0] [54, 5000000, 0, 0, 0] slot 100
+1158d | 1158 [r6+64] = 0 op7a | histories: I21 BAD other refusal: step new Err((3, "0")) old Err((5, "508")): [([6], [(DrcBxpQaZHXrTPDmqYUEU2WTJGo1VPVUHYE6qBRdBV
+1161d | 1161 r2 = [r10-56] op79 | made up: I21 BAD event of CloseReceipt: [54, 1099511627776, 0, 0, 0] [54, 5000000, 0, 0, 0] slot 100
+1163d | 1163 r4 = 0 opb7 | made up: I21 BAD event of CloseReceipt: [54, 100, 0, 2314885530818453536, 0] [54, 5000000, 0, 0, 0] slot 100
+1164d | 1164 r5 = 0 opb7 | made up: I21 BAD event of CloseReceipt: [54, 100, 0, 0, 1] [54, 5000000, 0, 0, 0] slot 100
+1165d | 1165 call 1546269048 | made up: I21 BAD number of events: made up new Ok(()) old Ok(()): [([3], [(V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My, false, 
+1169d | 1169 [r7+8] = 509 op7a | exact code: I21 BAD direct: shares, byte 8: 0 instead of 509
+1151d | 1151 r0 = 1 opb7 | NOT NOTICED
+1172d | 1172 [r7+8] = 111 op7a | exact code: I21 BAD direct: another owner signs: 0 instead of 111
+1173d | 1173 r0 = 1 opb7 | exact code: I21 BAD direct: another owner signs: ok instead of 111
+1175d | 1175 r5 = imm64 0 | exact code: panicked at src/flow8.rs:12:107:
+1177d | 1177 [r7+8] = r5 op7b | exact code: I21 BAD direct: owner does not sign: 0 instead of MissingRequiredSignature
+1170d | 1170 r0 = 1 opb7 | NOT NOTICED
+1180d | 1180 r5 = imm64 0 | exact code: panicked at src/flow8.rs:12:107:
+1182d | 1182 [r7+8] = r5 op7b | exact code: I21 BAD direct: owner not writable: 0 instead of InvalidAccountData
+1166d | 1166 [r7+0] = 0 op7a | NOT NOTICED
+1185d | 1185 r5 = imm64 0 | exact code: panicked at src/flow8.rs:12:107:
+1187d | 1187 [r7+8] = r5 op7b | exact code: I21 BAD direct: size 137: 0 instead of InvalidAccountData
+1167d | 1167 r0 = 0 opb7 | NOT NOTICED
+1190d | 1190 [r7+8] = 100 op7a | exact code: I21 BAD direct: mark, byte 0: 0 instead of 100
+1178d | 1178 r0 = 1 opb7 | NOT NOTICED
+1193d | 1193 r5 = imm64 0 | exact code: panicked at src/flow8.rs:12:107:
+1195d | 1195 [r7+8] = r5 op7b | exact code: I21 BAD direct: size 0: 0 instead of InvalidAccountData
+1183d | 1183 r0 = 1 opb7 | NOT NOTICED
+1198d | 1198 r5 = imm64 0 | exact code: panicked at src/flow8.rs:12:107:
+1188d | 1188 r0 = 1 opb7 | NOT NOTICED
+1200d | 1200 [r7+8] = r5 op7b | NOT NOTICED
+1203d | 1203 r5 = imm64 0 | exact code: panicked at src/flow8.rs:12:107:
+1205d | 1205 [r7+8] = r5 op7b | exact code: I21 BAD direct: receipt belongs to System: 0 instead of IllegalOwner
+1206d | 1206 r0 = 1 opb7 | exact code: I21 BAD direct: receipt belongs to System: ok instead of IllegalOwner
+1208d | 1208 r5 = imm64 0 | exact code: panicked at src/flow8.rs:12:107:
+1210d | 1210 [r7+8] = r5 op7b | exact code: I21 BAD direct: receipt not writable: 0 instead of InvalidAccountData
+1191d | 1191 r0 = 1 opb7 | NOT NOTICED
+1213d | 1213 r5 = imm64 0 | exact code: panicked at src/flow8.rs:12:107:
+1196d | 1196 r0 = 1 opb7 | NOT NOTICED
+1211d | 1211 r0 = 1 opb7 | NOT NOTICED
+1218d | 1218 r5 = imm64 0 | exact code: panicked at src/flow8.rs:12:107:
+1201d | 1201 r0 = 1 opb7 | NOT NOTICED
+1216d | 1216 r0 = 1 opb7 | NOT NOTICED
+1223d | 1223 [r7+8] = 109 op7a | exact code: I21 BAD direct: receipt twice: 0 instead of 109
+1215d | 1215 [r7+8] = r5 op7b | NOT NOTICED
+1220d | 1220 [r7+8] = r5 op7b | NOT NOTICED
+1226d | 1226 [r7+8] = 109 op7a | NOT NOTICED
+1229d | 1229 r5 = imm64 0 | exact code: panicked at src/flow8.rs:12:107:
+1221d | 1221 r0 = 1 opb7 | NOT NOTICED
+1224d | 1224 r0 = 1 opb7 | NOT NOTICED
+1234d | 1234 r5 = imm64 0 | exact code: panicked at src/flow8.rs:12:107:
+1236d | 1236 [r7+8] = r5 op7b | exact code: I21 BAD direct: 1 accounts more: 0 instead of InvalidArgument
+1232d | 1232 r0 = 1 opb7 | NOT NOTICED
+1239d | 1239 r5 = imm64 0 | exact code: panicked at src/flow8.rs:12:107:
+1241d | 1241 [r7+8] = r5 op7b | exact code: I21 BAD direct: one account: 0 instead of NotEnoughAccountKeys
+1231d | 1231 [r7+8] = r5 op7b | NOT NOTICED
+1227d | 1227 r0 = 1 opb7 | NOT NOTICED
+1237d | 1237 r0 = 1 opb7 | NOT NOTICED
+1242d | 1242 r0 = 1 opb7 | NOT NOTICED
+clean |  | NOT NOTICED

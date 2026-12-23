@@ -1,0 +1,35 @@
+percolator-lean: Insurance with CloseReceipt as a declared handler (9d8b5c1), file 8cd7bab3 (32,688 bytes) against da656a1c of 3cc2e41 (32,464 bytes). CloseReceipt also against the live mainnet file 6602dad3 (85709e4).
+LiteSVM only, nothing sent to a network. Real Core (f0b7160b) in both banks.
+
+RESULT
+  No way found to take or strand money. CloseReceipt does exactly what its promise says, and the other six operations did the same in both files: accounts, events, error codes, compute units.
+  TO DO when this file goes live: src/lean/events.ts calls the first field of event 54 "lamports". It is the slot now, so the decoder would show a slot as an amount. The rent that was paid out is no longer in any event.
+
+WHAT CHANGED (CloseReceipt only)
+  Announced: exactly two accounts (the old and the live file accept more); the event carries the slot (before: the lamports).
+  Not announced, harmless: when a call has more than one fault, the order of the checks is another one, so other codes appear (mostly MissingRequiredSignature -> IllegalOwner or 100). With one fault the code is the same in all three files. 443 compute units, before 307.
+
+QUESTIONS
+  1. Closing a receipt with shares, a queued withdrawal or money in it: never. A receipt without shares never had anything queued. A stranger, or the owner without signing: never (114,140 tries). The rent goes to the owner only.
+  2. An owner with an empty receipt could always close it (1,972 receipts, each in 11 situations): lamports sent to it, pool gone or of another program, market gone or resolved, owner without lamports or with data of another program. Also after Forfeit.
+     Refused are receipts of another size, but no operation makes such a receipt. An account that was made for Insurance and never got a deposit cannot be closed either (100); the same in the old and the live file.
+  3. Close and open again in one transaction (1,644 times, with and without a request before): nothing survives. No share, no request and no timer; a withdrawal always needed a new request and the whole delay. Every accepted transaction with several calls left the same as the same calls one by one in the same slot (25,145).
+  4. The other six: no difference in 964,906 transactions of random histories and 411,187 calls with one thing wrong (every other owner, account, flag, every byte of accounts up to 200 bytes, sizes, call data).
+  5. Incentives beside old and new Insurance, same random worlds: the same counts for every answer.
+
+OWNER CHECKS (direct.txt; runs.txt "other owner")
+  One direct test each. The program itself refuses (IllegalOwner) a receipt of another program in all six operations that take one, and a pool of another program in Deposit, Withdraw, Request and Forfeit. InitPool refuses a pool address that is taken.
+
+HOW MUCH WAS RUN (runs.txt)
+  Histories: 964,906 transactions in 2,100 worlds (both kinds of pool, with and without delay, losses, loans, markets resolved, gone and replaced): 33,853 closes. 1.8 million transactions in all runs together. 300,000 closes on made-up accounts. 160 closes with exactly one thing wrong, or one byte that nobody reads.
+  Incentives: 120 worlds of 300 steps beside each file.
+
+WOULD THE TESTS NOTICE? (planted.txt; faults only in CloseReceipt)
+  Unbroken copy: nothing noticed. All 18 conditional jumps turned round: 18 noticed. The same 18 left out, so that the check is gone: 12 noticed. 115 other instructions left out: 84 noticed.
+  The 6 checks: the count of accounts is looked at twice (2), a first account cannot be a repeated one, the clock call does not fail, a call without data never gets this far, and a receipt without lamports does not exist for Solana. The other 31 are values that are there already and parts of error codes; I read them by kind, not one by one.
+  At first the missing owner check of the receipt went unnoticed, because Solana refuses the write anyway. The direct tests see it now. InitPool was at first compared on refusals only; now every world opens its pool with both files.
+
+NOT COVERED
+  Devnet. Calls from inside another program. An owner that is an address of a program. Losses and loans are written into Core's accounts, not made by trades. Token-2022. Moving from the live file to this one with existing receipts.
+
+RUN AGAIN   the runner and helpers of ../smoke-3cc2e41 (KIT, build13.sh, frozen folders), add "mod ins21" next to "mod inc13"; ./build21.sh 40; ./all21.sh; ./plant21.sh <n | nd | clean>.
