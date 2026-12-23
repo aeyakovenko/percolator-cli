@@ -1,0 +1,289 @@
+G11    10650 Approve on the vault+ refused
+G11    10344 Burn from the vault+ refused
+G11     5026 Burn own coins+ accepted
+G11     5390 Burn own coins+ refused
+G11    10505 CloseAccount of the vault+ refused
+G11    10425 Freeze the vault+ refused
+G11     5005 Gift to the vault+ accepted
+G11     5419 Gift to the vault+ refused
+G11    23963 Init, vault as it is op 0 701
+G11      917 Init, vault as it is op 0 703
+G11      439 Init, vault as it is op 0 709
+G11     7584 Init, vault as it is op 0 710
+G11     3794 Init, vault delegated, then given to the authority accepted
+G11     3888 Init, vault delegated, then given to the authority op 0 701
+G11      459 Init, vault delegated, then given to the authority op 0 703
+G11      206 Init, vault delegated, then given to the authority op 0 709
+G11     3809 Init, vault of a user, delegated op 0 701
+G11      453 Init, vault of a user, delegated op 0 703
+G11      207 Init, vault of a user, delegated op 0 709
+G11     3905 Init, vault of a user, delegated op 0 710
+G11     3871 Init, vault of another realm's authority op 0 701
+G11      451 Init, vault of another realm's authority op 0 703
+G11      207 Init, vault of another realm's authority op 0 709
+G11     3878 Init, vault of another realm's authority op 0 710
+G11    15477 Init, vault of the authority accepted
+G11    15485 Init, vault of the authority op 0 701
+G11     1768 Init, vault of the authority op 0 703
+G11      797 Init, vault of the authority op 0 709
+G11     3724 Init, vault with a close authority, then given to the authority op 0 701
+G11      471 Init, vault with a close authority, then given to the authority op 0 703
+G11      213 Init, vault with a close authority, then given to the authority op 0 709
+G11     3814 Init, vault with a close authority, then given to the authority op 0 710
+G11    10305 InitializeAccount3 on the vault+ refused
+G11    10383 Mint into the vault+ accepted
+G11    10597 Revoke on the vault+ refused
+G11    10315 SetAuthority on the mint: freeze+ refused
+G11    20977 SetAuthority on the vault+ refused
+G11    10352 SyncNative on the vault+ refused
+G11    10375 Thaw the vault+ refused
+G11    10274 Transfer out of the vault+ refused
+G11    10574 Transfer vault to vault+ refused
+G11    19271 accepted op 0
+G11   102599 accepted op 1
+G11       23 accepted op 10
+G11    56178 accepted op 2
+G11    43619 accepted op 3
+G11    38710 accepted op 4
+G11      645 accepted op 5
+G11    38706 accepted op 6
+G11      919 accepted op 7
+G11     9095 accepted op 8
+G11     5509 accepted op 9
+G11    52439 accepted token or system instruction
+G11       31 accepted without a change
+G11   978162 exits
+G11   478223 lists run together and apart
+G11     3949 old accepts a kind above 3, new refuses
+G11    57744 only apart: 3, 0
+G11     2404 only apart: 4, 0
+G11      479 only apart: 5, 0
+G11       93 only apart: 6, 0
+G11       39 only apart: 7, 0
+G11        9 only apart: 8, 0
+G11        2 only apart: 9, 0
+G11    78478 open votes with yes votes checked
+G11      124 other code: op 1 1 -> op 3 709
+G11        5 other code: op 1 700 -> op 3 709
+G11      276 other code: op 1 701 -> op 1 700
+G11       17 other code: op 1 702 -> op 3 709
+G11      263 other code: op 1 703 -> op 1 700
+G11      673 other code: op 1 703 -> op 1 InvalidAccountData
+G11      147 other code: op 1 709 -> op 3 709
+G11     1871 other code: op 1 710 -> op 1 700
+G11        1 other code: op 1 710 -> op 3 709
+G11        7 other code: op 1 711 -> op 3 709
+G11        1 other code: op 1 AccountNotRentExempt -> op 1 700
+G11       11 other code: op 1 ArithmeticOverflow -> op 3 709
+G11     2645 other code: op 1 IllegalOwner -> op 1 700
+G11        5 other code: op 1 IllegalOwner -> op 3 709
+G11       85 other code: op 1 IncorrectProgramId -> op 1 702
+G11      522 other code: op 1 IncorrectProgramId -> op 1 709
+G11       57 other code: op 1 IncorrectProgramId -> op 1 711
+G11       36 other code: op 1 IncorrectProgramId -> op 1 ArithmeticOverflow
+G11        1 other code: op 1 IncorrectProgramId -> op 3 709
+G11        7 other code: op 1 InvalidAccountData -> op 1 700
+G11      177 other code: op 1 InvalidAccountData -> op 1 701
+G11        1 other code: op 1 InvalidAccountData -> op 3 709
+G11        3 other code: op 1 MissingRequiredSignature -> op 3 709
+G11        5 other code: op 10 700 -> op 3 709
+G11       25 other code: op 10 701 -> op 3 709
+G11       22 other code: op 10 702 -> op 3 709
+G11        1 other code: op 10 706 -> op 3 709
+G11       22 other code: op 10 709 -> op 3 709
+G11        1 other code: op 10 IllegalOwner -> op 3 709
+G11        1 other code: op 10 InvalidAccountData -> op 3 709
+G11     2307 other code: op 2 701 -> op 2 700
+G11      269 other code: op 2 701 -> op 3 709
+G11       48 other code: op 2 702 -> op 2 700
+G11       59 other code: op 2 702 -> op 2 703
+G11     8958 other code: op 2 702 -> op 2 709
+G11       85 other code: op 2 702 -> op 2 710
+G11       47 other code: op 2 702 -> op 2 InvalidAccountData
+G11       10 other code: op 2 702 -> op 3 709
+G11      221 other code: op 2 703 -> op 2 InvalidAccountData
+G11       16 other code: op 2 709 -> op 3 709
+G11       14 other code: op 2 710 -> op 2 3
+G11      101 other code: op 2 710 -> op 2 709
+G11       14 other code: op 2 710 -> op 2 712
+G11      109 other code: op 2 710 -> op 2 713
+G11      181 other code: op 2 710 -> op 2 InvalidAccountData
+G11       15 other code: op 2 710 -> op 2 UninitializedAccount
+G11       89 other code: op 2 711 -> op 2 700
+G11       13 other code: op 2 711 -> op 2 703
+G11     3448 other code: op 2 711 -> op 2 709
+G11       38 other code: op 2 711 -> op 2 710
+G11       24 other code: op 2 711 -> op 2 InvalidAccountData
+G11        8 other code: op 2 711 -> op 3 709
+G11        8 other code: op 2 712 -> op 3 709
+G11       37 other code: op 2 713 -> op 3 709
+G11     1856 other code: op 2 IllegalOwner -> op 2 700
+G11        1 other code: op 2 IllegalOwner -> op 3 709
+G11       61 other code: op 2 IncorrectProgramId -> op 2 702
+G11      132 other code: op 2 IncorrectProgramId -> op 2 709
+G11       20 other code: op 2 IncorrectProgramId -> op 2 711
+G11       14 other code: op 2 IncorrectProgramId -> op 2 712
+G11      132 other code: op 2 IncorrectProgramId -> op 2 713
+G11      197 other code: op 2 InvalidAccountData -> op 2 701
+G11        1 other code: op 3 700 -> op 3 709
+G11      220 other code: op 3 703 -> op 3 InvalidAccountData
+G11       91 other code: op 3 AccountAlreadyInitialized -> op 3 709
+G11        1 other code: op 3 AccountNotRentExempt -> op 3 700
+G11     1103 other code: op 3 IllegalOwner -> op 3 700
+G11      474 other code: op 3 IllegalOwner -> op 3 MissingRequiredSignature
+G11      522 other code: op 3 InvalidAccountData -> op 3 700
+G11      109 other code: op 3 InvalidAccountData -> op 3 701
+G11       84 other code: op 3 InvalidAccountData -> op 3 MissingRequiredSignature
+G11      370 other code: op 4 701 -> op 3 709
+G11       74 other code: op 4 702 -> op 3 709
+G11       46 other code: op 4 704 -> op 3 709
+G11        5 other code: op 4 711 -> op 3 709
+G11        2 other code: op 4 713 -> op 3 709
+G11       13 other code: op 4 714 -> op 3 709
+G11       66 other code: op 4 IllegalOwner -> op 3 709
+G11        2 other code: op 4 InvalidAccountData -> op 3 709
+G11        1 other code: op 4 MissingRequiredSignature -> op 3 709
+G11        1 other code: op 5 700 -> op 3 709
+G11       28 other code: op 5 701 -> op 3 709
+G11        2 other code: op 5 702 -> op 3 709
+G11       58 other code: op 5 704 -> op 3 709
+G11        1 other code: op 5 705 -> op 3 709
+G11       29 other code: op 5 706 -> op 3 709
+G11       13 other code: op 5 709 -> op 3 709
+G11        1 other code: op 5 AccountNotRentExempt -> op 3 709
+G11       77 other code: op 6 0 -> op 3 709
+G11        2 other code: op 6 700 -> op 3 709
+G11        2 other code: op 6 708 -> op 3 709
+G11        2 other code: op 6 IncorrectProgramId -> op 3 709
+G11        3 other code: op 6 InvalidArgument -> op 3 709
+G11       49 other code: op 7 701 -> op 3 709
+G11        2 other code: op 7 711 -> op 3 709
+G11       27 other code: op 7 713 -> op 3 709
+G11        5 other code: op 8 709 -> op 3 709
+G11       73 other code: op 8 IllegalOwner -> op 3 709
+G11        1 other code: op 9 700 -> op 3 709
+G11       15 other code: op 9 701 -> op 3 709
+G11        2 other code: op 9 705 -> op 3 709
+G11       36 other code: op 9 709 -> op 3 709
+G11        1 other code: op 9 AccountNotRentExempt -> op 3 709
+G11      249 other code: system program -> op 3 709
+G11      261 other code: token program -> op 3 709
+G11    54740 refused op 0 701
+G11     4519 refused op 0 703
+G11     2069 refused op 0 709
+G11    19181 refused op 0 710
+G11   114349 refused op 1 1
+G11       33 refused op 1 3
+G11      189 refused op 1 4
+G11    10997 refused op 1 700
+G11      428 refused op 1 701
+G11    41763 refused op 1 702
+G11      796 refused op 1 703
+G11   185617 refused op 1 709
+G11     1534 refused op 1 710
+G11    18660 refused op 1 711
+G11       38 refused op 1 AccountNotRentExempt
+G11    13013 refused op 1 ArithmeticOverflow
+G11     2977 refused op 1 IllegalOwner
+G11      764 refused op 1 IncorrectProgramId
+G11     1627 refused op 1 InvalidAccountData
+G11     2380 refused op 1 MissingRequiredSignature
+G11       36 refused op 1 UninitializedAccount
+G11     5579 refused op 10 700
+G11    12514 refused op 10 701
+G11    31117 refused op 10 702
+G11      207 refused op 10 703
+G11      415 refused op 10 704
+G11       24 refused op 10 705
+G11      466 refused op 10 706
+G11    27773 refused op 10 709
+G11       37 refused op 10 AccountNotRentExempt
+G11     4966 refused op 10 IllegalOwner
+G11      233 refused op 10 InvalidAccountData
+G11       14 refused op 2 3
+G11        1 refused op 2 4
+G11     8224 refused op 2 700
+G11   158030 refused op 2 701
+G11    32751 refused op 2 702
+G11      337 refused op 2 703
+G11    59411 refused op 2 709
+G11      620 refused op 2 710
+G11    12680 refused op 2 711
+G11     7370 refused op 2 712
+G11    55692 refused op 2 713
+G11       50 refused op 2 AccountNotRentExempt
+G11     1961 refused op 2 IllegalOwner
+G11      231 refused op 2 IncorrectProgramId
+G11      610 refused op 2 InvalidAccountData
+G11      787 refused op 2 MissingRequiredSignature
+G11      233 refused op 2 PrivilegeEscalation
+G11       15 refused op 2 UninitializedAccount
+G11     3186 refused op 3 700
+G11      311 refused op 3 701
+G11      284 refused op 3 703
+G11     6308 refused op 3 709
+G11   124573 refused op 3 AccountAlreadyInitialized
+G11       40 refused op 3 AccountNotRentExempt
+G11     9938 refused op 3 IllegalOwner
+G11      564 refused op 3 InvalidAccountData
+G11     2043 refused op 3 MissingRequiredSignature
+G11     2319 refused op 4 700
+G11   230588 refused op 4 701
+G11   134914 refused op 4 702
+G11    73847 refused op 4 704
+G11       56 refused op 4 708
+G11    17350 refused op 4 711
+G11     1625 refused op 4 713
+G11    20434 refused op 4 714
+G11      292 refused op 4 AccountNotRentExempt
+G11   118459 refused op 4 IllegalOwner
+G11     2169 refused op 4 InvalidAccountData
+G11     1317 refused op 4 MissingRequiredSignature
+G11     2040 refused op 5 700
+G11     9614 refused op 5 701
+G11       63 refused op 5 702
+G11      807 refused op 5 703
+G11   100343 refused op 5 704
+G11      233 refused op 5 705
+G11    15426 refused op 5 706
+G11     5710 refused op 5 709
+G11       40 refused op 5 AccountNotRentExempt
+G11     1456 refused op 5 IllegalOwner
+G11      299 refused op 5 InvalidAccountData
+G11   103730 refused op 6 0
+G11        9 refused op 6 1
+G11     4115 refused op 6 700
+G11     1981 refused op 6 708
+G11     1885 refused op 6 IncorrectProgramId
+G11     1164 refused op 6 InvalidArgument
+G11      541 refused op 6 PrivilegeEscalation
+G11       54 refused op 7 700
+G11    28387 refused op 7 701
+G11     8074 refused op 7 711
+G11    33801 refused op 7 713
+G11        9 refused op 7 AccountNotRentExempt
+G11      461 refused op 7 IllegalOwner
+G11       28 refused op 7 InvalidAccountData
+G11      163 refused op 7 MissingRequiredSignature
+G11       43 refused op 8 700
+G11      305 refused op 8 708
+G11     2064 refused op 8 709
+G11       33 refused op 8 AccountNotRentExempt
+G11    63779 refused op 8 IllegalOwner
+G11      204 refused op 8 InvalidAccountData
+G11       66 refused op 8 MissingRequiredSignature
+G11      868 refused op 9 700
+G11     5708 refused op 9 701
+G11       64 refused op 9 702
+G11     4153 refused op 9 705
+G11    12976 refused op 9 709
+G11      149 refused op 9 AccountNotRentExempt
+G11     1886 refused op 9 IllegalOwner
+G11      661 refused op 9 InvalidAccountData
+G11   378447 refused system program
+G11   261203 refused token program
+G11     3949 state of one file handed to the other
+G11     6942 states with an open proposal of a kind above 3
+G11        3 threads done
+G11  2985559 transactions
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 165 filtered out; finished in 179.56s

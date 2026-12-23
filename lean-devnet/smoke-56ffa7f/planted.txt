@@ -1,0 +1,865 @@
+instruction left out (d) or jump turned round | what the comparison sees | what the random worlds see when the broken file runs alone
+matcher 88d | 88 r4 = [r2+0] op79 | NOTICED base/base: err None vs Some("InstructionError(1, IllegalOwner)"); logs; account state 75hbt6uvDqjPZ9WgFtMhBnTe | worlds: -
+matcher 87d | 87 r3 = [r1+0] op79 | NOTICED base/base: err None vs Some("InstructionError(1, IllegalOwner)"); logs; account state 75hbt6uvDqjPZ9WgFtMhBnTe | worlds: -
+matcher 85d | 85 r0 = r1 opbf | NOTICED shape/Cut(0): err Some("InstructionError(1, NotEnoughAccountKeys)") vs Some("InstructionError(1, ProgramFailed | worlds: -
+matcher 90 | 90 if r3 == r4 goto 92 | NOTICED other key/Key(0, US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx): err Some("InstructionError(1, IllegalOwner)") v | worlds: -
+matcher 91d | 91 r5 = 0 opb7 | NOTICED other key/Key(0, US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx): err Some("InstructionError(1, IllegalOwner)") v | worlds: -
+matcher 92d | 92 if r3 == r4 goto 95 | NOTICED account word/Put(0, 152, [0, 0, 0, 0, 0, 0, 0, 0]): err Some("InstructionError(1, Custom(111))") vs None; logs | worlds: -
+matcher 92 | 92 if r3 == r4 goto 95 | NOTICED account word/Put(0, 144, [0, 0, 0, 0, 0, 0, 0, 0]): err Some("InstructionError(1, Custom(111))") vs None; logs | worlds: -
+matcher 93d | 93 r1 = r5 opbf | NOTICED other key/Key(0, US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx): err Some("InstructionError(1, IllegalOwner)") v | worlds: -
+matcher 94d | 94 goto 113 | NOTICED other key/Key(0, US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx): err Some("InstructionError(1, IllegalOwner)") v | worlds: -
+matcher 95d | 95 r3 = [r1+8] op79 | NOTICED base/base: err None vs Some("InstructionError(1, IllegalOwner)"); logs; account state 43gdMH3cYZX9JhtnJvEo977Z | worlds: -
+matcher 96d | 96 r4 = [r2+8] op79 | NOTICED base/base: err None vs Some("InstructionError(1, IllegalOwner)"); logs; account state 3WruD3m1nRGjf74UhsWwZfBP | worlds: -
+matcher 97 | 97 if r3 == r4 goto 100 | NOTICED base/base: err None vs Some("InstructionError(1, IllegalOwner)"); logs; account state 75hbt6uvDqjPZ9WgFtMhBnTe | worlds: -
+matcher 97d | 97 if r3 == r4 goto 100 | NOTICED base/base: err None vs Some("InstructionError(1, IllegalOwner)"); logs; account state 4jiwiS5EjPHSBkyFJG2d9Lj7 | worlds: -
+matcher 99d | 99 goto 113 | NOTICED account word/Put(0, 152, [0, 0, 0, 0, 0, 0, 0, 0]): err Some("InstructionError(1, Custom(111))") vs Some("Inst | worlds: -
+matcher 98d | 98 r1 = 0 opb7 | NOTICED account word/Put(0, 152, [0, 0, 0, 0, 0, 0, 0, 0]): err Some("InstructionError(1, Custom(111))") vs None; logs | worlds: -
+matcher 100d | 100 r3 = [r1+16] op79 | NOTICED base/base: err None vs Some("InstructionError(1, IllegalOwner)"); logs; account state 75hbt6uvDqjPZ9WgFtMhBnTe | worlds: -
+matcher 101d | 101 r4 = [r2+16] op79 | NOTICED base/base: err None vs Some("InstructionError(1, IllegalOwner)"); logs; account state 75hbt6uvDqjPZ9WgFtMhBnTe | worlds: -
+matcher 89d | 89 r5 = 1 opb7 | NOT NOTICED | worlds: -
+matcher 102 | 102 if r3 == r4 goto 105 | NOTICED base/base: err None vs Some("InstructionError(1, IllegalOwner)"); logs; account state 75hbt6uvDqjPZ9WgFtMhBnTe | worlds: -
+matcher 102d | 102 if r3 == r4 goto 105 | NOTICED base/base: err None vs Some("InstructionError(1, IllegalOwner)"); logs; account state 75hbt6uvDqjPZ9WgFtMhBnTe | worlds: -
+matcher 105d | 105 r1 = [r1+24] op79 | NOTICED base/base: err None vs Some("InstructionError(1, IllegalOwner)"); logs; account state 75hbt6uvDqjPZ9WgFtMhBnTe | worlds: -
+matcher 103d | 103 r1 = 0 opb7 | NOTICED account word/Put(0, 160, [0, 0, 0, 0, 0, 0, 0, 0]): err Some("InstructionError(1, Custom(111))") vs None; logs | worlds: -
+matcher 104d | 104 goto 113 | NOTICED account word/Put(0, 160, [0, 0, 0, 0, 0, 0, 0, 0]): err Some("InstructionError(1, Custom(111))") vs Some("Inst | worlds: -
+matcher 90d | 90 if r3 == r4 goto 92 | NOT NOTICED | worlds: -
+matcher 106d | 106 r2 = [r2+24] op79 | NOTICED base/base: err None vs Some("InstructionError(1, IllegalOwner)"); logs; account state 75hbt6uvDqjPZ9WgFtMhBnTe | worlds: -
+matcher 108 | 108 if r1 == r2 goto 110 | NOTICED base/base: err None vs Some("InstructionError(1, IllegalOwner)"); logs; account state 75hbt6uvDqjPZ9WgFtMhBnTe | worlds: -
+matcher 108d | 108 if r1 == r2 goto 110 | NOTICED base/base: err None vs Some("InstructionError(1, IllegalOwner)"); logs; account state 75hbt6uvDqjPZ9WgFtMhBnTe | worlds: -
+matcher 109d | 109 r0 = 0 opb7 | NOTICED account word/Put(0, 168, [0, 0, 0, 0, 0, 0, 0, 0]): err Some("InstructionError(1, Custom(111))") vs None; logs | worlds: -
+matcher 110d | 110 r1 = r0 opbf | NOTICED account word/Put(0, 168, [0, 0, 0, 0, 0, 0, 0, 0]): err Some("InstructionError(1, Custom(111))") vs None; logs | worlds: -
+matcher 637d | 637 [r10-104] = r1 op7b | NOTICED opcode/IxPut(0, [2]): err Some("InstructionError(1, InvalidInstructionData)") vs Some("InstructionError(1, Pro | worlds: -
+matcher 638d | 638 [r10-96] = r2 op7b | NOTICED opcode/IxPut(0, [2]): err Some("InstructionError(1, InvalidInstructionData)") vs Some("InstructionError(1, Pro | worlds: -
+matcher 639d | 639 r0 = [r10-104] op79 | NOTICED opcode/IxPut(0, [2]): err Some("InstructionError(1, InvalidInstructionData)") vs Some("InstructionError(1, Pro | worlds: -
+matcher 640d | 640 r0 = [r0+0] op79 | NOTICED opcode/IxPut(0, [2]): err Some("InstructionError(1, InvalidInstructionData)") vs Some("InstructionError(1, Pro | worlds: -
+matcher 641d | 641 [r10-56] = r0 op7b | NOTICED opcode/IxPut(0, [2]): err Some("InstructionError(1, Custom(100))") vs Some("InstructionError(1, InvalidInstruc | worlds: -
+matcher 643d | 643 r1 += 8 op7 | NOTICED opcode/IxPut(0, [2]): err Some("InstructionError(1, InvalidInstructionData)") vs Some("InstructionError(1, Acc | worlds: -
+matcher 644d | 644 r2 = [r10-56] op79 | NOTICED opcode/IxPut(0, [2]): err Some("InstructionError(1, InvalidInstructionData)") vs Some("InstructionError(1, Pro | worlds: -
+matcher 645d | 645 call -567 | NOTICED opcode/IxPut(0, [2]): err Some("InstructionError(1, InvalidInstructionData)") vs Some("InstructionError(1, Pro | worlds: -
+matcher 107d | 107 r0 = 1 opb7 | NOT NOTICED | worlds: -
+matcher 646d | 646 [r10-120] = r0 op7b | NOTICED opcode/IxPut(0, [2]): err Some("InstructionError(1, InvalidInstructionData)") vs Some("InstructionError(1, Pro | worlds: -
+matcher 111d | 111 r0 = r1 opbf | NOT NOTICED | worlds: -
+matcher 648d | 648 r0 = [r0+0] op79 | NOTICED opcode/IxPut(0, [2]): err Some("InstructionError(1, InvalidInstructionData)") vs Some("InstructionError(1, Pro | worlds: -
+matcher 649d | 649 [r10-72] = r0 op7b | NOTICED opcode/IxPut(0, [2]): err Some("InstructionError(1, Custom(100))") vs Some("InstructionError(1, InvalidInstruc | worlds: -
+matcher 650d | 650 r0 = [r10-56] op79 | NOTICED shape/Cut(0): err Some("InstructionError(1, InvalidInstructionData)") vs Some("InstructionError(1, Custom(109) | worlds: -
+matcher 651 | 651 if r0 < 1 goto 1125 | NOTICED opcode/IxPut(0, [2]): err Some("InstructionError(1, Custom(100))") vs Some("InstructionError(1, InvalidInstruc | worlds: -
+matcher 642d | 642 r1 = [r10-104] op79 | NOT NOTICED | worlds: -
+matcher 652d | 652 r0 = [r10-72] op79 | NOTICED opcode/IxPut(0, [2]): err Some("InstructionError(1, Custom(100))") vs Some("InstructionError(1, InvalidInstruc | worlds: -
+matcher 653 | 653 if r0 < 80 goto 1125 | NOTICED opcode/IxPut(0, [2]): err Some("InstructionError(1, Custom(100))") vs Some("InstructionError(1, InvalidInstruc | worlds: -
+matcher 651d | 651 if r0 < 1 goto 1125 | NOTICED shape/Cut(0): err Some("InstructionError(1, InvalidInstructionData)") vs Some("InstructionError(1, Custom(109) | worlds: -
+matcher 654d | 654 r1 = [r10-104] op79 | NOTICED opcode/IxPut(0, [2]): err Some("InstructionError(1, Custom(100))") vs Some("InstructionError(1, Custom(109))") | worlds: -
+matcher 655d | 655 r1 = [r1+8] op71 | NOTICED opcode/IxPut(0, [2]): err Some("InstructionError(1, Custom(100))") vs Some("InstructionError(1, Custom(109))") | worlds: -
+matcher 653d | 653 if r0 < 80 goto 1125 | NOTICED fault pair/Ro(0)+IxLen(79): err Some("InstructionError(1, InvalidInstructionData)") vs Some("InstructionError( | worlds: -
+matcher 656 | 656 if r1 != 255 goto 1121 | NOTICED opcode/IxPut(0, [2]): err Some("InstructionError(1, Custom(100))") vs Some("InstructionError(1, Custom(109))") | worlds: -
+matcher 647d | 647 r0 = [r10-120] op79 | NOT NOTICED | worlds: -
+matcher 657d | 657 r1 = [r10-104] op79 | NOTICED opcode/IxPut(0, [2]): err Some("InstructionError(1, Custom(100))") vs Some("InstructionError(1, ProgramFailedT | worlds: -
+matcher 659 | 659 if r1 == 0 goto 1115 | NOTICED opcode/IxPut(0, [2]): err Some("InstructionError(1, Custom(100))") vs Some("InstructionError(1, InvalidAccount | worlds: -
+matcher 658d | 658 r1 = [r1+10] op71 | NOTICED other key/Key(0, 11111111111111111111111111111111): err Some("InstructionError(1, InvalidAccountData)") vs Som | worlds: -
+matcher 660d | 660 r0 = [r10-120] op79 | NOTICED opcode/IxPut(0, [2]): err Some("InstructionError(1, Custom(100))") vs Some("InstructionError(1, ProgramFailedT | worlds: -
+matcher 659d | 659 if r1 == 0 goto 1115 | NOTICED other key/Key(0, 11111111111111111111111111111111): err Some("InstructionError(1, InvalidAccountData)") vs Som | worlds: -
+matcher 662d | 662 [r10-56] = r0 op7b | NOTICED opcode/IxPut(0, [2]): err Some("InstructionError(1, Custom(100))") vs Some("InstructionError(1, ProgramFailedT | worlds: -
+matcher 661d | 661 r0 += 8 op7 | NOTICED opcode/IxPut(0, [2]): err Some("InstructionError(1, Custom(100))") vs Some("InstructionError(1, IllegalOwner)" | worlds: -
+matcher 663d | 663 r2 = [r10-56] op79 | NOTICED opcode/IxPut(0, [2]): err Some("InstructionError(1, Custom(100))") vs Some("InstructionError(1, ProgramFailedT | worlds: -
+matcher 665d | 665 r2 += r5 opf | NOTICED opcode/IxPut(0, [2]): err Some("InstructionError(1, Custom(100))") vs Some("InstructionError(1, IllegalOwner)" | worlds: -
+matcher 664d | 664 r5 = [r10-72] op79 | NOTICED opcode/IxPut(0, [2]): err Some("InstructionError(1, Custom(100))") vs Some("InstructionError(1, IllegalOwner)" | worlds: -
+matcher 666d | 666 r1 = [r10-104] op79 | NOTICED opcode/IxPut(0, [2]): err Some("InstructionError(1, Custom(100))") vs Some("InstructionError(1, ProgramFailedT | worlds: -
+matcher 667d | 667 r1 += 48 op7 | NOTICED opcode/IxPut(0, [2]): err Some("InstructionError(1, Custom(100))") vs Some("InstructionError(1, IllegalOwner)" | worlds: -
+matcher 668d | 668 call -582 | NOTICED other key/Key(0, US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx): err Some("InstructionError(1, IllegalOwner)") v | worlds: -
+matcher 670 | 670 if r1 == 0 goto 1109 | NOTICED opcode/IxPut(0, [2]): err Some("InstructionError(1, Custom(100))") vs Some("InstructionError(1, IllegalOwner)" | worlds: -
+matcher 656d | 656 if r1 != 255 goto 1121 | NOT NOTICED | worlds: -
+matcher 671d | 671 r1 = [r10-104] op79 | NOTICED opcode/IxPut(0, [2]): err Some("InstructionError(1, Custom(100))") vs Some("InstructionError(1, ProgramFailedT | worlds: -
+matcher 672d | 672 r1 = [r1+88] op79 | NOTICED opcode/IxPut(0, [2]): err Some("InstructionError(1, Custom(100))") vs Some("InstructionError(1, InvalidAccount | worlds: -
+matcher 673 | 673 if r1 != 272 goto 1103 | NOTICED opcode/IxPut(0, [2]): err Some("InstructionError(1, Custom(100))") vs Some("InstructionError(1, InvalidAccount | worlds: -
+matcher 670d | 670 if r1 == 0 goto 1109 | NOTICED other key/Key(0, US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx): err Some("InstructionError(1, IllegalOwner)") v | worlds: -
+matcher 673d | 673 if r1 != 272 goto 1103 | NOTICED size/Len(4, 271): err Some("InstructionError(1, InvalidAccountData)") vs None; logs; account state  | worlds: -
+matcher 674d | 674 r0 = [r10-104] op79 | NOTICED base/base: err None vs Some("InstructionError(1, ProgramFailedToComplete)"); logs; account state 4vkf7RyE4YJqc | worlds: -
+matcher 675d | 675 r0 += 96 op7 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(201))"); logs; account state 2TUhEKV3rBTCbw19HV5eKADNt | worlds: -
+matcher 677d | 677 r1 = [r10-104] op79 | NOTICED opcode/IxPut(0, [2]): err Some("InstructionError(1, Custom(100))") vs Some("InstructionError(1, ProgramFailedT | worlds: -
+matcher 676d | 676 [r10-64] = r0 op7b | NOTICED base/base: err None vs Some("InstructionError(1, ProgramFailedToComplete)"); logs; account state JJt7XeVKdtptt | worlds: -
+matcher 679 | 679 if r1 != 1413829197 goto 1099 | NOTICED opcode/IxPut(0, [2]): err Some("InstructionError(1, Custom(100))") vs Some("InstructionError(1, InvalidInstruc | worlds: -
+matcher 678d | 678 r1 = [r1+96] op61 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(100))"); logs; account state 381XzziYkRBzd16PZXkgAinQT | worlds: -
+matcher 679d | 679 if r1 != 1413829197 goto 1099 | NOTICED opcode/IxPut(0, [2]): err Some("InstructionError(1, Custom(100))") vs Some("InstructionError(1, InvalidInstruc | worlds: -
+matcher 669d | 669 r1 = r0 opbf | NOT NOTICED | worlds: -
+matcher 680d | 680 r1 = [r10-104] op79 | NOTICED base/base: err None vs Some("InstructionError(1, ProgramFailedToComplete)"); logs; account state 4wKGGtvPCZiRZ | worlds: -
+matcher 681d | 681 r1 = [r1+296] op71 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(200))"); logs; account state 4QtK6WWHnCp9a21e46DYy7QBM | worlds: -
+matcher 682 | 682 if r1 != 0 goto 1095 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(200))"); logs; account state nnWbaDAh4BJw7UgCEXvr4PuzU | worlds: -
+matcher 682d | 682 if r1 != 0 goto 1095 | NOTICED account word/Put(4, 200, [1, 0, 0, 0, 0, 0, 0, 0]): err Some("InstructionError(1, Custom(200))") vs Some("Inst | worlds: -
+matcher 683d | 683 r0 = [r10-120] op79 | NOTICED base/base: err None vs Some("InstructionError(1, InvalidInstructionData)"); logs; account state hiuMyWq73gTnGu | worlds: -
+matcher 684d | 684 r0 = [r0+9] op71 | NOTICED base/base: err None vs Some("InstructionError(1, InvalidInstructionData)"); logs; account state dAcH98UafJmdvE | worlds: -
+matcher 685d | 685 [r10-128] = r0 op7b | NOTICED base/base: err None vs Some("InstructionError(1, InvalidInstructionData)"); logs; account state 359v2jWVStaPbB | worlds: -
+matcher 687 | 687 if r0 < 1 goto 1089 | NOTICED base/base: err None vs Some("InstructionError(1, InvalidInstructionData)"); logs; account state z17ppjAcQL76te | worlds: -
+matcher 687d | 687 if r0 < 1 goto 1089 | NOTICED ix byte/IxPut(1, [0]): err Some("InstructionError(1, InvalidInstructionData)") vs None; logs; account state  | worlds: -
+matcher 689 | 689 if r0 > 8 goto 1089 | NOTICED base/base: err None vs Some("InstructionError(1, InvalidInstructionData)"); logs; account state tRtXZXUcokgJYu | worlds: -
+matcher 690d | 690 r1 = [r10-128] op79 | NOTICED ix byte/IxPut(1, [3]): err Some("InstructionError(1, InvalidInstructionData)") vs Some("InstructionError(1, Pr | worlds: -
+matcher 686d | 686 r0 = [r10-128] op79 | NOT NOTICED | worlds: -
+matcher 691d | 691 r1 *= 48 op27 | NOTICED ix byte/IxPut(1, [3]): err Some("InstructionError(1, InvalidInstructionData)") vs Some("InstructionError(1, Pr | worlds: -
+matcher 688d | 688 r0 = [r10-128] op79 | NOT NOTICED | worlds: -
+matcher 689d | 689 if r0 > 8 goto 1089 | NOT NOTICED | worlds: -
+matcher 693d | 693 r5 = [r10-72] op79 | NOTICED base/base: err None vs Some("InstructionError(1, InvalidInstructionData)"); logs; account state 71bKHp5QxZZE4H | worlds: -
+matcher 694 | 694 if r1 > r5 goto 1089 | NOTICED base/base: err None vs Some("InstructionError(1, InvalidInstructionData)"); logs; account state 4FS2aR2x9unw5g | worlds: -
+matcher 695d | 695 r0 = [r10-104] op79 | NOTICED base/base: err None vs Some("InstructionError(1, ProgramFailedToComplete)"); logs; account state 3W8uuU3nTgV6S | worlds: -
+matcher 694d | 694 if r1 > r5 goto 1089 | NOTICED ix byte/IxPut(1, [3]): err Some("InstructionError(1, InvalidInstructionData)") vs Some("InstructionError(1, Pr | worlds: -
+matcher 696d | 696 r0 = [r0+297] op71 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(201))"); logs; account state 5H4pjQasasRsnYPm2aYJf8Gz4 | worlds: -
+matcher 699 | 699 if r0 < 1 goto 1085 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(201))"); logs; account state 4CbQ9YeKBP9y5VznLuP17Uh1H | worlds: -
+matcher 697d | 697 [r10-72] = r0 op7b | NOTICED base/base: err None vs Some("InstructionError(1, Custom(201))"); logs; account state 75hbt6uvDqjPZ9WgFtMhBnTey | worlds: -
+matcher 692d | 692 r1 += 32 op7 | NOT NOTICED | worlds: -
+matcher 701 | 701 if r0 > 8 goto 1081 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(201))"); logs; account state 4713LVdXvjDH2B9EBDW3h9aDD | worlds: -
+matcher 701d | 701 if r0 > 8 goto 1081 | NOTICED account byte/Xor(4, 201, 128): err Some("InstructionError(1, Custom(201))") vs None; logs; account state  | worlds: -
+matcher 702d | 702 r0 = [r10-120] op79 | NOTICED base/base: err None vs Some("InstructionError(1, ProgramFailedToComplete)"); logs; account state 3ot81ipZ36RHU | worlds: -
+matcher 698d | 698 r0 = [r10-72] op79 | NOT NOTICED | worlds: -
+matcher 700d | 700 r0 = [r10-72] op79 | NOT NOTICED | worlds: -
+matcher 703d | 703 r0 = [r0+32] op79 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(131))"); logs; account state 4tQsjXTpfLjULmvrFdXVwE1A3 | worlds: -
+matcher 704d | 704 [r10-80] = r0 op7b | NOTICED base/base: err None vs Some("InstructionError(1, Custom(131))"); logs; account state T9XqxAuD9co1XvMUnN8LfHiRm | worlds: -
+matcher 699d | 699 if r0 < 1 goto 1085 | NOT NOTICED | worlds: -
+matcher 705d | 705 r0 = [r10-104] op79 | NOTICED base/base: err None vs Some("InstructionError(1, ProgramFailedToComplete)"); logs; account state 5p7oyFbahwcyu | worlds: -
+matcher 706d | 706 r0 = [r0+272] op79 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(103))"); logs; account state 3h9QLTP9ef75Fo1BxwViLrpsJ | worlds: -
+matcher 707d | 707 [r10-88] = r0 op7b | NOTICED base/base: account state 4XvcLk5HwMsxvPcTGjz4hgaBTGJgpENtP9VJ3z54merN: (100000000, 272, BSScMvRFd4Kw8EsNSRCVhE | worlds: -
+matcher 709 | 709 if r0 > 10000 goto 1077 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(103))"); logs; account state 4zhDoE7a843DHbuD9LgWCUruN | worlds: -
+matcher 709d | 709 if r0 > 10000 goto 1077 | NOTICED account word/Put(4, 176, [17, 39, 0, 0, 0, 0, 0, 0]): err Some("InstructionError(1, Custom(103))") vs Some("In | worlds: -
+matcher 710d | 710 r7 = [r10-104] op79 | NOTICED base/base: err None vs Some("InstructionError(1, ProgramFailedToComplete)"); logs; account state gxSQ4eHksxc7m | worlds: -
+matcher 711d | 711 r7 = [r7+288] op79 | NOTICED ix word/IxPut(7, [254, 255, 255, 255, 255, 255, 255, 255]): err None vs Some("InstructionError(1, Custom(108)) | worlds: -
+matcher 708d | 708 r0 = [r10-88] op79 | NOT NOTICED | worlds: -
+matcher 713 | 713 if r0 == 1 goto 1048 | NOTICED base/base: account state ErBbiYYUKRvQ99sp4yXFEeB31ZnUnykdqEafGxRJnnN: (100000000, 272, Gzx3UvxUPgC23yfB2oQMoH1 | worlds: -
+matcher 712d | 712 r0 = [r10-128] op79 | NOT NOTICED | worlds: -
+matcher 713d | 713 if r0 == 1 goto 1048 | NOT NOTICED | worlds: -
+matcher 714d | 714 r1 = 0 opb7 | NOTICED base/base: account state 3XDCAT48nrzyf14EjcTLtbxFaXKQUdnbncYCfMFJHNwr: (100000000, 272, 9cZKG4gjR8N69bzeE948LK | worlds: -
+matcher 715d | 715 r2 = 0 opb7 | NOTICED base/base: account state 49opjh3P3HpqiS7zGVWSPwtL24qTbYE2hHFrqxnV39UC: (100000000, 272, EhqpNb2u5EXNWGnL3s6Cws | worlds: -
+matcher 716d | 716 r3 = 0 opb7 | NOTICED base/base: account state F8j6WauhNkTLDoCSDSiVP3vFRN4Z2rXhxRmU6NB2vBbE: (100000000, 272, FDAEFQsRv1u8FeYYadNdnq | worlds: -
+matcher 717d | 717 r4 = 0 opb7 | NOTICED base/base: account state F4GPhQBjTcMXxg49AGXNbcLUdaqBpobQbQVPuE9JoVb5: (100000000, 272, FVR6KuWc8JBWFkBNjohEps | worlds: -
+matcher 718d | 718 r6 = 0 opb7 | NOTICED base/base: account state E1i9uk6NpUgQG6n6LK3RvsMXJSJEggt6e6aos7G5nKsc: (100000000, 272, B8zbT5g8J1UcDk9nEm1Jb2 | worlds: -
+matcher 719d | 719 r5 = [r10-128] op79 | NOTICED base/base: account state 8KcuZ7ay6LEyn7MkLArJ88w7FqasECBS9ARhkoqBuNLw: (100000000, 272, 91J9AE5K6bfxBGwVZPSufg | worlds: -
+matcher 720 | 720 if r1 >= r5 goto 899 | NOTICED base/base: account state DeTDsQYCLvyrJpRBhrV93VNXTEASLP2CeDJXyPoXufzQ: (100000000, 272, FnXJbxSRkW9GkBymhELxmN | worlds: -
+matcher 720d | 720 if r1 >= r5 goto 899 | NOTICED base/base: err None vs Some("InstructionError(1, ProgramFailedToComplete)"); logs; account state 2WGkzzFk8JK4Y | worlds: -
+matcher 721d | 721 r0 = [r10-120] op79 | NOTICED base/base: err None vs Some("InstructionError(1, ProgramFailedToComplete)"); logs; account state N5jMySByUq43x | worlds: -
+matcher 722d | 722 r0 += 40 op7 | NOTICED base/base: account state EXaU72UhCaBjyo7igzAQBr9CdjSk26E7A7ab63w47woa: (100000000, 272, HShJqgVqrpNWxkhgKhtRa2 | worlds: -
+matcher 723d | 723 [r10-112] = r0 op7b | NOTICED base/base: err None vs Some("InstructionError(1, ProgramFailedToComplete)"); logs; account state 6N86PQwcax8Qi | worlds: -
+matcher 724d | 724 r5 = r1 opbf | NOTICED base/base: account state 6XwejBzBthCG7PkU2fUMTaeFTFJN6NzuKEXhFapZnxMN: (100000000, 272, 5SLh2U6UACd88G4KmLwHuF | worlds: -
+matcher 725d | 725 r5 *= 48 op27 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(103))"); logs; account state 75hbt6uvDqjPZ9WgFtMhBnTey | worlds: -
+matcher 726d | 726 r9 = [r10-112] op79 | NOTICED base/base: err None vs Some("InstructionError(1, ProgramFailedToComplete)"); logs; account state 5ijewStGx6atB | worlds: -
+matcher 727d | 727 r9 += r5 opf | NOTICED base/base: account state HTXrYPqQu5bxKiPgRgGDN6uwZgsknMmdkXDBetZyaXGs: (100000000, 272, 3boDY2Y6mEzQNE2ZCQo1fv | worlds: -
+matcher 728d | 728 r0 = [r9+0] op71 | NOTICED base/base: account state V3o3ERGyavAEtkF2qES6uNBZ5MYpYmw2PYmEbhqfVWs: (100000000, 272, AUmo4cG12fovCSASBvRqcuF | worlds: -
+matcher 729d | 729 [r10-112] = r0 op7b | NOTICED base/base: account state 5aU7gM89xrMHPvAxG2dtB5jcjibodARmPLqEC8vzZYiP: (100000000, 272, 96NNK1tS7nsYRUtJbJXpoN | worlds: -
+matcher 730d | 730 r0 = [r9+1] op71 | NOTICED base/base: account state JC5t3xEHYcUwJmMBTgZS4Aeu6gSQVBb2C5vyj9TC3end: (100000000, 272, f42yXvx8YKVC7DRAW1UFfk | worlds: -
+matcher 731d | 731 [r10-136] = r0 op7b | NOTICED base/base: account state 3WpQgtmpqt3n3oX1L6YLjz1o7tCzwjaH1QGvkYWTkyAX: (100000000, 272, 78GesHKqXJjNVJZ6iyaEpd | worlds: -
+matcher 732d | 732 r8 = [r9+16] op79 | NOTICED base/base: account state AQA1kicaWGSt216mJvEmo1r3qArA7tkbdS4HhKMp8awG: (100000000, 272, GKh7rgdwJKCkVQhLUuSJmT | worlds: -
+matcher 734d | 734 r5 = imm64 -727379968 | file does not load
+matcher 733d | 733 r9 = [r9+32] op79 | NOTICED base/base: account state 9TTdwMHYLuMJYkw6mzVsswGwUYwysYpt58w6zWmBLLrY: (100000000, 272, E6E7BLHyRaQn53Xjv7ihZB | worlds: -
+matcher 736 | 736 if r9 > r5 goto 893 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(103))"); logs; account state 5uSShu6sCdBFATpgqxU7Ptwiy | worlds: -
+matcher 736d | 736 if r9 > r5 goto 893 | NOT NOTICED | worlds: -
+matcher 737 | 737 if r8 < r7 goto 740 | NOTICED base/base: account state oPVsMyviFXPczbnJY1UeD14S1XrAZMZeaUZGWYHueSz: (100000000, 272, BvQ125udvSpiDcnaCPcDm7x | worlds: -
+matcher 737d | 737 if r8 < r7 goto 740 | NOTICED base/base: account state 4PvS5UAKbm4UJ3uJndeLABzCXzzTySvkLQRLZfz9uzxm: (100000000, 272, ENieahMvSZ5uYtaJr11maD | worlds: -
+matcher 738d | 738 r8 = r7 opbf | NOTICED base/base: account state FzTu6fiqq2xhy714ZuofpBVhf5bUneh5SEX7SFf3qGH7: (100000000, 272, H6uoaQ8AoLNXFjkoJ2thrZ | worlds: -
+matcher 739d | 739 goto 740 | NOT NOTICED | worlds: -
+matcher 740d | 740 r0 = [r10-112] op79 | NOTICED base/base: account state ExLnwpv3W621cFS7FAKZ8YYkZrJRpFaTUomEAbRBNudr: (100000000, 272, Brc8ZVHTvHnFxRgpXTHZJp | worlds: -
+matcher 741 | 741 if r0 == 1 goto 745 | NOTICED base/base: account state AKGQdUtZcdKNK7biMogTVMDnGorBf1jdYhqty2C4QtTB: (100000000, 272, 5F9BuYSk7t5PvwvyU6FbNZ | worlds: -
+matcher 741d | 741 if r0 == 1 goto 745 | NOTICED base/base: account state G6zgVPEznpHbKp7VfiSvjg49fg1MdTYGm6KM38KGbQzs: (100000000, 272, 9Bq6EtMH9chXehFqWdTMEW | worlds: -
+matcher 1148 | 1148 if r2 != 255 goto 1228 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(109))"); logs; account state 4h7uVsdVVTjZsvR6sXDs6cdx1 | worlds: -
+matcher 1150 | 1150 if r2 != 255 goto 1225 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(109))"); logs; account state 3xun34Ak5Yc5yJE7yCs3pnUTE | worlds: -
+matcher 1147d | 1147 r2 = [r6+8] op71 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(109))"); logs; account state 2YnYPFczK1t3FJN3i6hmGAgbj | worlds: -
+matcher 1151d | 1151 if r1 < 28 goto 1220 | NOTICED ix length/IxLen(1): err Some("InstructionError(1, InvalidInstructionData)") vs Some("InstructionError(1, Custo | worlds: -
+matcher 1151 | 1151 if r1 < 28 goto 1220 | NOTICED base/base: err None vs Some("InstructionError(1, InvalidInstructionData)"); logs; account state 75hbt6uvDqjPZ9 | worlds: -
+matcher 1150d | 1150 if r2 != 255 goto 1225 | NOTICED duplicate/Key(0, 7q3yL1odi6sCHM6NuL7DMZs3py8Q2aTaZPYofeBCEQYL): err Some("InstructionError(1, Custom(109))") v | worlds: -
+matcher 1153 | 1153 if r2 == 0 goto 1215 | NOTICED base/base: err None vs Some("InstructionError(1, MissingRequiredSignature)"); logs; account state 5jYcwnKTNV9N | worlds: -
+matcher 1153d | 1153 if r2 == 0 goto 1215 | NOTICED signer/NoSign(1): err Some("InstructionError(1, MissingRequiredSignature)") vs None; logs; account state  | worlds: -
+matcher 1154d | 1154 r2 = [r6+10] op71 | NOTICED other key/Key(0, 11111111111111111111111111111111): err Some("InstructionError(1, InvalidAccountData)") vs Som | worlds: -
+matcher 1155 | 1155 if r2 == 0 goto 1210 | NOTICED base/base: err None vs Some("InstructionError(1, InvalidAccountData)"); logs; account state 75hbt6uvDqjPZ9WgFt | worlds: -
+matcher 1155d | 1155 if r2 == 0 goto 1210 | NOTICED other key/Key(0, 11111111111111111111111111111111): err Some("InstructionError(1, InvalidAccountData)") vs Som | worlds: -
+matcher 1158d | 1158 r2 += r1 opf | NOTICED base/base: err None vs Some("InstructionError(1, IllegalOwner)"); logs; account state orXyTQrjte5cAtL4L92ToWRG | worlds: -
+matcher 1161d | 1161 call -1075 | NOTICED other key/Key(0, US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx): err Some("InstructionError(1, IllegalOwner)") v | worlds: -
+matcher 1163 | 1163 if r1 == 0 goto 1205 | NOTICED base/base: err None vs Some("InstructionError(1, IllegalOwner)"); logs; account state 4rw7Y1gBdmBSieD6hcSj9uUJ | worlds: -
+matcher 1163d | 1163 if r1 == 0 goto 1205 | NOTICED other key/Key(0, US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx): err Some("InstructionError(1, IllegalOwner)") v | worlds: -
+matcher 1165 | 1165 if r1 != 272 goto 1200 | NOTICED base/base: err None vs Some("InstructionError(1, InvalidAccountData)"); logs; account state 75hbt6uvDqjPZ9WgFt | worlds: -
+matcher 1165d | 1165 if r1 != 272 goto 1200 | NOTICED size/Len(0, 0): err Some("InstructionError(1, InvalidAccountData)") vs Some("InstructionError(1, InvalidReallo | worlds: -
+matcher 1167 | 1167 if r1 != 1413829197 goto 1197 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(100))"); logs; account state 3K1WKac4Hqhv14wo7bjq9CbEu | worlds: -
+matcher 1167d | 1167 if r1 != 1413829197 goto 1197 | NOTICED account word/Put(0, 0, [0, 0, 0, 0, 0, 0, 0, 0]): err Some("InstructionError(1, Custom(100))") vs None; logs;  | worlds: -
+matcher 1168d | 1168 r1 = r9 opbf | NOTICED base/base: err None vs Some("InstructionError(1, ProgramFailedToComplete)"); logs; account state 3M64HGBJrn9Bf | worlds: -
+matcher 1148d | 1148 if r2 != 255 goto 1228 | NOT NOTICED | worlds: -
+matcher 1171d | 1171 r2 += 240 op7 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(111))"); logs; account state CJjhERXuAiaNo78TkaPCuWqZn | worlds: -
+matcher 1172d | 1172 call -1086 | NOTICED other key/Key(1, US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx): err Some("InstructionError(1, Custom(111))") vs | worlds: -
+matcher 1174 | 1174 if r1 == 0 goto 1194 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(111))"); logs; account state 75hbt6uvDqjPZ9WgFtMhBnTey | worlds: -
+matcher 1174d | 1174 if r1 == 0 goto 1194 | NOTICED other key/Key(1, US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx): err Some("InstructionError(1, Custom(111))") vs | worlds: -
+matcher 1176d | 1176 r2 = [r8+12] op79 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(103))"); logs; account state 75hbt6uvDqjPZ9WgFtMhBnTey | worlds: -
+matcher 1179 | 1179 if r2 > 10000 goto 1191 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(103))"); logs; account state 75hbt6uvDqjPZ9WgFtMhBnTey | worlds: -
+matcher 1180 | 1180 if r4 <= 0 goto 1191 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(103))"); logs; account state 3HjvD4WZZp8uj454wn3ZsYeBP | worlds: -
+matcher 1179d | 1179 if r2 > 10000 goto 1191 | NOTICED ix byte/IxPut(5, [128]): err Some("InstructionError(1, Custom(103))") vs None; logs; account state  | worlds: -
+matcher 1180d | 1180 if r4 <= 0 goto 1191 | NOTICED ix word/IxPut(15, [0, 0, 0, 0, 0, 0, 0, 0]): err Some("InstructionError(1, Custom(103))") vs None; logs; accou | worlds: -
+matcher 1181d | 1181 r5 = [r6+296] op79 | NOTICED base/base: account state D1gV3nwJ5CgFYG668PBCYSF7mtFx2KWzbAXrxujQYEdW: (100000000, 272, 8cyvcpxAZ1qUiCUrtGk5nL | worlds: -
+matcher 1184d | 1184 [r6+296] = r5 op7b | NOTICED base/base: account state 4FKkvYq9g48oCrRBdxE3SUUqTjuGwDY6NVxchS6EAZvy: (100000000, 272, GbnQXqDyraCYhkHbNgSfSD | worlds: -
+matcher 1162d | 1162 r1 = r0 opbf | NOT NOTICED | worlds: -
+matcher 1187d | 1187 [r6+288] = r4 op7b | NOTICED ix byte/IxPut(20, [129]): account state 8fyCNiN7DyRQKNvfeU8tNu9cZUdQ6zYQHpqBZTJF1bNM: (100000000, 272, Q8QWo3L | worlds: -
+matcher 1191d | 1191 [r7+8] = 103 op7a | NOTICED ix byte/IxPut(5, [128]): err Some("InstructionError(1, Custom(103))") vs Some("InstructionError(1, Custom(0))" | worlds: -
+matcher 1195d | 1195 r0 = 1 opb7 | NOTICED other key/Key(1, US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx): err Some("InstructionError(1, Custom(111))") vs | worlds: -
+matcher 1210d | 1210 r5 = imm64 0 | file does not load
+matcher 1200d | 1200 r5 = imm64 0 | file does not load
+matcher 1215d | 1215 r5 = imm64 0 | file does not load
+matcher 1205d | 1205 r5 = imm64 0 | file does not load
+matcher 1225d | 1225 [r7+8] = 109 op7a | NOTICED duplicate/Key(0, BZsxngmFVgu1mDWjswkZDai1Szwyz4m6VtaEK17FmG8n): err Some("InstructionError(1, Custom(109))") v | worlds: -
+matcher 1238d | 1238 r8 = [r6+0] op79 | NOTICED opcode/IxPut(0, [0]): err Some("InstructionError(1, InvalidInstructionData)") vs Some("InstructionError(1, Not | worlds: -
+matcher 1239 | 1239 if r8 < 2 goto 1544 | NOTICED opcode/IxPut(0, [0]): err Some("InstructionError(1, InvalidInstructionData)") vs Some("InstructionError(1, Not | worlds: -
+matcher 1239d | 1239 if r8 < 2 goto 1544 | NOTICED shape/Cut(0): err Some("InstructionError(1, NotEnoughAccountKeys)") vs Some("InstructionError(1, Custom(109))" | worlds: -
+matcher 1242d | 1242 r2 = [r6+8] op71 | NOTICED opcode/IxPut(0, [0]): err Some("InstructionError(1, InvalidInstructionData)") vs Some("InstructionError(1, Cus | worlds: -
+matcher 1243 | 1243 if r2 != 255 goto 1541 | NOTICED opcode/IxPut(0, [0]): err Some("InstructionError(1, InvalidInstructionData)") vs Some("InstructionError(1, Cus | worlds: -
+matcher 1220d | 1220 r5 = imm64 0 | file does not load
+matcher 1244d | 1244 call -1178 | NOTICED opcode/IxPut(0, [0]): err Some("InstructionError(1, InvalidInstructionData)") vs Some("InstructionError(1, Cus | worlds: -
+matcher 1247 | 1247 if r1 != 255 goto 1538 | NOTICED opcode/IxPut(0, [0]): err Some("InstructionError(1, InvalidInstructionData)") vs Some("InstructionError(1, Cus | worlds: -
+matcher 1229d | 1229 r0 = 1 opb7 | NOT NOTICED | worlds: -
+matcher 1234d | 1234 r0 = 1 opb7 | NOT NOTICED | worlds: -
+matcher 1247d | 1247 if r1 != 255 goto 1538 | NOTICED duplicate/Key(0, 56jrCMhtdZtorBtEK9NjfWc8Qxakeg67A8qUbqLVnU6Y): err Some("InstructionError(1, Custom(109))") v | worlds: -
+matcher 1248d | 1248 r1 = r9 opbf | NOTICED opcode/IxPut(0, [0]): err Some("InstructionError(1, InvalidInstructionData)") vs Some("InstructionError(1, Pro | worlds: -
+matcher 1249d | 1249 call -1183 | NOTICED opcode/IxPut(0, [0]): err Some("InstructionError(1, InvalidInstructionData)") vs Some("InstructionError(1, Acc | worlds: -
+matcher 1252d | 1252 r2 += -2 op7 | NOTICED opcode/IxPut(0, [0]): err Some("InstructionError(1, InvalidInstructionData)") vs Some("InstructionError(1, Pro | worlds: -
+matcher 1253d | 1253 call -1175 | NOTICED shape/Extra: err None vs Some("InstructionError(1, InvalidInstructionData)"); logs; account state 75hbt6uvDqjP | worlds: -
+matcher 1256d | 1256 [r10-48] = r0 op7b | NOTICED base/base: err None vs Some("InstructionError(1, InvalidInstructionData)"); logs; account state 5sHNqNsa5WPcKq | worlds: -
+matcher 1259d | 1259 call -714383383 | NOTICED opcode/IxPut(0, [0]): err Some("InstructionError(1, InvalidInstructionData)") vs Some("InstructionError(1, Uns | worlds: -
+matcher 1260d | 1260 r1 = r0 opbf | NOTICED opcode/IxPut(0, [0]): err Some("InstructionError(1, InvalidInstructionData)") vs Some("InstructionError(1, Uns | worlds: -
+matcher 1261 | 1261 if r1 != 0 goto 1533 | NOTICED opcode/IxPut(0, [0]): err Some("InstructionError(1, InvalidInstructionData)") vs Some("InstructionError(1, Uns | worlds: -
+matcher 1263 | 1263 if r0 < 92 goto 1528 | NOTICED opcode/IxPut(0, [0]): err Some("InstructionError(1, InvalidInstructionData)") vs Some("InstructionError(1, Acc | worlds: -
+matcher 1263d | 1263 if r0 < 92 goto 1528 | NOTICED opcode/IxPut(0, [0]): err Some("InstructionError(1, InvalidInstructionData)") vs Some("InstructionError(1, Acc | worlds: -
+matcher 1265 | 1265 if r1 == 0 goto 1523 | NOTICED base/base: err None vs Some("InstructionError(1, InvalidAccountData)"); logs; account state 2wpNdERCj7diVXthbc | worlds: -
+matcher 1265d | 1265 if r1 == 0 goto 1523 | NOTICED other key/Key(0, 11111111111111111111111111111111): err Some("InstructionError(1, InvalidAccountData)") vs Som | worlds: -
+matcher 1243d | 1243 if r2 != 255 goto 1541 | NOT NOTICED | worlds: -
+matcher 1266d | 1266 r1 = [r6+9] op71 | NOTICED signer/NoSign(0): err Some("InstructionError(1, MissingRequiredSignature)") vs None; logs; account state  | worlds: -
+matcher 1267d | 1267 if r1 == 0 goto 1518 | NOTICED signer/NoSign(0): err Some("InstructionError(1, MissingRequiredSignature)") vs None; logs; account state  | worlds: -
+matcher 1267 | 1267 if r1 == 0 goto 1518 | NOTICED base/base: err None vs Some("InstructionError(1, MissingRequiredSignature)"); logs; account state 75hbt6uvDqjP | worlds: -
+matcher 1270d | 1270 r5 = [r10-48] op79 | NOTICED base/base: err None vs Some("InstructionError(1, IllegalOwner)"); logs; account state 59vSgpT1bfCrXfpPEPrwfdx3 | worlds: -
+matcher 1273d | 1273 [r10-48] = r0 op7b | NOTICED base/base: err None vs Some("InstructionError(1, ProgramFailedToComplete)"); logs; account state 75hbt6uvDqjPZ | worlds: -
+matcher 1276d | 1276 [r10-56] = r0 op7b | NOTICED base/base: err None vs Some("InstructionError(1, ProgramFailedToComplete)"); logs; account state 75hbt6uvDqjPZ | worlds: -
+matcher 1279d | 1279 call -1193 | NOTICED other key/Key(0, US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx): err Some("InstructionError(1, IllegalOwner)") v | worlds: -
+matcher 1281 | 1281 if r1 == 0 goto 1513 | NOTICED base/base: err None vs Some("InstructionError(1, IllegalOwner)"); logs; account state 75hbt6uvDqjPZ9WgFtMhBnTe | worlds: -
+matcher 1281d | 1281 if r1 == 0 goto 1513 | NOTICED other key/Key(0, US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx): err Some("InstructionError(1, IllegalOwner)") v | worlds: -
+matcher 1261d | 1261 if r1 != 0 goto 1533 | NOT NOTICED | worlds: -
+matcher 1283 | 1283 if r1 == 0 goto 1508 | NOTICED base/base: err None vs Some("InstructionError(1, AccountNotRentExempt)"); logs; account state 75hbt6uvDqjPZ9Wg | worlds: -
+matcher 1285 | 1285 if r1 < 272 goto 1503 | NOTICED base/base: err None vs Some("InstructionError(1, InvalidAccountData)"); logs; account state 29VxSb6SThe9VXUEb9 | worlds: -
+matcher 1280d | 1280 r1 = r0 opbf | NOT NOTICED | worlds: -
+matcher 1287 | 1287 if r1 != 272 goto 1498 | NOTICED base/base: err None vs Some("InstructionError(1, InvalidAccountData)"); logs; account state 2HPtfquGXTMGSXw13U | worlds: -
+matcher 1283d | 1283 if r1 == 0 goto 1508 | NOT NOTICED | worlds: -
+matcher 1287d | 1287 if r1 != 272 goto 1498 | NOTICED size/Len(0, 273): err Some("InstructionError(1, InvalidAccountData)") vs None; logs; account state  | worlds: -
+matcher 1285d | 1285 if r1 < 272 goto 1503 | NOT NOTICED | worlds: -
+matcher 1289 | 1289 if r1 == 0 goto 1493 | NOTICED base/base: err None vs Some("InstructionError(1, MissingRequiredSignature)"); logs; account state 75hbt6uvDqjP | worlds: -
+matcher 1289d | 1289 if r1 == 0 goto 1493 | NOTICED signer/NoSign(1): err Some("InstructionError(1, MissingRequiredSignature)") vs None; logs; account state  | worlds: -
+matcher 1286d | 1286 r1 = [r6+88] op79 | NOT NOTICED | worlds: -
+matcher 1291d | 1291 r2 = [r10-48] op79 | NOTICED base/base: err None vs Some("InstructionError(1, ProgramFailedToComplete)"); logs; account state 75hbt6uvDqjPZ | worlds: -
+matcher 1294 | 1294 if r1 == 0 goto 1488 | NOTICED base/base: err None vs Some("InstructionError(1, IllegalOwner)"); logs; account state 75hbt6uvDqjPZ9WgFtMhBnTe | worlds: -
+matcher 1296 | 1296 if r1 == 0 goto 1483 | NOTICED base/base: err None vs Some("InstructionError(1, AccountNotRentExempt)"); logs; account state 75hbt6uvDqjPZ9Wg | worlds: -
+matcher 1297d | 1297 r1 = [r6+96] op61 | NOTICED base/base: err None vs Some("InstructionError(1, AccountAlreadyInitialized)"); logs; account state 59CRbt9PPbK | worlds: -
+matcher 1298 | 1298 if r1 != 0 goto 1478 | NOTICED base/base: err None vs Some("InstructionError(1, AccountAlreadyInitialized)"); logs; account state 75hbt6uvDqj | worlds: -
+matcher 1298d | 1298 if r1 != 0 goto 1478 | NOTICED account word/Put(0, 0, [1, 0, 0, 0, 0, 0, 0, 0]): err Some("InstructionError(1, AccountAlreadyInitialized)") v | worlds: -
+matcher 1301d | 1301 r2 = [r8+10] op71 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(103))"); logs; account state 75hbt6uvDqjPZ9WgFtMhBnTey | worlds: -
+matcher 1304d | 1304 r1 = [r8+28] op79 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(103))"); logs; account state 75hbt6uvDqjPZ9WgFtMhBnTey | worlds: -
+matcher 1294d | 1294 if r1 == 0 goto 1488 | NOT NOTICED | worlds: -
+matcher 1292d | 1292 call -1206 | NOT NOTICED | worlds: -
+matcher 1305 | 1305 if r2 < 1 goto 1475 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(103))"); logs; account state 4PNgVeZgGne74ToWmD6hesfZY | worlds: -
+matcher 1296d | 1296 if r1 == 0 goto 1483 | NOT NOTICED | worlds: -
+matcher 1306 | 1306 if r2 > 8 goto 1475 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(103))"); logs; account state 75hbt6uvDqjPZ9WgFtMhBnTey | worlds: -
+matcher 1305d | 1305 if r2 < 1 goto 1475 | NOTICED Init grid/0 92 [0, 0, 0, 0, 0, 0, 0, 0]: err Some("InstructionError(1, Custom(103))") vs None; logs; account s | worlds: -
+matcher 1308 | 1308 if r0 > 1 goto 1472 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(103))"); logs; account state 75hbt6uvDqjPZ9WgFtMhBnTey | worlds: -
+matcher 1309 | 1309 if r3 > 10000 goto 1469 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(103))"); logs; account state 75hbt6uvDqjPZ9WgFtMhBnTey | worlds: -
+matcher 1308d | 1308 if r0 > 1 goto 1472 | NOTICED ix byte/IxPut(1, [2]): err Some("InstructionError(1, Custom(103))") vs None; logs; account state  | worlds: -
+matcher 1306d | 1306 if r2 > 8 goto 1475 | NOTICED Init grid/9 92 [100, 101, 102, 103, 104, 105, 106, 107]: err Some("InstructionError(1, Custom(103))") vs None; | worlds: -
+matcher 1309d | 1309 if r3 > 10000 goto 1469 | NOTICED ix byte/IxPut(5, [128]): err Some("InstructionError(1, Custom(103))") vs None; logs; account state  | worlds: -
+matcher 1310d | 1310 if r4 > 10000 goto 1466 | NOTICED ix byte/IxPut(13, [128]): err Some("InstructionError(1, Custom(103))") vs None; logs; account state  | worlds: -
+matcher 1311 | 1311 if r1 <= 0 goto 1463 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(103))"); logs; account state 75hbt6uvDqjPZ9WgFtMhBnTey | worlds: -
+matcher 1310 | 1310 if r4 > 10000 goto 1466 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(103))"); logs; account state 75hbt6uvDqjPZ9WgFtMhBnTey | worlds: -
+matcher 1311d | 1311 if r1 <= 0 goto 1463 | NOTICED ix word/IxPut(15, [0, 0, 0, 0, 0, 0, 0, 0]): err Some("InstructionError(1, Custom(103))") vs None; logs; accou | worlds: -
+matcher 1319d | 1319 [r10-80] = r0 op7b | NOTICED base/base: account state 5o8A6p7D7437SHjksUtAaKzfhKNJGe1PNRzvwKqAYwr8: (100000000, 272, D4ZykRNJVcKEPuV1yamVyn | worlds: -
+matcher 1313d | 1313 [r10-56] = r0 op7b | NOTICED base/base: account state 5WwjK3dMgdGrubeRYbBDCHMGauMzTWkCsfzmgAK3tJHy: (100000000, 272, HjUt4WLwoDdGEZk1o32fKL | worlds: -
+matcher 1316d | 1316 r0 = [r9+24] op79 | NOTICED base/base: account state 6b3dbHf71UVxD3FtAQAYwDSsyntDX8v4DWwNoEDXy6KB: (100000000, 272, iTGLeL3JL4nvVhZvYSaHLW | worlds: -
+matcher 1323d | 1323 if r0 == 0 goto 1328 | NOTICED ix byte/IxPut(28, [0]): err Some("InstructionError(1, Custom(103))") vs None; logs; account state  | worlds: -
+matcher 1323 | 1323 if r0 == 0 goto 1328 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(103))"); logs; account state 6r4yZRic9pjAGJojWifbsTw6f | worlds: -
+matcher 1324 | 1324 if r2 > 0 goto 1329 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(103))"); logs; account state 75hbt6uvDqjPZ9WgFtMhBnTey | worlds: -
+matcher 1324d | 1324 if r2 > 0 goto 1329 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(103))"); logs; account state 75hbt6uvDqjPZ9WgFtMhBnTey | worlds: -
+matcher 1328d | 1328 if r2 > 0 goto 1460 | NOTICED ix byte/IxPut(28, [0]): err Some("InstructionError(1, Custom(103))") vs None; logs; account state  | worlds: -
+matcher 1328 | 1328 if r2 > 0 goto 1460 | NOTICED ix byte/IxPut(28, [0]): err Some("InstructionError(1, Custom(103))") vs None; logs; account state  | worlds: -
+matcher 1329d | 1329 r0 = [r8+44] op79 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(103))"); logs; account state 75hbt6uvDqjPZ9WgFtMhBnTey | worlds: -
+matcher 1332d | 1332 if r0 == 0 goto 1337 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(103))"); logs; account state 5HrCzZmzf6rfz9Lspz1Gfu7hF | worlds: -
+matcher 1332 | 1332 if r0 == 0 goto 1337 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(103))"); logs; account state 2UjxY4XHEuV8fYjhuSY8pUY1g | worlds: -
+matcher 1333 | 1333 if r2 > 1 goto 1338 | NOTICED ix byte/IxPut(36, [1]): err Some("InstructionError(1, Custom(103))") vs None; logs; account state  | worlds: -
+matcher 1334d | 1334 [r7+8] = 103 op7a | NOTICED ix byte/IxPut(36, [1]): err Some("InstructionError(1, Custom(103))") vs Some("InstructionError(1, Custom(0))") | worlds: -
+matcher 1333d | 1333 if r2 > 1 goto 1338 | NOTICED Init grid/2 92 [100, 101, 0, 0, 0, 0, 0, 0]: err None vs Some("InstructionError(1, Custom(103))"); logs; accou | worlds: -
+matcher 1337 | 1337 if r2 > 1 goto 1457 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(103))"); logs; account state 75hbt6uvDqjPZ9WgFtMhBnTey | worlds: -
+matcher 1337d | 1337 if r2 > 1 goto 1457 | NOTICED ix word/IxPut(0, [0, 0, 2, 0, 100, 0, 0, 0]): err Some("InstructionError(1, Custom(103))") vs None; logs; acco | worlds: -
+matcher 1339d | 1339 [r10-104] = r0 op7b | NOTICED ix byte/IxPut(44, [1]): err Some("InstructionError(1, Custom(103))") vs None; logs; account state  | worlds: -
+matcher 1341 | 1341 if r0 == 0 goto 1346 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(103))"); logs; account state 75hbt6uvDqjPZ9WgFtMhBnTey | worlds: -
+matcher 1341d | 1341 if r0 == 0 goto 1346 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(103))"); logs; account state 75hbt6uvDqjPZ9WgFtMhBnTey | worlds: -
+matcher 1342 | 1342 if r2 > 2 goto 1347 | NOTICED ix byte/IxPut(44, [1]): err Some("InstructionError(1, Custom(103))") vs None; logs; account state  | worlds: -
+matcher 1322d | 1322 r0 = [r10-88] op79 | NOT NOTICED | worlds: -
+matcher 1342d | 1342 if r2 > 2 goto 1347 | NOTICED Init grid/3 92 [100, 101, 102, 0, 0, 0, 0, 0]: err None vs Some("InstructionError(1, Custom(103))"); logs; acc | worlds: -
+matcher 1346 | 1346 if r2 > 2 goto 1454 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(103))"); logs; account state 75hbt6uvDqjPZ9WgFtMhBnTey | worlds: -
+matcher 1346d | 1346 if r2 > 2 goto 1454 | NOTICED Init grid/3 92 [100, 101, 0, 0, 0, 0, 0, 0]: err Some("InstructionError(1, Custom(103))") vs None; logs; accou | worlds: -
+matcher 1350 | 1350 if r0 == 0 goto 1355 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(103))"); logs; account state 75hbt6uvDqjPZ9WgFtMhBnTey | worlds: -
+matcher 1350d | 1350 if r0 == 0 goto 1355 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(103))"); logs; account state 75hbt6uvDqjPZ9WgFtMhBnTey | worlds: -
+matcher 1351 | 1351 if r2 > 3 goto 1356 | NOTICED ix byte/IxPut(52, [1]): err Some("InstructionError(1, Custom(103))") vs None; logs; account state  | worlds: -
+matcher 1351d | 1351 if r2 > 3 goto 1356 | NOTICED Init grid/4 92 [100, 101, 102, 103, 0, 0, 0, 0]: err None vs Some("InstructionError(1, Custom(103))"); logs; a | worlds: -
+matcher 1355 | 1355 if r2 > 3 goto 1451 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(103))"); logs; account state 2HxFrQ7Lc8bXTJFouWedkrZ6g | worlds: -
+matcher 1356d | 1356 r0 = [r8+68] op79 | NOTICED ix byte/IxPut(60, [1]): err Some("InstructionError(1, Custom(103))") vs None; logs; account state  | worlds: -
+matcher 1355d | 1355 if r2 > 3 goto 1451 | NOTICED Init grid/4 92 [100, 101, 102, 0, 0, 0, 0, 0]: err Some("InstructionError(1, Custom(103))") vs None; logs; acc | worlds: -
+matcher 1359 | 1359 if r0 == 0 goto 1364 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(103))"); logs; account state 5TbLmRu82NHZe9gRABLDmxGAf | worlds: -
+matcher 1359d | 1359 if r0 == 0 goto 1364 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(103))"); logs; account state 75hbt6uvDqjPZ9WgFtMhBnTey | worlds: -
+matcher 1360 | 1360 if r2 > 4 goto 1365 | NOTICED ix byte/IxPut(60, [1]): err Some("InstructionError(1, Custom(103))") vs None; logs; account state  | worlds: -
+matcher 1344d | 1344 r0 = 1 opb7 | NOT NOTICED | worlds: -
+matcher 1360d | 1360 if r2 > 4 goto 1365 | NOTICED Init grid/5 92 [100, 101, 102, 103, 104, 0, 0, 0]: err None vs Some("InstructionError(1, Custom(103))"); logs; | worlds: -
+matcher 1349d | 1349 r0 = [r10-112] op79 | NOT NOTICED | worlds: -
+matcher 1361d | 1361 [r7+8] = 103 op7a | NOTICED ix byte/IxPut(60, [1]): err Some("InstructionError(1, Custom(103))") vs Some("InstructionError(1, Custom(0))") | worlds: -
+matcher 1364 | 1364 if r2 > 4 goto 1448 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(103))"); logs; account state 75hbt6uvDqjPZ9WgFtMhBnTey | worlds: -
+matcher 1366 | 1366 if r9 == 0 goto 1371 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(103))"); logs; account state 21TqUVBCWnPcE9yzGGeG3ybF3 | worlds: -
+matcher 1364d | 1364 if r2 > 4 goto 1448 | NOTICED Init grid/5 92 [100, 101, 102, 103, 0, 0, 0, 0]: err Some("InstructionError(1, Custom(103))") vs None; logs; a | worlds: -
+matcher 1367 | 1367 if r2 > 5 goto 1372 | NOTICED ix byte/IxPut(68, [1]): err Some("InstructionError(1, Custom(103))") vs None; logs; account state  | worlds: -
+matcher 1366d | 1366 if r9 == 0 goto 1371 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(103))"); logs; account state 559Vy8heHEBFo33Cj6FK1ttrf | worlds: -
+matcher 1368d | 1368 [r7+8] = 103 op7a | NOTICED ix byte/IxPut(68, [1]): err Some("InstructionError(1, Custom(103))") vs Some("InstructionError(1, Custom(0))") | worlds: -
+matcher 1367d | 1367 if r2 > 5 goto 1372 | NOTICED Init grid/6 92 [100, 101, 102, 103, 104, 105, 0, 0]: err None vs Some("InstructionError(1, Custom(103))"); log | worlds: -
+matcher 1371 | 1371 if r2 > 5 goto 1445 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(103))"); logs; account state 75hbt6uvDqjPZ9WgFtMhBnTey | worlds: -
+matcher 1371d | 1371 if r2 > 5 goto 1445 | NOTICED Init grid/6 92 [100, 101, 102, 103, 104, 0, 0, 0]: err Some("InstructionError(1, Custom(103))") vs None; logs; | worlds: -
+matcher 1373 | 1373 if r5 == 0 goto 1378 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(103))"); logs; account state 75hbt6uvDqjPZ9WgFtMhBnTey | worlds: -
+matcher 1374 | 1374 if r2 > 6 goto 1379 | NOTICED ix byte/IxPut(76, [1]): err Some("InstructionError(1, Custom(103))") vs None; logs; account state  | worlds: -
+matcher 1373d | 1373 if r5 == 0 goto 1378 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(103))"); logs; account state 75hbt6uvDqjPZ9WgFtMhBnTey | worlds: -
+matcher 1374d | 1374 if r2 > 6 goto 1379 | NOTICED Init grid/7 92 [100, 101, 102, 103, 104, 105, 106, 0]: err None vs Some("InstructionError(1, Custom(103))"); l | worlds: -
+matcher 1375d | 1375 [r7+8] = 103 op7a | NOTICED ix byte/IxPut(76, [1]): err Some("InstructionError(1, Custom(103))") vs Some("InstructionError(1, Custom(0))") | worlds: -
+matcher 1378 | 1378 if r2 > 6 goto 1442 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(103))"); logs; account state 75hbt6uvDqjPZ9WgFtMhBnTey | worlds: -
+matcher 1378d | 1378 if r2 > 6 goto 1442 | NOTICED Init grid/7 92 [100, 101, 102, 103, 104, 105, 0, 0]: err Some("InstructionError(1, Custom(103))") vs None; log | worlds: -
+matcher 1380 | 1380 if r8 == 0 goto 1385 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(103))"); logs; account state 75hbt6uvDqjPZ9WgFtMhBnTey | worlds: -
+matcher 1380d | 1380 if r8 == 0 goto 1385 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(103))"); logs; account state 75hbt6uvDqjPZ9WgFtMhBnTey | worlds: -
+matcher 1381 | 1381 if r2 > 7 goto 1386 | NOTICED ix byte/IxPut(84, [1]): err Some("InstructionError(1, Custom(103))") vs None; logs; account state  | worlds: -
+matcher 1382d | 1382 [r7+8] = 103 op7a | NOTICED ix byte/IxPut(84, [1]): err Some("InstructionError(1, Custom(103))") vs Some("InstructionError(1, Custom(0))") | worlds: -
+matcher 1381d | 1381 if r2 > 7 goto 1386 | NOTICED Init grid/8 92 [100, 101, 102, 103, 104, 105, 106, 107]: err None vs Some("InstructionError(1, Custom(103))"); | worlds: -
+matcher 1385 | 1385 if r2 > 7 goto 1439 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(103))"); logs; account state 6ffQn28yCdgJErc4vV45QS6nZ | worlds: -
+matcher 1385d | 1385 if r2 > 7 goto 1439 | NOTICED Init grid/8 92 [100, 101, 102, 103, 104, 105, 106, 0]: err Some("InstructionError(1, Custom(103))") vs None; l | worlds: -
+matcher 1387d | 1387 [r6+352] = r5 op7b | NOTICED account word/Put(0, 256, [1, 0, 0, 0, 0, 0, 0, 0]): account state 79isPa8QmZXd1vmMcmz68CKuAuxK3VQhRcyytnhBH8P4 | worlds: -
+matcher 1390d | 1390 [r6+336] = r5 op7b | NOTICED account word/Put(0, 240, [1, 0, 0, 0, 0, 0, 0, 0]): account state CEQqDA2ZV29bH4TxGQ98utQ4rTSmwxsdHh4rVt5KhvnE | worlds: -
+matcher 1393d | 1393 r5 = [r10-104] op79 | NOTICED Init grid/3 92 [100, 101, 102, 0, 0, 0, 0, 0]: account state HWASZb6iCRaf1q7JUYzQqDuqdBsAEMgPAb3mNyot4e42: (10 | worlds: -
+matcher 1396d | 1396 [r6+312] = r5 op7b | NOTICED account word/Put(0, 216, [1, 0, 0, 0, 0, 0, 0, 0]): account state 3gXijAYPCSrdMUEquyJnGETfev1MtkpY7qG6zrrLTmXF | worlds: -
+matcher 1399d | 1399 r5 = r2 opbf | NOTICED ix byte/IxPut(28, [3]): account state CkfDA6UL8ZKU4cNN6RNXrFZ25TXdAJHwPnuAswdsgib7: (100000000, 272, 69Lq74hKD | worlds: -
+matcher 1402d | 1402 r5 |= r0 op4f | NOTICED ix byte/IxPut(1, [1]): account state 5KDVvNuN4SyumszkXC4jERSbmvLCye7SbjjPb1nraoHb: (100000000, 272, 7egaT98a4D | worlds: -
+matcher 1405d | 1405 [r6+280] = r4 op7b | NOTICED base/base: account state FPLDwrfo9kbfjzTMMCA851kJvaiM7yxPK3SraWiNQAQa: (100000000, 272, A77DBWKY2zEd77JLcQxDmG | worlds: -
+matcher 1408d | 1408 [r6+264] = r5 op7b | NOTICED base/base: account state 3hXgUGNATwM6YdX4Ft83qzdMu4YpmHYhPHTPjJNE4GB9: (100000000, 272, 2FE7E7wDJCA5EQkW7ye8Xs | worlds: -
+matcher 1414d | 1414 [r6+240] = r5 op7b | NOTICED base/base: account state GNXnHZGfJdatSxQLS8VddF3DD75dcM41KtUHwVegziM4: (100000000, 272, n7ptcgZSeiCSNq9YNAef1o | worlds: -
+matcher 1411d | 1411 r5 = [r10-64] op79 | NOTICED base/base: account state EEbW1FBd7gW4KySzcPpysnnBFHDTCgWTnPmj1p9P242E: (100000000, 272, ELm1QN6aza8Y71q5qpcXWB | worlds: -
+matcher 1417d | 1417 [r6+216] = 0 op7a | NOTICED account word/Put(0, 120, [1, 0, 0, 0, 0, 0, 0, 0]): account state 6Tn5hLWGbrupKhaRddcsQifCBqSc7nBjoyE71bJG1i8v | worlds: -
+matcher 1420d | 1420 [r6+192] = 0 op7a | NOTICED account word/Put(0, 96, [1, 0, 0, 0, 0, 0, 0, 0]): account state 7Zgv5PaFdn6g1oUz31JiQgEGAzS1jHP2KH5pa3TYV4rF: | worlds: -
+matcher 1423d | 1423 [r6+168] = 0 op7a | NOTICED account word/Put(0, 72, [1, 0, 0, 0, 0, 0, 0, 0]): account state DfmfL3FfSJoMfFUs7etPbwDwQTnVZD8ELRBLmxJeeRQX: | worlds: -
+matcher 1426d | 1426 [r6+144] = 0 op7a | NOTICED account word/Put(0, 48, [1, 0, 0, 0, 0, 0, 0, 0]): account state 9V1afYhoX5GKq9m5T1MjXqMr8NxZgL7BZTTfcUpu3AGW: | worlds: -
+matcher 1429d | 1429 [r6+120] = 0 op7a | NOTICED account word/Put(0, 24, [1, 0, 0, 0, 0, 0, 0, 0]): account state Em1CTachFumykfFQf87oG3sU55zm3EW2CK7RZcAYg1qp: | worlds: -
+matcher 1432d | 1432 [r6+96] = 1413829197 op7a | NOTICED base/base: account state 57yhzCcaZWbcgPdqcqTLYhpBXMZj6yy6jvn4jYmAAMwt: (100000000, 272, HgrvybUjD5tng3NnWMEY8U | worlds: -
+matcher 1435d | 1435 call 1546269048 | NOTICED base/base: logs | worlds: -
+matcher 1445d | 1445 [r7+8] = 103 op7a | NOTICED Init grid/6 92 [100, 101, 102, 103, 104, 0, 0, 0]: err Some("InstructionError(1, Custom(103))") vs Some("Instr | worlds: -
+matcher 1449d | 1449 r0 = 1 opb7 | NOTICED Init grid/5 92 [100, 101, 102, 103, 0, 0, 0, 0]: err Some("InstructionError(1, Custom(103))") vs None; logs; a | worlds: -
+matcher 1454d | 1454 [r7+8] = 103 op7a | NOTICED Init grid/3 92 [100, 101, 0, 0, 0, 0, 0, 0]: err Some("InstructionError(1, Custom(103))") vs Some("Instruction | worlds: -
+matcher 1458d | 1458 r0 = 1 opb7 | NOTICED ix byte/IxPut(2, [3]): err Some("InstructionError(1, Custom(103))") vs None; logs; account state  | worlds: -
+matcher 1463d | 1463 [r7+8] = 103 op7a | NOTICED ix word/IxPut(15, [0, 0, 0, 0, 0, 0, 0, 0]): err Some("InstructionError(1, Custom(103))") vs Some("Instruction | worlds: -
+matcher 1467d | 1467 r0 = 1 opb7 | NOTICED ix byte/IxPut(13, [128]): err Some("InstructionError(1, Custom(103))") vs None; logs; account state  | worlds: -
+matcher 1472d | 1472 [r7+8] = 103 op7a | NOTICED ix byte/IxPut(1, [2]): err Some("InstructionError(1, Custom(103))") vs Some("InstructionError(1, Custom(0))"); | worlds: -
+matcher 1476d | 1476 r0 = 1 opb7 | NOTICED ix byte/IxPut(2, [0]): err Some("InstructionError(1, Custom(103))") vs None; logs; account state  | worlds: -
+matcher 1436d | 1436 [r7+0] = 0 op7a | NOT NOTICED | worlds: -
+matcher 1440d | 1440 r0 = 1 opb7 | NOT NOTICED | worlds: -
+matcher 1486d | 1486 r0 = 1 opb7 | NOT NOTICED | worlds: -
+matcher 1481d | 1481 r0 = 1 opb7 | NOT NOTICED | worlds: -
+matcher 1491d | 1491 r0 = 1 opb7 | NOT NOTICED | worlds: -
+matcher 1496d | 1496 r0 = 1 opb7 | NOT NOTICED | worlds: -
+matcher 1516d | 1516 r0 = 1 opb7 | NOTICED other key/Key(0, US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx): err Some("InstructionError(1, IllegalOwner)") v | worlds: -
+matcher 1501d | 1501 r0 = 1 opb7 | NOT NOTICED | worlds: -
+matcher 1506d | 1506 r0 = 1 opb7 | NOT NOTICED | worlds: -
+matcher 1511d | 1511 r0 = 1 opb7 | NOT NOTICED | worlds: -
+matcher 1521d | 1521 r0 = 1 opb7 | NOT NOTICED | worlds: -
+matcher 1531d | 1531 r0 = 1 opb7 | NOT NOTICED | worlds: -
+matcher 1526d | 1526 r0 = 1 opb7 | NOT NOTICED | worlds: -
+matcher 1546d | 1546 [r7+8] = r5 op7b | NOTICED shape/Cut(0): err Some("InstructionError(1, NotEnoughAccountKeys)") vs Some("InstructionError(1, Custom(0))"); | worlds: -
+matcher 1536d | 1536 r0 = 1 opb7 | NOT NOTICED | worlds: -
+matcher 1541d | 1541 [r7+8] = 109 op7a | NOT NOTICED | worlds: -
+governance_module 2093 | 2093 if r0 < 3 goto 2377 | NOTICED base/base: err Some("InstructionError(1, Custom(709))") vs Some("InstructionError(1, NotEnoughAccountKeys)");  | worlds: -
+governance_module 2093d | 2093 if r0 < 3 goto 2377 | NOTICED shape/Cut(0): err Some("InstructionError(1, NotEnoughAccountKeys)") vs Some("InstructionError(1, Custom(700))" | worlds: -
+governance_module 2096d | 2096 r2 = [r6+8] op71 | NOTICED base/base: err Some("InstructionError(1, Custom(709))") vs Some("InstructionError(1, Custom(700))"); logs | worlds: -
+governance_module 2092d | 2092 r0 = [r10-48] op79 | NOT NOTICED | worlds: -
+governance_module 2097 | 2097 if r2 != 255 goto 2374 | NOTICED base/base: err Some("InstructionError(1, Custom(709))") vs Some("InstructionError(1, Custom(700))"); logs | worlds: -
+governance_module 2098d | 2098 call -2085 | NOTICED base/base: err Some("InstructionError(1, Custom(709))") vs Some("InstructionError(1, ProgramFailedToComplete)" | worlds: -
+governance_module 2101 | 2101 if r1 != 255 goto 2371 | NOTICED base/base: err Some("InstructionError(1, Custom(709))") vs Some("InstructionError(1, Custom(700))"); logs | worlds: -
+governance_module 2097d | 2097 if r2 != 255 goto 2374 | NOT NOTICED | worlds: -
+governance_module 2101d | 2101 if r1 != 255 goto 2371 | NOTICED duplicate/Key(0, J1E68PjCWfFbABvLLbArUaCL4ZUmAjcqT8Qqih55LxEx): err Some("InstructionError(1, Custom(700))") v | worlds: -
+governance_module 2102d | 2102 r1 = r9 opbf | NOTICED base/base: err Some("InstructionError(1, Custom(709))") vs Some("InstructionError(1, ProgramFailedToComplete)" | worlds: -
+governance_module 2103d | 2103 call -2090 | NOTICED base/base: err Some("InstructionError(1, Custom(709))") vs Some("InstructionError(1, AccountDataTooSmall)"); l | worlds: -
+governance_module 2106d | 2106 r1 = [r1+0] op71 | NOTICED base/base: err Some("InstructionError(1, Custom(709))") vs Some("InstructionError(1, Custom(700))"); logs | worlds: -
+governance_module 2107 | 2107 if r1 != 255 goto 2368 | NOTICED base/base: err Some("InstructionError(1, Custom(709))") vs Some("InstructionError(1, Custom(700))"); logs | worlds: -
+governance_module 2109d | 2109 call -2096 | NOTICED base/base: err Some("InstructionError(1, Custom(709))") vs Some("InstructionError(1, AccountDataTooSmall)"); l | worlds: -
+governance_module 2107d | 2107 if r1 != 255 goto 2368 | NOTICED duplicate/Key(0, 8D7UZc2fKWLbEnnLtqFyu7zsH9WSpsh92RG7fgoWyo77): err Some("InstructionError(1, Custom(700))") v | worlds: -
+governance_module 2111d | 2111 r2 = [r10-48] op79 | NOTICED base/base: err Some("InstructionError(1, Custom(709))") vs Some("InstructionError(1, ProgramFailedToComplete)" | worlds: -
+governance_module 2113d | 2113 call -2088 | NOTICED opcode/IxPut(0, [3]): err Some("InstructionError(1, InvalidInstructionData)") vs Some("InstructionError(1, Inv | worlds: -
+governance_module 2115d | 2115 r0 = [r8+0] op79 | NOTICED base/base: err Some("InstructionError(1, Custom(709))") vs Some("InstructionError(1, ProgramFailedToComplete)" | worlds: -
+governance_module 2119d | 2119 call -714383383 | NOTICED base/base: err Some("InstructionError(1, Custom(709))") vs Some("InstructionError(1, UnsupportedSysvar)"); log | worlds: -
+governance_module 2118d | 2118 r1 += -40 op7 | NOTICED base/base: logs; account state 7PJ8aTziqhkotghyaKU6tLvMa5kj1uqWizmXtH2SPLkw: (100000000, 144, 5FNECkfxMbawxhbd | worlds: -
+governance_module 2121 | 2121 if r1 != 0 goto 2363 | NOTICED base/base: err Some("InstructionError(1, Custom(709))") vs Some("InstructionError(1, UnsupportedSysvar)"); log | worlds: -
+governance_module 2125 | 2125 if r0 < 75 goto 2358 | NOTICED base/base: err Some("InstructionError(1, Custom(709))") vs Some("InstructionError(1, InvalidInstructionData)") | worlds: -
+governance_module 2123d | 2123 [r10-64] = r0 op7b | NOTICED base/base: logs; account state DWwvB1U49je5sYwXNgMKeH81qpwBuDA179U7Gm941nUR: (100000000, 144, FBQgs6RLPd7g6KSz | worlds: -
+governance_module 2121d | 2121 if r1 != 0 goto 2363 | NOT NOTICED | worlds: -
+governance_module 2125d | 2125 if r0 < 75 goto 2358 | NOTICED opcode/IxPut(0, [3]): err Some("InstructionError(1, InvalidInstructionData)") vs Some("InstructionError(1, Inv | worlds: -
+governance_module 2127 | 2127 if r1 == 0 goto 2353 | NOTICED base/base: err Some("InstructionError(1, Custom(709))") vs Some("InstructionError(1, InvalidAccountData)"); lo | worlds: -
+governance_module 2127d | 2127 if r1 == 0 goto 2353 | NOTICED other key/Key(0, 11111111111111111111111111111111): err Some("InstructionError(1, InvalidAccountData)") vs Som | worlds: -
+governance_module 2131d | 2131 r0 = r1 opbf | NOTICED base/base: err Some("InstructionError(1, Custom(709))") vs Some("InstructionError(1, ProgramFailedToComplete)" | worlds: -
+governance_module 2128d | 2128 r1 = r8 opbf | NOTICED base/base: err Some("InstructionError(1, Custom(709))") vs Some("InstructionError(1, ProgramFailedToComplete)" | worlds: -
+governance_module 2134d | 2134 r1 = r6 opbf | NOTICED base/base: err Some("InstructionError(1, Custom(709))") vs Some("InstructionError(1, IllegalOwner)"); logs | worlds: -
+governance_module 2139 | 2139 if r1 == 0 goto 2348 | NOTICED base/base: err Some("InstructionError(1, Custom(709))") vs Some("InstructionError(1, IllegalOwner)"); logs | worlds: -
+governance_module 2137d | 2137 call -2104 | NOTICED other key/Key(0, US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx): err Some("InstructionError(1, IllegalOwner)") v | worlds: -
+governance_module 2138d | 2138 r1 = r0 opbf | NOT NOTICED | worlds: -
+governance_module 2139d | 2139 if r1 == 0 goto 2348 | NOTICED other key/Key(0, US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx): err Some("InstructionError(1, IllegalOwner)") v | worlds: -
+governance_module 2141 | 2141 if r1 == 0 goto 2343 | NOTICED base/base: err Some("InstructionError(1, Custom(709))") vs Some("InstructionError(1, AccountNotRentExempt)");  | worlds: -
+governance_module 2141d | 2141 if r1 == 0 goto 2343 | NOTICED 0 lamports/1: err Some("InstructionError(1, AccountNotRentExempt)") vs None; logs; account state  | worlds: -
+governance_module 2143 | 2143 if r1 < 88 goto 2338 | NOTICED base/base: err Some("InstructionError(1, Custom(709))") vs Some("InstructionError(1, InvalidAccountData)"); lo | worlds: -
+governance_module 2143d | 2143 if r1 < 88 goto 2338 | NOTICED size/Len(0, 0): err Some("InstructionError(1, InvalidAccountData)") vs Some("InstructionError(1, InvalidReallo | worlds: -
+governance_module 2144d | 2144 r1 = [r6+96] op61 | NOTICED base/base: err Some("InstructionError(1, Custom(709))") vs Some("InstructionError(1, Custom(701))"); logs | worlds: -
+governance_module 2145 | 2145 if r1 != 1280464455 goto 2335 | NOTICED base/base: err Some("InstructionError(1, Custom(709))") vs Some("InstructionError(1, Custom(701))"); logs | worlds: -
+governance_module 2145d | 2145 if r1 != 1280464455 goto 2335 | NOTICED account word/Put(0, 0, [0, 0, 0, 0, 0, 0, 0, 0]): err Some("InstructionError(1, Custom(701))") vs None; logs;  | worlds: -
+governance_module 2147 | 2147 if r1 != 88 goto 2330 | NOTICED base/base: err Some("InstructionError(1, Custom(709))") vs Some("InstructionError(1, InvalidAccountData)"); lo | worlds: -
+governance_module 2147d | 2147 if r1 != 88 goto 2330 | NOTICED size/Len(0, 89): err Some("InstructionError(1, InvalidAccountData)") vs None; logs; account state  | worlds: -
+governance_module 2149 | 2149 if r1 == 0 goto 2325 | NOTICED base/base: err Some("InstructionError(1, Custom(709))") vs Some("InstructionError(1, InvalidAccountData)"); lo | worlds: -
+governance_module 2149d | 2149 if r1 == 0 goto 2325 | NOTICED other key/Key(1, 11111111111111111111111111111111): err Some("InstructionError(1, InvalidAccountData)") vs Som | worlds: -
+governance_module 2150d | 2150 r1 = [r9+1] op71 | NOTICED signer/NoSign(1): err Some("InstructionError(1, MissingRequiredSignature)") vs None; logs; account state  | worlds: -
+governance_module 2151 | 2151 if r1 == 0 goto 2320 | NOTICED base/base: err Some("InstructionError(1, Custom(709))") vs Some("InstructionError(1, MissingRequiredSignature) | worlds: -
+governance_module 2151d | 2151 if r1 == 0 goto 2320 | NOTICED signer/NoSign(1): err Some("InstructionError(1, MissingRequiredSignature)") vs None; logs; account state  | worlds: -
+governance_module 2154d | 2154 r2 = [r10-48] op79 | NOTICED base/base: err Some("InstructionError(1, Custom(709))") vs Some("InstructionError(1, ProgramFailedToComplete)" | worlds: -
+governance_module 2157 | 2157 if r1 == 0 goto 2315 | NOTICED base/base: err Some("InstructionError(1, Custom(709))") vs Some("InstructionError(1, IllegalOwner)"); logs | worlds: -
+governance_module 2155d | 2155 call -2122 | NOTICED other key/Key(1, US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx): err Some("InstructionError(1, IllegalOwner)") v | worlds: -
+governance_module 2157d | 2157 if r1 == 0 goto 2315 | NOTICED other key/Key(1, US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx): err Some("InstructionError(1, IllegalOwner)") v | worlds: -
+governance_module 2159 | 2159 if r1 == 0 goto 2310 | NOTICED base/base: err Some("InstructionError(1, Custom(709))") vs Some("InstructionError(1, AccountNotRentExempt)");  | worlds: -
+governance_module 2160d | 2160 r1 = [r9+80] op79 | NOTICED size/Len(1, 0): err Some("InstructionError(1, InvalidAccountData)") vs Some("InstructionError(1, InvalidReallo | worlds: -
+governance_module 2159d | 2159 if r1 == 0 goto 2310 | NOTICED 0 lamports/10: err Some("InstructionError(1, AccountNotRentExempt)") vs None; logs; account state  | worlds: -
+governance_module 2161 | 2161 if r1 < 144 goto 2305 | NOTICED base/base: err Some("InstructionError(1, Custom(709))") vs Some("InstructionError(1, InvalidAccountData)"); lo | worlds: -
+governance_module 2161d | 2161 if r1 < 144 goto 2305 | NOTICED size/Len(1, 0): err Some("InstructionError(1, InvalidAccountData)") vs Some("InstructionError(1, InvalidReallo | worlds: -
+governance_module 2163 | 2163 if r1 != 0 goto 2300 | NOTICED base/base: err Some("InstructionError(1, Custom(709))") vs Some("InstructionError(1, AccountAlreadyInitialized | worlds: -
+governance_module 2163d | 2163 if r1 != 0 goto 2300 | NOTICED account word/Put(1, 0, [1, 0, 0, 0, 0, 0, 0, 0]): err Some("InstructionError(1, AccountAlreadyInitialized)") v | worlds: -
+governance_module 2165 | 2165 if r1 != 144 goto 2295 | NOTICED base/base: err Some("InstructionError(1, Custom(709))") vs Some("InstructionError(1, InvalidAccountData)"); lo | worlds: -
+governance_module 2165d | 2165 if r1 != 144 goto 2295 | NOTICED size/Len(1, 145): err Some("InstructionError(1, InvalidAccountData)") vs None; logs; account state  | worlds: -
+governance_module 2166d | 2166 r1 = [r10-56] op79 | NOTICED base/base: err Some("InstructionError(1, Custom(709))") vs Some("InstructionError(1, ProgramFailedToComplete)" | worlds: -
+governance_module 2168 | 2168 if r1 < 82 goto 2290 | NOTICED base/base: err Some("InstructionError(1, Custom(709))") vs Some("InstructionError(1, InvalidAccountData)"); lo | worlds: -
+governance_module 2168d | 2168 if r1 < 82 goto 2290 | NOTICED other key/Key(2, US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx): err Some("InstructionError(1, InvalidAccountDat | worlds: -
+governance_module 2173d | 2173 call -2140 | NOTICED base/base: err Some("InstructionError(1, Custom(709))") vs Some("InstructionError(1, Custom(700))"); logs | worlds: -
+governance_module 2170d | 2170 r1 += 16 op7 | NOT NOTICED | worlds: -
+governance_module 2175 | 2175 if r1 != 0 goto 2287 | NOTICED base/base: err Some("InstructionError(1, Custom(709))") vs Some("InstructionError(1, Custom(700))"); logs | worlds: -
+governance_module 2174d | 2174 r1 = r0 opbf | NOT NOTICED | worlds: -
+governance_module 2180d | 2180 call -2147 | NOTICED base/base: err Some("InstructionError(1, Custom(709))") vs Some("InstructionError(1, Custom(703))"); logs | worlds: -
+governance_module 2178d | 2178 r2 = [r10-56] op79 | NOTICED base/base: err Some("InstructionError(1, Custom(709))") vs Some("InstructionError(1, Custom(703))"); logs | worlds: -
+governance_module 2175d | 2175 if r1 != 0 goto 2287 | NOT NOTICED | worlds: -
+governance_module 2182 | 2182 if r1 == 0 goto 2284 | NOTICED base/base: err Some("InstructionError(1, Custom(709))") vs Some("InstructionError(1, Custom(703))"); logs | worlds: -
+governance_module 2183d | 2183 r4 = [r10-56] op79 | NOTICED base/base: err Some("InstructionError(1, Custom(709))") vs Some("InstructionError(1, ProgramFailedToComplete)" | worlds: -
+governance_module 2185 | 2185 if r4 <= 0 goto 2281 | NOTICED base/base: err Some("InstructionError(1, Custom(709))") vs None; logs; account state  | worlds: -
+governance_module 2182d | 2182 if r1 == 0 goto 2284 | NOTICED account word/Put(0, 8, [0, 0, 0, 0, 0, 0, 0, 0]): err Some("InstructionError(1, Custom(703))") vs None; logs;  | worlds: -
+governance_module 2185d | 2185 if r4 <= 0 goto 2281 | NOTICED base/base: err Some("InstructionError(1, Custom(709))") vs None; logs; account state  | worlds: -
+governance_module 2187 | 2187 if r1 > 3 goto 2278 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(709))"); logs; account state 6Nax5Jp9XcEk8Ysd7AgfMahAG | worlds: -
+governance_module 2187d | 2187 if r1 > 3 goto 2278 | NOTICED ix byte/IxPut(1, [130]): err Some("InstructionError(1, Custom(709))") vs None; logs; account state  | worlds: -
+governance_module 2188d | 2188 r2 = [r8+10] op71 | NOTICED base/base: account state 29Hzup8mf9YRAxzCr5B7hKjX79JmMDJYCnXHQ23rxG2A: (100000000, 144, G5gkKiS1g6TLW595rrbZSh | worlds: -
+governance_module 2191d | 2191 r0 = [r8+19] op79 | NOTICED base/base: account state CdiK9iFAQYJPLGtpxFeP7eUrvCPYGYVcpLdxgio5im2P: (100000000, 144, 12dDzFDJsZHvYH87gWEwFm | worlds: -
+governance_module 2194d | 2194 [r10-112] = r0 op7b | NOTICED base/base: account state GSMLmyFF8VLwba56w5efJ8UKnzJ1Kz3GPGy32f6Frvp9: (100000000, 144, 2AyKdB11WnXNSVtEfWCXGB | worlds: -
+governance_module 2197d | 2197 r0 = [r8+43] op79 | NOTICED base/base: account state EsVk4R5qGe3RzEj8nT1WDebtUkJaAbWrtGUWD5sL9Xof: (100000000, 144, 952WPkdCVQ6ejhVvj2Unva | worlds: -
+governance_module 2200d | 2200 [r10-80] = r0 op7b | NOTICED base/base: account state DZgeqZedjAMb4MDSo4bqFP6cMa5a6ZW6jxJtxuHV3mLg: (100000000, 144, 75D3MbLkQ8dekEMyRAZz3y | worlds: -
+governance_module 2203d | 2203 r0 = [r8+67] op79 | NOTICED base/base: account state 8c4PksFAMk4tgwpnQtvAmH7RXYT4pTbftTGU68QzF465: (100000000, 144, 3fvYu3rFMmN9rg4D7DS1bA | worlds: -
+governance_module 2206d | 2206 [r10-104] = r0 op7b | NOTICED base/base: account state DXxMSrRZdCaB2nZqHS12TKS9qY2thFAwr8EE8EZWRssy: (100000000, 144, 5FgYgPciyzpX3N4GSWbMZP | worlds: -
+governance_module 2209d | 2209 r0 = [r6+24] op79 | NOTICED base/base: account state 6bok4tSkEnNqUmWHjHsaG6PWNPkim4QFUiBHunPNMEte: (100000000, 144, 56fjgKfn9MDYtF5zTV7TCP | worlds: -
+governance_module 2212d | 2212 [r10-144] = r0 op7b | NOTICED base/base: account state BvojvCir66wYP8q4A8Ny1mZS3gv1SmC2TZMXUGCBmZbs: (100000000, 144, HUvvQ6TW5ZH3N4Ym5FzCRt | worlds: -
+governance_module 2215d | 2215 r3 = [r6+144] op79 | NOTICED base/base: logs; account state BuWJfFxefHBwtbGNXvmTaCcJK74seNJjigRniGQ8JgXE: (100000000, 144, 8K8c1bukGMQ9Eqvi | worlds: -
+governance_module 2218d | 2218 r8 += r5 opf | NOTICED base/base: logs; account state 87A8cXXkY86BeQabKNZX1XEmp5gLw5A3gajEa8MLaMxP: (100000000, 144, HPMch8MsKk2B3jbY | worlds: -
+governance_module 2220d | 2220 if r0 > r8 goto 2273 | NOTICED account word/Put(0, 40, [254, 255, 255, 255, 255, 255, 255, 255]): err Some("InstructionError(1, ArithmeticOve | worlds: -
+governance_module 2220 | 2220 if r0 > r8 goto 2273 | NOTICED base/base: err None vs Some("InstructionError(1, ArithmeticOverflow)"); logs; account state 2t1yppXpLetbds3Aet | worlds: -
+governance_module 2222d | 2222 r5 += 1 op7 | NOTICED base/base: account state 8h4Setev9upF2exHVFJbj61Jp7rPs59hvnvcVbirkBpR: (100000000, 88, 9RiHt93odM1GfWXGMzSPx8s | worlds: -
+governance_module 2223 | 2223 if r3 <= r5 goto 2229 | NOTICED base/base: err None vs Some("InstructionError(1, ArithmeticOverflow)"); logs; account state 75hbt6uvDqjPZ9WgFt | worlds: -
+governance_module 2223d | 2223 if r3 <= r5 goto 2229 | NOTICED base/base: err None vs Some("InstructionError(1, ArithmeticOverflow)"); logs; account state 75hbt6uvDqjPZ9WgFt | worlds: -
+governance_module 2231d | 2231 r1 |= 1347573319 op47 | NOTICED base/base: account state 6hUZhpzttvrbtXBr1mUoemLeUCGxe6CNULGjc2ZNp4g6: (100000000, 144, BAoHsScUYfeEKFLXdvtTbc | worlds: -
+governance_module 2227d | 2227 r0 = 1 opb7 | NOT NOTICED | worlds: -
+governance_module 2234d | 2234 [r9+88] = r1 op7b | NOTICED base/base: account state 5UJ5g3nJnAS4toa2ouwQzCKq9m1tXv9QZUwWeHhTvqK3: (100000000, 144, GT2m1H3m8wsWZZLYD5B45k | worlds: -
+governance_module 2240d | 2240 [r9+112] = r5 op7b | NOTICED base/base: account state CYGd3LLyJ3iuDyMWiUcpNm7AaTug5HSjJZE7WbUoYX4X: (100000000, 144, 79i1NSpYMdPGqYEMN9jJNJ | worlds: -
+governance_module 2237d | 2237 r5 = [r10-136] op79 | NOTICED base/base: account state 5stBYcUX5kVby3k61ayFwMgX1oBjAXLDY8JFQxdocam8: (100000000, 144, Gur746ZGst4sHdPzveR9zD | worlds: -
+governance_module 2243d | 2243 [r9+128] = r3 op7b | NOTICED account word/Put(0, 48, [1, 0, 0, 0, 0, 0, 0, 0]): account state 3MUKbF3RQ5X5X4rzaw1jiqL7kEUXhCXsK5UDnsqe6HhB: | worlds: -
+governance_module 2246d | 2246 r5 = [r10-112] op79 | NOTICED base/base: account state AfSTmSBAd6DEYN4XtVTSpeQAJPWVVro1dho5kXZTGZCj: (100000000, 144, 5VXnzXAyy41p51bh3ZHvkp | worlds: -
+governance_module 2252d | 2252 r5 = [r10-80] op79 | NOTICED base/base: account state 7m5AtXocMJfXpTnzFRjE7DRfrPPXwCCQSDzWgfqDf6sV: (100000000, 144, 3zv3e92BpvYcfH9cTCeR4N | worlds: -
+governance_module 2249d | 2249 [r9+152] = r5 op7b | NOTICED base/base: account state B4TYHFe9QRWwr4r8p8etQA5D5ZPXVFP4LhhA2NTxYVqf: (100000000, 144, 61Hv2gXXpvHAzZv1mBoy7d | worlds: -
+governance_module 2255d | 2255 [r9+176] = r5 op7b | NOTICED base/base: account state 2PkBmDACAGA6FqpNUNcTnvBxfsWnuivHaKLrrNxjJHWD: (100000000, 144, EgjJdsZaV6WWZEhC8fF35s | worlds: -
+governance_module 2267d | 2267 r3 = r8 opbf | NOTICED base/base: logs | worlds: -
+governance_module 2258d | 2258 r5 = [r10-104] op79 | NOTICED base/base: account state DA88LdLLGSQA7eCH4oCHupfeLcehZoHPGruSZR3cAUhn: (100000000, 144, E6BxrwYqxrhWmcfU3eKH4Z | worlds: -
+governance_module 2261d | 2261 [r9+200] = r5 op7b | NOTICED base/base: account state Gyvu2ZWUKkkdLfAfjUDaaSaSAgLcvZMpKZViqLSFWJVG: (100000000, 144, kG4t8ZrhRDTUqp1Q7XYFcG | worlds: -
+governance_module 2264d | 2264 [r9+224] = 0 op7a | NOTICED account word/Put(1, 136, [1, 0, 0, 0, 0, 0, 0, 0]): account state 4g9GvfzwLu7kJQUAZQYWQzUQRaGBndo9GAu7BaFnZEBD | worlds: -
+governance_module 2269d | 2269 call 1546269048 | NOTICED base/base: logs | worlds: -
+governance_module 2281d | 2281 [r7+8] = 709 op7a | NOTICED base/base: err Some("InstructionError(1, Custom(709))") vs Some("InstructionError(1, Custom(0))"); logs | worlds: -
+governance_module 2271d | 2271 r0 = 0 opb7 | NOT NOTICED | worlds: -
+governance_module 2276d | 2276 r0 = 1 opb7 | NOT NOTICED | worlds: -
+governance_module 2290d | 2290 r5 = imm64 0 | file does not load
+governance_module 2285d | 2285 r0 = 1 opb7 | NOTICED account word/Put(0, 8, [0, 0, 0, 0, 0, 0, 0, 0]): err Some("InstructionError(1, Custom(703))") vs None; logs;  | worlds: -
+governance_module 2295d | 2295 r5 = imm64 0 | file does not load
+governance_module 2300d | 2300 r5 = imm64 0 | file does not load
+governance_module 2305d | 2305 r5 = imm64 0 | file does not load
+governance_module 2310d | 2310 r5 = imm64 0 | file does not load
+governance_module 2315d | 2315 r5 = imm64 0 | file does not load
+governance_module 2320d | 2320 r5 = imm64 0 | file does not load
+governance_module 2325d | 2325 r5 = imm64 0 | file does not load
+governance_module 2330d | 2330 r5 = imm64 0 | file does not load
+governance_module 2335d | 2335 [r7+8] = 701 op7a | NOTICED account word/Put(0, 0, [0, 0, 0, 0, 0, 0, 0, 0]): err Some("InstructionError(1, Custom(701))") vs Some("Instru | worlds: -
+governance_module 2340d | 2340 [r7+8] = r5 op7b | NOTICED size/Len(0, 0): err Some("InstructionError(1, InvalidAccountData)") vs Some("InstructionError(1, Custom(0))"); | worlds: -
+governance_module 2345d | 2345 [r7+8] = r5 op7b | NOTICED 0 lamports/1: err Some("InstructionError(1, AccountNotRentExempt)") vs Some("InstructionError(1, Custom(0))"); | worlds: -
+governance_module 2350d | 2350 [r7+8] = r5 op7b | NOTICED other key/Key(0, US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx): err Some("InstructionError(1, IllegalOwner)") v | worlds: -
+governance_module 2360d | 2360 [r7+8] = r5 op7b | NOTICED opcode/IxPut(0, [3]): err Some("InstructionError(1, InvalidInstructionData)") vs Some("InstructionError(1, Cus | worlds: -
+governance_module 2355d | 2355 [r7+8] = r5 op7b | NOTICED other key/Key(0, 11111111111111111111111111111111): err Some("InstructionError(1, InvalidAccountData)") vs Som | worlds: -
+governance_module 2365d | 2365 [r7+8] = r5 op7b | NOT NOTICED | worlds: -
+governance_module 2369d | 2369 r0 = 1 opb7 | NOT NOTICED | worlds: -
+governance_module 2379d | 2379 [r7+8] = r5 op7b | NOTICED shape/Cut(0): err Some("InstructionError(1, NotEnoughAccountKeys)") vs Some("InstructionError(1, Custom(0))"); | worlds: -
+governance_module 2374d | 2374 [r7+8] = 700 op7a | NOT NOTICED | worlds: -
+governance_module 2508 | 2508 if r0 < 8 goto 2838 | NOTICED opcode/IxPut(0, [2]): err Some("InstructionError(1, NotEnoughAccountKeys)") vs Some("InstructionError(1, Custo | worlds: X STUCK
+governance_module 2508d | 2508 if r0 < 8 goto 2838 | NOTICED opcode/IxPut(0, [2]): err Some("InstructionError(1, NotEnoughAccountKeys)") vs Some("InstructionError(1, Custo | worlds: -
+governance_module 2507d | 2507 r0 = [r10-192] op79 | NOT NOTICED | worlds: -
+governance_module 2511d | 2511 r2 = [r6+8] op71 | NOTICED base/base: err Some("InstructionError(1, Custom(712))") vs Some("InstructionError(1, Custom(700))"); logs | worlds: X STUCK
+governance_module 2512 | 2512 if r2 != 255 goto 2835 | NOTICED base/base: err Some("InstructionError(1, Custom(712))") vs Some("InstructionError(1, Custom(700))"); logs | worlds: X STUCK
+governance_module 2512d | 2512 if r2 != 255 goto 2835 | NOT NOTICED | worlds: -
+governance_module 2513d | 2513 call -2500 | NOTICED base/base: err Some("InstructionError(1, Custom(712))") vs Some("InstructionError(1, ProgramFailedToComplete)" | worlds: X STUCK
+governance_module 2516 | 2516 if r1 != 255 goto 2832 | NOTICED base/base: err Some("InstructionError(1, Custom(712))") vs Some("InstructionError(1, Custom(700))"); logs | worlds: X STUCK
+governance_module 2516d | 2516 if r1 != 255 goto 2832 | NOTICED duplicate/Key(0, DKF67bdyFKtozR6jYAFV73VXRNM7CxqGNYQVbcn7GmeU): err Some("InstructionError(1, Custom(700))") v | worlds: -
+governance_module 2517d | 2517 r1 = r9 opbf | NOTICED base/base: err Some("InstructionError(1, Custom(712))") vs Some("InstructionError(1, ProgramFailedToComplete)" | worlds: X STUCK
+governance_module 2518d | 2518 call -2505 | NOTICED base/base: err Some("InstructionError(1, Custom(712))") vs Some("InstructionError(1, ProgramFailedToComplete)" | worlds: X STUCK
+governance_module 2521d | 2521 r1 = [r1+0] op71 | NOTICED base/base: err Some("InstructionError(1, Custom(712))") vs Some("InstructionError(1, Custom(700))"); logs | worlds: X STUCK
+governance_module 2522 | 2522 if r1 != 255 goto 2829 | NOTICED base/base: err Some("InstructionError(1, Custom(712))") vs Some("InstructionError(1, Custom(700))"); logs | worlds: X STUCK
+governance_module 2522d | 2522 if r1 != 255 goto 2829 | NOTICED duplicate/Key(0, DhRWdYnbNk8Dbuw4Mi4ouVunF2SWA13LWUW2c763FsG3): err Some("InstructionError(1, Custom(700))") v | worlds: -
+governance_module 2524d | 2524 call -2511 | NOTICED base/base: err Some("InstructionError(1, Custom(712))") vs Some("InstructionError(1, ProgramFailedToComplete)" | worlds: X STUCK
+governance_module 2526d | 2526 r1 = [r10-200] op79 | NOT NOTICED | worlds: -
+governance_module 2528 | 2528 if r1 != 255 goto 2826 | NOTICED base/base: err Some("InstructionError(1, Custom(712))") vs Some("InstructionError(1, Custom(700))"); logs | worlds: X STUCK
+governance_module 2528d | 2528 if r1 != 255 goto 2826 | NOTICED duplicate/Key(0, 9TxcvoXqjR62oWnvc2aL1gJYydnpqptxDtS2KqH7fvfn): err Some("InstructionError(1, Custom(700))") v | worlds: -
+governance_module 2530d | 2530 call -2517 | NOTICED base/base: err Some("InstructionError(1, Custom(712))") vs Some("InstructionError(1, ProgramFailedToComplete)" | worlds: X STUCK
+governance_module 2531d | 2531 r8 = r0 opbf | NOTICED base/base: err Some("InstructionError(1, Custom(712))") vs Some("InstructionError(1, ProgramFailedToComplete)" | worlds: X STUCK
+governance_module 2533 | 2533 if r1 != 255 goto 2823 | NOTICED base/base: err Some("InstructionError(1, Custom(712))") vs Some("InstructionError(1, Custom(700))"); logs | worlds: X STUCK
+governance_module 2533d | 2533 if r1 != 255 goto 2823 | NOTICED duplicate/Key(0, HpiKnc826UmiSYKMdwthDMVjtJXk1ZhxUYB7VVVfqGRz): err Some("InstructionError(1, Custom(700))") v | worlds: -
+governance_module 2535d | 2535 call -2522 | NOTICED base/base: err Some("InstructionError(1, Custom(712))") vs Some("InstructionError(1, ProgramFailedToComplete)" | worlds: X STUCK
+governance_module 2536d | 2536 [r10-216] = r0 op7b | NOTICED base/base: err Some("InstructionError(1, Custom(712))") vs Some("InstructionError(1, ProgramFailedToComplete)" | worlds: X STUCK
+governance_module 2539 | 2539 if r1 != 255 goto 2820 | NOTICED base/base: err Some("InstructionError(1, Custom(712))") vs Some("InstructionError(1, Custom(700))"); logs | worlds: X STUCK
+governance_module 2539d | 2539 if r1 != 255 goto 2820 | NOTICED duplicate/Key(0, 9SkBkfiqbrfUqEHyanrNTubDbf4nD8uaUi6cn3rCDgak): err Some("InstructionError(1, Custom(700))") v | worlds: -
+governance_module 2540d | 2540 r1 = [r10-216] op79 | NOTICED base/base: err Some("InstructionError(1, Custom(712))") vs Some("InstructionError(1, ProgramFailedToComplete)" | worlds: X STUCK
+governance_module 2541d | 2541 call -2528 | NOTICED base/base: err Some("InstructionError(1, Custom(712))") vs Some("InstructionError(1, ProgramFailedToComplete)" | worlds: X STUCK
+governance_module 2544d | 2544 r1 = [r1+0] op71 | NOTICED base/base: err Some("InstructionError(1, Custom(712))") vs Some("InstructionError(1, Custom(700))"); logs | worlds: X STUCK
+governance_module 2545 | 2545 if r1 != 255 goto 2817 | NOTICED base/base: err Some("InstructionError(1, Custom(712))") vs Some("InstructionError(1, Custom(700))"); logs | worlds: X STUCK
+governance_module 2545d | 2545 if r1 != 255 goto 2817 | NOTICED duplicate/Key(0, 4tp1pRwaDvPgjBmw2kJiY7wQbSUygsBmWcKPEz3DqSyM): err Some("InstructionError(1, Custom(700))") v | worlds: -
+governance_module 2547d | 2547 call -2534 | NOTICED base/base: err Some("InstructionError(1, Custom(712))") vs Some("InstructionError(1, ProgramFailedToComplete)" | worlds: X STUCK
+governance_module 2551 | 2551 if r1 != 255 goto 2814 | NOTICED base/base: err Some("InstructionError(1, Custom(712))") vs Some("InstructionError(1, Custom(700))"); logs | worlds: X STUCK
+governance_module 2549d | 2549 r1 = [r10-232] op79 | NOT NOTICED | worlds: -
+governance_module 2551d | 2551 if r1 != 255 goto 2814 | NOTICED duplicate/Key(0, TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA): err Some("InstructionError(1, Custom(700))") vs | worlds: -
+governance_module 2553d | 2553 call -2540 | NOTICED base/base: err Some("InstructionError(1, Custom(712))") vs Some("InstructionError(1, ProgramFailedToComplete)" | worlds: X STUCK
+governance_module 2557d | 2557 call -2532 | NOTICED shape/Extra: err None vs Some("InstructionError(1, InvalidInstructionData)"); CPI accounts or data; logs; acco | worlds: -
+governance_module 2558d | 2558 [r10-192] = r0 op7b | NOTICED base/base: err Some("InstructionError(1, Custom(712))") vs Some("InstructionError(1, ProgramFailedToComplete)" | worlds: X STUCK
+governance_module 2554d | 2554 r1 = r0 opbf | NOT NOTICED | worlds: -
+governance_module 2561d | 2561 [r10-240] = r0 op7b | NOTICED base/base: err Some("InstructionError(1, Custom(712))") vs Some("InstructionError(1, InvalidInstructionData)") | worlds: X STUCK
+governance_module 2564d | 2564 call -714383383 | NOTICED base/base: err Some("InstructionError(1, Custom(712))") vs Some("InstructionError(1, UnsupportedSysvar)"); log | worlds: X STUCK
+governance_module 2565d | 2565 r1 = r0 opbf | NOTICED base/base: err Some("InstructionError(1, Custom(712))") vs Some("InstructionError(1, UnsupportedSysvar)"); log | worlds: X STUCK
+governance_module 2566 | 2566 if r1 != 0 goto 2809 | NOTICED base/base: err Some("InstructionError(1, Custom(712))") vs Some("InstructionError(1, UnsupportedSysvar)"); log | worlds: X STUCK
+governance_module 2566d | 2566 if r1 != 0 goto 2809 | NOT NOTICED | worlds: -
+governance_module 2569d | 2569 r0 = [r10-240] op79 | NOTICED ix length/IxLen(1): err Some("InstructionError(1, InvalidInstructionData)") vs Some("InstructionError(1, Custo | worlds: -
+governance_module 2570 | 2570 if r0 < 9 goto 2804 | NOTICED base/base: err Some("InstructionError(1, Custom(712))") vs Some("InstructionError(1, InvalidInstructionData)") | worlds: X STUCK
+governance_module 2570d | 2570 if r0 < 9 goto 2804 | NOTICED ix length/IxLen(1): err Some("InstructionError(1, InvalidInstructionData)") vs Some("InstructionError(1, Custo | worlds: -
+governance_module 2573d | 2573 r5 = [r10-240] op79 | NOTICED base/base: err Some("InstructionError(1, Custom(712))") vs Some("InstructionError(1, IllegalOwner)"); logs | worlds: X STUCK
+governance_module 2576d | 2576 [r10-240] = r0 op7b | NOTICED base/base: err Some("InstructionError(1, Custom(712))") vs Some("InstructionError(1, ProgramFailedToComplete)" | worlds: X STUCK
+governance_module 2579d | 2579 r2 = [r10-240] op79 | NOTICED base/base: err Some("InstructionError(1, Custom(712))") vs Some("InstructionError(1, ProgramFailedToComplete)" | worlds: X STUCK
+governance_module 2580d | 2580 call -2547 | NOTICED other key/Key(0, US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx): err Some("InstructionError(1, IllegalOwner)") v | worlds: -
+governance_module 2582 | 2582 if r1 == 0 goto 2799 | NOTICED base/base: err Some("InstructionError(1, Custom(712))") vs Some("InstructionError(1, IllegalOwner)"); logs | worlds: X STUCK
+governance_module 2582d | 2582 if r1 == 0 goto 2799 | NOTICED other key/Key(0, US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx): err Some("InstructionError(1, IllegalOwner)") v | worlds: -
+governance_module 2584 | 2584 if r1 == 0 goto 2794 | NOTICED base/base: err Some("InstructionError(1, Custom(712))") vs Some("InstructionError(1, AccountNotRentExempt)");  | worlds: X STUCK
+governance_module 2584d | 2584 if r1 == 0 goto 2794 | NOTICED 0 lamports/1: err Some("InstructionError(1, AccountNotRentExempt)") vs None; CPI accounts or data; logs; accou | worlds: -
+governance_module 2585d | 2585 r1 = [r6+88] op79 | NOTICED size/Len(0, 0): err Some("InstructionError(1, InvalidAccountData)") vs Some("InstructionError(1, AccountDataTo | worlds: -
+governance_module 2586 | 2586 if r1 < 88 goto 2789 | NOTICED base/base: err Some("InstructionError(1, Custom(712))") vs Some("InstructionError(1, InvalidAccountData)"); lo | worlds: X STUCK
+governance_module 2586d | 2586 if r1 < 88 goto 2789 | NOTICED size/Len(0, 0): err Some("InstructionError(1, InvalidAccountData)") vs Some("InstructionError(1, AccountDataTo | worlds: -
+governance_module 2588 | 2588 if r1 != 1280464455 goto 2786 | NOTICED base/base: err Some("InstructionError(1, Custom(712))") vs Some("InstructionError(1, Custom(701))"); logs | worlds: X STUCK
+governance_module 2588d | 2588 if r1 != 1280464455 goto 2786 | NOTICED account word/Put(0, 0, [0, 0, 0, 0, 0, 0, 0, 0]): err Some("InstructionError(1, Custom(701))") vs Some("Instru | worlds: -
+governance_module 2590 | 2590 if r1 != 88 goto 2781 | NOTICED base/base: err Some("InstructionError(1, Custom(712))") vs Some("InstructionError(1, InvalidAccountData)"); lo | worlds: X STUCK
+governance_module 2590d | 2590 if r1 != 88 goto 2781 | NOTICED size/Len(0, 89): err Some("InstructionError(1, InvalidAccountData)") vs None; CPI accounts or data; logs; acco | worlds: -
+governance_module 2591d | 2591 r1 = [r9+2] op71 | NOTICED other key/Key(1, 11111111111111111111111111111111): err Some("InstructionError(1, InvalidAccountData)") vs Som | worlds: -
+governance_module 2592 | 2592 if r1 == 0 goto 2776 | NOTICED base/base: err Some("InstructionError(1, Custom(712))") vs Some("InstructionError(1, InvalidAccountData)"); lo | worlds: X STUCK
+governance_module 2592d | 2592 if r1 == 0 goto 2776 | NOTICED other key/Key(1, 11111111111111111111111111111111): err Some("InstructionError(1, InvalidAccountData)") vs Som | worlds: -
+governance_module 2595d | 2595 r2 = [r10-240] op79 | NOTICED base/base: err Some("InstructionError(1, Custom(712))") vs Some("InstructionError(1, ProgramFailedToComplete)" | worlds: X STUCK
+governance_module 2596d | 2596 call -2563 | NOTICED other key/Key(1, US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx): err Some("InstructionError(1, IllegalOwner)") v | worlds: -
+governance_module 2598 | 2598 if r1 == 0 goto 2771 | NOTICED base/base: err Some("InstructionError(1, Custom(712))") vs Some("InstructionError(1, IllegalOwner)"); logs | worlds: X STUCK
+governance_module 2598d | 2598 if r1 == 0 goto 2771 | NOTICED other key/Key(1, US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx): err Some("InstructionError(1, IllegalOwner)") v | worlds: -
+governance_module 2600 | 2600 if r1 == 0 goto 2766 | NOTICED base/base: err Some("InstructionError(1, Custom(712))") vs Some("InstructionError(1, AccountNotRentExempt)");  | worlds: X STUCK
+governance_module 2600d | 2600 if r1 == 0 goto 2766 | NOTICED 0 lamports/10: err Some("InstructionError(1, AccountNotRentExempt)") vs None; CPI accounts or data; logs; acco | worlds: -
+governance_module 2601d | 2601 r1 = [r9+80] op79 | NOTICED size/Len(1, 0): err Some("InstructionError(1, InvalidAccountData)") vs Some("InstructionError(1, InvalidReallo | worlds: -
+governance_module 2602 | 2602 if r1 < 88 goto 2761 | NOTICED base/base: err Some("InstructionError(1, Custom(712))") vs Some("InstructionError(1, InvalidAccountData)"); lo | worlds: X STUCK
+governance_module 2602d | 2602 if r1 < 88 goto 2761 | NOTICED size/Len(1, 0): err Some("InstructionError(1, InvalidAccountData)") vs Some("InstructionError(1, InvalidReallo | worlds: -
+governance_module 2604 | 2604 if r1 != 1397052999 goto 2758 | NOTICED base/base: err Some("InstructionError(1, Custom(712))") vs Some("InstructionError(1, Custom(701))"); logs | worlds: X STUCK
+governance_module 2604d | 2604 if r1 != 1397052999 goto 2758 | NOTICED account word/Put(1, 0, [0, 0, 0, 0, 0, 0, 0, 0]): err Some("InstructionError(1, Custom(701))") vs None; CPI ac | worlds: -
+governance_module 2606 | 2606 if r1 != 88 goto 2753 | NOTICED base/base: err Some("InstructionError(1, Custom(712))") vs Some("InstructionError(1, InvalidAccountData)"); lo | worlds: X STUCK
+governance_module 2606d | 2606 if r1 != 88 goto 2753 | NOTICED size/Len(1, 89): err Some("InstructionError(1, InvalidAccountData)") vs None; CPI accounts or data; logs; acco | worlds: -
+governance_module 2607d | 2607 r1 = [r10-208] op79 | NOTICED base/base: err Some("InstructionError(1, Custom(712))") vs Some("InstructionError(1, ProgramFailedToComplete)" | worlds: X STUCK
+governance_module 2609 | 2609 if r1 == 0 goto 2748 | NOTICED base/base: err Some("InstructionError(1, Custom(712))") vs Some("InstructionError(1, MissingRequiredSignature) | worlds: X STUCK
+governance_module 2609d | 2609 if r1 == 0 goto 2748 | NOTICED signer/NoSign(2): err Some("InstructionError(1, MissingRequiredSignature)") vs None; CPI accounts or data; log | worlds: -
+governance_module 2611 | 2611 if r1 < 82 goto 2743 | NOTICED base/base: err Some("InstructionError(1, Custom(712))") vs Some("InstructionError(1, InvalidAccountData)"); lo | worlds: X STUCK
+governance_module 2611d | 2611 if r1 < 82 goto 2743 | NOTICED other key/Key(4, US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx): err Some("InstructionError(1, InvalidAccountDat | worlds: -
+governance_module 2612d | 2612 r1 = r6 opbf | NOTICED base/base: err Some("InstructionError(1, Custom(712))") vs Some("InstructionError(1, ProgramFailedToComplete)" | worlds: X STUCK
+governance_module 2615d | 2615 r2 += 8 op7 | NOTICED base/base: err Some("InstructionError(1, Custom(712))") vs Some("InstructionError(1, Custom(703))"); logs | worlds: X STUCK
+governance_module 2616d | 2616 call -2583 | NOTICED account word/Put(0, 8, [0, 0, 0, 0, 0, 0, 0, 0]): err Some("InstructionError(1, Custom(703))") vs None; CPI ac | worlds: -
+governance_module 2618 | 2618 if r1 == 0 goto 2740 | NOTICED base/base: err Some("InstructionError(1, Custom(712))") vs Some("InstructionError(1, Custom(703))"); logs | worlds: X STUCK
+governance_module 2618d | 2618 if r1 == 0 goto 2740 | NOTICED account word/Put(0, 8, [0, 0, 0, 0, 0, 0, 0, 0]): err Some("InstructionError(1, Custom(703))") vs None; CPI ac | worlds: -
+governance_module 2620d | 2620 r1 += 152 op7 | NOTICED base/base: err Some("InstructionError(1, Custom(712))") vs Some("InstructionError(1, Custom(710))"); logs | worlds: X STUCK
+governance_module 2623d | 2623 call -2590 | NOTICED other key/Key(5, US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx): err Some("InstructionError(1, Custom(710))") vs | worlds: -
+governance_module 2624d | 2624 r1 = r0 opbf | NOT NOTICED | worlds: -
+governance_module 2625 | 2625 if r1 == 0 goto 2737 | NOTICED base/base: err Some("InstructionError(1, Custom(712))") vs Some("InstructionError(1, Custom(710))"); logs | worlds: X STUCK
+governance_module 2625d | 2625 if r1 == 0 goto 2737 | NOTICED other key/Key(5, US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx): err Some("InstructionError(1, Custom(710))") vs | worlds: -
+governance_module 2628d | 2628 [r10-240] = r0 op7b | NOTICED base/base: err Some("InstructionError(1, Custom(709))") vs Some("InstructionError(1, Custom(713))"); logs | worlds: X STUCK
+governance_module 2630 | 2630 if r0 <= 0 goto 2734 | NOTICED base/base: err Some("InstructionError(1, Custom(712))") vs Some("InstructionError(1, Custom(709))"); logs | worlds: X STUCK
+governance_module 2630d | 2630 if r0 <= 0 goto 2734 | NOTICED base/base: err Some("InstructionError(1, Custom(709))") vs None; CPI accounts or data; logs; account state  | worlds: -
+governance_module 2632d | 2632 r1 += 96 op7 | NOTICED base/base: err Some("InstructionError(1, Custom(712))") vs Some("InstructionError(1, Custom(702))"); logs | worlds: X STUCK
+governance_module 2635d | 2635 [r10-192] = r0 op7b | NOTICED base/base: err Some("InstructionError(1, Custom(712))") vs Some("InstructionError(1, Custom(702))"); logs | worlds: X STUCK
+governance_module 2637d | 2637 call -2604 | NOTICED account word/Put(1, 8, [0, 0, 0, 0, 0, 0, 0, 0]): err Some("InstructionError(1, Custom(702))") vs None; CPI ac | worlds: B less in the vault for each coin in the escrows; X STUCK; X paid twice
+governance_module 2639 | 2639 if r1 == 0 goto 2731 | NOTICED base/base: err Some("InstructionError(1, Custom(712))") vs Some("InstructionError(1, Custom(702))"); logs | worlds: B less in the vault for each coin in the escrows; X STUCK
+governance_module 2639d | 2639 if r1 == 0 goto 2731 | NOTICED account word/Put(1, 8, [0, 0, 0, 0, 0, 0, 0, 0]): err Some("InstructionError(1, Custom(702))") vs None; CPI ac | worlds: B less in the vault for each coin in the escrows; X STUCK; X paid twice
+governance_module 2640d | 2640 r1 = r9 opbf | NOTICED base/base: err Some("InstructionError(1, Custom(712))") vs Some("InstructionError(1, ProgramFailedToComplete)" | worlds: X STUCK
+governance_module 2643d | 2643 r2 += 8 op7 | NOTICED base/base: err Some("InstructionError(1, Custom(712))") vs Some("InstructionError(1, Custom(711))"); logs | worlds: X STUCK
+governance_module 2646 | 2646 if r1 == 0 goto 2728 | NOTICED base/base: err Some("InstructionError(1, Custom(712))") vs Some("InstructionError(1, Custom(711))"); logs | worlds: C somebody who did not sign has less; X STUCK
+governance_module 2644d | 2644 call -2611 | NOTICED base/base: err Some("InstructionError(1, Custom(711))") vs None; CPI accounts or data; logs; account state  | worlds: C somebody who did not sign has less
+governance_module 2646d | 2646 if r1 == 0 goto 2728 | NOTICED base/base: err Some("InstructionError(1, Custom(711))") vs None; CPI accounts or data; logs; account state  | worlds: C somebody who did not sign has less
+governance_module 2648d | 2648 [r10-208] = r0 op7b | NOTICED base/base: err None vs Some("InstructionError(1, Custom(18))"); CPI accounts or data; logs; account state 2UUD | worlds: X STUCK
+governance_module 2651d | 2651 r1 = [r9+160] op79 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(713))"); CPI accounts or data; logs; account state jNY | worlds: B less in the vault for each coin in the escrows; X STUCK; X paid twice
+governance_module 2654 | 2654 if r2 > r5 goto 2725 | NOTICED base/base: err Some("InstructionError(1, Custom(712))") vs None; CPI accounts or data; logs; account state  | worlds: X STUCK; X out before the end; Y more votes than locked coins
+governance_module 2654d | 2654 if r2 > r5 goto 2725 | NOTICED base/base: err Some("InstructionError(1, Custom(712))") vs None; CPI accounts or data; logs; account state  | worlds: X out before the end; Y more votes than locked coins
+governance_module 2655d | 2655 r0 = [r10-240] op79 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(713))"); CPI accounts or data; logs; account state 2J9 | worlds: B less in the vault for each coin in the escrows; X STUCK; X more than held; X paid twice
+governance_module 2656 | 2656 if r0 > r1 goto 2722 | NOTICED base/base: err Some("InstructionError(1, Custom(713))") vs Some("InstructionError(1, Custom(1))"); CPI account | worlds: B less in the vault for each coin in the escrows; X STUCK; X more than held
+governance_module 2659d | 2659 r6 -= r5 op1f | NOTICED base/base: logs; account state 12LthHtf1uhNGb16iBLd3seZ4EjE2FvVMh6gc3oAhUNe: (100000000, 88, FSLxgtBSq1TATdiCa | worlds: B less in the vault for each coin in the escrows; X STUCK; X paid twice
+governance_module 2656d | 2656 if r0 > r1 goto 2722 | NOTICED base/base: err Some("InstructionError(1, Custom(713))") vs Some("InstructionError(1, Custom(1))"); CPI account | worlds: B less in the vault for each coin in the escrows; X STUCK; X more than held; X paid twice
+governance_module 2662d | 2662 r2 += -160 op7 | NOTICED other key/Key(7, US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx): err Some("InstructionError(1, IncorrectProgramI | worlds: -
+governance_module 2664d | 2664 call -283 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(0))"); CPI accounts or data; logs; account state XGkzv | worlds: X STUCK
+governance_module 2666 | 2666 if r1 != 0 goto 2718 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(0))"); CPI accounts or data; logs; account state 75hbt | worlds: X STUCK
+governance_module 2666d | 2666 if r1 != 0 goto 2718 | NOTICED other key/Key(7, US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx): err Some("InstructionError(1, IncorrectProgramI | worlds: -
+governance_module 2667d | 2667 r2 = r10 opbf | NOTICED base/base: err None vs Some("InstructionError(1, ProgramFailedToComplete)"); CPI accounts or data; logs; accou | worlds: X STUCK
+governance_module 2670d | 2670 [r10-144] = r0 op7b | NOTICED base/base: err None vs Some("InstructionError(1, ProgramFailedToComplete)"); CPI accounts or data; logs; accou | worlds: X STUCK
+governance_module 2673d | 2673 [r10-128] = r0 op7b | NOTICED base/base: err None vs Some("InstructionError(1, ProgramFailedToComplete)"); CPI accounts or data; logs; accou | worlds: X STUCK
+governance_module 2676d | 2676 r1 = r10 opbf | NOTICED base/base: err None vs Some("InstructionError(1, ProgramFailedToComplete)"); CPI accounts or data; logs; accou | worlds: X STUCK
+governance_module 2679d | 2679 r3 = r10 opbf | NOTICED base/base: err None vs Some("InstructionError(1, ProgramFailedToComplete)"); CPI accounts or data; logs; accou | worlds: X STUCK
+governance_module 2685d | 2685 [r10-104] = r1 op7b | NOTICED base/base: err None vs Some("InstructionError(1, ProgramFailedToComplete)"); CPI accounts or data; logs; accou | worlds: X STUCK
+governance_module 2682d | 2682 [r10-108] = r0 op73 | NOTICED base/base: err None vs Some("InstructionError(1, ProgramFailedToComplete)"); CPI accounts or data; logs; accou | worlds: X STUCK
+governance_module 2688d | 2688 [r10-88] = r0 op7b | NOTICED base/base: err None vs Some("InstructionError(1, ProgramFailedToComplete)"); CPI accounts or data; logs; accou | worlds: X STUCK
+governance_module 2691d | 2691 [r10-64] = 1 op7a | NOTICED base/base: err None vs Some("InstructionError(1, ProgramFailedToComplete)"); CPI accounts or data; logs; accou | worlds: X STUCK
+governance_module 2697d | 2697 r5 += -184 op7 | NOTICED base/base: err None vs Some("InstructionError(1, PrivilegeEscalation)"); CPI accounts or data; logs; account s | worlds: X STUCK
+governance_module 2694d | 2694 [r10-56] = r4 op7b | NOTICED base/base: err None vs Some("InstructionError(1, ProgramFailedToComplete)"); CPI accounts or data; logs; accou | worlds: X STUCK
+governance_module 2700d | 2700 r3 = [r10-240] op79 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(1))"); CPI accounts or data; logs; account state 3MzmA | worlds: X STUCK
+governance_module 2702d | 2702 call -297 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(0))"); CPI accounts or data; logs; account state 4YC8N | worlds: X STUCK
+governance_module 2704 | 2704 if r1 != 0 goto 2714 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(0))"); logs; account state 31SkXGjMUmQM19Tb7USfT36Ro4d | worlds: X STUCK
+governance_module 2705d | 2705 r1 = 2 opb7 | NOTICED base/base: logs | worlds: -
+governance_module 2704d | 2704 if r1 != 0 goto 2714 | NOT NOTICED | worlds: -
+governance_module 2708d | 2708 r4 = 0 opb7 | NOTICED base/base: logs | worlds: -
+governance_module 2710d | 2710 call 1546269048 | NOTICED base/base: logs | worlds: -
+governance_module 2712d | 2712 r0 = 0 opb7 | NOT NOTICED | worlds: -
+governance_module 2716d | 2716 r0 = 1 opb7 | NOT NOTICED | worlds: -
+governance_module 2720d | 2720 r0 = 1 opb7 | NOT NOTICED | worlds: -
+governance_module 2725d | 2725 [r7+8] = 712 op7a | NOTICED base/base: err Some("InstructionError(1, Custom(712))") vs Some("InstructionError(1, Custom(0))"); logs | worlds: -
+governance_module 2729d | 2729 r0 = 1 opb7 | NOTICED base/base: err Some("InstructionError(1, Custom(711))") vs None; logs; account state  | worlds: -
+governance_module 2734d | 2734 [r7+8] = 709 op7a | NOTICED base/base: err Some("InstructionError(1, Custom(709))") vs Some("InstructionError(1, Custom(0))"); logs | worlds: -
+governance_module 2738d | 2738 r0 = 1 opb7 | NOTICED other key/Key(5, US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx): err Some("InstructionError(1, Custom(710))") vs | worlds: -
+governance_module 2743d | 2743 r5 = imm64 0 | file does not load
+governance_module 2748d | 2748 r5 = imm64 0 | file does not load
+governance_module 2753d | 2753 r5 = imm64 0 | file does not load
+governance_module 2758d | 2758 [r7+8] = 701 op7a | NOTICED account word/Put(1, 0, [0, 0, 0, 0, 0, 0, 0, 0]): err Some("InstructionError(1, Custom(701))") vs Some("Instru | worlds: -
+governance_module 2763d | 2763 [r7+8] = r5 op7b | NOTICED size/Len(1, 0): err Some("InstructionError(1, InvalidAccountData)") vs Some("InstructionError(1, Custom(0))"); | worlds: -
+governance_module 2768d | 2768 [r7+8] = r5 op7b | NOTICED 0 lamports/10: err Some("InstructionError(1, AccountNotRentExempt)") vs Some("InstructionError(1, Custom(0))") | worlds: -
+governance_module 2773d | 2773 [r7+8] = r5 op7b | NOTICED other key/Key(1, US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx): err Some("InstructionError(1, IllegalOwner)") v | worlds: -
+governance_module 2778d | 2778 [r7+8] = r5 op7b | NOTICED other key/Key(1, 11111111111111111111111111111111): err Some("InstructionError(1, InvalidAccountData)") vs Som | worlds: -
+governance_module 2783d | 2783 [r7+8] = r5 op7b | NOTICED size/Len(0, 89): err Some("InstructionError(1, InvalidAccountData)") vs Some("InstructionError(1, Custom(0))") | worlds: -
+governance_module 2792d | 2792 r0 = 1 opb7 | NOT NOTICED | worlds: -
+governance_module 2787d | 2787 r0 = 1 opb7 | NOT NOTICED | worlds: -
+governance_module 2802d | 2802 r0 = 1 opb7 | NOTICED other key/Key(0, US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx): err Some("InstructionError(1, IllegalOwner)") v | worlds: -
+governance_module 2797d | 2797 r0 = 1 opb7 | NOT NOTICED | worlds: -
+governance_module 2807d | 2807 r0 = 1 opb7 | NOT NOTICED | worlds: -
+governance_module 2812d | 2812 r0 = 1 opb7 | NOT NOTICED | worlds: -
+governance_module 2817d | 2817 [r7+8] = 700 op7a | NOTICED duplicate/Key(0, BgZYGMbJkD6V9oRztRXkJuirH5seyBTvU7CAxk1R9Z9x): err Some("InstructionError(1, Custom(700))") v | worlds: -
+governance_module 2821d | 2821 r0 = 1 opb7 | NOT NOTICED | worlds: -
+governance_module 2826d | 2826 [r7+8] = 700 op7a | NOTICED duplicate/Key(0, DEviBsaKj5BuTyriEZSXvS6dUkc5tBjLBhjvsXFdtQb): err Some("InstructionError(1, Custom(700))") vs | worlds: -
+governance_module 2830d | 2830 r0 = 1 opb7 | NOT NOTICED | worlds: -
+governance_module 2840d | 2840 [r7+8] = r5 op7b | NOTICED opcode/IxPut(0, [2]): err Some("InstructionError(1, NotEnoughAccountKeys)") vs Some("InstructionError(1, Custo | worlds: -
+governance_module 2844d | 2844 r7 = r2 opbf | NOTICED duplicate/Key(0, 9KoiVTbGzpDzaq53dEVGq2cTQggk6zqVkjNVxhkNb4vi): err Some("InstructionError(1, Custom(700))") v | worlds: -
+governance_module 2835d | 2835 [r7+8] = 700 op7a | NOT NOTICED | worlds: -
+governance_module 2847d | 2847 r0 = [r6+0] op79 | NOTICED base/base: err None vs Some("InstructionError(1, ProgramFailedToComplete)"); CPI accounts or data; logs; accou | worlds: -
+governance_module 2850 | 2850 if r0 < 7 goto 3195 | NOTICED base/base: err None vs Some("InstructionError(1, NotEnoughAccountKeys)"); CPI accounts or data; logs; account  | worlds: -
+governance_module 2854 | 2854 if r2 != 255 goto 3192 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(700))"); CPI accounts or data; logs; account state 6PH | worlds: -
+governance_module 2850d | 2850 if r0 < 7 goto 3195 | NOTICED shape/Cut(0): err Some("InstructionError(1, NotEnoughAccountKeys)") vs Some("InstructionError(1, Custom(700))" | worlds: -
+governance_module 2851d | 2851 r1 = r6 opbf | NOT NOTICED | worlds: -
+governance_module 2855d | 2855 call -2842 | NOTICED base/base: err None vs Some("InstructionError(1, ProgramFailedToComplete)"); CPI accounts or data; logs; accou | worlds: -
+governance_module 2856d | 2856 r9 = r0 opbf | NOTICED base/base: err None vs Some("InstructionError(1, ProgramFailedToComplete)"); CPI accounts or data; logs; accou | worlds: -
+governance_module 2854d | 2854 if r2 != 255 goto 3192 | NOT NOTICED | worlds: -
+governance_module 2858 | 2858 if r1 != 255 goto 3189 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(700))"); CPI accounts or data; logs; account state tB1 | worlds: -
+governance_module 2858d | 2858 if r1 != 255 goto 3189 | NOTICED duplicate/Key(0, GW8unY4MHaQk3vbgWM8XCrQix1xbjxh57fsW6qbbVg2j): err Some("InstructionError(1, Custom(700))") v | worlds: -
+governance_module 2861d | 2861 r8 = r0 opbf | NOTICED base/base: err None vs Some("InstructionError(1, ProgramFailedToComplete)"); CPI accounts or data; logs; accou | worlds: -
+governance_module 2860d | 2860 call -2847 | NOTICED base/base: err None vs Some("InstructionError(1, ProgramFailedToComplete)"); CPI accounts or data; logs; accou | worlds: -
+governance_module 2863 | 2863 if r1 != 255 goto 3186 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(700))"); CPI accounts or data; logs; account state 5E6 | worlds: -
+governance_module 2866d | 2866 [r10-128] = r0 op7b | NOTICED base/base: err None vs Some("InstructionError(1, ProgramFailedToComplete)"); CPI accounts or data; logs; accou | worlds: -
+governance_module 2865d | 2865 call -2852 | NOTICED base/base: err None vs Some("InstructionError(1, ProgramFailedToComplete)"); CPI accounts or data; logs; accou | worlds: -
+governance_module 2863d | 2863 if r1 != 255 goto 3186 | NOTICED duplicate/Key(0, 4YkBqwom3nip2amCvNmd81Mx7PZSuhq2Pf81vhYL938a): err Some("InstructionError(1, Custom(700))") v | worlds: -
+governance_module 2869 | 2869 if r1 != 255 goto 3183 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(700))"); CPI accounts or data; logs; account state 2Ne | worlds: -
+governance_module 2870d | 2870 r1 = [r10-128] op79 | NOTICED base/base: err None vs Some("InstructionError(1, ProgramFailedToComplete)"); CPI accounts or data; logs; accou | worlds: -
+governance_module 2869d | 2869 if r1 != 255 goto 3183 | NOTICED duplicate/Key(0, DVqdaktCww2ZJaQuPqG4RaHNV7Zk5jARd5xdtvKfeCBg): err Some("InstructionError(1, Custom(700))") v | worlds: -
+governance_module 2871d | 2871 call -2858 | NOTICED base/base: err None vs Some("InstructionError(1, ProgramFailedToComplete)"); CPI accounts or data; logs; accou | worlds: -
+governance_module 2874d | 2874 r1 = [r1+0] op71 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(700))"); CPI accounts or data; logs; account state 68N | worlds: -
+governance_module 2875 | 2875 if r1 != 255 goto 3180 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(700))"); CPI accounts or data; logs; account state 75h | worlds: -
+governance_module 2875d | 2875 if r1 != 255 goto 3180 | NOTICED duplicate/Key(0, 8xScbjKVtkP2rcvu7FqFxj6sDPnRtVPXBTbCBPeQWuXi): err Some("InstructionError(1, Custom(700))") v | worlds: -
+governance_module 2877d | 2877 call -2864 | NOTICED base/base: err None vs Some("InstructionError(1, ProgramFailedToComplete)"); CPI accounts or data; logs; accou | worlds: -
+governance_module 2881 | 2881 if r1 != 255 goto 3177 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(700))"); CPI accounts or data; logs; account state Bit | worlds: -
+governance_module 2881d | 2881 if r1 != 255 goto 3177 | NOTICED duplicate/Key(0, 4KL5kchCnBv473hi49kfSqyV3WUp29L44RX3M2JQzCQs): err Some("InstructionError(1, Custom(700))") v | worlds: -
+governance_module 2883d | 2883 call -2870 | NOTICED base/base: err None vs Some("InstructionError(1, ProgramFailedToComplete)"); CPI accounts or data; logs; accou | worlds: -
+governance_module 2879d | 2879 r1 = [r10-144] op79 | NOT NOTICED | worlds: -
+governance_module 2884d | 2884 [r10-152] = r0 op7b | NOTICED base/base: err None vs Some("InstructionError(1, ProgramFailedToComplete)"); CPI accounts or data; logs; accou | worlds: -
+governance_module 2887 | 2887 if r1 != 255 goto 3174 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(700))"); CPI accounts or data; logs; account state 4C1 | worlds: -
+governance_module 2887d | 2887 if r1 != 255 goto 3174 | NOTICED duplicate/Key(0, TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA): err Some("InstructionError(1, Custom(700))") vs | worlds: -
+governance_module 2888d | 2888 r1 = [r10-152] op79 | NOTICED base/base: err None vs Some("InstructionError(1, ProgramFailedToComplete)"); CPI accounts or data; logs; accou | worlds: -
+governance_module 2889d | 2889 call -2876 | NOTICED base/base: err None vs Some("InstructionError(1, ProgramFailedToComplete)"); CPI accounts or data; logs; accou | worlds: -
+governance_module 2892d | 2892 r2 += -7 op7 | NOTICED base/base: err None vs Some("InstructionError(1, ProgramFailedToComplete)"); CPI accounts or data; logs; accou | worlds: -
+governance_module 2893d | 2893 call -2868 | NOTICED shape/Extra: err None vs Some("InstructionError(1, InvalidInstructionData)"); CPI accounts or data; logs; acco | worlds: -
+governance_module 2896d | 2896 r0 = [r0+0] op79 | NOTICED base/base: err None vs Some("InstructionError(1, ProgramFailedToComplete)"); CPI accounts or data; logs; accou | worlds: -
+governance_module 2900d | 2900 call -714383383 | NOTICED base/base: err None vs Some("InstructionError(1, UnsupportedSysvar)"); CPI accounts or data; logs; account sta | worlds: -
+governance_module 2902 | 2902 if r1 != 0 goto 3169 | NOTICED base/base: err None vs Some("InstructionError(1, UnsupportedSysvar)"); CPI accounts or data; logs; account sta | worlds: -
+governance_module 2899d | 2899 r1 += -40 op7 | NOT NOTICED | worlds: -
+governance_module 2904 | 2904 if r0 < 9 goto 3164 | NOTICED base/base: err None vs Some("InstructionError(1, InvalidInstructionData)"); CPI accounts or data; logs; accoun | worlds: -
+governance_module 2902d | 2902 if r1 != 0 goto 3169 | NOT NOTICED | worlds: -
+governance_module 2904d | 2904 if r0 < 9 goto 3164 | NOTICED ix length/IxLen(1): err Some("InstructionError(1, InvalidInstructionData)") vs Some("InstructionError(1, Custo | worlds: -
+governance_module 2905d | 2905 r1 = [r10-120] op79 | NOTICED base/base: err None vs Some("InstructionError(1, ProgramFailedToComplete)"); CPI accounts or data; logs; accou | worlds: -
+governance_module 2908d | 2908 r0 = r1 opbf | NOTICED base/base: err None vs Some("InstructionError(1, ProgramFailedToComplete)"); CPI accounts or data; logs; accou | worlds: -
+governance_module 2911d | 2911 r1 = r6 opbf | NOTICED base/base: err None vs Some("InstructionError(1, IllegalOwner)"); CPI accounts or data; logs; account state Se | worlds: -
+governance_module 2914d | 2914 call -2881 | NOTICED other key/Key(0, US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx): err Some("InstructionError(1, IllegalOwner)") v | worlds: -
+governance_module 2916 | 2916 if r1 == 0 goto 3159 | NOTICED base/base: err None vs Some("InstructionError(1, IllegalOwner)"); CPI accounts or data; logs; account state 75 | worlds: -
+governance_module 2916d | 2916 if r1 == 0 goto 3159 | NOTICED other key/Key(0, US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx): err Some("InstructionError(1, IllegalOwner)") v | worlds: -
+governance_module 2918 | 2918 if r1 == 0 goto 3154 | NOTICED base/base: err None vs Some("InstructionError(1, AccountNotRentExempt)"); CPI accounts or data; logs; account  | worlds: -
+governance_module 2915d | 2915 r1 = r0 opbf | NOT NOTICED | worlds: -
+governance_module 2918d | 2918 if r1 == 0 goto 3154 | NOTICED 0 lamports/1: err Some("InstructionError(1, AccountNotRentExempt)") vs None; CPI accounts or data; logs; accou | worlds: -
+governance_module 2920 | 2920 if r1 < 88 goto 3149 | NOTICED base/base: err None vs Some("InstructionError(1, InvalidAccountData)"); CPI accounts or data; logs; account st | worlds: -
+governance_module 2920d | 2920 if r1 < 88 goto 3149 | NOTICED size/Len(0, 0): err Some("InstructionError(1, InvalidAccountData)") vs Some("InstructionError(1, AccountDataTo | worlds: -
+governance_module 2921d | 2921 r1 = [r6+96] op61 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(701))"); CPI accounts or data; logs; account state hm2 | worlds: -
+governance_module 2922 | 2922 if r1 != 1280464455 goto 3146 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(701))"); CPI accounts or data; logs; account state PKx | worlds: -
+governance_module 2922d | 2922 if r1 != 1280464455 goto 3146 | NOTICED account word/Put(0, 0, [0, 0, 0, 0, 0, 0, 0, 0]): err Some("InstructionError(1, Custom(701))") vs None; CPI ac | worlds: -
+governance_module 2924 | 2924 if r1 != 88 goto 3141 | NOTICED base/base: err None vs Some("InstructionError(1, InvalidAccountData)"); CPI accounts or data; logs; account st | worlds: -
+governance_module 2924d | 2924 if r1 != 88 goto 3141 | NOTICED size/Len(0, 89): err Some("InstructionError(1, InvalidAccountData)") vs None; CPI accounts or data; logs; acco | worlds: -
+governance_module 2926 | 2926 if r1 == 0 goto 3136 | NOTICED base/base: err None vs Some("InstructionError(1, InvalidAccountData)"); CPI accounts or data; logs; account st | worlds: -
+governance_module 2926d | 2926 if r1 == 0 goto 3136 | NOTICED other key/Key(1, 11111111111111111111111111111111): err Some("InstructionError(1, InvalidAccountData)") vs Som | worlds: -
+governance_module 2927d | 2927 r1 = r9 opbf | NOTICED base/base: err None vs Some("InstructionError(1, ProgramFailedToComplete)"); CPI accounts or data; logs; accou | worlds: -
+governance_module 2930d | 2930 call -2897 | NOTICED other key/Key(1, US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx): err Some("InstructionError(1, IllegalOwner)") v | worlds: -
+governance_module 2932 | 2932 if r1 == 0 goto 3131 | NOTICED base/base: err None vs Some("InstructionError(1, IllegalOwner)"); CPI accounts or data; logs; account state 75 | worlds: -
+governance_module 2932d | 2932 if r1 == 0 goto 3131 | NOTICED other key/Key(1, US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx): err Some("InstructionError(1, IllegalOwner)") v | worlds: -
+governance_module 2934 | 2934 if r1 == 0 goto 3126 | NOTICED base/base: err None vs Some("InstructionError(1, AccountNotRentExempt)"); CPI accounts or data; logs; account  | worlds: -
+governance_module 2931d | 2931 r1 = r0 opbf | NOT NOTICED | worlds: -
+governance_module 2936 | 2936 if r1 < 88 goto 3121 | NOTICED base/base: err None vs Some("InstructionError(1, InvalidAccountData)"); CPI accounts or data; logs; account st | worlds: -
+governance_module 2934d | 2934 if r1 == 0 goto 3126 | NOTICED 0 lamports/10: err Some("InstructionError(1, AccountNotRentExempt)") vs None; CPI accounts or data; logs; acco | worlds: -
+governance_module 2938 | 2938 if r1 != 88 goto 3116 | NOTICED base/base: err None vs Some("InstructionError(1, InvalidAccountData)"); CPI accounts or data; logs; account st | worlds: -
+governance_module 2938d | 2938 if r1 != 88 goto 3116 | NOTICED size/Len(1, 89): err Some("InstructionError(1, InvalidAccountData)") vs None; CPI accounts or data; logs; acco | worlds: -
+governance_module 2936d | 2936 if r1 < 88 goto 3121 | NOT NOTICED | worlds: -
+governance_module 2937d | 2937 r1 = [r9+80] op79 | NOT NOTICED | worlds: -
+governance_module 2940 | 2940 if r1 == 0 goto 3111 | NOTICED base/base: err None vs Some("InstructionError(1, MissingRequiredSignature)"); CPI accounts or data; logs; acco | worlds: -
+governance_module 2940d | 2940 if r1 == 0 goto 3111 | NOTICED signer/NoSign(2): err Some("InstructionError(1, MissingRequiredSignature)") vs Some("InstructionError(1, Privi | worlds: -
+governance_module 2943 | 2943 if r1 < 82 goto 3106 | NOTICED base/base: err None vs Some("InstructionError(1, InvalidAccountData)"); CPI accounts or data; logs; account st | worlds: -
+governance_module 2942d | 2942 r1 = [r1+80] op79 | NOTICED other key/Key(4, US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx): err Some("InstructionError(1, InvalidAccountDat | worlds: -
+governance_module 2943d | 2943 if r1 < 82 goto 3106 | NOTICED other key/Key(4, US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx): err Some("InstructionError(1, InvalidAccountDat | worlds: -
+governance_module 2946d | 2946 r2 = [r10-136] op79 | NOTICED base/base: err None vs Some("InstructionError(1, ProgramFailedToComplete)"); CPI accounts or data; logs; accou | worlds: -
+governance_module 2948d | 2948 call -2915 | NOTICED account word/Put(0, 8, [0, 0, 0, 0, 0, 0, 0, 0]): err Some("InstructionError(1, Custom(703))") vs None; CPI ac | worlds: -
+governance_module 2950 | 2950 if r1 == 0 goto 3103 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(703))"); CPI accounts or data; logs; account state wcx | worlds: -
+governance_module 2951d | 2951 r1 = r6 opbf | NOTICED base/base: err None vs Some("InstructionError(1, ProgramFailedToComplete)"); CPI accounts or data; logs; accou | worlds: -
+governance_module 2950d | 2950 if r1 == 0 goto 3103 | NOTICED account word/Put(0, 8, [0, 0, 0, 0, 0, 0, 0, 0]): err Some("InstructionError(1, Custom(703))") vs None; CPI ac | worlds: -
+governance_module 2954d | 2954 r2 += 8 op7 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(710))"); CPI accounts or data; logs; account state 75h | worlds: -
+governance_module 2955d | 2955 call -2922 | NOTICED other key/Key(5, US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx): err Some("InstructionError(1, Custom(710))") vs | worlds: -
+governance_module 2957 | 2957 if r1 == 0 goto 3100 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(710))"); CPI accounts or data; logs; account state d1n | worlds: -
+governance_module 2957d | 2957 if r1 == 0 goto 3100 | NOTICED other key/Key(5, US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx): err Some("InstructionError(1, Custom(710))") vs | worlds: -
+governance_module 2959d | 2959 r0 = [r0+9] op79 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(1))"); CPI accounts or data; logs; account state 6c3et | worlds: -
+governance_module 2962 | 2962 if r0 <= 0 goto 3097 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(709))"); CPI accounts or data; logs; account state 72c | worlds: -
+governance_module 2962d | 2962 if r0 <= 0 goto 3097 | NOTICED ix word/IxPut(0, [1, 0, 0, 0, 0, 0, 0, 0]): err Some("InstructionError(1, Custom(709))") vs None; CPI accounts | worlds: -
+governance_module 2963d | 2963 r0 = [r9+88] op61 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(701))"); CPI accounts or data; logs; account state uDH | worlds: -
+governance_module 2966 | 2966 if r0 == 0 goto 2992 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(701))"); CPI accounts or data; logs; account state 4Aw | worlds: -
+governance_module 2966d | 2966 if r0 == 0 goto 2992 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(701))"); CPI accounts or data; logs; account state SDJ | worlds: -
+governance_module 2968 | 2968 if r0 != 1397052999 goto 2989 | NOTICED account word/Put(1, 0, [1, 0, 0, 0, 0, 0, 0, 0]): err Some("InstructionError(1, Custom(701))") vs Some("Instru | worlds: -
+governance_module 2968d | 2968 if r0 != 1397052999 goto 2989 | NOTICED account word/Put(1, 0, [1, 0, 0, 0, 0, 0, 0, 0]): err Some("InstructionError(1, Custom(701))") vs Some("Instru | worlds: -
+governance_module 2971d | 2971 r2 = r6 opbf | NOTICED Lock grid/1: err None vs Some("InstructionError(1, ProgramFailedToComplete)"); CPI accounts or data; logs; acc | worlds: -
+governance_module 2967d | 2967 r0 = [r10-120] op79 | NOT NOTICED | worlds: -
+governance_module 2975 | 2975 if r1 == 0 goto 2986 | NOTICED Lock grid/1: err None vs Some("InstructionError(1, Custom(702))"); CPI accounts or data; logs; account state 3 | worlds: B less in the vault for each coin in the escrows; X STUCK; X paid twice
+governance_module 2973d | 2973 call -2940 | NOT NOTICED | worlds: B less in the vault for each coin in the escrows; X STUCK; X paid twice; Y more votes than locked coins
+governance_module 2976d | 2976 r1 = r9 opbf | NOTICED Lock grid/1: err None vs Some("InstructionError(1, ProgramFailedToComplete)"); CPI accounts or data; logs; acc | worlds: -
+governance_module 2975d | 2975 if r1 == 0 goto 2986 | NOT NOTICED | worlds: B less in the vault for each coin in the escrows; X STUCK; X paid twice; Y more votes than locked coins
+governance_module 2979d | 2979 r2 += 8 op7 | NOTICED Lock grid/1: err None vs Some("InstructionError(1, Custom(711))"); CPI accounts or data; logs; account state g | worlds: -
+governance_module 2980d | 2980 call -2947 | NOTICED tampered + fault/mint not initialized Key(2, US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx): err Some("Instructi | worlds: C somebody who did not sign has less
+governance_module 2982 | 2982 if r1 != 0 goto 2994 | NOTICED Lock grid/1: err None vs Some("InstructionError(1, Custom(711))"); CPI accounts or data; logs; account state 4 | worlds: C somebody who did not sign has less; Y more votes than locked coins
+governance_module 2982d | 2982 if r1 != 0 goto 2994 | NOTICED Lock grid/1: err None vs Some("InstructionError(1, Custom(711))"); CPI accounts or data; logs; account state 5 | worlds: -
+governance_module 2984d | 2984 r0 = 1 opb7 | NOTICED tampered + fault/mint not initialized Key(2, US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx): err Some("Instructi | worlds: -
+governance_module 2993 | 2993 if r1 == 0 goto 3092 | NOTICED base/base: err None vs Some("InstructionError(1, MissingRequiredSignature)"); CPI accounts or data; logs; acco | worlds: -
+governance_module 2989d | 2989 [r7+8] = 701 op7a | NOTICED account word/Put(1, 0, [1, 0, 0, 0, 0, 0, 0, 0]): err Some("InstructionError(1, Custom(701))") vs Some("Instru | worlds: -
+governance_module 2993d | 2993 if r1 == 0 goto 3092 | NOTICED signer/NoSign(1): err Some("InstructionError(1, MissingRequiredSignature)") vs None; CPI accounts or data; log | worlds: -
+governance_module 2994d | 2994 r0 = [r10-136] op79 | NOTICED base/base: err None vs Some("InstructionError(1, ProgramFailedToComplete)"); CPI accounts or data; logs; accou | worlds: -
+governance_module 3000d | 3000 r4 = [r6+40] op79 | NOTICED base/base: account state CewqHNEZMJfsjbFQpRmwQZHAvMqwZeefKWmMzbGb4Mfg: (100000000, 88, CxHGBdcKAzZe6iFtYno9cNU | worlds: -
+governance_module 2997d | 2997 r1 = [r6+16] op79 | NOTICED base/base: account state 3Jjj14dwSh7t2nMgE8wpgCW9vvbRuFsaoNyxFgr9m6D3: (100000000, 88, 3YU4NdSKZhX8m6n3bj5gwck | worlds: -
+governance_module 3003d | 3003 r0 = [r8+16] op79 | NOTICED base/base: account state Gea1GK3zgQpfFC5CgLzL9xGVz83DiYVAMxAxYm5PHRSL: (100000000, 88, CgxnK4x5pQvvwWBqQ2Nr6qj | worlds: -
+governance_module 3012d | 3012 [r10-200] = r0 op7b | NOTICED base/base: err None vs Some("InstructionError(1, ProgramFailedToComplete)"); CPI accounts or data; logs; accou | worlds: -
+governance_module 3006d | 3006 [r10-176] = r0 op7b | NOTICED base/base: account state GNRENFQiNXQPR1zStQ1woAoHjYKyU4JG9biiLe3Vm4bf: (100000000, 88, Fg665LC6awvMWV2yMtYjVX4 | worlds: -
+governance_module 3009d | 3009 r5 = [r9+160] op79 | NOTICED Lock grid/1: logs; account state HZWzGsVrPjX14BF2eFEFRQhmZWYsSbhxVvTHWYrEh3Pu: (100000000, 88, 2yeozRcJaWMdzbf | worlds: B less in the vault for each coin in the escrows; X STUCK; X paid twice
+governance_module 3015d | 3015 r0 = [r10-120] op79 | NOTICED Lock grid/1: err None vs Some("InstructionError(1, ArithmeticOverflow)"); CPI accounts or data; logs; account  | worlds: -
+governance_module 3016d | 3016 if r0 == 0 goto 3019 | NOTICED account word/Put(1, 72, [1, 0, 0, 0, 0, 0, 0, 0]): logs; account state CehKkUenVQhR1vqwg1zxLc9SFrcZkoHmMfZ5YWL | worlds: -
+governance_module 3016 | 3016 if r0 == 0 goto 3019 | NOTICED account word/Put(1, 72, [1, 0, 0, 0, 0, 0, 0, 0]): logs; account state HQU11gNdqbLR8T5jss7n8SEhHLVUa5gzEZYi32t | worlds: -
+governance_module 3020d | 3020 r6 = [r10-224] op79 | NOTICED base/base: logs; account state 4oTPjpQwFnSmKWFfYfHXDhR9BvrTEX9Q6iDgHjzSns41: (100000000, 88, 13b5yVPBGuMQDr9qX | worlds: B less in the vault for each coin in the escrows; X STUCK; X paid twice
+governance_module 3023d | 3023 r0 = [r10-224] op79 | NOTICED Lock grid/1: err None vs Some("InstructionError(1, ArithmeticOverflow)"); CPI accounts or data; logs; account  | worlds: -
+governance_module 3027d | 3027 [r9+104] = r2 op7b | NOTICED base/base: account state 78RcikMNk3CAnKLLfNxuQtnxsmyagLcuLGK91pRvLE8M: (100000000, 88, 6ugzxU13TAec1WrHM1LBMya | worlds: -
+governance_module 3024 | 3024 if r0 > r6 goto 3087 | NOTICED base/base: err None vs Some("InstructionError(1, ArithmeticOverflow)"); CPI accounts or data; logs; account st | worlds: -
+governance_module 3024d | 3024 if r0 > r6 goto 3087 | NOTICED Lock grid/18446744073709551615: err Some("InstructionError(1, ArithmeticOverflow)") vs Some("InstructionError( | worlds: -
+governance_module 3030d | 3030 r5 = [r10-216] op79 | NOTICED base/base: account state 23wWCWuL56e4Z262MA2osc6oFGKkvnmW9Fz6VeDJkctT: (100000000, 88, 979rd1CENS4A7ikD6tqJz2X | worlds: -
+governance_module 3033d | 3033 [r9+136] = r5 op7b | NOTICED base/base: account state GXxcnfsfhaGk6NeM7AXqcLHGbSApuCyPNsAGpzmkF7dK: (100000000, 88, BAmFxcZ1ZMLLwe1tKrCtxS5 | worlds: -
+governance_module 3036d | 3036 r5 = [r10-184] op79 | NOTICED base/base: account state BaCQSj4czJ1ccAvcV6uFWEHPyLMXL4apeQzwhPZER23s: (100000000, 88, 8UFQ4h1owxk4sbMWcSgyqca | worlds: -
+governance_module 3039d | 3039 r0 = [r10-120] op79 | NOTICED Lock grid/1: account state GFrPQiq3uBmPs827dVBJHGgmXp9Z3XvF6E3HtFbufYyg: (100000000, 88, 7TBawN5bdcawUk2YbRLSh | worlds: -
+governance_module 3040 | 3040 if r0 == 0 goto 3043 | NOTICED account word/Put(1, 80, [1, 0, 0, 0, 0, 0, 0, 0]): account state ATvKYcXRR15xaQJnzmKVUsHqeb3giskMTpjHRR87QeMd: | worlds: Y more votes than locked coins
+governance_module 3040d | 3040 if r0 == 0 goto 3043 | NOTICED account word/Put(1, 80, [1, 0, 0, 0, 0, 0, 0, 0]): account state AA8Fqi1xbniZay5sjQvHKcabjbbaj2h8PJqGSrKVjrQf: | worlds: -
+governance_module 3044d | 3044 r0 = [r10-200] op79 | NOTICED base/base: err None vs Some("InstructionError(1, ProgramFailedToComplete)"); CPI accounts or data; logs; accou | worlds: -
+governance_module 3047d | 3047 r2 += -88 op7 | NOTICED other key/Key(6, US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx): err Some("InstructionError(1, IncorrectProgramI | worlds: -
+governance_module 3051 | 3051 if r1 != 0 goto 3083 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(0))"); CPI accounts or data; logs; account state 2hoRW | worlds: -
+governance_module 3049d | 3049 call -668 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(0))"); CPI accounts or data; logs; account state CJdVd | worlds: -
+governance_module 3051d | 3051 if r1 != 0 goto 3083 | NOTICED other key/Key(6, US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx): err Some("InstructionError(1, IncorrectProgramI | worlds: -
+governance_module 3052d | 3052 r2 = r10 opbf | NOTICED base/base: err None vs Some("InstructionError(1, ProgramFailedToComplete)"); CPI accounts or data; logs; accou | worlds: -
+governance_module 3058d | 3058 r0 = [r10-144] op79 | NOTICED base/base: err None vs Some("InstructionError(1, PrivilegeEscalation)"); CPI accounts or data; logs; account s | worlds: -
+governance_module 3055d | 3055 [r10-72] = r0 op7b | NOTICED base/base: err None vs Some("InstructionError(1, ProgramFailedToComplete)"); CPI accounts or data; logs; accou | worlds: -
+governance_module 3061d | 3061 r5 = r10 opbf | NOTICED base/base: err None vs Some("InstructionError(1, ProgramFailedToComplete)"); CPI accounts or data; logs; accou | worlds: -
+governance_module 3064d | 3064 r1 = [r10-152] op79 | NOTICED base/base: err None vs Some("InstructionError(1, ProgramFailedToComplete)"); CPI accounts or data; logs; accou | worlds: -
+governance_module 3067d | 3067 call -662 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(0))"); CPI accounts or data; logs; account state 6RvyT | worlds: -
+governance_module 3069 | 3069 if r1 != 0 goto 3079 | NOTICED base/base: err None vs Some("InstructionError(1, Custom(0))"); logs; account state 345MW8pvhazUmNmTzRjFkpbE73x | worlds: -
+governance_module 3068d | 3068 r1 = r0 opbf | NOT NOTICED | worlds: -
+governance_module 3069d | 3069 if r1 != 0 goto 3079 | NOT NOTICED | worlds: -
+governance_module 3072d | 3072 r3 = r6 opbf | NOTICED base/base: logs | worlds: -
+governance_module 3075d | 3075 call 1546269048 | NOTICED base/base: logs | worlds: -
+governance_module 3084d | 3084 [r7+8] = r1 op7b | NOTICED other key/Key(6, US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx): err Some("InstructionError(1, IncorrectProgramI | worlds: -
+governance_module 3089d | 3089 [r7+8] = r5 op7b | NOTICED Lock grid/18446744073709551615: err Some("InstructionError(1, ArithmeticOverflow)") vs Some("InstructionError( | worlds: -
+governance_module 3076d | 3076 [r7+0] = 0 op7a | NOT NOTICED | worlds: -
+governance_module 3080d | 3080 [r7+8] = r1 op7b | NOT NOTICED | worlds: -
+governance_module 3094d | 3094 [r7+8] = r5 op7b | NOTICED signer/NoSign(1): err Some("InstructionError(1, MissingRequiredSignature)") vs Some("InstructionError(1, Custo | worlds: -
+governance_module 3098d | 3098 r0 = 1 opb7 | NOTICED ix word/IxPut(0, [1, 0, 0, 0, 0, 0, 0, 0]): err Some("InstructionError(1, Custom(709))") vs None; logs; accoun | worlds: -
+governance_module 3103d | 3103 [r7+8] = 703 op7a | NOTICED account word/Put(0, 8, [0, 0, 0, 0, 0, 0, 0, 0]): err Some("InstructionError(1, Custom(703))") vs Some("Instru | worlds: -
+governance_module 3108d | 3108 [r7+8] = r5 op7b | NOTICED other key/Key(4, US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx): err Some("InstructionError(1, InvalidAccountDat | worlds: -
+governance_module 3113d | 3113 [r7+8] = r5 op7b | NOTICED signer/NoSign(2): err Some("InstructionError(1, MissingRequiredSignature)") vs Some("InstructionError(1, Custo | worlds: -
+governance_module 3118d | 3118 [r7+8] = r5 op7b | NOTICED size/Len(1, 89): err Some("InstructionError(1, InvalidAccountData)") vs Some("InstructionError(1, Custom(0))") | worlds: -
+governance_module 3123d | 3123 [r7+8] = r5 op7b | NOTICED size/Len(1, 0): err Some("InstructionError(1, InvalidAccountData)") vs Some("InstructionError(1, Custom(0))"); | worlds: -
+governance_module 3128d | 3128 [r7+8] = r5 op7b | NOTICED 0 lamports/10: err Some("InstructionError(1, AccountNotRentExempt)") vs Some("InstructionError(1, Custom(0))") | worlds: -
+governance_module 3133d | 3133 [r7+8] = r5 op7b | NOTICED other key/Key(1, US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx): err Some("InstructionError(1, IllegalOwner)") v | worlds: -
+governance_module 3138d | 3138 [r7+8] = r5 op7b | NOTICED other key/Key(1, 11111111111111111111111111111111): err Some("InstructionError(1, InvalidAccountData)") vs Som | worlds: -
+governance_module 3143d | 3143 [r7+8] = r5 op7b | NOTICED size/Len(0, 89): err Some("InstructionError(1, InvalidAccountData)") vs Some("InstructionError(1, Custom(0))") | worlds: -
+governance_module 3147d | 3147 r0 = 1 opb7 | NOT NOTICED | worlds: -
+governance_module 3152d | 3152 r0 = 1 opb7 | NOT NOTICED | worlds: -
+governance_module 3162d | 3162 r0 = 1 opb7 | NOTICED other key/Key(0, US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx): err Some("InstructionError(1, IllegalOwner)") v | worlds: -
+governance_module 3157d | 3157 r0 = 1 opb7 | NOT NOTICED | worlds: -
+governance_module 3177d | 3177 [r7+8] = 700 op7a | NOTICED duplicate/Key(0, 4j1BAygcjPR5exmcF9hCxdvPSpFLyYYFgxiSrdxbjh9U): err Some("InstructionError(1, Custom(700))") v | worlds: -
+governance_module 3167d | 3167 r0 = 1 opb7 | NOT NOTICED | worlds: -
+governance_module 3172d | 3172 r0 = 1 opb7 | NOT NOTICED | worlds: -
+governance_module 3186d | 3186 [r7+8] = 700 op7a | NOTICED duplicate/Key(0, 5xh2uppCCY5diwGLED3aNbUyu9YdQeAiggGWQPHuMmCr): err Some("InstructionError(1, Custom(700))") v | worlds: -
+governance_module 3181d | 3181 r0 = 1 opb7 | NOT NOTICED | worlds: -
+governance_module 3195d | 3195 r5 = imm64 0 | file does not load
+governance_module 3190d | 3190 r0 = 1 opb7 | NOT NOTICED | worlds: -
+
+Quote with every count and length (quote12.rs), good files:
+E12T	25544	1007	1007	Quote | 1, 103 | other | CU change
+E12T	1252	1007	1007	Quote | 1, 106 | other | CU change
+E12T	581	1006	1006	Quote | 1, 200 | count of the book is 0 or above 8 | CU change
+E12T	965	1006	1006	Quote | 1, 200 | data too short | CU change
+E12T	649	1006	1006	Quote | 1, 200 | more than 8 legs | CU change
+E12T	2231	1006	1006	Quote | 1, 200 | other | CU change
+E12T	10525	1007	1007	Quote | 1, 201 | count of the book is 0 or above 8 | CU change
+E12T	5084	1007	1007	Quote | 1, 201 | other | CU change
+E12T	1005	1007	1007	Quote | 1, ArithmeticOverflow | other | CU change
+E12T	775	1000	1006	Quote | 1, InvalidInstructionData | count of the book is 0 or above 8 | CU change
+E12T	26773	1004	1007	Quote | 1, InvalidInstructionData | data too short | CU change
+E12T	11818	1006	1006	Quote | 1, InvalidInstructionData | more than 8 legs | CU change
+E12T	3356	1000	1006	Quote | 1, InvalidInstructionData | other | CU change
+E12T	9442	1007	1007	Quote | accepted | other | CU change
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 174 filtered out; finished in 2.37s
+the 13 faults in Quote that the comparison missed:
+642d 
+647d 
+686d 
+688d 
+689d E12 BAD Quote differs: 1, InvalidInstructionData 1, 103 k 9 len 477 book 7
+692d E12 BAD Quote differs: 1, InvalidInstructionData 1, 201 k 7 len 357 book 1
+698d 
+699d E12 BAD Quote differs: 1, 201 1, 103 k 4 len 224 book 0
+700d 
+708d 
+712d E12 BAD Quote differs: 1, 106 1, 103 k 1 len 80 book 8
+713d E12 BAD Quote differs: 1, 106 1, 103 k 1 len 80 book 8
+736d E12 BAD Quote differs: 1, 103 1, ArithmeticOverflow k 5 len 289 book 4

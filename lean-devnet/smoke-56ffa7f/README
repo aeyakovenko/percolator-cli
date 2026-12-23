@@ -1,0 +1,47 @@
+percolator-lean 56ffa7f (Governance ops 1 to 3 and PropAMM Init as declared handlers) against 7450da7. LiteSVM only, nothing sent to a network.
+Only governance_module.so and matcher.so differ (compared byte for byte with the 7450da7 files).
+
+RESULT
+  No way found to take or strand coins, votes or books. No difference outside the lists below: 608,963 cases over all ops of both programs (per-op.txt), 100,000 more for Quote.
+  In 2,985,559 random Governance transactions in 7,500 worlds, both files on the same state, nothing broke (worlds.txt).
+
+1. ANNOUNCED CHANGES, CHECKED
+  CreateProposal: kinds above 3 are refused with 709. The old file accepted them; 3,949 such proposals made by the old file work under the new one like the others.
+  PropAMM Init: refuses data under 92 bytes, paused above 1, impact above 10,000, a market slot after the list that is not 0. The old file accepted all four.
+  "Extra accounts are ignored" is no change: the old Init ignored them too. All ops of both programs accept extra accounts, as before.
+  Lock no longer checks the vault. It also dropped the same check of the MINT (freeze authority, owner, size), which was not in the list.
+
+2. WHAT THE NEW LOCK ACCEPTS AND THE OLD ONE REFUSED (6,834 cases, changes.txt)
+  A vault with another owner, a delegate or a close authority; a mint with a freeze authority, another owner or another size. All of them are account bytes that I wrote by hand.
+  By real instructions none of these states can be reached: Init refuses them, and afterwards the vault belongs to a program address for which the program signs only the payout of Unlock.
+  Tried in the worlds, on initialized vaults: approve, revoke, set authority, close, freeze, thaw, burn, transfer out, initialize again, sync native, a freeze authority for the mint. All refused.
+  A vault prepared with a delegate and then given to the authority: the token program clears the delegate, so Init accepts it. One with a close authority: Init refuses it.
+
+3. EACH COIN ONCE (gov11.rs, three users, up to three realms, one to five instructions in a transaction)
+  Accepted: 19,271 Init, 102,599 locks, 56,178 unlocks, 43,619 proposals, 38,710 votes, 645 finalize, 919 escrow closes, 9,095 record closes, 5,509 proposal closes, 23 vetoes.
+  After every transaction: vault >= sum of its escrows; coins neither appear nor vanish; nobody who did not sign has less; yes votes of an open vote <= coins locked until its end (78,478 votes).
+  978,162 times every escrow was emptied at the end of its lock, with both files: always possible, always the full amount, never twice.
+  478,223 lists ran in one transaction and in several: same accounts afterwards. Lists accepted only in several transactions make an account again at an address closed just before.
+  State goes both ways: as long as the results are equal, a state written by one file is a state written by the other; the comparisons ran once on state of the new and once on state of the old file.
+
+4. PROPAMM
+  Init in the new format, then Update and Quote; books of the old Init (74 to 91 bytes, paused 2 to 255, impact above 10,000) under the new Update and Quote: as before.
+  The new limits of Init do not hold for a book: Update still accepts any paused byte and any impact, in both files. No harm: Quote refuses unless paused is 0, and the price stays within maxMove.
+  The compiled code of Quote changed although its source did not, so I tried it again with every number of legs, book size and data length: no difference.
+
+5. OTHER DIFFERENCES, HARMLESS
+  The four ops write an event line now: Governance [1, amount, total], [2, amount, left], [3, id, end of the vote, supply]; Init [10, markets, half spread, impact, max fill].
+  Lock and CreateProposal set the unused bytes to 0 (escrow 4 to 7, proposal 7); the old file kept what was there.
+  About 110 pairs of error codes when both refuse (changes.txt). Mostly: too few accounts InvalidInstructionData -> NotEnoughAccountKeys, the same account twice -> 700, a bad vault or destination 710 -> the error of the token program.
+  CU: Lock -1,513 to -7,513, Unlock -55, CreateProposal +90, Init +64 to +75, Update +12, Quote +7, other Governance ops 0.
+  percolator-cli: account lists and data of src/lean/governance-module.ts still fit. It has no function for PropAMM Init.
+
+WOULD THE TESTS NOTICE? (planted.txt)
+  833 broken copies of the new files: in the changed code every jump turned round and every call and check left out, and a third to all of the other instructions. 19 do not load. 717 noticed (709 by the comparison, 2 only by the worlds, 6 only after I added the Quote cases).
+  97 not noticed. I read them: loads of a value that is there already, checks that stand twice, the return value on a path that fails anyway, a check of a syscall or call that cannot fail here, the "same account" mark of the first account.
+  The worlds find the dangerous ones without a comparison: "paid twice", "out before the end", "more votes than locked coins", "less in the vault".
+
+NOT COVERED
+  Devnet. Token-2022 mints. More than three voters in a realm. The signer and writable flags inside calls. Realms made by hand with a wrong bump behave the same in both files (the call aborts).
+
+RUN AGAIN   export KIT=<copy of this folder>, mkdir -p $KIT/logs $KIT/mut; READ=<clone of percolator-lean> ./root.sh g5 56ffa7f <folder with the new files>, the same as f7 with 7450da7 and the old files; litesvm needs the feature persistence-internal; add "mod flow8", "pub mod close9" and (g5) "mod gov11" next to "mod vault" in boring_tests.rs; ./build.sh g5; ./build.sh f7; ./all11.sh; ./runw11.sh 2500 400 2; ./plants11.sh with p11list.txt = lines "<program> <instruction>[d]".

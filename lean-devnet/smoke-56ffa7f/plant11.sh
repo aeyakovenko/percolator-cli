@@ -1,0 +1,6 @@
+#!/bin/bash
+# plant11.sh <governance_module|matcher> <n | nd>: one copy of the new file with a jump turned round / an operand changed (n) or an instruction left out (nd). Prints what notices it: the comparison with the unbroken new file, and for Governance the random worlds that run the broken file ALONE
+cd $(dirname $0); . ./env.sh; P=$1; I=$2; N=$F/frozen-56ffa7f/$P.so; mkdir -p mut/p11; B=mut/p11/$P-$I.so; [ $I = clean ] && cp $N $B || python3 -I fault8.py $N $B $I > /dev/null
+a=$(env H_PROG=$P.so DIFF_A=$N DIFF_B=$B DIFF_OUT=/dev/null H_11=1 H_NOJ=1 H_M11=1 H_EXPECT=0 H_CONTROL=1 H_NEWRULES=1 H_TOK=0 H_CAP=1 H_CAPERR=0 H_RAND=0 H_MATRIX=0 H_ORDER=0 H_STOP=${H_STOP:-1} $([ $P = governance_module ] && echo H_OPS=1,2,3) CARGO_MANIFEST_DIR=$D/g5/svm-runner nice timeout 170 $D/tests-g5 --test-threads=1 2>&1 | grep -aoE "NOTICED .{0,110}|panicked at.{0,60}" | head -1)
+w=""; [ $P = governance_module ] && w=$(env H_G11=30 H_G11N=300 H_G11S=7 H_ALONE=1 H_THR=1 H_OLD=$N H_NEW=$B CARGO_MANIFEST_DIR=$D/g5/svm-runner nice timeout 60 $D/tests-g5 --test-threads=1 --nocapture gov11::world0 2>&1 | grep -aE "BAD [A-Z]|panicked" | sed -E 's/^G11 *//; s/: .*//' | sort -u | tr '\n' ';')
+t=$(python3 -I dis.py $N ${I%d}-$((${I%d}+1)) 2>/dev/null | tail -1); echo "$P $I | $t | ${a:-NOT NOTICED} | worlds: ${w:--}"

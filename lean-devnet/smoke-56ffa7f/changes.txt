@@ -1,0 +1,157 @@
+count, op, kind, old code -> new code (Matcher op 0 = Init; the rest Governance)
+     1598 11 op 0 OLD ACCEPTS, NEW REFUSES | a slot after the list is not 0 | 103
+     1830 11 op 0 OLD ACCEPTS, NEW REFUSES | data shorter than 92 | InvalidInstructionData
+      331 11 op 0 OLD ACCEPTS, NEW REFUSES | impact above 10000 | 103
+      735 11 op 0 OLD ACCEPTS, NEW REFUSES | paused above 1 | 103
+     2594 11 op 0 both refuse | 103 -> InvalidInstructionData
+       35 11 op 0 both refuse | AccountAlreadyInitialized -> InvalidInstructionData
+      121 11 op 0 both refuse | IllegalOwner -> InvalidInstructionData
+       69 11 op 0 both refuse | InvalidAccountData -> InvalidInstructionData
+       15 11 op 0 both refuse | MissingRequiredSignature -> IllegalOwner
+       19 11 op 0 both refuse | MissingRequiredSignature -> InvalidAccountData
+      123 11 op 0 both refuse | MissingRequiredSignature -> InvalidInstructionData
+      537 11 op 1 OLD REFUSES, NEW ACCEPTS | mint has a freeze authority | 703
+     1427 11 op 1 OLD REFUSES, NEW ACCEPTS | mint owner or size | 703
+       24 11 op 1 OLD REFUSES, NEW ACCEPTS | vault has a close authority | 703
+      514 11 op 1 OLD REFUSES, NEW ACCEPTS | vault has a close authority | 710
+       24 11 op 1 OLD REFUSES, NEW ACCEPTS | vault has a delegate | 703
+      524 11 op 1 OLD REFUSES, NEW ACCEPTS | vault has a delegate | 710
+      128 11 op 1 OLD REFUSES, NEW ACCEPTS | vault of another owner | 703
+     3656 11 op 1 OLD REFUSES, NEW ACCEPTS | vault of another owner | 710
+     1800 11 op 1 both refuse | 701 -> 700
+       57 11 op 1 both refuse | 703 -> 1 in the call
+       36 11 op 1 both refuse | 703 -> 17 in the call
+      368 11 op 1 both refuse | 703 -> 3 in the call
+      144 11 op 1 both refuse | 703 -> 4 in the call
+     1285 11 op 1 both refuse | 703 -> 700
+       52 11 op 1 both refuse | 703 -> 701
+       40 11 op 1 both refuse | 703 -> 702
+       64 11 op 1 both refuse | 703 -> 709
+      179 11 op 1 both refuse | 703 -> 710
+       49 11 op 1 both refuse | 703 -> 711
+        5 11 op 1 both refuse | 703 -> ArithmeticOverflow
+      636 11 op 1 both refuse | 703 -> ExternalAccountDataModified in the call
+     1910 11 op 1 both refuse | 703 -> InvalidAccountData
+      602 11 op 1 both refuse | 703 -> InvalidAccountData in the call
+      182 11 op 1 both refuse | 703 -> MissingRequiredSignature
+       86 11 op 1 both refuse | 703 -> PrivilegeEscalation
+      216 11 op 1 both refuse | 703 -> UninitializedAccount in the call
+      188 11 op 1 both refuse | 710 -> 1 in the call
+      173 11 op 1 both refuse | 710 -> 17 in the call
+     5635 11 op 1 both refuse | 710 -> 3 in the call
+      440 11 op 1 both refuse | 710 -> 4 in the call
+     3780 11 op 1 both refuse | 710 -> 700
+     1717 11 op 1 both refuse | 710 -> ExternalAccountDataModified in the call
+     1586 11 op 1 both refuse | 710 -> InvalidAccountData in the call
+      280 11 op 1 both refuse | 710 -> PrivilegeEscalation
+      713 11 op 1 both refuse | 710 -> UninitializedAccount in the call
+     8990 11 op 1 both refuse | IllegalOwner -> 700
+      368 11 op 1 both refuse | IncorrectProgramId -> 700
+      118 11 op 1 both refuse | IncorrectProgramId -> 701
+        9 11 op 1 both refuse | IncorrectProgramId -> 702
+       33 11 op 1 both refuse | IncorrectProgramId -> 703
+      135 11 op 1 both refuse | IncorrectProgramId -> 709
+      323 11 op 1 both refuse | IncorrectProgramId -> 710
+       14 11 op 1 both refuse | IncorrectProgramId -> 711
+        2 11 op 1 both refuse | IncorrectProgramId -> ArithmeticOverflow
+      266 11 op 1 both refuse | IncorrectProgramId -> InvalidAccountData
+      146 11 op 1 both refuse | IncorrectProgramId -> MissingRequiredSignature
+     1053 11 op 1 both refuse | InvalidAccountData -> 700
+        6 11 op 1 both refuse | InvalidAccountData -> 701
+      618 11 op 1 both refuse | InvalidInstructionData -> 700
+     1720 11 op 1 both refuse | InvalidInstructionData -> NotEnoughAccountKeys
+       46 11 op 1 both refuse | MissingRequiredSignature -> 700
+      518 11 op 1 byte 4 of the record kept by old, zeroed by new
+      219 11 op 1 byte 5 of the record kept by old, zeroed by new
+      219 11 op 1 byte 6 of the record kept by old, zeroed by new
+      225 11 op 1 byte 7 of the record kept by old, zeroed by new
+       19 11 op 2 both refuse | 3 in the call -> InvalidAccountData
+     1311 11 op 2 both refuse | 701 -> 700
+        6 11 op 2 both refuse | 701 -> InvalidAccountData
+       41 11 op 2 both refuse | 702 -> 700
+      115 11 op 2 both refuse | 702 -> 703
+       48 11 op 2 both refuse | 702 -> 709
+      131 11 op 2 both refuse | 702 -> 710
+       32 11 op 2 both refuse | 702 -> InvalidAccountData
+       31 11 op 2 both refuse | 703 -> 700
+      472 11 op 2 both refuse | 703 -> InvalidAccountData
+       10 11 op 2 both refuse | 709 -> InvalidAccountData
+       15 11 op 2 both refuse | 710 -> 17 in the call
+     2208 11 op 2 both refuse | 710 -> 3 in the call
+       33 11 op 2 both refuse | 710 -> 4 in the call
+       32 11 op 2 both refuse | 710 -> 700
+      176 11 op 2 both refuse | 710 -> 709
+      336 11 op 2 both refuse | 710 -> 712
+      105 11 op 2 both refuse | 710 -> 713
+      818 11 op 2 both refuse | 710 -> ExternalAccountDataModified in the call
+       64 11 op 2 both refuse | 710 -> InvalidAccountData
+      941 11 op 2 both refuse | 710 -> InvalidAccountData in the call
+      124 11 op 2 both refuse | 710 -> PrivilegeEscalation
+      205 11 op 2 both refuse | 710 -> UninitializedAccount in the call
+      496 11 op 2 both refuse | 711 -> 700
+      152 11 op 2 both refuse | 711 -> 703
+       66 11 op 2 both refuse | 711 -> 709
+      182 11 op 2 both refuse | 711 -> 710
+       54 11 op 2 both refuse | 711 -> InvalidAccountData
+       15 11 op 2 both refuse | 712 -> InvalidAccountData
+        4 11 op 2 both refuse | 713 -> InvalidAccountData
+       17 11 op 2 both refuse | AccountDataTooSmall -> InvalidAccountData
+     4493 11 op 2 both refuse | IllegalOwner -> 700
+       23 11 op 2 both refuse | IllegalOwner -> InvalidAccountData
+      111 11 op 2 both refuse | IncorrectProgramId -> 700
+       16 11 op 2 both refuse | IncorrectProgramId -> 702
+       18 11 op 2 both refuse | IncorrectProgramId -> 703
+      658 11 op 2 both refuse | IncorrectProgramId -> 709
+      121 11 op 2 both refuse | IncorrectProgramId -> 710
+      114 11 op 2 both refuse | IncorrectProgramId -> 711
+     1194 11 op 2 both refuse | IncorrectProgramId -> 712
+      617 11 op 2 both refuse | IncorrectProgramId -> 713
+      186 11 op 2 both refuse | IncorrectProgramId -> InvalidAccountData
+      508 11 op 2 both refuse | InvalidAccountData -> 700
+        4 11 op 2 both refuse | InvalidAccountData -> 701
+      303 11 op 2 both refuse | InvalidAccountData in the call -> InvalidAccountData
+      430 11 op 2 both refuse | InvalidInstructionData -> 700
+     1066 11 op 2 both refuse | InvalidInstructionData -> NotEnoughAccountKeys
+        6 11 op 2 both refuse | MissingRequiredSignature -> 700
+        3 11 op 2 both refuse | MissingRequiredSignature -> InvalidAccountData
+        9 11 op 2 both refuse | PrivilegeEscalation -> InvalidAccountData
+        1 11 op 2 both refuse | UninitializedAccount in the call -> InvalidAccountData
+     3314 11 op 3 OLD ACCEPTS, NEW REFUSES | kind above 3 | 709
+       17 11 op 3 both refuse | 701 -> 700
+        6 11 op 3 both refuse | 701 -> InvalidAccountData
+      542 11 op 3 both refuse | 703 -> InvalidAccountData
+       44 11 op 3 both refuse | ArithmeticOverflow -> 709
+      438 11 op 3 both refuse | IllegalOwner -> 700
+       39 11 op 3 both refuse | IllegalOwner -> InvalidAccountData
+       37 11 op 3 both refuse | IllegalOwner -> MissingRequiredSignature
+      337 11 op 3 both refuse | InvalidAccountData -> 700
+        6 11 op 3 both refuse | InvalidAccountData -> 701
+        1 11 op 3 both refuse | InvalidAccountData -> AccountAlreadyInitialized
+       36 11 op 3 both refuse | InvalidAccountData -> MissingRequiredSignature
+       42 11 op 3 both refuse | InvalidInstructionData -> 700
+      354 11 op 3 both refuse | InvalidInstructionData -> NotEnoughAccountKeys
+       20 11 op 3 both refuse | MissingRequiredSignature -> 700
+       15 11 op 3 both refuse | MissingRequiredSignature -> InvalidAccountData
+       38 11 op 3 byte 7 of the record kept by old, zeroed by new
+      217 XTRA op 0: OK -> OK
+      864 XTRA op 1 book of the old Init, paused 0 or 1 impact above 10000: OK -> OK
+      648 XTRA op 1 book of the old Init, paused 0 or 1 impact up to 10000: OK -> OK
+     1296 XTRA op 1 book of the old Init, paused above 1 impact above 10000: OK -> OK
+      972 XTRA op 1 book of the old Init, paused above 1 impact up to 10000: OK -> OK
+       90 XTRA op 10: OK -> OK
+      262 XTRA op 1: OK -> OK
+      432 XTRA op 2 book of the old Init, paused 0 or 1 impact above 10000: 200 -> 200
+       48 XTRA op 2 book of the old Init, paused 0 or 1 impact above 10000: ArithmeticOverflow -> ArithmeticOverflow
+      384 XTRA op 2 book of the old Init, paused 0 or 1 impact above 10000: OK -> OK
+      324 XTRA op 2 book of the old Init, paused 0 or 1 impact up to 10000: 200 -> 200
+      324 XTRA op 2 book of the old Init, paused 0 or 1 impact up to 10000: OK -> OK
+     1296 XTRA op 2 book of the old Init, paused above 1 impact above 10000: 200 -> 200
+      972 XTRA op 2 book of the old Init, paused above 1 impact up to 10000: 200 -> 200
+      254 XTRA op 2: OK -> OK
+       82 XTRA op 3: OK -> OK
+      180 XTRA op 4: OK -> OK
+       82 XTRA op 5: OK -> OK
+      164 XTRA op 6: OK -> OK
+       82 XTRA op 7: OK -> OK
+      135 XTRA op 8: OK -> OK
+       82 XTRA op 9: OK -> OK
