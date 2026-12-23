@@ -5041,6 +5041,9 @@ _G = "Percolator.Governance.Proofs.Lock."
 _o, _n, _ov, _r = [r for r in R if r[0] == V + "TypedGovernanceSpecs.gov_unlock_owner_only_and_disjoint_from_voting"][-1]
 add("TypedGovernanceSpecs.gov_unlock_owner_only_and_disjoint_from_voting", [_G + "unlock_effect", _G + "unlock_works"], _ov,
     "c5cb776 review: the promises UnlockCoins.Effect and UnlockCoins.Works in the shared words say what the two older promises said || " + _r[:700])
+# c5cb776..0c6c67f (Governance Finalize and Veto as declared handlers; EWMA price scaling out of line; lean-svm 72f00a7): 9 rows flagged. Eight
+# say word for word the same and only follow a definition. gov_participation_risk_free now stands on Finalize.WhoCan and Finalize.Effect, which
+# say what the older finalize part said. Proof build at 0c6c67f: PROOF-EXIT=0, no sorryAx, 48/48 certified. No verdict changed.
 R = list({r[0]: r for r in R}.values())  # a later add() for the same row overrides an earlier one (re-reviews)
 with open(os.path.join(HERE, "replacements.tsv"), "w", encoding="utf-8") as fh:
     sha = pl.git("rev-parse", "--short=7", REV).decode().strip()
