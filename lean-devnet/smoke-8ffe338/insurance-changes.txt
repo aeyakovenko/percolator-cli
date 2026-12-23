@@ -1,0 +1,569 @@
+op 1
+   System; accounts as they are | 120 -> 120 x 77
+   System; accounts as they are | 120 -> IllegalOwner x 1
+   System; accounts as they are | 120 -> InvalidArgument x 2
+   System; accounts as they are | 120 -> InvalidInstructionData x 2
+   System; accounts as they are | InvalidInstructionData -> NotEnoughAccountKeys x 1
+   System; all but one | 120 -> 120 x 231
+   System; all but one | 120 -> IllegalOwner x 3
+   System; all but one | 120 -> InvalidArgument x 6
+   System; all but one | 120 -> InvalidInstructionData x 6
+   System; all but one | InvalidInstructionData -> NotEnoughAccountKeys x 3
+   System; all token accounts and the mint of the other program | 120 -> 120 x 77
+   System; all token accounts and the mint of the other program | 120 -> IllegalOwner x 1
+   System; all token accounts and the mint of the other program | 120 -> InvalidArgument x 2
+   System; all token accounts and the mint of the other program | 120 -> InvalidInstructionData x 2
+   System; all token accounts and the mint of the other program | InvalidInstructionData -> NotEnoughAccountKeys x 1
+   System; one of the other program | 120 -> 120 x 231
+   System; one of the other program | 120 -> IllegalOwner x 3
+   System; one of the other program | 120 -> InvalidArgument x 6
+   System; one of the other program | 120 -> InvalidInstructionData x 6
+   System; one of the other program | InvalidInstructionData -> NotEnoughAccountKeys x 3
+   a repeated account; accounts as they are | 109 -> 109 x 720
+   a repeated account; accounts as they are | 109 -> InvalidArgument x 19
+   a repeated account; accounts as they are | 120 -> InvalidArgument x 1
+   a repeated account; accounts as they are | InvalidInstructionData -> NotEnoughAccountKeys x 8
+   a repeated account; all but one | 109 -> 109 x 2160
+   a repeated account; all but one | 109 -> InvalidArgument x 57
+   a repeated account; all but one | 120 -> InvalidArgument x 3
+   a repeated account; all but one | InvalidInstructionData -> NotEnoughAccountKeys x 24
+   a repeated account; all token accounts and the mint of the other program | 109 -> 109 x 720
+   a repeated account; all token accounts and the mint of the other program | 109 -> InvalidArgument x 19
+   a repeated account; all token accounts and the mint of the other program | 120 -> InvalidArgument x 1
+   a repeated account; all token accounts and the mint of the other program | InvalidInstructionData -> NotEnoughAccountKeys x 8
+   a repeated account; one of the other program | 109 -> 109 x 2160
+   a repeated account; one of the other program | 109 -> InvalidArgument x 57
+   a repeated account; one of the other program | 120 -> InvalidArgument x 3
+   a repeated account; one of the other program | InvalidInstructionData -> NotEnoughAccountKeys x 24
+   almost a token program | 120 -> 120 x 4312
+   almost a token program | 120 -> IllegalOwner x 56
+   almost a token program | 120 -> InvalidArgument x 112
+   almost a token program | 120 -> InvalidInstructionData x 112
+   almost a token program | InvalidInstructionData -> NotEnoughAccountKeys x 56
+   no program; accounts as they are | 120 -> 120 x 77
+   no program; accounts as they are | 120 -> IllegalOwner x 1
+   no program; accounts as they are | 120 -> InvalidArgument x 2
+   no program; accounts as they are | 120 -> InvalidInstructionData x 2
+   no program; accounts as they are | InvalidInstructionData -> NotEnoughAccountKeys x 1
+   no program; all but one | 120 -> 120 x 231
+   no program; all but one | 120 -> IllegalOwner x 3
+   no program; all but one | 120 -> InvalidArgument x 6
+   no program; all but one | 120 -> InvalidInstructionData x 6
+   no program; all but one | InvalidInstructionData -> NotEnoughAccountKeys x 3
+   no program; all token accounts and the mint of the other program | 120 -> 120 x 77
+   no program; all token accounts and the mint of the other program | 120 -> IllegalOwner x 1
+   no program; all token accounts and the mint of the other program | 120 -> InvalidArgument x 2
+   no program; all token accounts and the mint of the other program | 120 -> InvalidInstructionData x 2
+   no program; all token accounts and the mint of the other program | InvalidInstructionData -> NotEnoughAccountKeys x 1
+   no program; one of the other program | 120 -> 120 x 231
+   no program; one of the other program | 120 -> IllegalOwner x 3
+   no program; one of the other program | 120 -> InvalidArgument x 6
+   no program; one of the other program | 120 -> InvalidInstructionData x 6
+   no program; one of the other program | InvalidInstructionData -> NotEnoughAccountKeys x 3
+   right; accounts as they are | 103 -> 103 x 4
+   right; accounts as they are | 119 -> 119 x 1
+   right; accounts as they are | 508 -> 508 x 1
+   right; accounts as they are | 510 -> 510 x 5
+   right; accounts as they are | IllegalOwner -> IllegalOwner x 1
+   right; accounts as they are | InvalidAccountData -> InvalidAccountData x 1
+   right; accounts as they are | InvalidInstructionData -> NotEnoughAccountKeys x 1
+   right; accounts as they are | OK -> InvalidAccountData x 12
+   right; accounts as they are | OK -> InvalidArgument x 2
+   right; accounts as they are | OK -> InvalidInstructionData x 2
+   right; accounts as they are | OK -> OK x 53
+   right; all but one | 103 -> 103 x 12
+   right; all but one | 119 -> 119 x 3
+   right; all but one | 120 -> 120 x 159
+   right; all but one | 120 -> InvalidAccountData x 36
+   right; all but one | 120 -> InvalidArgument x 6
+   right; all but one | 120 -> InvalidInstructionData x 6
+   right; all but one | 508 -> 508 x 3
+   right; all but one | 510 -> 510 x 15
+   right; all but one | IllegalOwner -> IllegalOwner x 3
+   right; all but one | InvalidAccountData -> InvalidAccountData x 3
+   right; all but one | InvalidInstructionData -> NotEnoughAccountKeys x 3
+   right; all token accounts and the mint of the other program | 103 -> 103 x 4
+   right; all token accounts and the mint of the other program | 119 -> 119 x 1
+   right; all token accounts and the mint of the other program | 120 -> 120 x 53
+   right; all token accounts and the mint of the other program | 120 -> InvalidAccountData x 12
+   right; all token accounts and the mint of the other program | 120 -> InvalidArgument x 2
+   right; all token accounts and the mint of the other program | 120 -> InvalidInstructionData x 2
+   right; all token accounts and the mint of the other program | 508 -> 508 x 1
+   right; all token accounts and the mint of the other program | 510 -> 510 x 5
+   right; all token accounts and the mint of the other program | IllegalOwner -> IllegalOwner x 1
+   right; all token accounts and the mint of the other program | InvalidAccountData -> InvalidAccountData x 1
+   right; all token accounts and the mint of the other program | InvalidInstructionData -> NotEnoughAccountKeys x 1
+   right; one of the other program | 103 -> 103 x 12
+   right; one of the other program | 119 -> 119 x 3
+   right; one of the other program | 120 -> 120 x 106
+   right; one of the other program | 120 -> InvalidAccountData x 24
+   right; one of the other program | 120 -> InvalidArgument x 4
+   right; one of the other program | 120 -> InvalidInstructionData x 4
+   right; one of the other program | 508 -> 508 x 3
+   right; one of the other program | 510 -> 510 x 15
+   right; one of the other program | ExternalAccountDataModified -> ExternalAccountDataModified x 53
+   right; one of the other program | ExternalAccountDataModified -> InvalidAccountData x 12
+   right; one of the other program | ExternalAccountDataModified -> InvalidArgument x 2
+   right; one of the other program | ExternalAccountDataModified -> InvalidInstructionData x 2
+   right; one of the other program | IllegalOwner -> IllegalOwner x 3
+   right; one of the other program | InvalidAccountData -> InvalidAccountData x 3
+   right; one of the other program | InvalidInstructionData -> NotEnoughAccountKeys x 3
+   the other token program; accounts as they are | 103 -> 103 x 4
+   the other token program; accounts as they are | 119 -> 119 x 1
+   the other token program; accounts as they are | 120 -> 120 x 53
+   the other token program; accounts as they are | 120 -> InvalidAccountData x 12
+   the other token program; accounts as they are | 120 -> InvalidArgument x 2
+   the other token program; accounts as they are | 120 -> InvalidInstructionData x 2
+   the other token program; accounts as they are | 508 -> 508 x 1
+   the other token program; accounts as they are | 510 -> 510 x 5
+   the other token program; accounts as they are | IllegalOwner -> IllegalOwner x 1
+   the other token program; accounts as they are | InvalidAccountData -> InvalidAccountData x 1
+   the other token program; accounts as they are | InvalidInstructionData -> NotEnoughAccountKeys x 1
+   the other token program; all but one | 103 -> 103 x 12
+   the other token program; all but one | 119 -> 119 x 3
+   the other token program; all but one | 120 -> 120 x 106
+   the other token program; all but one | 120 -> InvalidAccountData x 24
+   the other token program; all but one | 120 -> InvalidArgument x 4
+   the other token program; all but one | 120 -> InvalidInstructionData x 4
+   the other token program; all but one | 508 -> 508 x 3
+   the other token program; all but one | 510 -> 510 x 15
+   the other token program; all but one | IllegalOwner -> IllegalOwner x 3
+   the other token program; all but one | IncorrectProgramId -> IncorrectProgramId x 53
+   the other token program; all but one | IncorrectProgramId -> InvalidAccountData x 12
+   the other token program; all but one | IncorrectProgramId -> InvalidArgument x 2
+   the other token program; all but one | IncorrectProgramId -> InvalidInstructionData x 2
+   the other token program; all but one | InvalidAccountData -> InvalidAccountData x 3
+   the other token program; all but one | InvalidInstructionData -> NotEnoughAccountKeys x 3
+   the other token program; all token accounts and the mint of the other program | 103 -> 103 x 4
+   the other token program; all token accounts and the mint of the other program | 119 -> 119 x 1
+   the other token program; all token accounts and the mint of the other program | 508 -> 508 x 1
+   the other token program; all token accounts and the mint of the other program | 510 -> 510 x 5
+   the other token program; all token accounts and the mint of the other program | IllegalOwner -> IllegalOwner x 1
+   the other token program; all token accounts and the mint of the other program | InvalidAccountData -> InvalidAccountData x 1
+   the other token program; all token accounts and the mint of the other program | InvalidInstructionData -> NotEnoughAccountKeys x 1
+   the other token program; all token accounts and the mint of the other program | OK -> InvalidAccountData x 12
+   the other token program; all token accounts and the mint of the other program | OK -> InvalidArgument x 2
+   the other token program; all token accounts and the mint of the other program | OK -> InvalidInstructionData x 2
+   the other token program; all token accounts and the mint of the other program | OK -> OK x 53
+   the other token program; one of the other program | 103 -> 103 x 12
+   the other token program; one of the other program | 119 -> 119 x 3
+   the other token program; one of the other program | 120 -> 120 x 159
+   the other token program; one of the other program | 120 -> InvalidAccountData x 36
+   the other token program; one of the other program | 120 -> InvalidArgument x 6
+   the other token program; one of the other program | 120 -> InvalidInstructionData x 6
+   the other token program; one of the other program | 508 -> 508 x 3
+   the other token program; one of the other program | 510 -> 510 x 15
+   the other token program; one of the other program | IllegalOwner -> IllegalOwner x 3
+   the other token program; one of the other program | InvalidAccountData -> InvalidAccountData x 3
+   the other token program; one of the other program | InvalidInstructionData -> NotEnoughAccountKeys x 3
+   this program; accounts as they are | 120 -> 120 x 77
+   this program; accounts as they are | 120 -> IllegalOwner x 1
+   this program; accounts as they are | 120 -> InvalidArgument x 2
+   this program; accounts as they are | 120 -> InvalidInstructionData x 2
+   this program; accounts as they are | InvalidInstructionData -> NotEnoughAccountKeys x 1
+   this program; all but one | 120 -> 120 x 231
+   this program; all but one | 120 -> IllegalOwner x 3
+   this program; all but one | 120 -> InvalidArgument x 6
+   this program; all but one | 120 -> InvalidInstructionData x 6
+   this program; all but one | InvalidInstructionData -> NotEnoughAccountKeys x 3
+   this program; all token accounts and the mint of the other program | 120 -> 120 x 77
+   this program; all token accounts and the mint of the other program | 120 -> IllegalOwner x 1
+   this program; all token accounts and the mint of the other program | 120 -> InvalidArgument x 2
+   this program; all token accounts and the mint of the other program | 120 -> InvalidInstructionData x 2
+   this program; all token accounts and the mint of the other program | InvalidInstructionData -> NotEnoughAccountKeys x 1
+   this program; one of the other program | 120 -> 120 x 231
+   this program; one of the other program | 120 -> IllegalOwner x 3
+   this program; one of the other program | 120 -> InvalidArgument x 6
+   this program; one of the other program | 120 -> InvalidInstructionData x 6
+   this program; one of the other program | InvalidInstructionData -> NotEnoughAccountKeys x 3
+op 2
+   System; accounts as they are | 108 -> 108 x 1
+   System; accounts as they are | 120 -> 120 x 24
+   System; accounts as they are | 505 -> 505 x 4
+   System; accounts as they are | 511 -> 511 x 3
+   System; accounts as they are | 512 -> 512 x 1
+   System; accounts as they are | 515 -> 515 x 1
+   System; accounts as they are | OK -> OK x 5
+   System; all but one | 108 -> 108 x 3
+   System; all but one | 120 -> 120 x 72
+   System; all but one | 505 -> 505 x 12
+   System; all but one | 511 -> 511 x 9
+   System; all but one | 512 -> 512 x 3
+   System; all but one | 515 -> 515 x 3
+   System; all but one | OK -> OK x 15
+   System; all token accounts and the mint of the other program | 108 -> 108 x 1
+   System; all token accounts and the mint of the other program | 120 -> 120 x 24
+   System; all token accounts and the mint of the other program | 505 -> 505 x 4
+   System; all token accounts and the mint of the other program | 511 -> 511 x 3
+   System; all token accounts and the mint of the other program | 512 -> 512 x 1
+   System; all token accounts and the mint of the other program | 515 -> 515 x 1
+   System; all token accounts and the mint of the other program | OK -> OK x 5
+   System; one of the other program | 108 -> 108 x 3
+   System; one of the other program | 120 -> 120 x 72
+   System; one of the other program | 505 -> 505 x 12
+   System; one of the other program | 511 -> 511 x 9
+   System; one of the other program | 512 -> 512 x 3
+   System; one of the other program | 515 -> 515 x 3
+   System; one of the other program | OK -> OK x 15
+   a repeated account; accounts as they are | 109 -> 109 x 351
+   a repeated account; all but one | 109 -> 109 x 1053
+   a repeated account; all token accounts and the mint of the other program | 109 -> 109 x 351
+   a repeated account; one of the other program | 109 -> 109 x 1053
+   almost a token program | 108 -> 108 x 56
+   almost a token program | 120 -> 120 x 1344
+   almost a token program | 505 -> 505 x 224
+   almost a token program | 511 -> 511 x 168
+   almost a token program | 512 -> 512 x 56
+   almost a token program | 515 -> 515 x 56
+   almost a token program | OK -> OK x 280
+   no program; accounts as they are | 108 -> 108 x 1
+   no program; accounts as they are | 120 -> 120 x 24
+   no program; accounts as they are | 505 -> 505 x 4
+   no program; accounts as they are | 511 -> 511 x 3
+   no program; accounts as they are | 512 -> 512 x 1
+   no program; accounts as they are | 515 -> 515 x 1
+   no program; accounts as they are | OK -> OK x 5
+   no program; all but one | 108 -> 108 x 3
+   no program; all but one | 120 -> 120 x 72
+   no program; all but one | 505 -> 505 x 12
+   no program; all but one | 511 -> 511 x 9
+   no program; all but one | 512 -> 512 x 3
+   no program; all but one | 515 -> 515 x 3
+   no program; all but one | OK -> OK x 15
+   no program; all token accounts and the mint of the other program | 108 -> 108 x 1
+   no program; all token accounts and the mint of the other program | 120 -> 120 x 24
+   no program; all token accounts and the mint of the other program | 505 -> 505 x 4
+   no program; all token accounts and the mint of the other program | 511 -> 511 x 3
+   no program; all token accounts and the mint of the other program | 512 -> 512 x 1
+   no program; all token accounts and the mint of the other program | 515 -> 515 x 1
+   no program; all token accounts and the mint of the other program | OK -> OK x 5
+   no program; one of the other program | 108 -> 108 x 3
+   no program; one of the other program | 120 -> 120 x 72
+   no program; one of the other program | 505 -> 505 x 12
+   no program; one of the other program | 511 -> 511 x 9
+   no program; one of the other program | 512 -> 512 x 3
+   no program; one of the other program | 515 -> 515 x 3
+   no program; one of the other program | OK -> OK x 15
+   right; accounts as they are | 108 -> 108 x 1
+   right; accounts as they are | 505 -> 505 x 4
+   right; accounts as they are | 511 -> 511 x 3
+   right; accounts as they are | 512 -> 512 x 1
+   right; accounts as they are | 515 -> 515 x 1
+   right; accounts as they are | OK -> OK x 29
+   right; all but one | 108 -> 108 x 3
+   right; all but one | 120 -> 120 x 72
+   right; all but one | 505 -> 505 x 12
+   right; all but one | 511 -> 511 x 9
+   right; all but one | 512 -> 512 x 3
+   right; all but one | 515 -> 515 x 3
+   right; all but one | OK -> OK x 15
+   right; all token accounts and the mint of the other program | 108 -> 108 x 1
+   right; all token accounts and the mint of the other program | 120 -> 120 x 24
+   right; all token accounts and the mint of the other program | 505 -> 505 x 4
+   right; all token accounts and the mint of the other program | 511 -> 511 x 3
+   right; all token accounts and the mint of the other program | 512 -> 512 x 1
+   right; all token accounts and the mint of the other program | 515 -> 515 x 1
+   right; all token accounts and the mint of the other program | OK -> OK x 5
+   right; one of the other program | 108 -> 108 x 3
+   right; one of the other program | 120 -> 120 x 48
+   right; one of the other program | 505 -> 505 x 12
+   right; one of the other program | 511 -> 511 x 9
+   right; one of the other program | 512 -> 512 x 3
+   right; one of the other program | 515 -> 515 x 3
+   right; one of the other program | ExternalAccountDataModified -> ExternalAccountDataModified x 23
+   right; one of the other program | IncorrectProgramId -> IncorrectProgramId x 1
+   right; one of the other program | OK -> OK x 15
+   the other token program; accounts as they are | 108 -> 108 x 1
+   the other token program; accounts as they are | 120 -> 120 x 24
+   the other token program; accounts as they are | 505 -> 505 x 4
+   the other token program; accounts as they are | 511 -> 511 x 3
+   the other token program; accounts as they are | 512 -> 512 x 1
+   the other token program; accounts as they are | 515 -> 515 x 1
+   the other token program; accounts as they are | OK -> OK x 5
+   the other token program; all but one | 108 -> 108 x 3
+   the other token program; all but one | 120 -> 120 x 48
+   the other token program; all but one | 505 -> 505 x 12
+   the other token program; all but one | 511 -> 511 x 9
+   the other token program; all but one | 512 -> 512 x 3
+   the other token program; all but one | 515 -> 515 x 3
+   the other token program; all but one | IncorrectProgramId -> IncorrectProgramId x 23
+   the other token program; all but one | InvalidAccountData -> InvalidAccountData x 1
+   the other token program; all but one | OK -> OK x 15
+   the other token program; all token accounts and the mint of the other program | 108 -> 108 x 1
+   the other token program; all token accounts and the mint of the other program | 505 -> 505 x 4
+   the other token program; all token accounts and the mint of the other program | 511 -> 511 x 3
+   the other token program; all token accounts and the mint of the other program | 512 -> 512 x 1
+   the other token program; all token accounts and the mint of the other program | 515 -> 515 x 1
+   the other token program; all token accounts and the mint of the other program | InvalidAccountData -> InvalidAccountData x 1
+   the other token program; all token accounts and the mint of the other program | OK -> OK x 28
+   the other token program; one of the other program | 108 -> 108 x 3
+   the other token program; one of the other program | 120 -> 120 x 72
+   the other token program; one of the other program | 505 -> 505 x 12
+   the other token program; one of the other program | 511 -> 511 x 9
+   the other token program; one of the other program | 512 -> 512 x 3
+   the other token program; one of the other program | 515 -> 515 x 3
+   the other token program; one of the other program | OK -> OK x 15
+   this program; accounts as they are | 108 -> 108 x 1
+   this program; accounts as they are | 120 -> 120 x 24
+   this program; accounts as they are | 505 -> 505 x 4
+   this program; accounts as they are | 511 -> 511 x 3
+   this program; accounts as they are | 512 -> 512 x 1
+   this program; accounts as they are | 515 -> 515 x 1
+   this program; accounts as they are | OK -> OK x 5
+   this program; all but one | 108 -> 108 x 3
+   this program; all but one | 120 -> 120 x 72
+   this program; all but one | 505 -> 505 x 12
+   this program; all but one | 511 -> 511 x 9
+   this program; all but one | 512 -> 512 x 3
+   this program; all but one | 515 -> 515 x 3
+   this program; all but one | OK -> OK x 15
+   this program; all token accounts and the mint of the other program | 108 -> 108 x 1
+   this program; all token accounts and the mint of the other program | 120 -> 120 x 24
+   this program; all token accounts and the mint of the other program | 505 -> 505 x 4
+   this program; all token accounts and the mint of the other program | 511 -> 511 x 3
+   this program; all token accounts and the mint of the other program | 512 -> 512 x 1
+   this program; all token accounts and the mint of the other program | 515 -> 515 x 1
+   this program; all token accounts and the mint of the other program | OK -> OK x 5
+   this program; one of the other program | 108 -> 108 x 3
+   this program; one of the other program | 120 -> 120 x 72
+   this program; one of the other program | 505 -> 505 x 12
+   this program; one of the other program | 511 -> 511 x 9
+   this program; one of the other program | 512 -> 512 x 3
+   this program; one of the other program | 515 -> 515 x 3
+   this program; one of the other program | OK -> OK x 15
+op 8
+   System; accounts as they are | 123 -> 123 x 1
+   System; all but one | 123 -> 123 x 3
+   System; all token accounts and the mint of the other program | 123 -> 123 x 1
+   System; one of the other program | 123 -> 123 x 3
+   a repeated account; accounts as they are | 123 -> 123 x 6
+   a repeated account; all but one | 123 -> 123 x 18
+   a repeated account; all token accounts and the mint of the other program | 123 -> 123 x 6
+   a repeated account; one of the other program | 123 -> 123 x 18
+   almost a token program | 123 -> 123 x 56
+   no program; accounts as they are | 123 -> 123 x 1
+   no program; all but one | 123 -> 123 x 3
+   no program; all token accounts and the mint of the other program | 123 -> 123 x 1
+   no program; one of the other program | 123 -> 123 x 3
+   right; accounts as they are | 123 -> 123 x 1
+   right; all but one | 123 -> 123 x 3
+   right; all token accounts and the mint of the other program | 123 -> 123 x 1
+   right; one of the other program | 123 -> 123 x 3
+   the other token program; accounts as they are | 123 -> 123 x 1
+   the other token program; all but one | 123 -> 123 x 3
+   the other token program; all token accounts and the mint of the other program | 123 -> 123 x 1
+   the other token program; one of the other program | 123 -> 123 x 3
+   this program; accounts as they are | 123 -> 123 x 1
+   this program; all but one | 123 -> 123 x 3
+   this program; all token accounts and the mint of the other program | 123 -> 123 x 1
+   this program; one of the other program | 123 -> 123 x 3
+445 8 op 1 | refused in both, at another moment | InvalidAccountData -> InvalidAccountData
+243 8 op 1 | refused in both, other code | 1 -> InvalidAccountData
+127 8 op 1 | refused in both, other code | 1 -> InvalidArgument
+110 8 op 1 | refused in both, other code | 1 -> InvalidInstructionData
+34 8 op 1 | refused in both, other code | 100 -> IllegalOwner
+115 8 op 1 | refused in both, other code | 100 -> InvalidAccountData
+139 8 op 1 | refused in both, other code | 100 -> InvalidArgument
+141 8 op 1 | refused in both, other code | 100 -> InvalidInstructionData
+3 8 op 1 | refused in both, other code | 101 -> InvalidInstructionData
+37 8 op 1 | refused in both, other code | 103 -> 100
+27 8 op 1 | refused in both, other code | 103 -> 110
+53 8 op 1 | refused in both, other code | 103 -> 111
+8 8 op 1 | refused in both, other code | 103 -> 119
+25 8 op 1 | refused in both, other code | 103 -> 501
+20 8 op 1 | refused in both, other code | 103 -> 502
+25 8 op 1 | refused in both, other code | 103 -> 503
+37 8 op 1 | refused in both, other code | 103 -> 504
+35 8 op 1 | refused in both, other code | 103 -> IllegalOwner
+166 8 op 1 | refused in both, other code | 103 -> InvalidAccountData
+677 8 op 1 | refused in both, other code | 103 -> InvalidArgument
+69 8 op 1 | refused in both, other code | 103 -> InvalidInstructionData
+7 8 op 1 | refused in both, other code | 103 -> MissingRequiredSignature
+62196 8 op 1 | refused in both, other code | 109 -> InvalidArgument
+81 8 op 1 | refused in both, other code | 110 -> IllegalOwner
+28 8 op 1 | refused in both, other code | 110 -> InvalidAccountData
+14 8 op 1 | refused in both, other code | 110 -> InvalidArgument
+47 8 op 1 | refused in both, other code | 110 -> InvalidInstructionData
+61 8 op 1 | refused in both, other code | 111 -> InvalidInstructionData
+48 8 op 1 | refused in both, other code | 112 -> InvalidAccountData
+21 8 op 1 | refused in both, other code | 112 -> InvalidArgument
+93 8 op 1 | refused in both, other code | 112 -> InvalidInstructionData
+168 8 op 1 | refused in both, other code | 113 -> InvalidAccountData
+55 8 op 1 | refused in both, other code | 113 -> InvalidArgument
+112 8 op 1 | refused in both, other code | 113 -> InvalidInstructionData
+30 8 op 1 | refused in both, other code | 119 -> IllegalOwner
+10 8 op 1 | refused in both, other code | 119 -> InvalidAccountData
+165 8 op 1 | refused in both, other code | 119 -> InvalidArgument
+18 8 op 1 | refused in both, other code | 119 -> InvalidInstructionData
+472 8 op 1 | refused in both, other code | 120 -> 100
+22 8 op 1 | refused in both, other code | 120 -> 110
+638 8 op 1 | refused in both, other code | 120 -> 501
+22 8 op 1 | refused in both, other code | 120 -> 502
+636 8 op 1 | refused in both, other code | 120 -> 503
+3185 8 op 1 | refused in both, other code | 120 -> IllegalOwner
+1609 8 op 1 | refused in both, other code | 120 -> InvalidAccountData
+29089 8 op 1 | refused in both, other code | 120 -> InvalidArgument
+860 8 op 1 | refused in both, other code | 120 -> InvalidInstructionData
+1 8 op 1 | refused in both, other code | 123 -> 500
+45 8 op 1 | refused in both, other code | 127 -> InvalidAccountData
+21 8 op 1 | refused in both, other code | 127 -> InvalidArgument
+95 8 op 1 | refused in both, other code | 127 -> InvalidInstructionData
+226 8 op 1 | refused in both, other code | 3 -> InvalidAccountData
+82 8 op 1 | refused in both, other code | 3 -> InvalidArgument
+178 8 op 1 | refused in both, other code | 3 -> InvalidInstructionData
+122 8 op 1 | refused in both, other code | 4 -> InvalidAccountData
+49 8 op 1 | refused in both, other code | 4 -> InvalidArgument
+98 8 op 1 | refused in both, other code | 4 -> InvalidInstructionData
+74 8 op 1 | refused in both, other code | 500 -> 100
+24 8 op 1 | refused in both, other code | 500 -> 103
+118 8 op 1 | refused in both, other code | 500 -> 110
+45 8 op 1 | refused in both, other code | 500 -> 111
+24 8 op 1 | refused in both, other code | 500 -> 119
+109 8 op 1 | refused in both, other code | 500 -> 501
+91 8 op 1 | refused in both, other code | 500 -> 502
+110 8 op 1 | refused in both, other code | 500 -> 503
+34 8 op 1 | refused in both, other code | 500 -> 504
+2 8 op 1 | refused in both, other code | 500 -> 508
+99 8 op 1 | refused in both, other code | 500 -> 510
+8 8 op 1 | refused in both, other code | 500 -> ArithmeticOverflow
+1378 8 op 1 | refused in both, other code | 500 -> IllegalOwner
+171 8 op 1 | refused in both, other code | 500 -> InvalidAccountData
+111 8 op 1 | refused in both, other code | 500 -> InvalidArgument
+123 8 op 1 | refused in both, other code | 500 -> InvalidInstructionData
+12 8 op 1 | refused in both, other code | 500 -> MissingRequiredSignature
+61 8 op 1 | refused in both, other code | 501 -> 100
+144 8 op 1 | refused in both, other code | 501 -> IllegalOwner
+55 8 op 1 | refused in both, other code | 501 -> InvalidAccountData
+55 8 op 1 | refused in both, other code | 501 -> InvalidArgument
+122 8 op 1 | refused in both, other code | 501 -> InvalidInstructionData
+43 8 op 1 | refused in both, other code | 502 -> 100
+1209 8 op 1 | refused in both, other code | 502 -> IllegalOwner
+48 8 op 1 | refused in both, other code | 502 -> InvalidAccountData
+52 8 op 1 | refused in both, other code | 502 -> InvalidArgument
+116 8 op 1 | refused in both, other code | 502 -> InvalidInstructionData
+53 8 op 1 | refused in both, other code | 503 -> 100
+111 8 op 1 | refused in both, other code | 503 -> IllegalOwner
+54 8 op 1 | refused in both, other code | 503 -> InvalidAccountData
+62 8 op 1 | refused in both, other code | 503 -> InvalidArgument
+119 8 op 1 | refused in both, other code | 503 -> InvalidInstructionData
+46 8 op 1 | refused in both, other code | 504 -> InvalidInstructionData
+4 8 op 1 | refused in both, other code | 508 -> 100
+18 8 op 1 | refused in both, other code | 508 -> InvalidAccountData
+164 8 op 1 | refused in both, other code | 508 -> InvalidArgument
+18 8 op 1 | refused in both, other code | 508 -> InvalidInstructionData
+4 8 op 1 | refused in both, other code | 508 -> MissingRequiredSignature
+49 8 op 1 | refused in both, other code | 510 -> 100
+95 8 op 1 | refused in both, other code | 510 -> 111
+78 8 op 1 | refused in both, other code | 510 -> 504
+2518 8 op 1 | refused in both, other code | 510 -> InvalidAccountData
+846 8 op 1 | refused in both, other code | 510 -> InvalidArgument
+8 8 op 1 | refused in both, other code | 510 -> MissingRequiredSignature
+1 8 op 1 | refused in both, other code | ArithmeticOverflow -> 111
+27 8 op 1 | refused in both, other code | ArithmeticOverflow -> 510
+108 8 op 1 | refused in both, other code | ArithmeticOverflow -> InvalidAccountData
+6 8 op 1 | refused in both, other code | ArithmeticOverflow -> InvalidArgument
+51 8 op 1 | refused in both, other code | ArithmeticOverflow -> InvalidInstructionData
+92 8 op 1 | refused in both, other code | ExternalAccountDataModified -> InvalidAccountData
+725 8 op 1 | refused in both, other code | ExternalAccountDataModified -> InvalidArgument
+57 8 op 1 | refused in both, other code | ExternalAccountDataModified -> InvalidInstructionData
+126 8 op 1 | refused in both, other code | IllegalOwner -> InvalidAccountData
+407 8 op 1 | refused in both, other code | IllegalOwner -> InvalidArgument
+336 8 op 1 | refused in both, other code | IllegalOwner -> InvalidInstructionData
+36 8 op 1 | refused in both, other code | IncorrectProgramId -> InvalidAccountData
+696 8 op 1 | refused in both, other code | IncorrectProgramId -> InvalidArgument
+6 8 op 1 | refused in both, other code | IncorrectProgramId -> InvalidInstructionData
+73 8 op 1 | refused in both, other code | InvalidAccountData -> 100
+200 8 op 1 | refused in both, other code | InvalidAccountData -> IllegalOwner
+653 8 op 1 | refused in both, other code | InvalidAccountData -> InvalidArgument
+558 8 op 1 | refused in both, other code | InvalidAccountData -> InvalidInstructionData
+2989 8 op 1 | refused in both, other code | InvalidInstructionData -> 109
+174 8 op 1 | refused in both, other code | InvalidInstructionData -> InvalidArgument
+5447 8 op 1 | refused in both, other code | InvalidInstructionData -> NotEnoughAccountKeys
+10 8 op 1 | refused in both, other code | MissingRequiredSignature -> 100
+33 8 op 1 | refused in both, other code | MissingRequiredSignature -> IllegalOwner
+11 8 op 1 | refused in both, other code | MissingRequiredSignature -> InvalidAccountData
+65 8 op 1 | refused in both, other code | MissingRequiredSignature -> InvalidArgument
+34 8 op 1 | refused in both, other code | MissingRequiredSignature -> InvalidInstructionData
+45 8 op 1 | refused in both, other code | ProgramFailedToComplete -> NotEnoughAccountKeys
+16 8 op 1 | refused in both, other code | UninitializedAccount -> InvalidAccountData
+8 8 op 1 | refused in both, other code | UninitializedAccount -> InvalidArgument
+34 8 op 1 | refused in both, other code | UninitializedAccount -> InvalidInstructionData
+4605 8 op 1 | refused: not ten accounts | OK -> InvalidArgument
+3056 8 op 1 | refused: shorter than 17 bytes | OK -> InvalidInstructionData
+2870 8 op 1 | refused: unused receipt with leftover numbers | OK -> InvalidAccountData
+415 8 op 4 | refused in both, other code | 100 -> InvalidArgument
+19 8 op 4 | refused in both, other code | 103 -> 100
+28 8 op 4 | refused in both, other code | 103 -> 110
+77 8 op 4 | refused in both, other code | 103 -> 500
+53 8 op 4 | refused in both, other code | 103 -> 502
+4 8 op 4 | refused in both, other code | 103 -> 514
+32 8 op 4 | refused in both, other code | 103 -> InvalidAccountData
+98 8 op 4 | refused in both, other code | 103 -> InvalidArgument
+9 8 op 4 | refused in both, other code | 108 -> 100
+66 8 op 4 | refused in both, other code | 108 -> 110
+37 8 op 4 | refused in both, other code | 108 -> 500
+4 8 op 4 | refused in both, other code | 108 -> 514
+60 8 op 4 | refused in both, other code | 108 -> InvalidAccountData
+98 8 op 4 | refused in both, other code | 108 -> InvalidArgument
+298 8 op 4 | refused in both, other code | 109 -> InvalidArgument
+20 8 op 4 | refused in both, other code | 111 -> 100
+60 8 op 4 | refused in both, other code | 111 -> InvalidAccountData
+529 8 op 4 | refused in both, other code | 111 -> InvalidArgument
+1 8 op 4 | refused in both, other code | 119 -> 108
+1 8 op 4 | refused in both, other code | 119 -> 110
+6 8 op 4 | refused in both, other code | 119 -> ArithmeticOverflow
+1 8 op 4 | refused in both, other code | 119 -> InvalidAccountData
+3 8 op 4 | refused in both, other code | 119 -> InvalidArgument
+10 8 op 4 | refused in both, other code | 502 -> 100
+152 8 op 4 | refused in both, other code | 502 -> InvalidAccountData
+577 8 op 4 | refused in both, other code | 502 -> InvalidArgument
+9 8 op 4 | refused in both, other code | 504 -> 100
+38 8 op 4 | refused in both, other code | 504 -> InvalidAccountData
+475 8 op 4 | refused in both, other code | 504 -> InvalidArgument
+6 8 op 4 | refused in both, other code | 514 -> 110
+1 8 op 4 | refused in both, other code | 514 -> 500
+5 8 op 4 | refused in both, other code | 514 -> InvalidAccountData
+39 8 op 4 | refused in both, other code | 514 -> InvalidArgument
+4 8 op 4 | refused in both, other code | ArithmeticOverflow -> 110
+3 8 op 4 | refused in both, other code | ArithmeticOverflow -> 508
+3 8 op 4 | refused in both, other code | ArithmeticOverflow -> InvalidAccountData
+5 8 op 4 | refused in both, other code | ArithmeticOverflow -> InvalidArgument
+365 8 op 4 | refused in both, other code | IllegalOwner -> InvalidArgument
+2 8 op 4 | refused in both, other code | InvalidAccountData -> 100
+4 8 op 4 | refused in both, other code | InvalidAccountData -> IllegalOwner
+276 8 op 4 | refused in both, other code | InvalidAccountData -> InvalidArgument
+196 8 op 4 | refused in both, other code | InvalidInstructionData -> InvalidArgument
+4 8 op 4 | refused in both, other code | MissingRequiredSignature -> 100
+5 8 op 4 | refused in both, other code | MissingRequiredSignature -> IllegalOwner
+2 8 op 4 | refused in both, other code | MissingRequiredSignature -> InvalidAccountData
+108 8 op 4 | refused in both, other code | MissingRequiredSignature -> InvalidArgument
+14 8 op 4 | refused in both, other code | ProgramFailedToComplete -> NotEnoughAccountKeys
+199 8 op 4 | refused: market gone or another one | OK -> 100
+952 8 op 4 | refused: market gone or another one | OK -> 110
+617 8 op 4 | refused: market gone or another one | OK -> 500
+399 8 op 4 | refused: market gone or another one | OK -> InvalidAccountData
+5483 8 op 4 | refused: not four accounts | OK -> InvalidArgument
+584 8 op 4 | refused: requested shares worth 0 | OK -> 508
+92 8 op 5 | refused in both, other code | 100 -> InvalidArgument
+37 8 op 5 | refused in both, other code | 109 -> InvalidArgument
+338 8 op 5 | refused in both, other code | 111 -> InvalidArgument
+94 8 op 5 | refused in both, other code | IllegalOwner -> InvalidArgument
+169 8 op 5 | refused in both, other code | InvalidAccountData -> InvalidArgument
+1 8 op 5 | refused in both, other code | MissingRequiredSignature -> IllegalOwner
+63 8 op 5 | refused in both, other code | MissingRequiredSignature -> InvalidArgument
+867 8 op 5 | refused: not two accounts | OK -> InvalidArgument
+133 8 op 5 | refused: nothing requested | OK -> 511
+303 8 op 6 | accepted | 123 -> OK
+37 8 op 6 | refused | 123 -> 100
+2 8 op 6 | refused | 123 -> 108
+38 8 op 6 | refused | 123 -> 109
+60 8 op 6 | refused | 123 -> 111
+6 8 op 6 | refused | 123 -> 119
+62 8 op 6 | refused | 123 -> 502
+62 8 op 6 | refused | 123 -> 504
+557 8 op 6 | refused | 123 -> 516
+43 8 op 6 | refused | 123 -> IllegalOwner
+88 8 op 6 | refused | 123 -> InvalidAccountData
+920 8 op 6 | refused | 123 -> InvalidArgument
+4 8 op 6 | refused | 123 -> MissingRequiredSignature
+29 8 op 6 | refused | 123 -> NotEnoughAccountKeys

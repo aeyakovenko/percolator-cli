@@ -1,0 +1,32 @@
+F8 real close, kind 0 delay 0 made again false, holder 0: Ok(()) ["no delay, market gone, request open: false, also Forfeit > Close", "no delay, market gone, request open: false, worth 0: true, Withdraw 0 > Close"]
+F8 real close, kind 0 delay 0 made again false, holder 1: Ok(()) ["no delay, market gone, request open: false, also Forfeit > Close", "no delay, market gone, request open: false, worth 0: true, Withdraw 0 > Close"]
+F8 real close, kind 0 delay 0 made again false, holder 2: Ok(()) ["no delay, market gone, request open: false, also Forfeit > Close", "no delay, market gone, request open: false, worth 0: true, Withdraw 0 > Close"]
+F8 real close: a deposit now: Err("IllegalOwner")
+F8 real close, kind 0 delay 0 made again true, holder 0: Ok(()) ["no delay, market replaced, request open: false, also Forfeit > Close", "no delay, market replaced, request open: false, worth 0: true, Withdraw 0 > Close"]
+F8 real close, kind 0 delay 0 made again true, holder 1: Ok(()) ["no delay, market replaced, request open: false, also Forfeit > Close", "no delay, market replaced, request open: false, worth 0: true, Withdraw 0 > Close"]
+F8 real close, kind 0 delay 0 made again true, holder 2: Ok(()) ["no delay, market replaced, request open: false, also Forfeit > Close", "no delay, market replaced, request open: false, worth 0: true, Withdraw 0 > Close"]
+F8 real close: a deposit now: Err("Custom(110")
+F8 real close, kind 0 delay 20 made again false, holder 0: Ok(()) ["delay, market gone, request open: true, also Forfeit > Close", "delay, market gone, request open: true, worth 0: true, Withdraw 0 > Close"]
+F8 real close, kind 0 delay 20 made again false, holder 1: Ok(()) ["delay, market gone, request open: true, also Forfeit > Close", "delay, market gone, request open: true, worth 0: true, Withdraw 0 > Forfeit > Close"]
+F8 real close, kind 0 delay 20 made again false, holder 2: Ok(()) ["delay, market gone, request open: false, worth 0: true, Forfeit > Close"]
+F8 real close: a deposit now: Err("IllegalOwner")
+F8 real close, kind 0 delay 20 made again true, holder 0: Ok(()) ["delay, market replaced, request open: true, also Forfeit > Close", "delay, market replaced, request open: true, worth 0: true, Withdraw 0 > Close"]
+F8 real close, kind 0 delay 20 made again true, holder 1: Ok(()) ["delay, market replaced, request open: true, also Forfeit > Close", "delay, market replaced, request open: true, worth 0: true, Withdraw 0 > Forfeit > Close"]
+F8 real close, kind 0 delay 20 made again true, holder 2: Ok(()) ["delay, market replaced, request open: false, worth 0: true, Forfeit > Close"]
+F8 real close: a deposit now: Err("Custom(110")
+F8 real close, kind 1 delay 0 made again false, holder 0: Ok(()) ["no delay, market gone, request open: false, also Forfeit > Close", "no delay, market gone, request open: false, worth 0: true, Withdraw 0 > Close"]
+F8 real close, kind 1 delay 0 made again false, holder 1: Ok(()) ["no delay, market gone, request open: false, also Forfeit > Close", "no delay, market gone, request open: false, worth 0: true, Withdraw 0 > Close"]
+F8 real close, kind 1 delay 0 made again false, holder 2: Ok(()) ["no delay, market gone, request open: false, also Forfeit > Close", "no delay, market gone, request open: false, worth 0: true, Withdraw 0 > Close"]
+F8 real close: a deposit now: Err("IllegalOwner")
+F8 real close, kind 1 delay 0 made again true, holder 0: Ok(()) ["no delay, market replaced, request open: false, also Forfeit > Close", "no delay, market replaced, request open: false, worth 0: true, Withdraw 0 > Close"]
+F8 real close, kind 1 delay 0 made again true, holder 1: Ok(()) ["no delay, market replaced, request open: false, also Forfeit > Close", "no delay, market replaced, request open: false, worth 0: true, Withdraw 0 > Close"]
+F8 real close, kind 1 delay 0 made again true, holder 2: Ok(()) ["no delay, market replaced, request open: false, also Forfeit > Close", "no delay, market replaced, request open: false, worth 0: true, Withdraw 0 > Close"]
+F8 real close: a deposit now: Err("Custom(110")
+F8 real close, kind 1 delay 20 made again false, holder 0: Ok(()) ["delay, market gone, request open: true, also Forfeit > Close", "delay, market gone, request open: true, worth 0: true, Withdraw 0 > Close"]
+F8 real close, kind 1 delay 20 made again false, holder 1: Ok(()) ["delay, market gone, request open: true, also Forfeit > Close", "delay, market gone, request open: true, worth 0: true, Withdraw 0 > Forfeit > Close"]
+F8 real close, kind 1 delay 20 made again false, holder 2: Ok(()) ["delay, market gone, request open: false, worth 0: true, Forfeit > Close"]
+F8 real close: a deposit now: Err("IllegalOwner")
+F8 real close, kind 1 delay 20 made again true, holder 0: Ok(()) ["delay, market replaced, request open: true, also Forfeit > Close", "delay, market replaced, request open: true, worth 0: true, Withdraw 0 > Close"]
+F8 real close, kind 1 delay 20 made again true, holder 1: Ok(()) ["delay, market replaced, request open: true, also Forfeit > Close", "delay, market replaced, request open: true, worth 0: true, Withdraw 0 > Forfeit > Close"]
+F8 real close, kind 1 delay 20 made again true, holder 2: Ok(()) ["delay, market replaced, request open: false, worth 0: true, Forfeit > Close"]
+F8 real close: a deposit now: Err("Custom(110")

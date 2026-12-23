@@ -1,0 +1,173 @@
+unchanged file = the good new file; turned round = one jump inverted; LEFT OUT = one instruction removed.
+Insurance:
+unchanged file | comparison: cases 396031 different 0 | states: F8 worlds 30, states 3000, exits tried 9824, failures 0;
+475 r1 = [r10-64] op79 LEFT OUT | comparison: cases 387929 different 6 | states: F8 worlds 30, states 163, exits tried 0, failures 30;F8 BAD      18 STUCK holder #: Request Ok(()), Forfeit Ok(()) (market alive;F8 BAD      12 STUCK holder #: shares with value: Forfeit accepted;
+477 r3 = [r10-72] op79 LEFT OUT | comparison: cases 388637 different 208 | states: F8 worlds 30, states 1457, exits tried 3698, failures 54;F8 BAD      27 STUCK holder #: Request Err("Custom(#"), Forfeit Err("Custom;F8 BAD      27 STUCK holder #: worthless shares, Forfeit refused: Custom(#;
+479 r1 = r0 opbf LEFT OUT | comparison: cases 384622 different 218 | states: F8 worlds 30, states 994, exits tried 2001, failures 68;F8 BAD      37 STUCK holder #: Request Err("Custom(#"), Forfeit Err("Custom;F8 BAD      31 STUCK holder #: worthless shares, Forfeit refused: Custom(#;
+481 r1 = [r10-56] op79 LEFT OUT | comparison: cases 384761 different 6 | states: F8 worlds 30, states 163, exits tried 0, failures 30;F8 BAD      18 STUCK holder #: Request Ok(()), Forfeit Ok(()) (market alive;F8 BAD      12 STUCK holder #: shares with value: Forfeit accepted;
+483 r0 = [r10-64] op79 LEFT OUT | comparison: cases 384064 different 0 | states: F8 worlds 30, states 3000, exits tried 9824, failures 0;
+485 if r0 <= r5 goto 491 LEFT OUT | comparison: cases 383985 different 266 | states: F8 worlds 30, states 994, exits tried 2000, failures 69;F8 BAD      38 STUCK holder #: Request Err("Custom(#"), Forfeit Err("Arithm;F8 BAD      31 STUCK holder #: worthless shares, Forfeit refused: Arithmeti;
+487 r0 += 24 op0 LEFT OUT | comparison:  | states: thread 'boring_tests::flow8::flow8' (1212444) panicked at src/flow8.rs:12:107:;
+489 r0 = 1 opb7 LEFT OUT | comparison: cases 387835 different 0 | states: F8 worlds 30, states 3000, exits tried 9824, failures 0;
+491 r3 = [r10-72] op79 LEFT OUT | comparison: cases 387567 different 0 | states: F8 worlds 30, states 3000, exits tried 9824, failures 0;
+493 r3 -= r5 op1f LEFT OUT | comparison: cases 387172 different 218 | states: F8 worlds 30, states 1727, exits tried 4866, failures 26;F8 BAD      26 Forfeit: wrong result;
+495 [r9+96] = 0 op7a LEFT OUT | comparison: cases 385276 different 218 | states: F8 worlds 30, states 994, exits tried 2000, failures 69;F8 BAD      18 STUCK holder #: Close refused: Custom(#;F8 BAD      31 STUCK holder #: Forfeit, then Close refused: Custom(#;F8 BAD      12 STUCK holder #: Request Err("Custom(#"), Forfeit Err("Custom;
+497 [r9+176] = 0 op7a LEFT OUT | comparison: cases 384679 different 7 | states: F8 worlds 30, states 2842, exits tried 9142, failures 6;F8 BAD       6 Forfeit: wrong result;
+499 [r9+184] = 0 op7a LEFT OUT | comparison: cases 388124 different 7 | states: F8 worlds 30, states 2842, exits tried 9142, failures 6;F8 BAD       6 Forfeit: wrong result;
+501 r1 = 57 opb7 LEFT OUT | comparison: cases 388159 different 0 | states: F8 worlds 30, states 3000, exits tried 9824, failures 0;
+503 r4 = [r10-80] op79 LEFT OUT | comparison: cases 384716 different 0 | states: F8 worlds 30, states 3000, exits tried 9824, failures 0;
+321 if r1 < 4 goto 624 | comparison: cases 384535 different 266 | states: F8 worlds 30, states 994, exits tried 2000, failures 69;F8 BAD      38 STUCK holder #: Request Err("Custom(#"), Forfeit Err("NotEno;F8 BAD      31 STUCK holder #: worthless shares, Forfeit refused: NotEnough;
+345 if r1 != 255 goto 602 | comparison: cases 384592 different 218 | states: F8 worlds 30, states 994, exits tried 2000, failures 69;F8 BAD      38 STUCK holder #: Request Err("Custom(#"), Forfeit Err("Custom;F8 BAD      31 STUCK holder #: worthless shares, Forfeit refused: Custom(#;
+372 if r1 != 1347636809 goto 574 | comparison: cases 384538 different 223 | states: F8 worlds 30, states 994, exits tried 2000, failures 69;F8 BAD      38 STUCK holder #: Request Err("Custom(#"), Forfeit Err("Custom;F8 BAD      31 STUCK holder #: worthless shares, Forfeit refused: Custom(#;
+388 if r1 != 136 goto 546 | comparison: cases 384204 different 58 | states: F8 worlds 30, states 994, exits tried 2000, failures 69;F8 BAD      38 STUCK holder #: Request Err("Custom(#"), Forfeit Err("Invali;F8 BAD      31 STUCK holder #: worthless shares, Forfeit refused: InvalidAc;
+426 if r0 <= 0 goto 524 | comparison: cases 387723 different 219 | states: F8 worlds 30, states 966, exits tried 1942, failures 71;F8 BAD       2 Forfeit: wrong result;F8 BAD      38 STUCK holder #: Request Err("Custom(#"), Forfeit Err("Custom;F8 BAD      31 STUCK holder #: worthless shares, Forfeit refused: Custom(#;
+455 if r0 == 0 goto 459 | comparison: cases 388124 different 7 | states: F8 worlds 30, states 163, exits tried 0, failures 30;F8 BAD      18 STUCK holder #: Request Ok(()), Forfeit Ok(()) (market alive;F8 BAD      12 STUCK holder #: shares with value: Forfeit accepted;
+632 if r1 < 2 goto 765 | comparison: cases 384800 different 955 | states: F8 worlds 30, states 3000, exits tried 9861, failures 0;
+654 if r3 == 0 goto 739 | comparison: cases 387842 different 154 | states: F8 worlds 30, states 3000, exits tried 9861, failures 0;
+671 if r1 == 0 goto 711 | comparison: cases 384137 different 149 | states: F8 worlds 30, states 3000, exits tried 9861, failures 0;
+778 if r0 < 4 goto 1064 | comparison: cases 387759 different 5206 | states: F8 worlds 30, states 1274, exits tried 4252, failures 18;F8 BAD      18 STUCK holder #: Request Err("NotEnoughAccountKeys"), Forfeit;
+818 if r1 == 0 goto 1042 | comparison: cases 387613 different 5120 | states: F8 worlds 30, states 1274, exits tried 4252, failures 18;F8 BAD      18 STUCK holder #: Request Err("IllegalOwner"), Forfeit Err("Cu;
+834 if r1 == 0 goto 1014 | comparison: cases 386735 different 9273 | states: F8 worlds 30, states 1274, exits tried 4252, failures 18;F8 BAD      18 STUCK holder #: Request Err("AccountNotRentExempt"), Forfeit;
+847 if r1 != 1347701581 goto 988 | comparison: cases 386968 different 5112 | states: F8 worlds 30, states 1274, exits tried 4252, failures 18;F8 BAD      18 STUCK holder #: Request Err("Custom(#"), Forfeit Err("Custom;
+882 if r0 <= 0 goto 970 | comparison: cases 387751 different 5534 | states: F8 worlds 30, states 1274, exits tried 4252, failures 18;F8 BAD      18 STUCK holder #: Request Err("Custom(#"), Forfeit Err("Custom;
+915 if r6 <= r1 goto 918 | comparison: cases 387433 different 4184 | states: F8 worlds 30, states 2766, exits tried 9039, failures 9;F8 BAD       9 STUCK holder #: Request Ok(()), Forfeit Ok(()) (market alive;
+1568 if r1 != 255 goto 2221 | comparison: cases 381145 different 20147 | states: F8 worlds 30, states 163, exits tried 0, failures 30;F8 BAD      30 STUCK holder #: Withdraw refused: Custom(# (market alive, bu;
+1603 if r1 != 255 goto 2203 | comparison: cases 385113 different 20156 | states: F8 worlds 30, states 163, exits tried 0, failures 30;F8 BAD      30 STUCK holder #: Withdraw refused: Custom(# (market alive, bu;
+1638 if r1 == 0 goto 2184 | comparison: cases 384704 different 20164 | states: F8 worlds 30, states 163, exits tried 0, failures 30;F8 BAD      30 STUCK holder #: Withdraw refused: InvalidAccountData (market;
+1674 if r1 == 1347636809 goto 1678 | comparison: cases 384628 different 20605 | states: F8 worlds 30, states 163, exits tried 0, failures 30;F8 BAD      30 STUCK holder #: Withdraw refused: Custom(# (market alive, bu;
+1718 if r1 == 0 goto 2153 | comparison: cases 384777 different 20156 | states: F8 worlds 30, states 163, exits tried 0, failures 30;F8 BAD      30 STUCK holder #: Withdraw refused: IllegalOwner (market alive;
+1742 if r0 >= 17 goto 1748 | comparison: cases 387692 different 5109 | states: F8 worlds 30, states 3000, exits tried 9824, failures 0;
+1820 if r1 != 0 goto 1823 | comparison: cases 382987 different 26611 | states: F8 worlds 30, states 163, exits tried 0, failures 30;F8 BAD      24 STUCK holder #: Withdraw paid #, expected #;F8 BAD       6 STUCK holder #: Withdraw paid #, expected ##;
+1854 if r1 == 0 goto 1858 | comparison: cases 388226 different 17890 | states: F8 worlds 30, states 163, exits tried 0, failures 30;F8 BAD      30 STUCK holder #: Withdraw refused: InvalidAccountData (market;
+1901 if r0 <= 0 goto 1909 | comparison: cases 387740 different 571 | states: F8 worlds 30, states 3000, exits tried 9667, failures 0;
+1920 if r0 > r5 goto 2106 | comparison: cases 386740 different 13858 | states: F8 worlds 30, states 1274, exits tried 4252, failures 18;F8 BAD      18 STUCK holder #: Withdraw refused: Custom(# (market alive, bu;
+1960 if r0 > 0 goto 1967 | comparison: cases 384676 different 21691 | states: F8 worlds 30, states 2184, exits tried 6686, failures 13;F8 BAD       6 STUCK holder #: Close refused: Custom(#;F8 BAD       7 STUCK holder #: Withdraw refused: Custom(# (market alive, bu;
+1992 if r0 == 0 goto 2085 | comparison: cases 384798 different 13779 | states: F8 worlds 30, states 163, exits tried 0, failures 30;F8 BAD      30 STUCK holder #: Withdraw refused: InvalidAccountData (market;
+2037 if r0 == 0 goto 2041 | comparison: cases 383875 different 13769 | states: F8 worlds 30, states 163, exits tried 0, failures 30;F8 BAD      16 STUCK holder #: Withdraw refused: PrivilegeEscalation (marke;F8 BAD      14 STUCK holder #: Withdraw refused: ProgramFailedToComplete (m;
+2273 if r1 != 255 goto 3097 | comparison: cases 384081 different 32889 | states: F8 worlds 30, states 3000, exits tried 0, failures 0;
+2308 if r1 != 255 goto 3079 | comparison: cases 378677 different 32771 | states: F8 worlds 30, states 3000, exits tried 0, failures 0;
+2347 if r1 != 0 goto 3064 | comparison: cases 384733 different 32734 | states: F8 worlds 30, states 3000, exits tried 0, failures 0;
+2363 if r0 > 10 goto 2366 | comparison: cases 387455 different 30128 | states: F8 worlds 30, states 3000, exits tried 0, failures 0;
+2390 if r1 == 0 goto 3022 | comparison: cases 387929 different 32193 | states: F8 worlds 30, states 3000, exits tried 0, failures 0;
+2410 if r0 < 136 goto 2414 | comparison: cases 384332 different 29870 | states: F8 worlds 30, states 3000, exits tried 0, failures 0;
+2434 if r1 != 1347701581 goto 2996 | comparison: cases 384493 different 31983 | states: F8 worlds 30, states 3000, exits tried 0, failures 0;
+2462 if r1 != 0 goto 2982 | comparison: cases 384538 different 29657 | states: F8 worlds 30, states 3000, exits tried 0, failures 0;
+2507 if r1 != 0 goto 2964 | comparison: cases 384426 different 31902 | states: F8 worlds 30, states 3000, exits tried 0, failures 0;
+2556 if r3 == r5 goto 2559 | comparison: cases 387751 different 0 | states: F8 worlds 30, states 3000, exits tried 9824, failures 0;
+2599 if r1 == r5 goto 2601 | comparison: cases 387835 different 0 | states: F8 worlds 30, states 3000, exits tried 9824, failures 0;
+2624 if r0 != 0 goto 2628 | comparison: cases 387573 different 223 | states: F8 worlds 30, states 2556, exits tried 8614, failures 22;F8 BAD       8 Deposit: a share is worth less;F8 BAD      12 Deposit: another holder's shares are worth # instead of #;F8 BAD       1 Deposit: another holder's shares are worth # instead of ##;
+2655 if r1 != 0 goto 2677 | comparison: cases 387424 different 11376 | states: F8 worlds 30, states 3000, exits tried 9590, failures 0;
+2728 if r0 == 0 goto 2749 | comparison: cases 384004 different 29828 | states: F8 worlds 30, states 3000, exits tried 0, failures 0;
+2760 if r0 == 0 goto 2773 | comparison: cases 384137 different 27950 | states: F8 worlds 30, states 163, exits tried 25, failures 35;F8 BAD      30 Deposit: more shares in receipts than the pool knows;F8 BAD       5 STUCK holder #: Withdraw refused: ArithmeticOverflow (market;
+2822 if r1 == 0 goto 2919 | comparison: cases 387322 different 31214 | states: F8 worlds 30, states 3000, exits tried 0, failures 0;
+3950 if r1 != 0 goto 3954 | comparison: cases 384538 different 20707 | states: F8 worlds 30, states 827, exits tried 2500, failures 25;F8 BAD      16 STUCK holder #: Request Err("Custom(#"), Forfeit Err("Custom;F8 BAD       9 a stranger used the receipt;
+474 r4 += -56 op7 LEFT OUT | comparison: cases 419758 different 6 | states: F8 worlds 30, states 163, exits tried 0, failures 30;F8 BAD      18 STUCK holder #: Request Ok(()), Forfeit Ok(()) (market alive;F8 BAD      12 STUCK holder #: shares with value: Forfeit accepted;
+476 r2 = r8 opbf LEFT OUT | comparison: cases 384549 different 4 | states: F8 worlds 30, states 1221, exits tried 3397, failures 21;F8 BAD       2 STUCK holder #: Request Err("Custom(#"), Forfeit Err("Custom;F8 BAD      12 STUCK holder #: Request Ok(()), Forfeit Ok(()) (market alive;F8 BAD       6 STUCK holder #: shares with value: Forfeit accepted;
+478 call -207 LEFT OUT | comparison: cases 384659 different 218 | states: F8 worlds 30, states 994, exits tried 2000, failures 69;F8 BAD      38 STUCK holder #: Request Err("Custom(#"), Forfeit Err("Custom;F8 BAD      31 STUCK holder #: worthless shares, Forfeit refused: Custom(#;
+480 if r1 != 0 goto 512 LEFT OUT | comparison: cases 384405 different 0 | states: F8 worlds 30, states 3000, exits tried 9824, failures 0;
+482 if r1 != 0 goto 509 LEFT OUT | comparison: cases 384575 different 6 | states: F8 worlds 30, states 163, exits tried 0, failures 30;F8 BAD      18 STUCK holder #: Request Ok(()), Forfeit Ok(()) (market alive;F8 BAD      12 STUCK holder #: shares with value: Forfeit accepted;
+484 r5 = [r10-72] op79 LEFT OUT | comparison: cases 388253 different 215 | states: F8 worlds 30, states 1414, exits tried 3558, failures 64;F8 BAD      33 STUCK holder #: Request Err("Custom(#"), Forfeit Err("Arithm;F8 BAD      31 STUCK holder #: worthless shares, Forfeit refused: Arithmeti;
+486 r5 = imm64 0 LEFT OUT | comparison:  | states: thread 'boring_tests::flow8::flow8' (1208876) panicked at src/flow8.rs:12:107:;
+488 [r7+8] = r5 op7b LEFT OUT | comparison: cases 384089 different 0 | states: F8 worlds 30, states 3000, exits tried 9824, failures 0;
+490 exit LEFT OUT | comparison: cases 387573 different 0 | states: F8 worlds 30, states 3000, exits tried 9824, failures 0;
+492 r5 = [r10-64] op79 LEFT OUT | comparison: cases 388153 different 218 | states: F8 worlds 30, states 1727, exits tried 4784, failures 148;F8 BAD      18 Forfeit: another holder can take out # instead of #;F8 BAD      18 Forfeit: another holder's shares are worth # instead of #;F8 BAD      25 Forfeit: more shares in receipts than the pool knows;
+494 [r6+112] = r3 op7b LEFT OUT | comparison: cases 387277 different 218 | states: F8 worlds 30, states 1727, exits tried 4866, failures 26;F8 BAD      26 Forfeit: wrong result;
+496 [r9+216] = 0 op7a LEFT OUT | comparison: cases 384798 different 217 | states: F8 worlds 30, states 1727, exits tried 4866, failures 26;F8 BAD      26 Forfeit: wrong result;
+498 [r9+200] = 0 op7a LEFT OUT | comparison: cases 387088 different 55 | states: F8 worlds 30, states 2842, exits tried 9142, failures 6;F8 BAD       6 Forfeit: wrong result;
+500 [r9+208] = 0 op7a LEFT OUT | comparison: cases 387901 different 7 | states: F8 worlds 30, states 2842, exits tried 9142, failures 6;F8 BAD       6 Forfeit: wrong result;
+502 r2 = [r10-64] op79 LEFT OUT | comparison: cases 388198 different 0 | states: F8 worlds 30, states 3000, exits tried 9824, failures 0;
+504 r5 = 0 opb7 LEFT OUT | comparison: cases 384770 different 0 | states: F8 worlds 30, states 3000, exits tried 9824, failures 0;
+330 if r2 != 255 goto 611 | comparison: cases 387909 different 218 | states: F8 worlds 30, states 994, exits tried 2000, failures 69;F8 BAD      38 STUCK holder #: Request Err("Custom(#"), Forfeit Err("Custom;F8 BAD      31 STUCK holder #: worthless shares, Forfeit refused: Custom(#;
+366 if r1 == 0 goto 587 | comparison: cases 387678 different 218 | states: F8 worlds 30, states 994, exits tried 2000, failures 69;F8 BAD      38 STUCK holder #: Request Err("Custom(#"), Forfeit Err("Illega;F8 BAD      31 STUCK holder #: worthless shares, Forfeit refused: IllegalOw;
+382 if r1 == 0 goto 559 | comparison: cases 387545 different 226 | states: F8 worlds 30, states 994, exits tried 2000, failures 69;F8 BAD      38 STUCK holder #: Request Err("Custom(#"), Forfeit Err("Accoun;F8 BAD      31 STUCK holder #: worthless shares, Forfeit refused: AccountNo;
+406 if r1 == 0 goto 533 | comparison: cases 387723 different 239 | states: F8 worlds 30, states 994, exits tried 2000, failures 69;F8 BAD      38 STUCK holder #: Request Err("Custom(#"), Forfeit Err("Custom;F8 BAD      31 STUCK holder #: worthless shares, Forfeit refused: Custom(#;
+442 if r2 >= 464 goto 445 | comparison: cases 387929 different 8 | states: F8 worlds 30, states 163, exits tried 0, failures 30;F8 BAD      18 STUCK holder #: Request Ok(()), Forfeit Ok(()) (market alive;F8 BAD      12 STUCK holder #: shares with value: Forfeit accepted;
+480 if r1 != 0 goto 512 | comparison: cases 387901 different 218 | states: F8 worlds 30, states 994, exits tried 2000, failures 69;F8 BAD      38 STUCK holder #: Request Err("Custom(#"), Forfeit Err("Custom;F8 BAD      31 STUCK holder #: worthless shares, Forfeit refused: Custom(#;
+639 if r2 != 255 goto 752 | comparison: cases 387602 different 154 | states: F8 worlds 30, states 3000, exits tried 9861, failures 0;
+665 if r1 < 136 goto 724 | comparison: cases 384334 different 148 | states: F8 worlds 30, states 3000, exits tried 9861, failures 0;
+685 if r1 == 0 goto 691 | comparison: cases 387322 different 25 | states: F8 worlds 30, states 3000, exits tried 9861, failures 0;
+792 if r1 != 255 goto 1055 | comparison: cases 384193 different 5206 | states: F8 worlds 30, states 1274, exits tried 4252, failures 18;F8 BAD      18 STUCK holder #: Request Err("Custom(#"), Forfeit Err("Custom;
+824 if r1 != 1347636809 goto 1029 | comparison: cases 387819 different 5137 | states: F8 worlds 30, states 1274, exits tried 4252, failures 18;F8 BAD      18 STUCK holder #: Request Err("Custom(#"), Forfeit Err("Custom;
+840 if r1 != 136 goto 1001 | comparison: cases 384332 different 5132 | states: F8 worlds 30, states 1274, exits tried 4252, failures 18;F8 BAD      18 STUCK holder #: Request Err("InvalidAccountData"), Forfeit E;
+868 if r1 == 0 goto 979 | comparison: cases 378397 different 9254 | states: F8 worlds 30, states 1274, exits tried 4252, failures 18;F8 BAD      18 STUCK holder #: Request Err("Custom(#"), Forfeit Err("Custom;
+892 if r0 > r1 goto 961 | comparison: cases 387545 different 5107 | states: F8 worlds 30, states 1274, exits tried 4252, failures 18;F8 BAD      18 STUCK holder #: Request Err("Custom(#"), Forfeit Err("Custom;
+931 if r8 <= r3 goto 937 | comparison: cases 387181 different 8485 | states: F8 worlds 30, states 1274, exits tried 4252, failures 18;F8 BAD      18 STUCK holder #: Request Err("ArithmeticOverflow"), Forfeit E;
+1585 if r1 != 255 goto 2212 | comparison: cases 384980 different 20164 | states: F8 worlds 30, states 163, exits tried 0, failures 30;F8 BAD      30 STUCK holder #: Withdraw refused: Custom(# (market alive, bu;
+1621 if r0 <= r5 goto 1624 | comparison: cases 387518 different 17882 | states: F8 worlds 30, states 163, exits tried 0, failures 30;F8 BAD      30 STUCK holder #: Withdraw refused: InvalidAccountData (market;
+1648 if r1 == 0 goto 2174 | comparison: cases 379344 different 20439 | states: F8 worlds 30, states 163, exits tried 0, failures 30;F8 BAD      30 STUCK holder #: Withdraw refused: MissingRequiredSignature (;
+1696 if r1 == 0 goto 2164 | comparison: cases 385438 different 21202 | states: F8 worlds 30, states 163, exits tried 0, failures 30;F8 BAD      30 STUCK holder #: Withdraw refused: Custom(# (market alive, bu;
+1728 if r1 == 0 goto 2142 | comparison: cases 385009 different 21171 | states: F8 worlds 30, states 163, exits tried 0, failures 30;F8 BAD      30 STUCK holder #: Withdraw refused: Custom(# (market alive, bu;
+1769 if r0 > r5 goto 2133 | comparison: cases 381490 different 20239 | states: F8 worlds 30, states 163, exits tried 0, failures 30;F8 BAD      30 STUCK holder #: Withdraw refused: Custom(# (market alive, bu;
+1834 if r3 == r4 goto 1837 | comparison: cases 388639 different 36073 | states: F8 worlds 30, states 163, exits tried 0, failures 30;F8 BAD      24 STUCK holder #: Withdraw paid #, expected #;F8 BAD       6 STUCK holder #: Withdraw paid #, expected ##;
+1882 if r6 != 0 goto 1885 | comparison: cases 384862 different 13812 | states: F8 worlds 30, states 163, exits tried 0, failures 30;F8 BAD      30 STUCK holder #: Withdraw refused: Custom(# (market alive, bu;
+1910 if r0 > 0 goto 1913 | comparison: cases 378521 different 16264 | states: F8 worlds 30, states 703, exits tried 1313, failures 29;F8 BAD       3 STUCK holder #: Withdraw paid #, expected #;F8 BAD      26 STUCK holder #: Withdraw refused: Custom(# (market alive, bu;
+1940 if r1 <= r6 goto 1943 | comparison: cases 384801 different 21803 | states: F8 worlds 30, states 907, exits tried 1994, failures 33;F8 BAD       1 STUCK holder #: Withdraw paid ##, expected ##;F8 BAD      10 STUCK holder #: Withdraw paid #, expected #;F8 BAD      22 STUCK holder #: Withdraw refused: Custom(# (market alive, bu;
+1987 if r0 > r7 goto 2095 | comparison: cases 386652 different 22553 | states: F8 worlds 30, states 163, exits tried 0, failures 30;F8 BAD      30 STUCK holder #: Withdraw refused: Custom(# (market alive, bu;
+1998 if r0 == 0 goto 2072 | comparison: cases 387310 different 17915 | states: F8 worlds 30, states 163, exits tried 0, failures 30;F8 BAD      30 STUCK holder #: Withdraw refused: Custom(# (market alive, bu;
+2261 if r0 > 10 goto 3108 | comparison: cases 384276 different 34174 | states: F8 worlds 30, states 3000, exits tried 0, failures 0;
+2290 if r1 != 255 goto 3088 | comparison: cases 384287 different 32869 | states: F8 worlds 30, states 3000, exits tried 0, failures 0;
+2330 if r1 < 17 goto 3068 | comparison: cases 384360 different 32905 | states: F8 worlds 30, states 3000, exits tried 0, failures 0;
+2357 if r2 < 168 goto 3049 | comparison: cases 387757 different 30128 | states: F8 worlds 30, states 3000, exits tried 0, failures 0;
+2379 if r1 == 0 goto 3037 | comparison: cases 387751 different 32441 | states: F8 worlds 30, states 3000, exits tried 0, failures 0;
+2398 if r0 == 0 goto 2404 | comparison: cases 385246 different 0 | states: F8 worlds 30, states 3000, exits tried 9824, failures 0;
+2428 if r1 == 0 goto 3009 | comparison: cases 387161 different 32228 | states: F8 worlds 30, states 3000, exits tried 0, failures 0;
+2442 if r0 == 0 goto 2448 | comparison: cases 387039 different 0 | states: F8 worlds 30, states 3000, exits tried 9824, failures 0;
+2491 if r1 == 0 goto 2973 | comparison: cases 384227 different 33507 | states: F8 worlds 30, states 3000, exits tried 0, failures 0;
+2542 if r4 == r5 goto 2544 | comparison: cases 384538 different 0 | states: F8 worlds 30, states 3000, exits tried 9824, failures 0;
+2583 if r3 == r5 goto 2586 | comparison: cases 384109 different 0 | states: F8 worlds 30, states 3000, exits tried 9824, failures 0;
+2613 if r0 != 0 goto 2618 | comparison: cases 384538 different 31860 | states: F8 worlds 30, states 3000, exits tried 0, failures 0;
+2641 if r1 == 0 goto 2665 | comparison: cases 384312 different 32205 | states: F8 worlds 30, states 3000, exits tried 0, failures 0;
+2681 if r0 <= 0 goto 2946 | comparison: cases 387751 different 29691 | states: F8 worlds 30, states 3000, exits tried 0, failures 0;
+2750 if r0 <= 1000 goto 2938 | comparison: cases 383903 different 27738 | states: F8 worlds 30, states 359, exits tried 0, failures 30;F8 BAD      30 STUCK holder #: Withdraw refused: Custom(# (market alive, bu;
+2783 if r0 > r1 goto 2922 | comparison: cases 387862 different 29612 | states: F8 worlds 30, states 3000, exits tried 0, failures 0;
+3915 if r1 != 6 goto 3929 | comparison: cases 384388 different 530 | states: F8 worlds 30, states 994, exits tried 2000, failures 69;F8 BAD      38 STUCK holder #: Request Err("Custom(#"), Forfeit Err("Custom;F8 BAD      31 STUCK holder #: worthless shares, Forfeit refused: Custom(#;
+3980 if r1 > 5 goto 3983 | comparison: cases 384180 different 875 | states: F8 worlds 30, states 1275, exits tried 3565, failures 18;F8 BAD      16 STUCK holder #: Withdraw paid #, expected #;F8 BAD       2 STUCK holder #: Withdraw paid #, expected ##;
+Core (first number = instruction):
+unchanged file | cases 974711 different 0 | ops 
+82 jump turned round | cases 975829 different 0 | ops 
+124 jump turned round | cases 959162 different 0 | ops 
+303 jump turned round | cases 979195 different 4874 | ops 2 25 
+325 jump turned round | cases 963007 different 4874 | ops 2 25 
+373 jump turned round | cases 973679 different 0 | ops 
+403 jump turned round | cases 979725 different 59 | ops 2 25 
+455 jump turned round | cases 962813 different 4925 | ops 2 25 
+697 jump turned round | cases 973948 different 10567 | ops 1 8 9 24 
+719 jump turned round | cases 974363 different 10290 | ops 1 8 9 24 
+762 jump turned round | cases 973231 different 10980 | ops 1 8 9 24 
+803 jump turned round | cases 961171 different 10978 | ops 1 8 9 24 
+854 jump turned round | cases 957516 different 10300 | ops 1 8 9 24 
+6906 jump turned round | cases 963693 different 5169 | ops 1 21 
+6928 jump turned round | cases 985026 different 5169 | ops 1 21 
+6976 jump turned round | cases 983551 different 0 | ops 
+7006 jump turned round | cases 974884 different 17 | ops 1 21 
+7065 jump turned round | cases 973101 different 5231 | ops 21 
+12648 jump turned round | cases 975616 different 8147 | ops 2 9 
+12670 jump turned round | cases 987701 different 8147 | ops 2 9 
+12718 jump turned round | cases 987855 different 6 | ops 9 
+12748 jump turned round | cases 984163 different 205 | ops 2 9 
+12800 jump turned round | cases 974938 different 8198 | ops 2 9 
+13042 jump turned round | cases 973340 different 14755 | ops 1 8 9 24 
+13064 jump turned round | cases 983105 different 14734 | ops 1 8 9 24 
+13107 jump turned round | cases 970620 different 15726 | ops 1 8 9 24 
+13148 jump turned round | cases 988338 different 15726 | ops 1 8 9 24 
+13199 jump turned round | cases 986030 different 14743 | ops 1 8 9 24 
+13838 jump turned round | cases 984082 different 28321 | ops 2 4 6 7 
+13868 jump turned round | cases 987287 different 28321 | ops 2 4 6 7 
+13910 jump turned round | cases 987382 different 27716 | ops 2 4 6 7 
+13953 jump turned round | cases 979761 different 28843 | ops 2 4 6 7 
+Those not noticed above, again with the added cases (the count of new kinds has a noise of 3 to 4):
+insurance_module 2398 | cases 465079 different 0 | new kinds of error change: 16
+insurance_module 2442 | cases 477512 different 0 | new kinds of error change: 19
+insurance_module 2542 | cases 474351 different 0 | new kinds of error change: 6
+insurance_module 2556 | cases 474150 different 0 | new kinds of error change: 9
+insurance_module 2583 | cases 469515 different 0 | new kinds of error change: 5
+insurance_module 2599 | cases 468877 different 0 | new kinds of error change: 8
+insurance_module 501d | cases 474008 different 267 | new kinds of error change: 4
+insurance_module 504d | cases 478287 different 267 | new kinds of error change: 1
+insurance_module 491d | cases 477675 different 0 | new kinds of error change: 3
+insurance_module 483d | cases 473594 different 0 | new kinds of error change: 4
+percolator 82 | cases 1318818 different 0 | new kinds of error change: 0
+percolator 124 | cases 1312036 different 0 | new kinds of error change: 0
+percolator 373 | cases 1314579 different 8 | new kinds of error change: 2
+percolator 6976 | cases 1314962 different 0 | new kinds of error change: 0 (before the reward authority was added)
+percolator 6976 | cases 1309165 different 4 | new kinds of error change: 0 (after)

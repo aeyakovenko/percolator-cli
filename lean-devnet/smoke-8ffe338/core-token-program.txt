@@ -1,0 +1,685 @@
+op 0
+   System; accounts as they are | 109 -> 109 x 43
+   System; all but one | 109 -> 109 x 43
+   System; all token accounts and the mint of the other program | 109 -> 109 x 43
+   System; one of the other program | 109 -> 109 x 43
+   a repeated account; accounts as they are | 109 -> 109 x 215
+   a repeated account; all but one | 109 -> 109 x 215
+   a repeated account; all token accounts and the mint of the other program | 109 -> 109 x 215
+   a repeated account; one of the other program | 109 -> 109 x 215
+   almost a token program | 103 -> 103 x 56
+   almost a token program | 120 -> 120 x 2296
+   almost a token program | IllegalOwner -> IllegalOwner x 56
+   no program; accounts as they are | 103 -> 103 x 1
+   no program; accounts as they are | 120 -> 120 x 41
+   no program; accounts as they are | IllegalOwner -> IllegalOwner x 1
+   no program; all but one | 103 -> 103 x 1
+   no program; all but one | 120 -> 120 x 41
+   no program; all but one | IllegalOwner -> IllegalOwner x 1
+   no program; all token accounts and the mint of the other program | 103 -> 103 x 1
+   no program; all token accounts and the mint of the other program | 120 -> 120 x 41
+   no program; all token accounts and the mint of the other program | IllegalOwner -> IllegalOwner x 1
+   no program; one of the other program | 103 -> 103 x 1
+   no program; one of the other program | 120 -> 120 x 41
+   no program; one of the other program | IllegalOwner -> IllegalOwner x 1
+   right; accounts as they are | 103 -> 103 x 2
+   right; accounts as they are | IllegalOwner -> IllegalOwner x 1
+   right; accounts as they are | InvalidAccountData -> InvalidAccountData x 1
+   right; accounts as they are | OK -> OK x 39
+   right; all but one | 103 -> 103 x 2
+   right; all but one | IllegalOwner -> IllegalOwner x 1
+   right; all but one | InvalidAccountData -> InvalidAccountData x 1
+   right; all but one | OK -> OK x 39
+   right; all token accounts and the mint of the other program | 103 -> 103 x 1
+   right; all token accounts and the mint of the other program | IllegalOwner -> IllegalOwner x 42
+   right; one of the other program | 103 -> 103 x 1
+   right; one of the other program | IllegalOwner -> IllegalOwner x 42
+   the other token program; accounts as they are | 103 -> 103 x 1
+   the other token program; accounts as they are | IllegalOwner -> IllegalOwner x 42
+   the other token program; all but one | 103 -> 103 x 1
+   the other token program; all but one | IllegalOwner -> IllegalOwner x 42
+   the other token program; all token accounts and the mint of the other program | 103 -> 103 x 2
+   the other token program; all token accounts and the mint of the other program | IllegalOwner -> IllegalOwner x 1
+   the other token program; all token accounts and the mint of the other program | InvalidAccountData -> InvalidAccountData x 1
+   the other token program; all token accounts and the mint of the other program | OK -> OK x 39
+   the other token program; one of the other program | 103 -> 103 x 2
+   the other token program; one of the other program | IllegalOwner -> IllegalOwner x 1
+   the other token program; one of the other program | InvalidAccountData -> InvalidAccountData x 1
+   the other token program; one of the other program | OK -> OK x 39
+   this program; accounts as they are | 103 -> 103 x 1
+   this program; accounts as they are | 120 -> 120 x 41
+   this program; accounts as they are | IllegalOwner -> IllegalOwner x 1
+   this program; all but one | 103 -> 103 x 1
+   this program; all but one | 120 -> 120 x 41
+   this program; all but one | IllegalOwner -> IllegalOwner x 1
+   this program; all token accounts and the mint of the other program | 103 -> 103 x 1
+   this program; all token accounts and the mint of the other program | 120 -> 120 x 41
+   this program; all token accounts and the mint of the other program | IllegalOwner -> IllegalOwner x 1
+   this program; one of the other program | 103 -> 103 x 1
+   this program; one of the other program | 120 -> 120 x 41
+   this program; one of the other program | IllegalOwner -> IllegalOwner x 1
+op 1
+   System; accounts as they are | 120 -> 120 x 27
+   System; all but one | 120 -> 120 x 81
+   System; all token accounts and the mint of the other program | 120 -> 120 x 27
+   System; one of the other program | 120 -> 120 x 81
+   a repeated account; accounts as they are | 109 -> 109 x 243
+   a repeated account; all but one | 109 -> 109 x 729
+   a repeated account; all token accounts and the mint of the other program | 109 -> 109 x 243
+   a repeated account; one of the other program | 109 -> 109 x 729
+   almost a token program | 120 -> 120 x 1512
+   no program; accounts as they are | 120 -> 120 x 27
+   no program; all but one | 120 -> 120 x 81
+   no program; all token accounts and the mint of the other program | 120 -> 120 x 27
+   no program; one of the other program | 120 -> 120 x 81
+   right; accounts as they are | 408 -> 408 x 1
+   right; accounts as they are | OK -> OK x 26
+   right; all but one | 120 -> 120 x 81
+   right; all token accounts and the mint of the other program | 120 -> 120 x 27
+   right; one of the other program | 120 -> 120 x 55
+   right; one of the other program | ExternalAccountDataModified -> ExternalAccountDataModified x 26
+   the other token program; accounts as they are | 120 -> 120 x 27
+   the other token program; all but one | 120 -> 120 x 55
+   the other token program; all but one | IncorrectProgramId -> IncorrectProgramId x 26
+   the other token program; all token accounts and the mint of the other program | 408 -> 408 x 1
+   the other token program; all token accounts and the mint of the other program | OK -> OK x 26
+   the other token program; one of the other program | 120 -> 120 x 81
+   this program; accounts as they are | 120 -> 120 x 27
+   this program; all but one | 120 -> 120 x 81
+   this program; all token accounts and the mint of the other program | 120 -> 120 x 27
+   this program; one of the other program | 120 -> 120 x 81
+op 2
+   System; accounts as they are | 120 -> 120 x 41
+   System; all but one | 120 -> 120 x 123
+   System; all token accounts and the mint of the other program | 120 -> 120 x 41
+   System; one of the other program | 120 -> 120 x 123
+   a repeated account; accounts as they are | 109 -> 109 x 369
+   a repeated account; accounts as they are | 120 -> 120 x 22
+   a repeated account; all but one | 109 -> 109 x 1107
+   a repeated account; all but one | 120 -> 120 x 66
+   a repeated account; all token accounts and the mint of the other program | 109 -> 109 x 369
+   a repeated account; all token accounts and the mint of the other program | 120 -> 120 x 22
+   a repeated account; one of the other program | 109 -> 109 x 1107
+   a repeated account; one of the other program | 120 -> 120 x 66
+   almost a token program | 120 -> 120 x 2296
+   no program; accounts as they are | 120 -> 120 x 41
+   no program; all but one | 120 -> 120 x 123
+   no program; all token accounts and the mint of the other program | 120 -> 120 x 41
+   no program; one of the other program | 120 -> 120 x 123
+   right; accounts as they are | OK -> OK x 41
+   right; all but one | 120 -> 120 x 123
+   right; all token accounts and the mint of the other program | 120 -> 120 x 41
+   right; one of the other program | 120 -> 120 x 82
+   right; one of the other program | ExternalAccountDataModified -> ExternalAccountDataModified x 40
+   right; one of the other program | IncorrectProgramId -> IncorrectProgramId x 1
+   the other token program; accounts as they are | 120 -> 120 x 41
+   the other token program; all but one | 120 -> 120 x 82
+   the other token program; all but one | IncorrectProgramId -> IncorrectProgramId x 40
+   the other token program; all but one | InvalidAccountData -> InvalidAccountData x 1
+   the other token program; all token accounts and the mint of the other program | InvalidAccountData -> InvalidAccountData x 1
+   the other token program; all token accounts and the mint of the other program | OK -> OK x 40
+   the other token program; one of the other program | 120 -> 120 x 123
+   this program; accounts as they are | 120 -> 120 x 41
+   this program; all but one | 120 -> 120 x 123
+   this program; all token accounts and the mint of the other program | 120 -> 120 x 41
+   this program; one of the other program | 120 -> 120 x 123
+op 3
+   System; accounts as they are | 120 -> 120 x 29
+   System; all but one | 120 -> 120 x 87
+   System; all token accounts and the mint of the other program | 120 -> 120 x 29
+   System; one of the other program | 120 -> 120 x 87
+   a repeated account; accounts as they are | 109 -> 109 x 290
+   a repeated account; accounts as they are | 120 -> 120 x 60
+   a repeated account; all but one | 109 -> 109 x 870
+   a repeated account; all but one | 120 -> 120 x 180
+   a repeated account; all token accounts and the mint of the other program | 109 -> 109 x 290
+   a repeated account; all token accounts and the mint of the other program | 120 -> 120 x 60
+   a repeated account; one of the other program | 109 -> 109 x 870
+   a repeated account; one of the other program | 120 -> 120 x 180
+   almost a token program | 120 -> 120 x 1624
+   no program; accounts as they are | 120 -> 120 x 29
+   no program; all but one | 120 -> 120 x 87
+   no program; all token accounts and the mint of the other program | 120 -> 120 x 29
+   no program; one of the other program | 120 -> 120 x 87
+   right; accounts as they are | 510 -> 510 x 1
+   right; accounts as they are | OK -> OK x 28
+   right; all but one | 120 -> 120 x 87
+   right; all token accounts and the mint of the other program | 120 -> 120 x 29
+   right; one of the other program | 120 -> 120 x 58
+   right; one of the other program | ExternalAccountDataModified -> ExternalAccountDataModified x 28
+   right; one of the other program | IncorrectProgramId -> IncorrectProgramId x 1
+   the other token program; accounts as they are | 120 -> 120 x 29
+   the other token program; all but one | 120 -> 120 x 58
+   the other token program; all but one | IncorrectProgramId -> IncorrectProgramId x 28
+   the other token program; all but one | InvalidAccountData -> InvalidAccountData x 1
+   the other token program; all token accounts and the mint of the other program | 510 -> 510 x 1
+   the other token program; all token accounts and the mint of the other program | InvalidAccountData -> InvalidAccountData x 1
+   the other token program; all token accounts and the mint of the other program | OK -> OK x 27
+   the other token program; one of the other program | 120 -> 120 x 87
+   this program; accounts as they are | 120 -> 120 x 29
+   this program; all but one | 120 -> 120 x 87
+   this program; all token accounts and the mint of the other program | 120 -> 120 x 29
+   this program; one of the other program | 120 -> 120 x 87
+op 4
+   System; accounts as they are | 120 -> 120 x 3
+   System; all but one | 120 -> 120 x 9
+   System; all token accounts and the mint of the other program | 120 -> 120 x 3
+   System; one of the other program | 120 -> 120 x 9
+   a repeated account; accounts as they are | 109 -> 109 x 36
+   a repeated account; all but one | 109 -> 109 x 108
+   a repeated account; all token accounts and the mint of the other program | 109 -> 109 x 36
+   a repeated account; one of the other program | 109 -> 109 x 108
+   almost a token program | 120 -> 120 x 168
+   no program; accounts as they are | 120 -> 120 x 3
+   no program; all but one | 120 -> 120 x 9
+   no program; all token accounts and the mint of the other program | 120 -> 120 x 3
+   no program; one of the other program | 120 -> 120 x 9
+   right; accounts as they are | 510 -> 510 x 1
+   right; accounts as they are | OK -> OK x 2
+   right; all but one | 120 -> 120 x 9
+   right; all token accounts and the mint of the other program | 120 -> 120 x 3
+   right; one of the other program | 120 -> 120 x 6
+   right; one of the other program | ExternalAccountDataModified -> ExternalAccountDataModified x 3
+   the other token program; accounts as they are | 120 -> 120 x 3
+   the other token program; all but one | 120 -> 120 x 6
+   the other token program; all but one | IncorrectProgramId -> IncorrectProgramId x 3
+   the other token program; all token accounts and the mint of the other program | 510 -> 510 x 1
+   the other token program; all token accounts and the mint of the other program | OK -> OK x 2
+   the other token program; one of the other program | 120 -> 120 x 9
+   this program; accounts as they are | 120 -> 120 x 3
+   this program; all but one | 120 -> 120 x 9
+   this program; all token accounts and the mint of the other program | 120 -> 120 x 3
+   this program; one of the other program | 120 -> 120 x 9
+op 6
+   System; accounts as they are | 109 -> 109 x 1
+   System; accounts as they are | 120 -> 120 x 78
+   System; accounts as they are | MissingRequiredSignature -> MissingRequiredSignature x 4
+   System; all but one | 109 -> 109 x 2
+   System; all but one | 120 -> 120 x 234
+   System; all but one | MissingRequiredSignature -> MissingRequiredSignature x 12
+   System; all token accounts and the mint of the other program | 109 -> 109 x 1
+   System; all token accounts and the mint of the other program | 120 -> 120 x 78
+   System; all token accounts and the mint of the other program | MissingRequiredSignature -> MissingRequiredSignature x 4
+   System; one of the other program | 109 -> 109 x 2
+   System; one of the other program | 120 -> 120 x 234
+   System; one of the other program | MissingRequiredSignature -> MissingRequiredSignature x 12
+   a repeated account; accounts as they are | 109 -> 109 x 498
+   a repeated account; all but one | 109 -> 109 x 1488
+   a repeated account; all token accounts and the mint of the other program | 109 -> 109 x 498
+   a repeated account; one of the other program | 109 -> 109 x 1488
+   almost a token program | 109 -> 109 x 56
+   almost a token program | 120 -> 120 x 4368
+   almost a token program | MissingRequiredSignature -> MissingRequiredSignature x 224
+   no program; accounts as they are | 109 -> 109 x 1
+   no program; accounts as they are | 120 -> 120 x 78
+   no program; accounts as they are | MissingRequiredSignature -> MissingRequiredSignature x 4
+   no program; all but one | 109 -> 109 x 2
+   no program; all but one | 120 -> 120 x 234
+   no program; all but one | MissingRequiredSignature -> MissingRequiredSignature x 12
+   no program; all token accounts and the mint of the other program | 109 -> 109 x 1
+   no program; all token accounts and the mint of the other program | 120 -> 120 x 78
+   no program; all token accounts and the mint of the other program | MissingRequiredSignature -> MissingRequiredSignature x 4
+   no program; one of the other program | 109 -> 109 x 2
+   no program; one of the other program | 120 -> 120 x 234
+   no program; one of the other program | MissingRequiredSignature -> MissingRequiredSignature x 12
+   right; accounts as they are | 103 -> 103 x 1
+   right; accounts as they are | 109 -> 109 x 1
+   right; accounts as they are | MissingRequiredSignature -> MissingRequiredSignature x 4
+   right; accounts as they are | OK -> OK x 77
+   right; all but one | 109 -> 109 x 2
+   right; all but one | 120 -> 120 x 234
+   right; all but one | MissingRequiredSignature -> MissingRequiredSignature x 12
+   right; all token accounts and the mint of the other program | 109 -> 109 x 1
+   right; all token accounts and the mint of the other program | 120 -> 120 x 78
+   right; all token accounts and the mint of the other program | MissingRequiredSignature -> MissingRequiredSignature x 4
+   right; one of the other program | 103 -> 103 x 1
+   right; one of the other program | 109 -> 109 x 2
+   right; one of the other program | 120 -> 120 x 156
+   right; one of the other program | ExternalAccountDataModified -> ExternalAccountDataModified x 77
+   right; one of the other program | MissingRequiredSignature -> MissingRequiredSignature x 12
+   the other token program; accounts as they are | 109 -> 109 x 1
+   the other token program; accounts as they are | 120 -> 120 x 78
+   the other token program; accounts as they are | MissingRequiredSignature -> MissingRequiredSignature x 4
+   the other token program; all but one | 103 -> 103 x 1
+   the other token program; all but one | 109 -> 109 x 2
+   the other token program; all but one | 120 -> 120 x 156
+   the other token program; all but one | IncorrectProgramId -> IncorrectProgramId x 77
+   the other token program; all but one | MissingRequiredSignature -> MissingRequiredSignature x 12
+   the other token program; all token accounts and the mint of the other program | 103 -> 103 x 1
+   the other token program; all token accounts and the mint of the other program | 109 -> 109 x 1
+   the other token program; all token accounts and the mint of the other program | MissingRequiredSignature -> MissingRequiredSignature x 4
+   the other token program; all token accounts and the mint of the other program | OK -> OK x 77
+   the other token program; one of the other program | 109 -> 109 x 2
+   the other token program; one of the other program | 120 -> 120 x 234
+   the other token program; one of the other program | MissingRequiredSignature -> MissingRequiredSignature x 12
+   this program; accounts as they are | 109 -> 109 x 1
+   this program; accounts as they are | 120 -> 120 x 78
+   this program; accounts as they are | MissingRequiredSignature -> MissingRequiredSignature x 4
+   this program; all but one | 109 -> 109 x 2
+   this program; all but one | 120 -> 120 x 234
+   this program; all but one | MissingRequiredSignature -> MissingRequiredSignature x 12
+   this program; all token accounts and the mint of the other program | 109 -> 109 x 1
+   this program; all token accounts and the mint of the other program | 120 -> 120 x 78
+   this program; all token accounts and the mint of the other program | MissingRequiredSignature -> MissingRequiredSignature x 4
+   this program; one of the other program | 109 -> 109 x 2
+   this program; one of the other program | 120 -> 120 x 234
+   this program; one of the other program | MissingRequiredSignature -> MissingRequiredSignature x 12
+op 7
+   System; accounts as they are | 120 -> 120 x 17
+   System; accounts as they are | MissingRequiredSignature -> MissingRequiredSignature x 3
+   System; all but one | 120 -> 120 x 51
+   System; all but one | MissingRequiredSignature -> MissingRequiredSignature x 9
+   System; all token accounts and the mint of the other program | 120 -> 120 x 17
+   System; all token accounts and the mint of the other program | MissingRequiredSignature -> MissingRequiredSignature x 3
+   System; one of the other program | 120 -> 120 x 51
+   System; one of the other program | MissingRequiredSignature -> MissingRequiredSignature x 9
+   a repeated account; accounts as they are | 109 -> 109 x 120
+   a repeated account; accounts as they are | 120 -> 120 x 14
+   a repeated account; accounts as they are | MissingRequiredSignature -> MissingRequiredSignature x 3
+   a repeated account; all but one | 109 -> 109 x 360
+   a repeated account; all but one | 120 -> 120 x 42
+   a repeated account; all but one | MissingRequiredSignature -> MissingRequiredSignature x 9
+   a repeated account; all token accounts and the mint of the other program | 109 -> 109 x 120
+   a repeated account; all token accounts and the mint of the other program | 120 -> 120 x 14
+   a repeated account; all token accounts and the mint of the other program | MissingRequiredSignature -> MissingRequiredSignature x 3
+   a repeated account; one of the other program | 109 -> 109 x 360
+   a repeated account; one of the other program | 120 -> 120 x 42
+   a repeated account; one of the other program | MissingRequiredSignature -> MissingRequiredSignature x 9
+   almost a token program | 120 -> 120 x 952
+   almost a token program | MissingRequiredSignature -> MissingRequiredSignature x 168
+   no program; accounts as they are | 120 -> 120 x 17
+   no program; accounts as they are | MissingRequiredSignature -> MissingRequiredSignature x 3
+   no program; all but one | 120 -> 120 x 51
+   no program; all but one | MissingRequiredSignature -> MissingRequiredSignature x 9
+   no program; all token accounts and the mint of the other program | 120 -> 120 x 17
+   no program; all token accounts and the mint of the other program | MissingRequiredSignature -> MissingRequiredSignature x 3
+   no program; one of the other program | 120 -> 120 x 51
+   no program; one of the other program | MissingRequiredSignature -> MissingRequiredSignature x 9
+   right; accounts as they are | 103 -> 103 x 1
+   right; accounts as they are | 107 -> 107 x 1
+   right; accounts as they are | 122 -> 122 x 1
+   right; accounts as they are | MissingRequiredSignature -> MissingRequiredSignature x 3
+   right; accounts as they are | OK -> OK x 14
+   right; all but one | 120 -> 120 x 51
+   right; all but one | MissingRequiredSignature -> MissingRequiredSignature x 9
+   right; all token accounts and the mint of the other program | 120 -> 120 x 17
+   right; all token accounts and the mint of the other program | MissingRequiredSignature -> MissingRequiredSignature x 3
+   right; one of the other program | 103 -> 103 x 1
+   right; one of the other program | 107 -> 107 x 1
+   right; one of the other program | 120 -> 120 x 34
+   right; one of the other program | 122 -> 122 x 1
+   right; one of the other program | ExternalAccountDataModified -> ExternalAccountDataModified x 14
+   right; one of the other program | MissingRequiredSignature -> MissingRequiredSignature x 9
+   the other token program; accounts as they are | 120 -> 120 x 17
+   the other token program; accounts as they are | MissingRequiredSignature -> MissingRequiredSignature x 3
+   the other token program; all but one | 103 -> 103 x 1
+   the other token program; all but one | 107 -> 107 x 1
+   the other token program; all but one | 120 -> 120 x 34
+   the other token program; all but one | 122 -> 122 x 1
+   the other token program; all but one | IncorrectProgramId -> IncorrectProgramId x 14
+   the other token program; all but one | MissingRequiredSignature -> MissingRequiredSignature x 9
+   the other token program; all token accounts and the mint of the other program | 103 -> 103 x 1
+   the other token program; all token accounts and the mint of the other program | 107 -> 107 x 1
+   the other token program; all token accounts and the mint of the other program | 122 -> 122 x 1
+   the other token program; all token accounts and the mint of the other program | MissingRequiredSignature -> MissingRequiredSignature x 3
+   the other token program; all token accounts and the mint of the other program | OK -> OK x 14
+   the other token program; one of the other program | 120 -> 120 x 51
+   the other token program; one of the other program | MissingRequiredSignature -> MissingRequiredSignature x 9
+   this program; accounts as they are | 120 -> 120 x 17
+   this program; accounts as they are | MissingRequiredSignature -> MissingRequiredSignature x 3
+   this program; all but one | 120 -> 120 x 51
+   this program; all but one | MissingRequiredSignature -> MissingRequiredSignature x 9
+   this program; all token accounts and the mint of the other program | 120 -> 120 x 17
+   this program; all token accounts and the mint of the other program | MissingRequiredSignature -> MissingRequiredSignature x 3
+   this program; one of the other program | 120 -> 120 x 51
+   this program; one of the other program | MissingRequiredSignature -> MissingRequiredSignature x 9
+op 8
+   System; accounts as they are | 120 -> 120 x 49
+   System; all but one | 120 -> 120 x 147
+   System; all token accounts and the mint of the other program | 120 -> 120 x 49
+   System; one of the other program | 120 -> 120 x 147
+   a repeated account; accounts as they are | 109 -> 109 x 294
+   a repeated account; all but one | 109 -> 109 x 882
+   a repeated account; all token accounts and the mint of the other program | 109 -> 109 x 294
+   a repeated account; one of the other program | 109 -> 109 x 882
+   almost a token program | 120 -> 120 x 2744
+   authority with only word 0 | OK -> OK x 2
+   authority with only word 1 | OK -> OK x 2
+   authority with only word 2 | OK -> OK x 2
+   authority with only word 3 | OK -> OK x 2
+   authority with only word 4 | OK -> OK x 2
+   no program; accounts as they are | 120 -> 120 x 49
+   no program; all but one | 120 -> 120 x 147
+   no program; all token accounts and the mint of the other program | 120 -> 120 x 49
+   no program; one of the other program | 120 -> 120 x 147
+   right; accounts as they are | 101 -> 101 x 1
+   right; accounts as they are | OK -> OK x 48
+   right; all but one | 120 -> 120 x 147
+   right; all token accounts and the mint of the other program | 120 -> 120 x 49
+   right; one of the other program | 101 -> 101 x 1
+   right; one of the other program | 120 -> 120 x 98
+   right; one of the other program | ExternalAccountDataModified -> ExternalAccountDataModified x 48
+   the other token program; accounts as they are | 120 -> 120 x 49
+   the other token program; all but one | 101 -> 101 x 1
+   the other token program; all but one | 120 -> 120 x 98
+   the other token program; all but one | IncorrectProgramId -> IncorrectProgramId x 48
+   the other token program; all token accounts and the mint of the other program | 101 -> 101 x 1
+   the other token program; all token accounts and the mint of the other program | OK -> OK x 48
+   the other token program; one of the other program | 120 -> 120 x 147
+   this program; accounts as they are | 120 -> 120 x 49
+   this program; all but one | 120 -> 120 x 147
+   this program; all token accounts and the mint of the other program | 120 -> 120 x 49
+   this program; one of the other program | 120 -> 120 x 147
+op 9
+   System; accounts as they are | 102 -> 102 x 1
+   System; accounts as they are | 120 -> 120 x 9
+   System; accounts as they are | MissingRequiredSignature -> MissingRequiredSignature x 17
+   System; all but one | 102 -> 102 x 3
+   System; all but one | 120 -> 120 x 27
+   System; all but one | MissingRequiredSignature -> MissingRequiredSignature x 51
+   System; all token accounts and the mint of the other program | 102 -> 102 x 1
+   System; all token accounts and the mint of the other program | 120 -> 120 x 9
+   System; all token accounts and the mint of the other program | MissingRequiredSignature -> MissingRequiredSignature x 17
+   System; one of the other program | 102 -> 102 x 3
+   System; one of the other program | 120 -> 120 x 27
+   System; one of the other program | MissingRequiredSignature -> MissingRequiredSignature x 51
+   a repeated account; accounts as they are | 109 -> 109 x 178
+   a repeated account; all but one | 109 -> 109 x 534
+   a repeated account; all token accounts and the mint of the other program | 109 -> 109 x 178
+   a repeated account; one of the other program | 109 -> 109 x 534
+   almost a token program | 102 -> 102 x 56
+   almost a token program | 120 -> 120 x 504
+   almost a token program | MissingRequiredSignature -> MissingRequiredSignature x 952
+   authority with only word 0 | 108 -> 108 x 1
+   authority with only word 0 | OK -> OK x 4
+   authority with only word 1 | 108 -> 108 x 1
+   authority with only word 1 | OK -> OK x 4
+   authority with only word 2 | 108 -> 108 x 1
+   authority with only word 2 | OK -> OK x 4
+   authority with only word 3 | 108 -> 108 x 1
+   authority with only word 3 | OK -> OK x 4
+   authority with only word 4 | 102 -> 102 x 5
+   no program; accounts as they are | 102 -> 102 x 1
+   no program; accounts as they are | 120 -> 120 x 9
+   no program; accounts as they are | MissingRequiredSignature -> MissingRequiredSignature x 17
+   no program; all but one | 102 -> 102 x 3
+   no program; all but one | 120 -> 120 x 27
+   no program; all but one | MissingRequiredSignature -> MissingRequiredSignature x 51
+   no program; all token accounts and the mint of the other program | 102 -> 102 x 1
+   no program; all token accounts and the mint of the other program | 120 -> 120 x 9
+   no program; all token accounts and the mint of the other program | MissingRequiredSignature -> MissingRequiredSignature x 17
+   no program; one of the other program | 102 -> 102 x 3
+   no program; one of the other program | 120 -> 120 x 27
+   no program; one of the other program | MissingRequiredSignature -> MissingRequiredSignature x 51
+   right; accounts as they are | 102 -> 102 x 1
+   right; accounts as they are | 108 -> 108 x 1
+   right; accounts as they are | MissingRequiredSignature -> MissingRequiredSignature x 17
+   right; accounts as they are | OK -> OK x 8
+   right; all but one | 102 -> 102 x 3
+   right; all but one | 120 -> 120 x 27
+   right; all but one | MissingRequiredSignature -> MissingRequiredSignature x 51
+   right; all token accounts and the mint of the other program | 102 -> 102 x 1
+   right; all token accounts and the mint of the other program | 120 -> 120 x 9
+   right; all token accounts and the mint of the other program | MissingRequiredSignature -> MissingRequiredSignature x 17
+   right; one of the other program | 102 -> 102 x 3
+   right; one of the other program | 108 -> 108 x 1
+   right; one of the other program | 120 -> 120 x 18
+   right; one of the other program | ExternalAccountDataModified -> ExternalAccountDataModified x 8
+   right; one of the other program | MissingRequiredSignature -> MissingRequiredSignature x 51
+   the other token program; accounts as they are | 102 -> 102 x 1
+   the other token program; accounts as they are | 120 -> 120 x 9
+   the other token program; accounts as they are | MissingRequiredSignature -> MissingRequiredSignature x 17
+   the other token program; all but one | 102 -> 102 x 3
+   the other token program; all but one | 108 -> 108 x 1
+   the other token program; all but one | 120 -> 120 x 18
+   the other token program; all but one | IncorrectProgramId -> IncorrectProgramId x 8
+   the other token program; all but one | MissingRequiredSignature -> MissingRequiredSignature x 51
+   the other token program; all token accounts and the mint of the other program | 102 -> 102 x 1
+   the other token program; all token accounts and the mint of the other program | 108 -> 108 x 1
+   the other token program; all token accounts and the mint of the other program | MissingRequiredSignature -> MissingRequiredSignature x 17
+   the other token program; all token accounts and the mint of the other program | OK -> OK x 8
+   the other token program; one of the other program | 102 -> 102 x 3
+   the other token program; one of the other program | 120 -> 120 x 27
+   the other token program; one of the other program | MissingRequiredSignature -> MissingRequiredSignature x 51
+   this program; accounts as they are | 102 -> 102 x 1
+   this program; accounts as they are | 120 -> 120 x 9
+   this program; accounts as they are | MissingRequiredSignature -> MissingRequiredSignature x 17
+   this program; all but one | 102 -> 102 x 3
+   this program; all but one | 120 -> 120 x 27
+   this program; all but one | MissingRequiredSignature -> MissingRequiredSignature x 51
+   this program; all token accounts and the mint of the other program | 102 -> 102 x 1
+   this program; all token accounts and the mint of the other program | 120 -> 120 x 9
+   this program; all token accounts and the mint of the other program | MissingRequiredSignature -> MissingRequiredSignature x 17
+   this program; one of the other program | 102 -> 102 x 3
+   this program; one of the other program | 120 -> 120 x 27
+   this program; one of the other program | MissingRequiredSignature -> MissingRequiredSignature x 51
+op 12
+   System; accounts as they are | 120 -> 120 x 29
+   System; all but one | 120 -> 120 x 87
+   System; all token accounts and the mint of the other program | 120 -> 120 x 29
+   System; one of the other program | 120 -> 120 x 87
+   a repeated account; accounts as they are | 109 -> 109 x 174
+   a repeated account; accounts as they are | 120 -> 120 x 44
+   a repeated account; all but one | 109 -> 109 x 522
+   a repeated account; all but one | 120 -> 120 x 132
+   a repeated account; all token accounts and the mint of the other program | 109 -> 109 x 174
+   a repeated account; all token accounts and the mint of the other program | 120 -> 120 x 44
+   a repeated account; one of the other program | 109 -> 109 x 522
+   a repeated account; one of the other program | 120 -> 120 x 132
+   almost a token program | 120 -> 120 x 1624
+   no program; accounts as they are | 120 -> 120 x 29
+   no program; all but one | 120 -> 120 x 87
+   no program; all token accounts and the mint of the other program | 120 -> 120 x 29
+   no program; one of the other program | 120 -> 120 x 87
+   right; accounts as they are | 116 -> 116 x 4
+   right; accounts as they are | MissingRequiredSignature -> MissingRequiredSignature x 1
+   right; accounts as they are | OK -> OK x 24
+   right; all but one | 120 -> 120 x 87
+   right; all token accounts and the mint of the other program | 120 -> 120 x 29
+   right; one of the other program | 116 -> 116 x 4
+   right; one of the other program | 120 -> 120 x 58
+   right; one of the other program | ExternalAccountDataModified -> ExternalAccountDataModified x 13
+   right; one of the other program | OK -> OK x 12
+   the other token program; accounts as they are | 120 -> 120 x 29
+   the other token program; all but one | 116 -> 116 x 4
+   the other token program; all but one | 120 -> 120 x 58
+   the other token program; all but one | IncorrectProgramId -> IncorrectProgramId x 13
+   the other token program; all but one | OK -> OK x 12
+   the other token program; all token accounts and the mint of the other program | 116 -> 116 x 4
+   the other token program; all token accounts and the mint of the other program | MissingRequiredSignature -> MissingRequiredSignature x 1
+   the other token program; all token accounts and the mint of the other program | OK -> OK x 24
+   the other token program; one of the other program | 120 -> 120 x 87
+   this program; accounts as they are | 120 -> 120 x 29
+   this program; all but one | 120 -> 120 x 87
+   this program; all token accounts and the mint of the other program | 120 -> 120 x 29
+   this program; one of the other program | 120 -> 120 x 87
+op 21
+   System; accounts as they are | 102 -> 102 x 1
+   System; accounts as they are | 120 -> 120 x 3
+   System; accounts as they are | MissingRequiredSignature -> MissingRequiredSignature x 4
+   System; all but one | 102 -> 102 x 3
+   System; all but one | 120 -> 120 x 9
+   System; all but one | MissingRequiredSignature -> MissingRequiredSignature x 12
+   System; all token accounts and the mint of the other program | 102 -> 102 x 1
+   System; all token accounts and the mint of the other program | 120 -> 120 x 3
+   System; all token accounts and the mint of the other program | MissingRequiredSignature -> MissingRequiredSignature x 4
+   System; one of the other program | 102 -> 102 x 3
+   System; one of the other program | 120 -> 120 x 9
+   System; one of the other program | MissingRequiredSignature -> MissingRequiredSignature x 12
+   a repeated account; accounts as they are | 109 -> 109 x 48
+   a repeated account; all but one | 109 -> 109 x 144
+   a repeated account; all token accounts and the mint of the other program | 109 -> 109 x 48
+   a repeated account; one of the other program | 109 -> 109 x 144
+   almost a token program | 102 -> 102 x 56
+   almost a token program | 120 -> 120 x 168
+   almost a token program | MissingRequiredSignature -> MissingRequiredSignature x 224
+   authority with only word 0 | OK -> OK x 3
+   authority with only word 1 | OK -> OK x 3
+   authority with only word 2 | OK -> OK x 3
+   authority with only word 3 | OK -> OK x 3
+   authority with only word 4 | 102 -> 102 x 3
+   no program; accounts as they are | 102 -> 102 x 1
+   no program; accounts as they are | 120 -> 120 x 3
+   no program; accounts as they are | MissingRequiredSignature -> MissingRequiredSignature x 4
+   no program; all but one | 102 -> 102 x 3
+   no program; all but one | 120 -> 120 x 9
+   no program; all but one | MissingRequiredSignature -> MissingRequiredSignature x 12
+   no program; all token accounts and the mint of the other program | 102 -> 102 x 1
+   no program; all token accounts and the mint of the other program | 120 -> 120 x 3
+   no program; all token accounts and the mint of the other program | MissingRequiredSignature -> MissingRequiredSignature x 4
+   no program; one of the other program | 102 -> 102 x 3
+   no program; one of the other program | 120 -> 120 x 9
+   no program; one of the other program | MissingRequiredSignature -> MissingRequiredSignature x 12
+   right; accounts as they are | 102 -> 102 x 1
+   right; accounts as they are | MissingRequiredSignature -> MissingRequiredSignature x 4
+   right; accounts as they are | OK -> OK x 3
+   right; all but one | 102 -> 102 x 3
+   right; all but one | 120 -> 120 x 9
+   right; all but one | MissingRequiredSignature -> MissingRequiredSignature x 12
+   right; all token accounts and the mint of the other program | 102 -> 102 x 1
+   right; all token accounts and the mint of the other program | 120 -> 120 x 3
+   right; all token accounts and the mint of the other program | MissingRequiredSignature -> MissingRequiredSignature x 4
+   right; one of the other program | 102 -> 102 x 3
+   right; one of the other program | 120 -> 120 x 6
+   right; one of the other program | ExternalAccountDataModified -> ExternalAccountDataModified x 3
+   right; one of the other program | MissingRequiredSignature -> MissingRequiredSignature x 12
+   the other token program; accounts as they are | 102 -> 102 x 1
+   the other token program; accounts as they are | 120 -> 120 x 3
+   the other token program; accounts as they are | MissingRequiredSignature -> MissingRequiredSignature x 4
+   the other token program; all but one | 102 -> 102 x 3
+   the other token program; all but one | 120 -> 120 x 6
+   the other token program; all but one | IncorrectProgramId -> IncorrectProgramId x 3
+   the other token program; all but one | MissingRequiredSignature -> MissingRequiredSignature x 12
+   the other token program; all token accounts and the mint of the other program | 102 -> 102 x 1
+   the other token program; all token accounts and the mint of the other program | MissingRequiredSignature -> MissingRequiredSignature x 4
+   the other token program; all token accounts and the mint of the other program | OK -> OK x 3
+   the other token program; one of the other program | 102 -> 102 x 3
+   the other token program; one of the other program | 120 -> 120 x 9
+   the other token program; one of the other program | MissingRequiredSignature -> MissingRequiredSignature x 12
+   this program; accounts as they are | 102 -> 102 x 1
+   this program; accounts as they are | 120 -> 120 x 3
+   this program; accounts as they are | MissingRequiredSignature -> MissingRequiredSignature x 4
+   this program; all but one | 102 -> 102 x 3
+   this program; all but one | 120 -> 120 x 9
+   this program; all but one | MissingRequiredSignature -> MissingRequiredSignature x 12
+   this program; all token accounts and the mint of the other program | 102 -> 102 x 1
+   this program; all token accounts and the mint of the other program | 120 -> 120 x 3
+   this program; all token accounts and the mint of the other program | MissingRequiredSignature -> MissingRequiredSignature x 4
+   this program; one of the other program | 102 -> 102 x 3
+   this program; one of the other program | 120 -> 120 x 9
+   this program; one of the other program | MissingRequiredSignature -> MissingRequiredSignature x 12
+op 24
+   System; accounts as they are | 120 -> 120 x 33
+   System; all but one | 120 -> 120 x 99
+   System; all token accounts and the mint of the other program | 120 -> 120 x 33
+   System; one of the other program | 120 -> 120 x 99
+   a repeated account; accounts as they are | 109 -> 109 x 198
+   a repeated account; all but one | 109 -> 109 x 594
+   a repeated account; all token accounts and the mint of the other program | 109 -> 109 x 198
+   a repeated account; one of the other program | 109 -> 109 x 594
+   almost a token program | 120 -> 120 x 1848
+   no program; accounts as they are | 120 -> 120 x 33
+   no program; all but one | 120 -> 120 x 99
+   no program; all token accounts and the mint of the other program | 120 -> 120 x 33
+   no program; one of the other program | 120 -> 120 x 99
+   right; accounts as they are | 101 -> 101 x 1
+   right; accounts as they are | OK -> OK x 32
+   right; all but one | 120 -> 120 x 99
+   right; all token accounts and the mint of the other program | 120 -> 120 x 33
+   right; one of the other program | 101 -> 101 x 1
+   right; one of the other program | 120 -> 120 x 66
+   right; one of the other program | ExternalAccountDataModified -> ExternalAccountDataModified x 32
+   the other token program; accounts as they are | 120 -> 120 x 33
+   the other token program; all but one | 101 -> 101 x 1
+   the other token program; all but one | 120 -> 120 x 66
+   the other token program; all but one | IncorrectProgramId -> IncorrectProgramId x 32
+   the other token program; all token accounts and the mint of the other program | 101 -> 101 x 1
+   the other token program; all token accounts and the mint of the other program | OK -> OK x 32
+   the other token program; one of the other program | 120 -> 120 x 99
+   this program; accounts as they are | 120 -> 120 x 33
+   this program; all but one | 120 -> 120 x 99
+   this program; all token accounts and the mint of the other program | 120 -> 120 x 33
+   this program; one of the other program | 120 -> 120 x 99
+op 25
+   System; accounts as they are | 102 -> 102 x 1
+   System; accounts as they are | 120 -> 120 x 5
+   System; accounts as they are | MissingRequiredSignature -> MissingRequiredSignature x 1
+   System; all but one | 102 -> 102 x 3
+   System; all but one | 120 -> 120 x 15
+   System; all but one | MissingRequiredSignature -> MissingRequiredSignature x 3
+   System; all token accounts and the mint of the other program | 102 -> 102 x 1
+   System; all token accounts and the mint of the other program | 120 -> 120 x 5
+   System; all token accounts and the mint of the other program | MissingRequiredSignature -> MissingRequiredSignature x 1
+   System; one of the other program | 102 -> 102 x 3
+   System; one of the other program | 120 -> 120 x 15
+   System; one of the other program | MissingRequiredSignature -> MissingRequiredSignature x 3
+   a repeated account; accounts as they are | 109 -> 109 x 42
+   a repeated account; all but one | 109 -> 109 x 126
+   a repeated account; all token accounts and the mint of the other program | 109 -> 109 x 42
+   a repeated account; one of the other program | 109 -> 109 x 126
+   almost a token program | 102 -> 102 x 56
+   almost a token program | 120 -> 120 x 280
+   almost a token program | MissingRequiredSignature -> MissingRequiredSignature x 56
+   authority with only word 0 | 108 -> 108 x 1
+   authority with only word 0 | OK -> OK x 4
+   authority with only word 1 | 108 -> 108 x 1
+   authority with only word 1 | OK -> OK x 4
+   authority with only word 2 | 108 -> 108 x 1
+   authority with only word 2 | OK -> OK x 4
+   authority with only word 3 | 108 -> 108 x 1
+   authority with only word 3 | OK -> OK x 4
+   authority with only word 4 | 102 -> 102 x 5
+   no program; accounts as they are | 102 -> 102 x 1
+   no program; accounts as they are | 120 -> 120 x 5
+   no program; accounts as they are | MissingRequiredSignature -> MissingRequiredSignature x 1
+   no program; all but one | 102 -> 102 x 3
+   no program; all but one | 120 -> 120 x 15
+   no program; all but one | MissingRequiredSignature -> MissingRequiredSignature x 3
+   no program; all token accounts and the mint of the other program | 102 -> 102 x 1
+   no program; all token accounts and the mint of the other program | 120 -> 120 x 5
+   no program; all token accounts and the mint of the other program | MissingRequiredSignature -> MissingRequiredSignature x 1
+   no program; one of the other program | 102 -> 102 x 3
+   no program; one of the other program | 120 -> 120 x 15
+   no program; one of the other program | MissingRequiredSignature -> MissingRequiredSignature x 3
+   right; accounts as they are | 102 -> 102 x 1
+   right; accounts as they are | 108 -> 108 x 1
+   right; accounts as they are | MissingRequiredSignature -> MissingRequiredSignature x 1
+   right; accounts as they are | OK -> OK x 4
+   right; all but one | 102 -> 102 x 3
+   right; all but one | 120 -> 120 x 15
+   right; all but one | MissingRequiredSignature -> MissingRequiredSignature x 3
+   right; all token accounts and the mint of the other program | 102 -> 102 x 1
+   right; all token accounts and the mint of the other program | 120 -> 120 x 5
+   right; all token accounts and the mint of the other program | MissingRequiredSignature -> MissingRequiredSignature x 1
+   right; one of the other program | 102 -> 102 x 3
+   right; one of the other program | 108 -> 108 x 1
+   right; one of the other program | 120 -> 120 x 10
+   right; one of the other program | ExternalAccountDataModified -> ExternalAccountDataModified x 4
+   right; one of the other program | MissingRequiredSignature -> MissingRequiredSignature x 3
+   the other token program; accounts as they are | 102 -> 102 x 1
+   the other token program; accounts as they are | 120 -> 120 x 5
+   the other token program; accounts as they are | MissingRequiredSignature -> MissingRequiredSignature x 1
+   the other token program; all but one | 102 -> 102 x 3
+   the other token program; all but one | 108 -> 108 x 1
+   the other token program; all but one | 120 -> 120 x 10
+   the other token program; all but one | IncorrectProgramId -> IncorrectProgramId x 4
+   the other token program; all but one | MissingRequiredSignature -> MissingRequiredSignature x 3
+   the other token program; all token accounts and the mint of the other program | 102 -> 102 x 1
+   the other token program; all token accounts and the mint of the other program | 108 -> 108 x 1
+   the other token program; all token accounts and the mint of the other program | MissingRequiredSignature -> MissingRequiredSignature x 1
+   the other token program; all token accounts and the mint of the other program | OK -> OK x 4
+   the other token program; one of the other program | 102 -> 102 x 3
+   the other token program; one of the other program | 120 -> 120 x 15
+   the other token program; one of the other program | MissingRequiredSignature -> MissingRequiredSignature x 3
+   this program; accounts as they are | 102 -> 102 x 1
+   this program; accounts as they are | 120 -> 120 x 5
+   this program; accounts as they are | MissingRequiredSignature -> MissingRequiredSignature x 1
+   this program; all but one | 102 -> 102 x 3
+   this program; all but one | 120 -> 120 x 15
+   this program; all but one | MissingRequiredSignature -> MissingRequiredSignature x 3
+   this program; all token accounts and the mint of the other program | 102 -> 102 x 1
+   this program; all token accounts and the mint of the other program | 120 -> 120 x 5
+   this program; all token accounts and the mint of the other program | MissingRequiredSignature -> MissingRequiredSignature x 1
+   this program; one of the other program | 102 -> 102 x 3
+   this program; one of the other program | 120 -> 120 x 15
+   this program; one of the other program | MissingRequiredSignature -> MissingRequiredSignature x 3

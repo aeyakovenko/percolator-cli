@@ -1,0 +1,77 @@
+F8 worlds 1500, states 180000, exits tried 546002, failures 0
+F8 step    2846 Cancel | Custom(100
+F8 step    4986 Cancel | Custom(511
+F8 step    1084 Cancel | OK
+F8 step    2797 Close | Custom(100
+F8 step    5051 Close | Custom(509
+F8 step    1096 Close | OK
+F8 step    8793 Core gain or repayment
+F8 step   17311 Core loss or loan
+F8 step    3897 Deposit | ArithmeticOverflow
+F8 step    1688 Deposit | Custom(101
+F8 step     465 Deposit | Custom(103
+F8 step     602 Deposit | Custom(110
+F8 step   11917 Deposit | Custom(119
+F8 step    6752 Deposit | Custom(508
+F8 step     712 Deposit | IllegalOwner
+F8 step   19153 Deposit | OK
+F8 step    5572 Forfeit | Custom(100
+F8 step    2213 Forfeit | Custom(108
+F8 step    6936 Forfeit | Custom(516
+F8 step    3075 Forfeit | OK
+F8 step    5623 Request | Custom(100
+F8 step    3671 Request | Custom(103
+F8 step    1205 Request | Custom(108
+F8 step     206 Request | Custom(110
+F8 step    2153 Request | Custom(508
+F8 step    2106 Request | Custom(514
+F8 step     188 Request | InvalidAccountData
+F8 step    2762 Request | OK
+F8 step    2850 Stranger | Custom(100
+F8 step    6195 Stranger | Custom(111
+F8 step      24 Stranger | InvalidAccountData
+F8 step    8469 Withdraw | Custom(100
+F8 step    2707 Withdraw | Custom(103
+F8 step    2729 Withdraw | Custom(108
+F8 step    2698 Withdraw | Custom(505
+F8 step    6103 Withdraw | Custom(511
+F8 step     292 Withdraw | Custom(512
+F8 step    1507 Withdraw | Custom(513
+F8 step    2672 Withdraw | OK
+F8 step     980 market winding down, resolved, gone or replaced
+F8 exit   34166 delay, market alive, request open: false, worth 0: false, Request > Withdraw 0 > Close
+F8 exit  123067 delay, market alive, request open: false, worth 0: false, Request > Withdraw > Close
+F8 exit   54044 delay, market alive, request open: false, worth 0: true, Close
+F8 exit   77276 delay, market alive, request open: false, worth 0: true, Forfeit > Close
+F8 exit   18243 delay, market alive, request open: true, also Forfeit > Close
+F8 exit    7640 delay, market alive, request open: true, worth 0: false, Withdraw 0 > Close
+F8 exit    2519 delay, market alive, request open: true, worth 0: false, Withdraw 0 > Forfeit > Close
+F8 exit   14487 delay, market alive, request open: true, worth 0: false, Withdraw 0 > Request > Withdraw 0 > Close
+F8 exit    9689 delay, market alive, request open: true, worth 0: false, Withdraw 0 > Request > Withdraw > Close
+F8 exit    9893 delay, market alive, request open: true, worth 0: false, Withdraw > Close
+F8 exit    3823 delay, market alive, request open: true, worth 0: false, Withdraw > Forfeit > Close
+F8 exit     540 delay, market alive, request open: true, worth 0: false, Withdraw > Request > Withdraw 0 > Close
+F8 exit   20587 delay, market alive, request open: true, worth 0: false, Withdraw > Request > Withdraw > Close
+F8 exit    4642 delay, market alive, request open: true, worth 0: true, Withdraw 0 > Close
+F8 exit   13601 delay, market alive, request open: true, worth 0: true, Withdraw 0 > Forfeit > Close
+F8 exit    2720 delay, market gone, request open: false, worth 0: true, Close
+F8 exit    2602 delay, market gone, request open: false, worth 0: true, Forfeit > Close
+F8 exit    1155 delay, market gone, request open: true, also Forfeit > Close
+F8 exit     188 delay, market gone, request open: true, worth 0: true, Withdraw 0 > Close
+F8 exit     967 delay, market gone, request open: true, worth 0: true, Withdraw 0 > Forfeit > Close
+F8 exit    2126 delay, market replaced, request open: false, worth 0: true, Close
+F8 exit    2861 delay, market replaced, request open: false, worth 0: true, Forfeit > Close
+F8 exit    1376 delay, market replaced, request open: true, also Forfeit > Close
+F8 exit     286 delay, market replaced, request open: true, worth 0: true, Withdraw 0 > Close
+F8 exit    1090 delay, market replaced, request open: true, worth 0: true, Withdraw 0 > Forfeit > Close
+F8 exit   23451 no delay, market alive, request open: false, also Forfeit > Close
+F8 exit   11569 no delay, market alive, request open: false, worth 0: false, Withdraw 0 > Close
+F8 exit   43424 no delay, market alive, request open: false, worth 0: false, Withdraw > Close
+F8 exit   28636 no delay, market alive, request open: false, worth 0: true, Close
+F8 exit   23451 no delay, market alive, request open: false, worth 0: true, Withdraw 0 > Close
+F8 exit     974 no delay, market gone, request open: false, also Forfeit > Close
+F8 exit    1090 no delay, market gone, request open: false, worth 0: true, Close
+F8 exit     974 no delay, market gone, request open: false, worth 0: true, Withdraw 0 > Close
+F8 exit     992 no delay, market replaced, request open: false, also Forfeit > Close
+F8 exit     861 no delay, market replaced, request open: false, worth 0: true, Close
+F8 exit     992 no delay, market replaced, request open: false, worth 0: true, Withdraw 0 > Close

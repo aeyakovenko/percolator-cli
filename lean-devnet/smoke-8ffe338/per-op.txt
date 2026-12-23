@@ -1,0 +1,55 @@
+INSURANCE
+  direct  op 0: test calls ok 55 / err 14, fault sets 1+7, cases 21433 (success 7167), different 0; CU of test calls 4354..4366, change 0..0; all cases CU change -230..17; successes: mean 4359 CU, change 0..0 mean +0.0
+  direct  op 1: test calls ok 71 / err 49, fault sets 3+15, cases 215644 (success 22416), different 0; CU of test calls 4402..6672, change -390..-253; all cases CU change -1399638..271; successes: mean 4477 CU, change -392..-244 mean -370.9
+  direct  op 2: test calls ok 30 / err 28, fault sets 3+15, cases 199425 (success 30249), different 0; CU of test calls 1378..6656, change -27..-26; all cases CU change -6256..17; successes: mean 3316 CU, change -27..-25 mean -26.4
+  direct  op 3: test calls ok 14 / err 0, fault sets 1+0, cases 1738 (success 665), different 0; CU of test calls 319..319, change 0..0; all cases CU change -253..16; successes: mean 322 CU, change 0..0 mean +0.0
+  direct  op 4: test calls ok 13 / err 17, fault sets 2+9, cases 31709 (success 5817), different 0; CU of test calls 755..928, change -100..-97; all cases CU change -897..127; successes: mean 777 CU, change -100..-97 mean -97.6
+  direct  op 5: test calls ok 2 / err 3, fault sets 1+3, cases 4121 (success 203), different 0; CU of test calls 431..431, change 0..0; all cases CU change -403..37; successes: mean 431 CU, change 0..0 mean +0.0
+  direct  op 6: test calls ok 0 / err 21, fault sets 0+3, cases 3288 (success 0), different 0; all cases CU change -174..642
+  inner as direct  op 8: test calls ok 0 / err 1, fault sets 0+1, cases 3442 (success 0), different 0; all cases CU change -264..17
+  made up  op 0: test calls ok 243 / err 0, fault sets 1+4, cases 18831 (success 7683), different 0; CU of test calls 3147..4366, change 0..0; all cases CU change -230..17; successes: mean 4105 CU, change 0..0 mean +0.0
+  made up  op 1: test calls ok 88 / err 272, fault sets 2+14, cases 193261 (success 12952), different 0; CU of test calls 4369..4563, change -390..-241; all cases CU change -1399638..262; successes: mean 4408 CU, change -392..-240 mean -261.1
+CORE
+  direct  op 0: test calls ok 165 / err 7, fault sets 1+4, cases 82281 (success 4484), different 0; CU of test calls 5327..7289, change 0..0; all cases CU change 0..0; successes: mean 5775 CU, change 0..0 mean +0.0
+  direct  op 1: test calls ok 0 / err 1, fault sets 0+1, cases 740 (success 0), different 0; all cases CU change 0..0
+  direct  op 10: test calls ok 339 / err 29, fault sets 1+7, cases 24359 (success 13026), different 0; CU of test calls 777..1813, change 0..0; all cases CU change 0..0; successes: mean 1062 CU, change 0..0 mean +0.0
+  direct  op 11: test calls ok 461 / err 38, fault sets 1+7, cases 121536 (success 44546), different 0; CU of test calls 2779..13750, change 0..0; all cases CU change 0..0; successes: mean 3836 CU, change 0..0 mean +0.0
+  direct  op 12: test calls ok 59 / err 35, fault sets 1+7, cases 114898 (success 22375), different 0; CU of test calls 2640..7978, change 0..0; all cases CU change 0..0; successes: mean 5667 CU, change 0..0 mean +0.0
+  direct  op 13: test calls ok 81 / err 7, fault sets 1+6, cases 203993 (success 97600), different 0; CU of test calls 1343..2581, change 0..0; all cases CU change 0..0; successes: mean 1566 CU, change 0..0 mean +0.0
+  direct  op 14: test calls ok 30 / err 8, fault sets 1+2, cases 6654 (success 3601), different 0; CU of test calls 321..321, change 0..0; all cases CU change 0..0; successes: mean 321 CU, change 0..0 mean +0.0
+  direct  op 15: test calls ok 0 / err 2, fault sets 0+1, cases 2191 (success 0), different 0; all cases CU change 0..0
+  direct  op 16: test calls ok 41 / err 0, fault sets 1+0, cases 5161 (success 3392), different 0; CU of test calls 455..477, change 0..0; all cases CU change 0..0; successes: mean 476 CU, change 0..0 mean +0.0
+  direct  op 17: test calls ok 36 / err 5, fault sets 1+2, cases 16583 (success 9685), different 0; CU of test calls 657..738, change 0..0; all cases CU change 0..0; successes: mean 664 CU, change 0..0 mean +0.0
+  direct  op 18: test calls ok 0 / err 7, fault sets 0+1, cases 1019 (success 0), different 0; all cases CU change 0..0
+  direct  op 19: test calls ok 20 / err 8, fault sets 1+3, cases 8324 (success 4854), different 0; CU of test calls 688..1155, change 0..0; all cases CU change 0..0; successes: mean 1112 CU, change 0..0 mean +0.0
+  direct  op 2: test calls ok 261 / err 13, fault sets 1+7, cases 34117 (success 13031), different 0; CU of test calls 732..939, change 0..0; all cases CU change 0..0; successes: mean 902 CU, change 0..0 mean +0.0
+  direct  op 20: test calls ok 0 / err 1, fault sets 0+1, cases 658 (success 0), different 0; all cases CU change 0..0
+  direct  op 21: test calls ok 3 / err 1, fault sets 1+1, cases 23053 (success 5559), different 0; CU of test calls 1871..1871, change 50..50; all cases CU change 0..53; successes: mean 1885 CU, change 50..53 mean +50.0
+  direct  op 22: test calls ok 30 / err 0, fault sets 1+0, cases 7589 (success 6444), different 0; CU of test calls 220..220, change 0..0; all cases CU change 0..0; successes: mean 220 CU, change 0..0 mean +0.0
+  direct  op 23: test calls ok 99 / err 40, fault sets 1+7, cases 49742 (success 22122), different 0; CU of test calls 4932..13596, change 0..0; all cases CU change 0..0; successes: mean 6244 CU, change 0..0 mean +0.0
+  direct  op 24: test calls ok 40 / err 1, fault sets 1+1, cases 64576 (success 6958), different 0; CU of test calls 1778..1778, change 45..45; all cases CU change 0..48; successes: mean 1867 CU, change 45..48 mean +45.1
+  direct  op 25: test calls ok 4 / err 3, fault sets 1+2, cases 27879 (success 5275), different 0; CU of test calls 1873..1873, change 51..51; all cases CU change 0..54; successes: mean 1892 CU, change 51..54 mean +51.0
+  direct  op 3: test calls ok 0 / err 3, fault sets 0+2, cases 2612 (success 0), different 0; all cases CU change 0..0
+  direct  op 4: test calls ok 7250 / err 13, fault sets 1+5, cases 56919 (success 25213), different 0; CU of test calls 467..1029, change 0..0; all cases CU change 0..0; successes: mean 703 CU, change 0..0 mean +0.0
+  direct  op 5: test calls ok 465 / err 2, fault sets 1+2, cases 8924 (success 6105), different 0; CU of test calls 1097..1097, change 0..0; all cases CU change 0..0; successes: mean 1097 CU, change 0..0 mean +0.0
+  direct  op 6: test calls ok 465 / err 7, fault sets 1+5, cases 153318 (success 14282), different 0; CU of test calls 1755..4079, change 45..48; all cases CU change 0..48; successes: mean 2133 CU, change 45..48 mean +45.5
+  direct  op 7: test calls ok 69 / err 15, fault sets 1+7, cases 77155 (success 14758), different 0; CU of test calls 2212..4351, change 39..42; all cases CU change 0..42; successes: mean 2656 CU, change 39..42 mean +39.1
+  direct  op 8: test calls ok 33 / err 1, fault sets 1+1, cases 64888 (success 7138), different 0; CU of test calls 1765..1765, change 45..45; all cases CU change 0..48; successes: mean 1851 CU, change 45..48 mean +45.1
+  direct  op 9: test calls ok 4 / err 4, fault sets 1+2, cases 27814 (success 5247), different 0; CU of test calls 1860..1860, change 51..51; all cases CU change 0..54; successes: mean 1879 CU, change 51..54 mean +51.0
+  inner as direct  op 12: test calls ok 0 / err 4, fault sets 0+1, cases 6064 (success 1), different 0; all cases CU change 0..0; successes: mean 5941 CU, change 0..0 mean +0.0
+  inner as direct  op 21: test calls ok 0 / err 13, fault sets 0+1, cases 9632 (success 1), different 0; all cases CU change 0..50; successes: mean 1872 CU, change 50..50 mean +50.0
+  inner as direct  op 22: test calls ok 0 / err 21, fault sets 0+1, cases 2496 (success 1), different 0; all cases CU change 0..0; successes: mean 220 CU, change 0..0 mean +0.0
+  inner as direct  op 24: test calls ok 9 / err 0, fault sets 1+0, cases 32075 (success 6288), different 0; CU of test calls 1778..1778, change 45..45; all cases CU change 0..48; successes: mean 1816 CU, change 45..48 mean +45.1
+  inner as direct  op 25: test calls ok 0 / err 1, fault sets 0+1, cases 3692 (success 1), different 0; all cases CU change 0..51; successes: mean 1873 CU, change 51..51 mean +51.0
+  inner as direct  op 4: test calls ok 0 / err 447, fault sets 0+1, cases 1767 (success 1), different 0; all cases CU change 0..0; successes: mean 467 CU, change 0..0 mean +0.0
+  inner as direct  op 5: test calls ok 0 / err 33, fault sets 0+2, cases 1873 (success 1), different 0; all cases CU change 0..0; successes: mean 1097 CU, change 0..0 mean +0.0
+  inner as direct  op 6: test calls ok 44 / err 4, fault sets 1+2, cases 61089 (success 8987), different 0; CU of test calls 1755..3959, change 45..48; all cases CU change 0..48; successes: mean 2017 CU, change 45..48 mean +45.4
+  inner as direct  op 7: test calls ok 0 / err 33, fault sets 0+3, cases 13893 (success 3), different 0; all cases CU change 0..39; successes: mean 2756 CU, change 39..39 mean +39.0
+  inner as direct  op 8: test calls ok 62 / err 0, fault sets 1+1, cases 67091 (success 7970), different 0; CU of test calls 1765..3969, change 45..48; all cases CU change 0..48; successes: mean 2070 CU, change 45..48 mean +45.4
+  inner as direct  op 9: test calls ok 0 / err 24, fault sets 0+1, cases 35507 (success 1), different 0; all cases CU change 0..51; successes: mean 1860 CU, change 51..51 mean +51.0
+  through CPI Vault/other op 0: test calls ok 32 / err 1, fault sets 1+2, cases 14623 (success 7372), different 0; CU of test calls 1097..1097, change 0..0; all cases CU change 0..0; successes: mean 1097 CU, change 0..0 mean +0.0
+  through CPI Vault/other op 1: test calls ok 551 / err 1, fault sets 1+5, cases 103616 (success 7164), different 0; CU of test calls 220..3969, change 0..53; all cases CU change 0..53; successes: mean 1419 CU, change 0..53 mean +32.3
+  through CPI Vault/other op 2: test calls ok 69 / err 0, fault sets 1+4, cases 161159 (success 9827), different 0; CU of test calls 1755..3959, change 45..54; all cases CU change 0..54; successes: mean 1945 CU, change 45..54 mean +48.9
+  through CPI Vault/other op 3: test calls ok 28 / err 1, fault sets 1+5, cases 164146 (success 12135), different 0; CU of test calls 2212..4256, change 39..42; all cases CU change 0..42; successes: mean 2902 CU, change 39..42 mean +39.3
+  through CPI Vault/other op 4: test calls ok 2 / err 2, fault sets 1+2, cases 43676 (success 12964), different 0; CU of test calls 7696..8052, change 45..45; all cases CU change 0..48; successes: mean 7735 CU, change 45..48 mean +45.0
+  through CPI Vault/other op 9: test calls ok 4 / err 0, fault sets 1+0, cases 23122 (success 5134), different 0; CU of test calls 2212..2212, change 39..39; all cases CU change 0..42; successes: mean 2219 CU, change 39..42 mean +39.0

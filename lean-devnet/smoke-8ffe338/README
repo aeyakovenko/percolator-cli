@@ -1,0 +1,41 @@
+percolator-lean 8ffe338 (Insurance Deposit, Request, Cancel, Forfeit and the token transfer as declared handlers) against a7d72f2. LiteSVM only, nothing sent to a network.
+Program files: the 8ffe338 strict build, 12 of 12 hashes equal its log and pins. Only percolator.so (134752 -> 136392 bytes) and insurance_module.so (28528 -> 32560) differ.
+
+RESULT
+  I found no way to take money from another holder, no way to burn shares worth 1 or more with Forfeit, and no holder who is stuck.
+  One change that was not announced: Deposit no longer writes slot / 16 into bytes 4 to 7 of the receipt (now 0). No program reads them. src/lean/insurance-module.ts still parses the field (lastDepositBucket).
+
+1. CORE (core-token-program.txt, per-op.txt)   1,932,504 cases, no difference, error codes included
+  Token program: right, wrong, System, none, Token-2022, a repeated account, and addresses that agree with a real one in some of the four words. Mint and token accounts of either program (all, one, all but one), 1 or 2 extra accounts, a second fault.
+  Direct in ops 0, 6, 7, 8, 9, 12, 21, 24, 25 and through Vault, Insurance, Reward and Incentives. A wrong token program gave 120 before and gives 120 now, because an older check stands before the new one.
+  Valid Token-2022 calls work the same in both. CU +39 to +54 per call with a transfer, Liquidate 0.
+
+2. INSURANCE (insurance-changes.txt has every old code -> new code)   692,892 cases, only the announced differences and the one above
+  The opcode bytes are 1 Deposit, 2 Withdraw, 3 CloseReceipt, 4 Request, 5 Cancel, 6 Forfeit. Withdraw, CloseReceipt and InitPool: same results.
+  Repeated accounts in every position, extra trailing and missing accounts for ops 1, 4, 5, 6: another count than 10, 4, 2, 4 is always refused; Forfeit refuses every repeated account; for the others nothing changed.
+  Leftover data in an unused receipt: shares, pending, timer, request slot and limit are each refused. Leftovers in the start slot and the minimum are accepted and overwritten.
+  CU: Deposit -240 to -392, Request -100, Withdraw -26, Cancel and Close 0.
+
+3. HOLDERS (flow8.rs; random-states.txt, real-close.txt)
+  1,500 random pools with the real Core, 4 holders each, 180,000 states: both kinds, with and without delay and cooldown, losses to 0 or 1, loans and repayments, donations, market winding down, resolved, gone, replaced (also with money in it).
+  After every instruction: no other holder's payout or share value fell, receipts and wallets of others unchanged, wallet gain = pool loss. Forfeit went through 3,075 times, always with shares worth 0, and paid nothing. 9,069 calls signed by a stranger: all refused.
+  In every state every holder was taken out on a copy, 546,002 exits, none stuck. With a delay exactly one of Request and Forfeit is open when nothing is requested.
+  A request made before the market was closed or replaced, or whose value fell to 0 while waiting: both Forfeit and (after the wait) Withdraw for 0 work, then Close.
+  Without a delay: Withdraw always works; with shares worth 0 also Forfeit. 8 more worlds in which Core itself closes the market and it is made again at the same address: same.
+  Careful, not new: shares can be worth 1 or more only because money is lent to winners. Then Withdraw works but pays less, down to 0, and burns the shares. A holder should set minPayout or wait for the repayment.
+
+4. CLIENT, before these files go live
+  insDeposit in src/lean/insurance-module.ts sends 9 bytes when minShares is not given. The new program refuses that; it must always send 17. insDepositWithSubmit passes through the same function.
+  There is no client function for Forfeit yet.
+
+WOULD THE TESTS NOTICE? (planted.txt)
+  Good file: 0. Insurance, 121 broken copies, every third jump of the changed code and 31 instructions of Forfeit left out one by one: 103 noticed at once, 2 were not valid programs.
+  16 were not. 4 of them (the Forfeit log event) showed a gap: the event was not checked. Now it is, and it is right.
+  The rest, judged by reading the instructions: 4 compare later words of the token program address, which Core checks again; 2 only change the error code of a refused call; 6 reload a value that is there already or sit in a branch that cannot be reached.
+  Core, 31 broken copies: 27 noticed at once. 2 more after adding authorities with one word that is not 0 (insurance, buffer, reward; both files treat them the same). The other 2 are in the new token program check, behind the older one.
+
+NOT COVERED
+  Devnet. Frozen token accounts and Token-2022 mints with extensions. Losses, loans and the replaced market in the random states are written into Core's accounts, not produced by trades.
+  Insurance: when both files refuse, another error code is listed, not flagged. Signer and writable flags inside calls to other programs. Two thirds of the jumps of the changed Insurance code were not broken.
+
+RUN AGAIN   export KIT=<copy of this folder>, mkdir -p $KIT/logs $KIT/mut; READ=<clone of percolator-lean> ./root.sh e8 8ffe338 <folder with the new files>; litesvm needs the feature persistence-internal; add "mod flow8" next to "mod vault" in boring_tests.rs; ./build.sh e8; ./run8.sh, ./runflow.sh, ./plant8.sh 0|1, ./plant8c.sh, ./again8.sh.
