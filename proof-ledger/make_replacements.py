@@ -5027,6 +5027,10 @@ add("TypedGovernanceSpecs.gov_unlock_owner_only_and_disjoint_from_voting", [_G +
     "b9eb060 review: UnlockPaysTheOwner: only the owner, only after the lock, exactly the amount; nothing but escrow, vault and the named token "
     "account changes. UnlockWorks: no proposal or realm state can stop it. || prior: " + _ov + ": " + _r[:600])
 
+# b9eb060..86d5cfb (PropAMM Init and EWMA crank and settlement as declared handlers): 7 rows flagged. Six say word for word the same and only
+# follow a definition. certified_ewmaOracle_crank_sound is worded anew: CrankProgram (what every successful crank read, called and wrote, with
+# the exact price of crankPlan) and the step bound, in place of the trace over program memory; it assumes CpiPolicyNested. Proof build at
+# 86d5cfb: PROOF-EXIT=0, no sorryAx. No verdict changed.
 R = list({r[0]: r for r in R}.values())  # a later add() for the same row overrides an earlier one (re-reviews)
 with open(os.path.join(HERE, "replacements.tsv"), "w", encoding="utf-8") as fh:
     sha = pl.git("rev-parse", "--short=7", REV).decode().strip()
