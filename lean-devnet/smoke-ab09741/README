@@ -1,0 +1,45 @@
+percolator-lean: Insurance Deposit (Op 1), RequestWithdraw (4), CancelWithdraw (5) and Forfeit (6) in the final handler form (e703a87 to ab09741), file efd08690 (32,296 bytes) against 8cd7bab3 (32,688 bytes).
+LiteSVM only, nothing sent to a network. Real Core (f0b7160b), real SPL Token and Token-2022. Two banks that differ only in the Insurance file, plus a model written from the audit pages.
+
+RESULT
+  No way found to take or strand money, to touch somebody else's shares, or to be left with shares that cannot be requested, withdrawn or forfeited.
+  Both files leave the same accounts, the same event and the same call into Core, except for the announced points and one that was not announced: Deposit too now wants exactly 168 bytes of pool. That is harmless, because no other size can come to exist (question 4).
+
+WHAT CHANGED
+  Announced and confirmed: a deposit with Token-2022 is refused (120). Request and Forfeit want exactly 168 bytes of pool.
+  Not announced, harmless:
+    Deposit wants exactly 168 bytes of pool too (InvalidAccountData).
+    Error codes differ only when several things are wrong at once. The pool's size, its Core and the token program are checked earlier now, so 120, 500 or InvalidAccountData can come first. With one thing wrong the code is the same, apart from the announced points and Token-2022 named for a classic pool (120 both times, before from Core, now from Insurance).
+    Compute units: Deposit 17 less, Cancel 7 more, Forfeit 5 to 6 more, Request 1 to 2 more.
+  Ops 0, 2 and 3 have the same code. The short run found no difference.
+
+QUESTIONS
+  1. Same calls, both files: 1,289,464 transactions. 30,750 refusals came with another code as described above, nothing else. For Deposit, the program, the accounts and the data of the call into Core were compared, and also held against the audit page.
+  2. Money: 836,514 transactions in 4,500 worlds: four depositors, eight receipts, five pools of both kinds (two of them on one market), four markets, two Cores, one Token-2022 mint, all 7 ops, up to four in one transaction, 12% of the calls with something wrong. In between money is lent out and repaid, lost, comes in, and markets wind down, resolve, go or are replaced.
+     Checked after every accepted transaction: only an owner who signs changes a receipt; nobody else's part gets smaller; a withdrawal pays at most the part and at most the limit; a deposit is worth what the page promises; receipts never hold more shares than the pool knows (1,000 stay locked); wallets, pools, Dex and vault add up.
+     Getting out: at 95,914 moments a holder was taken out completely on a copy, in random order, also from pools whose market was winding down, resolved, gone or replaced. All got out and were paid exactly the expected amount.
+     As before and documented: whoever withdraws while money is lent out gives up that part. If everything is lent out, the payout is 0 and the shares are gone. A client should warn.
+  3. Pool of a Token-2022 mint, opened and filled by the old file, then the new file at the same address, both kinds: deposits are refused, also into a receipt in use. Request, cancel, withdraw and close work, and the holders were paid in full (the first depositor less the 1,000 that stay locked). In the histories 19,408 of the holders above were in such a pool, also with Forfeit and with pools without a waiting time.
+     InitPool still opens such a pool, and then nobody can ever deposit into it: with Token-2022 named Insurance refuses, with SPL Token named Core refuses (120 both times). No money is at risk, only the rent of the pool.
+  4. Another size than 168 bytes cannot come to exist. The address belongs to the program, so nobody can sign for it. 544 pools were opened, 443 of them with lamports sent there before (1 to 8.6 billion): always 168 bytes. A stranger's Allocate or Assign on the address, before or after: refused (906 tries; LiteSVM and the validator want the address's signature, which has no key). A second InitPool, also in the same transaction: refused (544). InitPool on an address that has data already (made by hand): refused.
+     Tried by hand with 169 bytes: Request and Forfeit are refused, so its holders could only cancel, withdraw what they had requested before, or withdraw from a pool without a waiting time. That would lock holders in, but no real call leads there.
+  5. The model of Allowed, in both directions, with what is left and the event: 450,000 made-up calls and every single call of the histories, no deviation in either file. The model knows the announced points. On both sides of every limit: 0 and 1 share, all and one more, worth just 0 and just 1, first deposit of 1,000 and 1,001, least shares, sums and products around 64 bits, waiting time 0 to the largest, slots up to the last one.
+     "Allowed" for Deposit leaves out what Core says. Core refused some that were allowed (its own sums, the source, the vault); then nothing changes.
+  6. Unused receipts: without the receipt's signature refused. With shares, a queued request, a slot or a limit left in it refused, each field alone. One receipt for two pools refused, also within one transaction. A receipt without lamports, which Solana would throw away with the shares in it, refused; with 1 lamport Solana refuses. Every pair of doubled accounts refused, also the source as the vault (109).
+     Other leftovers (slot of the last deposit, minShares, a pool, an owner) do no harm, they are overwritten. No real call leaves them.
+
+OWNER CHECKS (direct.txt; 980 direct tests in all), one test each, exact answer, for each operation and both kinds of pool
+  Receipt of System, of Core or of another program: IllegalOwner. The same for the pool. Market of another program: IllegalOwner for a deposit, 500 for a request. Forfeit counts such a market as gone, as promised (shares worth 1 can be forfeited then, and not while the market is there, also winding down or resolved). Dex, source and vault are checked by Core and by the token program.
+
+WOULD THE TESTS NOTICE? (planted.txt; faults only in the four operations)
+  Unbroken copy: nothing noticed. 176 conditional jumps turned round: all noticed. The same left out, so that the check is gone: 132 noticed. 1,105 other instructions left out: 831 noticed.
+  The 44 checks, read one by one: 14 repeat what another check or the choice of the operation asks (count, first account, length of the data), 4 repeat the receipt's size, 7 ask for lamports of an account that cannot be without them, 4 ask whether reading the clock failed, 9 compare a value that was checked just before, 2 are the same test of Core twice, 2 ask again whether pool and receipt are the same account, 1 is 0 paid in (then there are 0 shares too), 1 is a product that cannot be too large.
+  Of the 274 others most are return values, error codes, values loaded twice and stack places that are 0 already; sorted by kind, not one by one.
+  In the first round six more checks went unnoticed: the four words of the token program's key, Insurance named as Core, new shares over 64 bits. Direct tests for them were added; both files answer them the same. The last 56 direct tests (shares worth 1 with a market that is gone, pools of 169 bytes, SPL Token named for a Token-2022 pool) came after the planted faults; only the unbroken copy ran again.
+
+NOT COVERED
+  Markets with traders: losses, loans and money coming in are written into Core's books here, not made by trades. So also not covered: Core refusing a payout because of open positions.
+  Token-2022 mints with extensions. A false program named as Core (the audit page warns of it). Calls from another program. The rights of the accounts in the call into Core are not visible here; too many would be refused by Solana, too few by Core.
+  Devnet. Incentives beside this file: the short run of ../smoke-9d8b5c1 again, same outcomes with both files (runs.txt); only the compute units differ, they depend on the keys.
+
+RUN AGAIN   KIT, runner and helpers as in ../smoke-9d8b5c1, add ins23.rs and ins23b.rs; dis.py <new file> 0-3995 > dn.txt; ./build23.sh; ./all23.sh; ./plant23.sh <n | nd | clean>. Keys are random, so the counts differ a little each time.

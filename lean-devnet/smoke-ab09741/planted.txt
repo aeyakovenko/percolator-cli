@@ -1,0 +1,1458 @@
+318d | 318 r6 = r1 opbf | NOT NOTICED
+319d | 319 r7 = r2 opbf | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: receipt of another program: new [0] wanted [IllegalOwner], ol
+320d | 320 r1 = [r6+0] op79 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [InvalidArgument] wanted [], old [] want
+321 | 321 if r1 < 4 goto 632 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [NotEnoughAccountKeys] wanted [], old []
+321d | 321 if r1 < 4 goto 632 | NOT NOTICED
+322 | 322 if r1 > 4 goto 627 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [InvalidArgument] wanted [], old [] want
+322d | 322 if r1 > 4 goto 627 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: one account more: new [] wanted [InvalidArgument], old [Inval
+323d | 323 r0 = [r6+0] op79 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old
+324d | 324 [r10-64] = r0 op7b | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [NotEnoughAccountKeys] wanted [], old []
+325d | 325 r0 = [r10-64] op79 | NOT NOTICED
+326 | 326 if r0 < 4 goto 622 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [NotEnoughAccountKeys] wanted [], old []
+326d | 326 if r0 < 4 goto 622 | NOT NOTICED
+327d | 327 r1 = r6 opbf | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old
+328d | 328 r1 += 8 op7 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [IllegalOwner] wanted [], old [] wanted 
+329d | 329 r2 = [r6+8] op71 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [109] wanted [], old [] wanted []
+330 | 330 if r2 != 255 goto 619 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [109] wanted [], old [] wanted []
+330d | 330 if r2 != 255 goto 619 | NOT NOTICED
+332d | 332 r9 = r0 opbf | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old
+333d | 333 r1 = [r9+0] op71 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [109] wanted [], old [] wanted []
+334 | 334 if r1 != 255 goto 616 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [109] wanted [], old [] wanted []
+334d | 334 if r1 != 255 goto 616 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: account 1 the same as 0: new [InvalidAccountData] wanted [109
+335d | 335 r1 = r9 opbf | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old
+337d | 337 [r10-72] = r0 op7b | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old
+338d | 338 r1 = [r10-72] op79 | NOT NOTICED
+339d | 339 r1 = [r1+0] op71 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [109] wanted [], old [] wanted []
+340 | 340 if r1 != 255 goto 613 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [109] wanted [], old [] wanted []
+340d | 340 if r1 != 255 goto 613 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: account 2 the same as 0: new [MissingRequiredSignature] wante
+341d | 341 r1 = [r10-72] op79 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old
+343d | 343 r8 = r0 opbf | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old
+344d | 344 r1 = [r8+0] op71 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [109] wanted [], old [] wanted []
+345 | 345 if r1 != 255 goto 610 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [109] wanted [], old [] wanted []
+345d | 345 if r1 != 255 goto 610 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: account 3 the same as 0: new [502] wanted [109], old [109] wa
+346d | 346 r1 = r8 opbf | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old
+348d | 348 r1 = r0 opbf | NOT NOTICED
+349d | 349 r2 = [r10-64] op79 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old
+350d | 350 r2 += -4 op7 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old
+352d | 352 [r10-64] = r0 op7b | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old
+353d | 353 r0 = [r10-64] op79 | NOT NOTICED
+354d | 354 r0 = [r0+0] op79 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old
+355d | 355 [r10-80] = r0 op7b | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [InvalidInstructionData] wanted [], old 
+356d | 356 r1 = r10 opbf | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old
+357d | 357 r1 += -40 op7 | exact answer: I21 BAD model: event of the new file: [57, 1000, 999000, 0, 0] [0, 1000, 999000, 100, 0]
+359d | 359 r1 = r0 opbf | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [UnsupportedSysvar] wanted [], old [] wa
+360 | 360 if r1 != 0 goto 605 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [UnsupportedSysvar] wanted [], old [] wa
+360d | 360 if r1 != 0 goto 605 | NOT NOTICED
+361d | 361 r0 = [r10-40] op79 | exact answer: I21 BAD model: event of the new file: [57, 1000, 999000, 0, 0] [0, 1000, 999000, 100, 0]
+362d | 362 [r10-88] = r0 op7b | exact answer: I21 BAD model: event of the new file: [57, 1000, 999000, 0, 0] [0, 1000, 999000, 100, 0]
+363d | 363 r0 = [r10-80] op79 | NOT NOTICED
+364 | 364 if r0 < 1 goto 600 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [InvalidInstructionData] wanted [], old 
+364d | 364 if r0 < 1 goto 600 | NOT NOTICED
+365d | 365 r1 = [r6+10] op71 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [InvalidAccountData] wanted [], old [] w
+366 | 366 if r1 == 0 goto 595 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [InvalidAccountData] wanted [], old [] w
+366d | 366 if r1 == 0 goto 595 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: account 0 read only: new [ReadonlyDataModified] wanted [Inval
+367d | 367 r1 = [r10-64] op79 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old
+368d | 368 r1 += 8 op7 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [IllegalOwner] wanted [], old [] wanted 
+369d | 369 r5 = [r10-80] op79 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [IllegalOwner] wanted [], old [] wanted 
+370d | 370 r0 = r1 opbf | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old
+371d | 371 r0 += r5 opf | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [IllegalOwner] wanted [], old [] wanted 
+372d | 372 [r10-64] = r0 op7b | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [IllegalOwner] wanted [], old [] wanted 
+373d | 373 r1 = r6 opbf | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [IllegalOwner] wanted [], old [] wanted 
+374d | 374 r1 += 48 op7 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [IllegalOwner] wanted [], old [] wanted 
+375d | 375 r2 = [r10-64] op79 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old
+377d | 377 r1 = r0 opbf | NOT NOTICED
+378 | 378 if r1 == 0 goto 590 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [IllegalOwner] wanted [], old [] wanted 
+378d | 378 if r1 == 0 goto 590 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: pool of another program: new [ExternalAccountDataModified] wa
+379d | 379 r1 = [r6+80] op79 | NOT NOTICED
+380 | 380 if r1 == 0 goto 585 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [AccountNotRentExempt] wanted [], old []
+380d | 380 if r1 == 0 goto 585 | NOT NOTICED
+381d | 381 r1 = [r6+88] op79 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: a receipt in the pool's place: new [100] wanted [InvalidAccou
+382 | 382 if r1 < 168 goto 580 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [InvalidAccountData] wanted [], old [] w
+382d | 382 if r1 < 168 goto 580 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: a receipt in the pool's place: new [100] wanted [InvalidAccou
+383d | 383 r1 = [r6+96] op61 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [100] wanted [], old [] wanted []
+384 | 384 if r1 != 1347636809 goto 577 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [100] wanted [], old [] wanted []
+384d | 384 if r1 != 1347636809 goto 577 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: pool with a wrong marker: new [] wanted [100], old [100] want
+385d | 385 r1 = [r6+88] op79 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [InvalidAccountData] wanted [], old [] w
+386 | 386 if r1 != 168 goto 572 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [InvalidAccountData] wanted [], old [] w
+386d | 386 if r1 != 168 goto 572 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: pool of 169 bytes: new [] wanted [InvalidAccountData], old []
+387d | 387 r1 = [r9+2] op71 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: account 1 read only: new [ReadonlyDataModified] wanted [Inval
+388 | 388 if r1 == 0 goto 567 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [InvalidAccountData] wanted [], old [] w
+388d | 388 if r1 == 0 goto 567 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: account 1 read only: new [ReadonlyDataModified] wanted [Inval
+389d | 389 r1 = r9 opbf | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old
+390d | 390 r1 += 40 op7 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [IllegalOwner] wanted [], old [] wanted 
+391d | 391 r2 = [r10-64] op79 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old
+393d | 393 r1 = r0 opbf | NOT NOTICED
+394 | 394 if r1 == 0 goto 562 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [IllegalOwner] wanted [], old [] wanted 
+394d | 394 if r1 == 0 goto 562 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: receipt of another program: new [ExternalAccountDataModified]
+395d | 395 r1 = [r9+72] op79 | NOT NOTICED
+396 | 396 if r1 == 0 goto 557 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [AccountNotRentExempt] wanted [], old []
+396d | 396 if r1 == 0 goto 557 | NOT NOTICED
+397d | 397 r1 = [r9+80] op79 | NOT NOTICED
+398 | 398 if r1 < 136 goto 552 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [InvalidAccountData] wanted [], old [] w
+398d | 398 if r1 < 136 goto 552 | NOT NOTICED
+399d | 399 r1 = [r9+88] op61 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [100] wanted [], old [] wanted []
+400 | 400 if r1 != 1381191241 goto 549 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [100] wanted [], old [] wanted []
+400d | 400 if r1 != 1381191241 goto 549 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: receipt with a wrong marker: new [] wanted [100], old [100] w
+401d | 401 r1 = [r9+80] op79 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [InvalidAccountData] wanted [], old [] w
+402 | 402 if r1 != 136 goto 544 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [InvalidAccountData] wanted [], old [] w
+402d | 402 if r1 != 136 goto 544 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: receipt one byte long: new [] wanted [InvalidAccountData], ol
+403d | 403 r1 = [r10-72] op79 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old
+404d | 404 r1 = [r1+1] op71 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: owner does not sign: new [] wanted [MissingRequiredSignature]
+405 | 405 if r1 == 0 goto 539 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [MissingRequiredSignature] wanted [], ol
+405d | 405 if r1 == 0 goto 539 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: owner does not sign: new [] wanted [MissingRequiredSignature]
+406d | 406 r0 = r6 opbf | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old
+407d | 407 r0 += 16 op7 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [504] wanted [], old [] wanted []
+408d | 408 [r10-80] = r0 op7b | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old
+409d | 409 r2 = r9 opbf | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old
+410d | 410 r2 += 8 op7 | NOT NOTICED
+411d | 411 r1 = [r10-80] op79 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old
+413d | 413 r1 = r0 opbf | NOT NOTICED
+414 | 414 if r1 != 0 goto 536 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [109] wanted [], old [] wanted []
+414d | 414 if r1 != 0 goto 536 | NOT NOTICED
+415d | 415 r1 = r9 opbf | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old
+416d | 416 r1 += 104 op7 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [504] wanted [], old [] wanted []
+417d | 417 r2 = [r10-80] op79 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [504] wanted [], old [] wanted []
+419d | 419 r1 = r0 opbf | NOT NOTICED
+420 | 420 if r1 == 0 goto 533 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [504] wanted [], old [] wanted []
+420d | 420 if r1 == 0 goto 533 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: another pool: new [502] wanted [504], old [504] wanted [504]
+421d | 421 r1 = r9 opbf | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old
+422d | 422 r1 += 136 op7 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [111] wanted [], old [] wanted []
+423d | 423 r2 = [r10-72] op79 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old
+424d | 424 r2 += 8 op7 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [111] wanted [], old [] wanted []
+426d | 426 r1 = r0 opbf | NOT NOTICED
+427 | 427 if r1 == 0 goto 530 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [111] wanted [], old [] wanted []
+427d | 427 if r1 == 0 goto 530 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: another owner signs: new [] wanted [111], old [111] wanted [1
+428d | 428 r1 = r8 opbf | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old
+429d | 429 r1 += 8 op7 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [502] wanted [], old [] wanted []
+430d | 430 r2 = r6 opbf | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old
+431d | 431 r2 += 184 op7 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [502] wanted [], old [] wanted []
+433d | 433 r1 = r0 opbf | NOT NOTICED
+434 | 434 if r1 == 0 goto 527 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [502] wanted [], old [] wanted []
+434d | 434 if r1 == 0 goto 527 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: another market: new [] wanted [502], old [502] wanted [502]
+435d | 435 r0 = [r9+96] op79 | exact answer: I21 BAD model: new file leaves something else: Es4o6tZzR8ixBb5CqtFQ7BDTcSxvKMHUJC9NReYsREGz at [16, 17] Forfeit, insur
+436d | 436 [r10-64] = r0 op7b | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [119] wanted [], old [] wanted []
+437d | 437 r0 = [r6+112] op79 | exact answer: I21 BAD model: new file leaves something else: EEHi7g9uYJYW9GwSpsCXpjfJLKZSpGH8zYwHb7KY4gwT at [16, 17, 18] Forfeit, i
+438d | 438 [r10-80] = r0 op7b | exact answer: I21 BAD model: new file leaves something else: 8cPBdBrEkns2w83NRqBxbSCz3oCyHXnFiSFpDsHc6pgK at [16, 17, 18, 19, 20] Fo
+439d | 439 r0 = [r10-64] op79 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: no shares: new [] wanted [108], old [108] wanted [108]
+440 | 440 if r0 <= 0 goto 524 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [108] wanted [], old [] wanted []
+440d | 440 if r0 <= 0 goto 524 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: no shares: new [] wanted [108], old [108] wanted [108]
+441d | 441 r0 = [r10-64] op79 | NOT NOTICED
+442d | 442 r5 = [r10-80] op79 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [119] wanted [], old [] wanted []
+443 | 443 if r0 > r5 goto 521 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [119] wanted [], old [] wanted []
+443d | 443 if r0 > r5 goto 521 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: more shares than the pool: new [ArithmeticOverflow] wanted [1
+444d | 444 r0 = [r6+101] op71 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: money lent out: new [] wanted [516], old [516] wanted [516]
+445d | 445 [r10-72] = r0 op7b | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: money lent out: new [] wanted [516], old [516] wanted [516]
+446d | 446 r1 = r8 opbf | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old
+447d | 447 r1 += 40 op7 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: money lent out: new [] wanted [516], old [516] wanted [516]
+448d | 448 r2 = r6 opbf | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old
+449d | 449 r2 += 120 op7 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: money lent out: new [] wanted [516], old [516] wanted [516]
+451d | 451 r1 = r0 opbf | NOT NOTICED
+452d | 452 r2 = [r8+80] op79 | made up: I21 BAD model: new file refuses what is allowed: made up slot 18446744073708551615 new Err((0, "516")) old Ok(()) mode
+453 | 453 if r1 != 0 goto 456 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: money lent out: new [] wanted [516], old [516] wanted [516]
+453d | 453 if r1 != 0 goto 456 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: money lent out: new [] wanted [516], old [516] wanted [516]
+454d | 454 r2 = 0 opb7 | made up: I21 BAD model: new file refuses what is allowed: made up slot 18446744073708551615 new Err((0, "516")) old Ok(()) mode
+456 | 456 if r2 >= 464 goto 459 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: money lent out: new [] wanted [516], old [516] wanted [516]
+456d | 456 if r2 >= 464 goto 459 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: money lent out: new [] wanted [516], old [516] wanted [516]
+457d | 457 r2 = 0 opb7 | made up: I21 BAD model: new file refuses what is allowed: made up slot 18446744073708551615 new Err((0, "516")) old Ok(()) mode
+459d | 459 r1 = [r8+88] op61 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: money lent out: new [] wanted [516], old [516] wanted [516]
+460d | 460 r2 = [r8+96] op79 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: money lent out: new [] wanted [516], old [516] wanted [516]
+461d | 461 r3 = [r6+256] op79 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: money lent out: new [] wanted [516], old [516] wanted [516]
+462 | 462 if r1 == 1347701581 goto 465 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: money lent out: new [] wanted [516], old [516] wanted [516]
+462d | 462 if r1 == 1347701581 goto 465 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: money lent out: new [] wanted [516], old [516] wanted [516]
+463d | 463 r2 = 0 opb7 | made up: I21 BAD model: new file refuses what is allowed: made up slot 100 new Err((0, "516")) old Ok(()) model Some(None): [([
+465 | 465 if r2 == r3 goto 468 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: money lent out: new [] wanted [516], old [516] wanted [516]
+465d | 465 if r2 == r3 goto 468 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: money lent out: new [] wanted [516], old [516] wanted [516]
+466d | 466 r2 = 0 opb7 | made up: I21 BAD model: new file refuses what is allowed: made up slot 18446744073709551614 new Err((0, "516")) old Ok(()) mode
+468d | 468 r0 = [r10-72] op79 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: money lent out: new [] wanted [516], old [516] wanted [516]
+469 | 469 if r0 == 0 goto 473 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: money lent out: new [] wanted [516], old [516] wanted [516]
+469d | 469 if r0 == 0 goto 473 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: money lent out: new [] wanted [516], old [516] wanted [516]
+470d | 470 r1 = [r8+488] op79 | exact answer: I21 BAD direct test, another answer: Forfeit, buffer: as it should be: new [516] wanted [], old [] wanted []
+471d | 471 r2 = r1 opbf | exact answer: I21 BAD direct test, another answer: Forfeit, buffer: shares worth 1: new [] wanted [516], old [516] wanted [516]
+473d | 473 r1 = [r8+272] op79 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [516] wanted [], old [] wanted []
+474d | 474 r2 = [r8+448] op79 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: money lent out: new [] wanted [516], old [516] wanted [516]
+475d | 475 r2 += r1 opf | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: shares worth just 0: new [516] wanted [], old [] wanted []
+476 | 476 if r1 <= r2 goto 479 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [516] wanted [], old [] wanted []
+476d | 476 if r1 <= r2 goto 479 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [516] wanted [], old [] wanted []
+477d | 477 r2 = -1 opb7 | made up: I21 BAD model: new file accepts what is not allowed: made up slot 1099511627776 new Ok(()) old Err((0, "516")) model S
+479d | 479 r4 = r10 opbf | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old
+480d | 480 r4 += -56 op7 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: money lent out: new [] wanted [516], old [516] wanted [516]
+481d | 481 r1 = [r10-64] op79 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: money lent out: new [] wanted [516], old [516] wanted [516]
+482d | 482 r3 = [r10-80] op79 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: market gone: new [ArithmeticOverflow] wanted [], old [] wante
+484d | 484 r1 = r0 opbf | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [0] wanted [], old [] wanted []
+485 | 485 if r1 != 0 goto 517 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [0] wanted [], old [] wanted []
+485d | 485 if r1 != 0 goto 517 | NOT NOTICED
+486d | 486 r1 = [r10-56] op79 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: money lent out: new [] wanted [516], old [516] wanted [516]
+487 | 487 if r1 != 0 goto 514 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [516] wanted [], old [] wanted []
+487d | 487 if r1 != 0 goto 514 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: money lent out: new [] wanted [516], old [516] wanted [516]
+488d | 488 r0 = [r10-64] op79 | NOT NOTICED
+489d | 489 r5 = [r10-80] op79 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [ArithmeticOverflow] wanted [], old [] w
+490 | 490 if r0 <= r5 goto 496 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [ArithmeticOverflow] wanted [], old [] w
+490d | 490 if r0 <= r5 goto 496 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: as it should be: new [ArithmeticOverflow] wanted [], old [] w
+491d | 491 r5 = imm64 0 | exact answer: panicked at src/ins21.rs:22:157:
+493d | 493 [r7+8] = r5 op7b | NOT NOTICED
+494d | 494 r0 = 1 opb7 | NOT NOTICED
+496d | 496 r3 = [r10-80] op79 | NOT NOTICED
+497d | 497 r5 = [r10-64] op79 | exact answer: I21 BAD model: new file leaves something else: AYyACVUwE7avtRvABwGGJqTHADKpWA3SFznSnV8uVGwf at [16, 17, 18] Forfeit, i
+498d | 498 r3 -= r5 op1f | exact answer: I21 BAD model: new file leaves something else: 7NsRNfzdNCRnqE6DsrKXziNPmPRCtVgpdoaczmetzTCr at [16, 17] Forfeit, insur
+499d | 499 [r6+112] = r3 op7b | exact answer: I21 BAD model: new file leaves something else: GU9h1hsW8UxZpCHT7B1mgw8atJsrAHPVmpvHUcwW6si3 at [16, 17] Forfeit, insur
+500d | 500 [r9+96] = 0 op7a | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [8, 9] Forfeit, insuranc
+501d | 501 [r9+216] = 0 op7a | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [128] Forfeit, insurance
+502d | 502 [r9+176] = 0 op7a | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [88, 89] Forfeit, insura
+503d | 503 [r9+200] = 0 op7a | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [112] Forfeit, insurance
+504d | 504 [r9+184] = 0 op7a | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [96] Forfeit, insurance:
+505d | 505 [r9+208] = 0 op7a | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [120] Forfeit, insurance
+506d | 506 r1 = 57 opb7 | exact answer: I21 BAD events differ: ["Program log: 0x0, 0x3e8, 0xf3e58, 0x64, 0x0"] ["Program log: 0x39, 0x3e8, 0xf3e58, 0x64, 0x0"
+507d | 507 r2 = [r10-64] op79 | exact answer: I21 BAD model: event of the new file: [57, 0, 999000, 100, 0] [0, 1000, 999000, 100, 0]
+508d | 508 r4 = [r10-88] op79 | exact answer: I21 BAD model: event of the new file: [57, 1000, 999000, 8589946824, 0] [0, 1000, 999000, 100, 0]
+509d | 509 r5 = 0 opb7 | exact answer: I21 BAD model: event of the new file: [57, 1000, 999000, 100, 1000] [0, 1000, 999000, 100, 0]
+511d | 511 [r7+0] = 0 op7a | NOT NOTICED
+512d | 512 r0 = 0 opb7 | NOT NOTICED
+514d | 514 [r7+8] = 516 op7a | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: money lent out: new [0] wanted [516], old [516] wanted [516]
+515d | 515 r0 = 1 opb7 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: money lent out: new [] wanted [516], old [516] wanted [516]
+517d | 517 r1 = [r10-48] op79 | NOT NOTICED
+518d | 518 [r7+8] = r1 op7b | NOT NOTICED
+519d | 519 r0 = 1 opb7 | NOT NOTICED
+521d | 521 [r7+8] = 119 op7a | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: more shares than the pool: new [0] wanted [119], old [119] wa
+522d | 522 r0 = 1 opb7 | NOT NOTICED
+524d | 524 [r7+8] = 108 op7a | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: no shares: new [0] wanted [108], old [108] wanted [108]
+525d | 525 r0 = 1 opb7 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: no shares: new [] wanted [108], old [108] wanted [108]
+527d | 527 [r7+8] = 502 op7a | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: another market: new [0] wanted [502], old [502] wanted [502]
+528d | 528 r0 = 1 opb7 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: another market: new [] wanted [502], old [502] wanted [502]
+530d | 530 [r7+8] = 111 op7a | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: another owner signs: new [0] wanted [111], old [111] wanted [
+531d | 531 r0 = 1 opb7 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: another owner signs: new [] wanted [111], old [111] wanted [1
+533d | 533 [r7+8] = 504 op7a | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: another pool: new [0] wanted [504], old [504] wanted [504]
+534d | 534 r0 = 1 opb7 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: another pool: new [] wanted [504], old [504] wanted [504]
+536d | 536 [r7+8] = 109 op7a | NOT NOTICED
+537d | 537 r0 = 1 opb7 | NOT NOTICED
+539d | 539 r5 = imm64 0 | exact answer: panicked at src/ins21.rs:22:157:
+541d | 541 [r7+8] = r5 op7b | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: owner does not sign: new [0] wanted [MissingRequiredSignature
+542d | 542 r0 = 1 opb7 | NOT NOTICED
+544d | 544 r5 = imm64 0 | exact answer: panicked at src/ins21.rs:22:157:
+546d | 546 [r7+8] = r5 op7b | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: receipt one byte long: new [0] wanted [InvalidAccountData], o
+547d | 547 r0 = 1 opb7 | NOT NOTICED
+549d | 549 [r7+8] = 100 op7a | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: receipt with a wrong marker: new [0] wanted [100], old [100] 
+550d | 550 r0 = 1 opb7 | NOT NOTICED
+552d | 552 r5 = imm64 0 | exact answer: panicked at src/ins21.rs:22:157:
+554d | 554 [r7+8] = r5 op7b | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: receipt one byte short: new [0] wanted [InvalidAccountData], 
+555d | 555 r0 = 1 opb7 | NOT NOTICED
+557d | 557 r5 = imm64 0 | exact answer: panicked at src/ins21.rs:22:157:
+559d | 559 [r7+8] = r5 op7b | NOT NOTICED
+560d | 560 r0 = 1 opb7 | NOT NOTICED
+562d | 562 r5 = imm64 0 | exact answer: panicked at src/ins21.rs:22:157:
+564d | 564 [r7+8] = r5 op7b | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: receipt of another program: new [0] wanted [IllegalOwner], ol
+565d | 565 r0 = 1 opb7 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: receipt of another program: new [] wanted [IllegalOwner], old
+567d | 567 r5 = imm64 0 | exact answer: panicked at src/ins21.rs:22:157:
+569d | 569 [r7+8] = r5 op7b | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: account 1 read only: new [0] wanted [InvalidAccountData], old
+570d | 570 r0 = 1 opb7 | NOT NOTICED
+572d | 572 r5 = imm64 0 | exact answer: panicked at src/ins21.rs:22:157:
+574d | 574 [r7+8] = r5 op7b | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: pool of 169 bytes: new [0] wanted [InvalidAccountData], old [
+575d | 575 r0 = 1 opb7 | NOT NOTICED
+577d | 577 [r7+8] = 100 op7a | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: pool with a wrong marker: new [0] wanted [100], old [100] wan
+578d | 578 r0 = 1 opb7 | NOT NOTICED
+580d | 580 r5 = imm64 0 | exact answer: panicked at src/ins21.rs:22:157:
+582d | 582 [r7+8] = r5 op7b | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: pool of 167 bytes: new [0] wanted [InvalidAccountData], old [
+583d | 583 r0 = 1 opb7 | NOT NOTICED
+585d | 585 r5 = imm64 0 | exact answer: panicked at src/ins21.rs:22:157:
+587d | 587 [r7+8] = r5 op7b | NOT NOTICED
+588d | 588 r0 = 1 opb7 | NOT NOTICED
+590d | 590 r5 = imm64 0 | exact answer: panicked at src/ins21.rs:22:157:
+592d | 592 [r7+8] = r5 op7b | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: pool of another program: new [0] wanted [IllegalOwner], old [
+593d | 593 r0 = 1 opb7 | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: pool of another program: new [] wanted [IllegalOwner], old [I
+595d | 595 r5 = imm64 0 | exact answer: panicked at src/ins21.rs:22:157:
+597d | 597 [r7+8] = r5 op7b | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: account 0 read only: new [0] wanted [InvalidAccountData], old
+598d | 598 r0 = 1 opb7 | NOT NOTICED
+600d | 600 r5 = imm64 0 | exact answer: panicked at src/ins21.rs:22:157:
+602d | 602 [r7+8] = r5 op7b | NOT NOTICED
+603d | 603 r0 = 1 opb7 | NOT NOTICED
+605d | 605 r5 = imm64 0 | exact answer: panicked at src/ins21.rs:22:157:
+607d | 607 [r7+8] = r5 op7b | NOT NOTICED
+608d | 608 r0 = 1 opb7 | NOT NOTICED
+610d | 610 [r7+8] = 109 op7a | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: account 3 the same as 0: new [0] wanted [109], old [109] want
+611d | 611 r0 = 1 opb7 | NOT NOTICED
+613d | 613 [r7+8] = 109 op7a | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: account 2 the same as 0: new [0] wanted [109], old [109] want
+614d | 614 r0 = 1 opb7 | NOT NOTICED
+616d | 616 [r7+8] = 109 op7a | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: account 1 the same as 0: new [0] wanted [109], old [109] want
+617d | 617 r0 = 1 opb7 | NOT NOTICED
+619d | 619 [r7+8] = 109 op7a | NOT NOTICED
+620d | 620 r0 = 1 opb7 | NOT NOTICED
+622d | 622 r5 = imm64 0 | exact answer: panicked at src/ins21.rs:22:157:
+624d | 624 [r7+8] = r5 op7b | NOT NOTICED
+625d | 625 r0 = 1 opb7 | NOT NOTICED
+627d | 627 r5 = imm64 0 | exact answer: panicked at src/ins21.rs:22:157:
+629d | 629 [r7+8] = r5 op7b | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: one account more: new [0] wanted [InvalidArgument], old [Inva
+630d | 630 r0 = 1 opb7 | NOT NOTICED
+632d | 632 r5 = imm64 0 | exact answer: panicked at src/ins21.rs:22:157:
+634d | 634 [r7+8] = r5 op7b | exact answer: I21 BAD direct test, another answer: Forfeit, insurance: one account less: new [0] wanted [NotEnoughAccountKeys], old 
+635d | 635 r0 = 1 opb7 | NOT NOTICED
+637d | 637 r6 = r1 opbf | NOT NOTICED
+638d | 638 r7 = r2 opbf | exact answer: I21 BAD direct test, another answer: Cancel, insurance: receipt of another program: new [0] wanted [IllegalOwner], old
+639d | 639 r1 = [r6+0] op79 | exact answer: I21 BAD direct test, another answer: Cancel, insurance: as it should be: new [InvalidArgument] wanted [], old [] wante
+640 | 640 if r1 < 2 goto 780 | exact answer: I21 BAD direct test, another answer: Cancel, insurance: as it should be: new [NotEnoughAccountKeys] wanted [], old [] 
+640d | 640 if r1 < 2 goto 780 | NOT NOTICED
+641 | 641 if r1 > 2 goto 775 | exact answer: I21 BAD direct test, another answer: Cancel, insurance: as it should be: new [InvalidArgument] wanted [], old [] wante
+641d | 641 if r1 > 2 goto 775 | exact answer: I21 BAD direct test, another answer: Cancel, insurance: one account more: new [] wanted [InvalidArgument], old [Invali
+642d | 642 r8 = [r6+0] op79 | exact answer: I21 BAD direct test, another answer: Cancel, insurance: as it should be: new [NotEnoughAccountKeys] wanted [], old [] 
+643 | 643 if r8 < 2 goto 770 | exact answer: I21 BAD direct test, another answer: Cancel, insurance: as it should be: new [NotEnoughAccountKeys] wanted [], old [] 
+643d | 643 if r8 < 2 goto 770 | NOT NOTICED
+644d | 644 r1 = r6 opbf | exact answer: I21 BAD direct test, another answer: Cancel, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old 
+645d | 645 r1 += 8 op7 | exact answer: I21 BAD direct test, another answer: Cancel, insurance: as it should be: new [AccountDataTooSmall] wanted [], old [] w
+646d | 646 r2 = [r6+8] op71 | exact answer: I21 BAD direct test, another answer: Cancel, insurance: as it should be: new [109] wanted [], old [] wanted []
+647 | 647 if r2 != 255 goto 767 | exact answer: I21 BAD direct test, another answer: Cancel, insurance: as it should be: new [109] wanted [], old [] wanted []
+647d | 647 if r2 != 255 goto 767 | NOT NOTICED
+649d | 649 r9 = r0 opbf | exact answer: I21 BAD direct test, another answer: Cancel, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old 
+650d | 650 r1 = [r9+0] op71 | exact answer: I21 BAD direct test, another answer: Cancel, insurance: as it should be: new [109] wanted [], old [] wanted []
+651 | 651 if r1 != 255 goto 764 | exact answer: I21 BAD direct test, another answer: Cancel, insurance: as it should be: new [109] wanted [], old [] wanted []
+651d | 651 if r1 != 255 goto 764 | exact answer: I21 BAD direct test, another answer: Cancel, insurance: account 1 the same as 0: new [MissingRequiredSignature] wanted
+652d | 652 r1 = r9 opbf | exact answer: I21 BAD direct test, another answer: Cancel, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old 
+654d | 654 r1 = r0 opbf | NOT NOTICED
+655d | 655 r2 = r8 opbf | exact answer: I21 BAD direct test, another answer: Cancel, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old 
+656d | 656 r2 += -2 op7 | exact answer: I21 BAD direct test, another answer: Cancel, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old 
+658d | 658 r8 = r0 opbf | exact answer: I21 BAD direct test, another answer: Cancel, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old 
+659d | 659 r0 = [r8+0] op79 | exact answer: I21 BAD direct test, another answer: Cancel, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old 
+660d | 660 [r10-48] = r0 op7b | exact answer: I21 BAD direct test, another answer: Cancel, insurance: as it should be: new [InvalidInstructionData] wanted [], old [
+661d | 661 r1 = r10 opbf | exact answer: I21 BAD direct test, another answer: Cancel, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old 
+662d | 662 r1 += -40 op7 | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [104] Cancel, insurance:
+664d | 664 r1 = r0 opbf | exact answer: I21 BAD direct test, another answer: Cancel, insurance: as it should be: new [UnsupportedSysvar] wanted [], old [] wan
+665 | 665 if r1 != 0 goto 759 | exact answer: I21 BAD direct test, another answer: Cancel, insurance: as it should be: new [UnsupportedSysvar] wanted [], old [] wan
+665d | 665 if r1 != 0 goto 759 | NOT NOTICED
+666d | 666 r0 = [r10-40] op79 | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [104] Cancel, insurance:
+667d | 667 [r10-56] = r0 op7b | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [104] Cancel, insurance:
+668d | 668 r0 = [r10-48] op79 | NOT NOTICED
+669 | 669 if r0 < 1 goto 754 | exact answer: I21 BAD direct test, another answer: Cancel, insurance: as it should be: new [InvalidInstructionData] wanted [], old [
+669d | 669 if r0 < 1 goto 754 | NOT NOTICED
+670d | 670 r1 = [r6+10] op71 | exact answer: I21 BAD direct test, another answer: Cancel, insurance: as it should be: new [InvalidAccountData] wanted [], old [] wa
+671 | 671 if r1 == 0 goto 749 | exact answer: I21 BAD direct test, another answer: Cancel, insurance: as it should be: new [InvalidAccountData] wanted [], old [] wa
+671d | 671 if r1 == 0 goto 749 | exact answer: I21 BAD direct test, another answer: Cancel, insurance: account 0 read only: new [ReadonlyDataModified] wanted [Invali
+672d | 672 r8 += 8 op7 | exact answer: I21 BAD direct test, another answer: Cancel, insurance: as it should be: new [IllegalOwner] wanted [], old [] wanted [
+673d | 673 r5 = [r10-48] op79 | exact answer: I21 BAD direct test, another answer: Cancel, insurance: as it should be: new [IllegalOwner] wanted [], old [] wanted [
+674d | 674 r2 = r8 opbf | exact answer: I21 BAD direct test, another answer: Cancel, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old 
+675d | 675 r2 += r5 opf | exact answer: I21 BAD direct test, another answer: Cancel, insurance: as it should be: new [IllegalOwner] wanted [], old [] wanted [
+676d | 676 r1 = r6 opbf | exact answer: I21 BAD direct test, another answer: Cancel, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old 
+677d | 677 r1 += 48 op7 | exact answer: I21 BAD direct test, another answer: Cancel, insurance: as it should be: new [IllegalOwner] wanted [], old [] wanted [
+679d | 679 r1 = r0 opbf | NOT NOTICED
+680 | 680 if r1 == 0 goto 744 | exact answer: I21 BAD direct test, another answer: Cancel, insurance: as it should be: new [IllegalOwner] wanted [], old [] wanted [
+680d | 680 if r1 == 0 goto 744 | exact answer: I21 BAD direct test, another answer: Cancel, insurance: receipt of another program: new [ExternalAccountDataModified] 
+681d | 681 r1 = [r6+80] op79 | NOT NOTICED
+682 | 682 if r1 == 0 goto 739 | exact answer: I21 BAD direct test, another answer: Cancel, insurance: as it should be: new [AccountNotRentExempt] wanted [], old [] 
+682d | 682 if r1 == 0 goto 739 | NOT NOTICED
+683d | 683 r1 = [r6+88] op79 | NOT NOTICED
+684 | 684 if r1 < 136 goto 734 | exact answer: I21 BAD direct test, another answer: Cancel, insurance: as it should be: new [InvalidAccountData] wanted [], old [] wa
+684d | 684 if r1 < 136 goto 734 | NOT NOTICED
+685d | 685 r1 = [r6+96] op61 | exact answer: I21 BAD direct test, another answer: Cancel, insurance: as it should be: new [100] wanted [], old [] wanted []
+686 | 686 if r1 != 1381191241 goto 731 | exact answer: I21 BAD direct test, another answer: Cancel, insurance: as it should be: new [100] wanted [], old [] wanted []
+686d | 686 if r1 != 1381191241 goto 731 | exact answer: I21 BAD direct test, another answer: Cancel, insurance: receipt with a wrong marker: new [] wanted [100], old [100] wa
+687d | 687 r1 = [r6+88] op79 | exact answer: I21 BAD direct test, another answer: Cancel, insurance: as it should be: new [InvalidAccountData] wanted [], old [] wa
+688 | 688 if r1 != 136 goto 726 | exact answer: I21 BAD direct test, another answer: Cancel, insurance: as it should be: new [InvalidAccountData] wanted [], old [] wa
+688d | 688 if r1 != 136 goto 726 | exact answer: I21 BAD direct test, another answer: Cancel, insurance: receipt one byte long: new [] wanted [InvalidAccountData], old
+689d | 689 r1 = [r9+1] op71 | exact answer: I21 BAD direct test, another answer: Cancel, insurance: owner does not sign: new [] wanted [MissingRequiredSignature],
+690 | 690 if r1 == 0 goto 721 | exact answer: I21 BAD direct test, another answer: Cancel, insurance: as it should be: new [MissingRequiredSignature] wanted [], old
+690d | 690 if r1 == 0 goto 721 | exact answer: I21 BAD direct test, another answer: Cancel, insurance: owner does not sign: new [] wanted [MissingRequiredSignature],
+691d | 691 r1 = r6 opbf | exact answer: I21 BAD direct test, another answer: Cancel, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old 
+692d | 692 r1 += 144 op7 | exact answer: I21 BAD direct test, another answer: Cancel, insurance: as it should be: new [111] wanted [], old [] wanted []
+693d | 693 r2 = r9 opbf | exact answer: I21 BAD direct test, another answer: Cancel, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old 
+694d | 694 r2 += 8 op7 | exact answer: I21 BAD direct test, another answer: Cancel, insurance: as it should be: new [111] wanted [], old [] wanted []
+696d | 696 r1 = r0 opbf | NOT NOTICED
+697 | 697 if r1 == 0 goto 718 | exact answer: I21 BAD direct test, another answer: Cancel, insurance: as it should be: new [111] wanted [], old [] wanted []
+697d | 697 if r1 == 0 goto 718 | exact answer: I21 BAD direct test, another answer: Cancel, insurance: another owner signs: new [] wanted [111], old [111] wanted [11
+698d | 698 r1 = [r6+184] op79 | exact answer: I21 BAD direct test, another answer: Cancel, insurance: no request open: new [] wanted [511], old [511] wanted [511]
+699 | 699 if r1 == 0 goto 715 | exact answer: I21 BAD direct test, another answer: Cancel, insurance: as it should be: new [511] wanted [], old [] wanted []
+699d | 699 if r1 == 0 goto 715 | exact answer: I21 BAD direct test, another answer: Cancel, insurance: no request open: new [] wanted [511], old [511] wanted [511]
+700d | 700 [r6+184] = 0 op7a | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [88, 89] Cancel, insuran
+701d | 701 [r6+208] = 0 op7a | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [112] Cancel, insurance:
+702d | 702 [r6+192] = 0 op7a | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [96] Cancel, insurance: 
+703d | 703 [r6+216] = 0 op7a | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [120] Cancel, insurance:
+704d | 704 r5 = [r10-56] op79 | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [104] Cancel, insurance:
+705d | 705 [r6+200] = r5 op7b | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [104] Cancel, insurance:
+706d | 706 r1 = 56 opb7 | exact answer: I21 BAD events differ: ["Program log: 0x190, 0x64, 0x0, 0x0, 0x0"] ["Program log: 0x38, 0x64, 0x0, 0x0, 0x0"]
+707d | 707 r2 = [r10-56] op79 | exact answer: I21 BAD model: event of the new file: [56, 9042521604759584, 0, 0, 0] [0, 100, 0, 0, 0]
+708d | 708 r3 = 0 opb7 | exact answer: I21 BAD model: event of the new file: [56, 100, 2314885530818453536, 0, 0] [0, 100, 0, 0, 0]
+709d | 709 r4 = 0 opb7 | exact answer: I21 BAD model: event of the new file: [56, 100, 0, 2314885530818453536, 0] [0, 100, 0, 0, 0]
+710d | 710 r5 = 0 opb7 | exact answer: I21 BAD model: event of the new file: [56, 100, 0, 0, 100] [0, 100, 0, 0, 0]
+712d | 712 [r7+0] = 0 op7a | NOT NOTICED
+713d | 713 r0 = 0 opb7 | NOT NOTICED
+715d | 715 [r7+8] = 511 op7a | exact answer: I21 BAD direct test, another answer: Cancel, insurance: no request open: new [0] wanted [511], old [511] wanted [511]
+716d | 716 r0 = 1 opb7 | NOT NOTICED
+718d | 718 [r7+8] = 111 op7a | exact answer: I21 BAD direct test, another answer: Cancel, insurance: another owner signs: new [0] wanted [111], old [111] wanted [1
+719d | 719 r0 = 1 opb7 | exact answer: I21 BAD direct test, another answer: Cancel, insurance: another owner signs: new [] wanted [111], old [111] wanted [11
+721d | 721 r5 = imm64 0 | exact answer: panicked at src/ins21.rs:22:157:
+723d | 723 [r7+8] = r5 op7b | exact answer: I21 BAD direct test, another answer: Cancel, insurance: owner does not sign: new [0] wanted [MissingRequiredSignature]
+724d | 724 r0 = 1 opb7 | NOT NOTICED
+726d | 726 r5 = imm64 0 | exact answer: panicked at src/ins21.rs:22:157:
+728d | 728 [r7+8] = r5 op7b | exact answer: I21 BAD direct test, another answer: Cancel, insurance: receipt one byte long: new [0] wanted [InvalidAccountData], ol
+729d | 729 r0 = 1 opb7 | NOT NOTICED
+731d | 731 [r7+8] = 100 op7a | exact answer: I21 BAD direct test, another answer: Cancel, insurance: receipt with a wrong marker: new [0] wanted [100], old [100] w
+732d | 732 r0 = 1 opb7 | NOT NOTICED
+734d | 734 r5 = imm64 0 | exact answer: panicked at src/ins21.rs:22:157:
+736d | 736 [r7+8] = r5 op7b | exact answer: I21 BAD direct test, another answer: Cancel, insurance: receipt one byte short: new [0] wanted [InvalidAccountData], o
+737d | 737 r0 = 1 opb7 | NOT NOTICED
+739d | 739 r5 = imm64 0 | exact answer: panicked at src/ins21.rs:22:157:
+741d | 741 [r7+8] = r5 op7b | NOT NOTICED
+742d | 742 r0 = 1 opb7 | NOT NOTICED
+744d | 744 r5 = imm64 0 | exact answer: panicked at src/ins21.rs:22:157:
+746d | 746 [r7+8] = r5 op7b | exact answer: I21 BAD direct test, another answer: Cancel, insurance: receipt of another program: new [0] wanted [IllegalOwner], old
+747d | 747 r0 = 1 opb7 | exact answer: I21 BAD direct test, another answer: Cancel, insurance: receipt of another program: new [] wanted [IllegalOwner], old 
+749d | 749 r5 = imm64 0 | exact answer: panicked at src/ins21.rs:22:157:
+751d | 751 [r7+8] = r5 op7b | exact answer: I21 BAD direct test, another answer: Cancel, insurance: account 0 read only: new [0] wanted [InvalidAccountData], old 
+752d | 752 r0 = 1 opb7 | NOT NOTICED
+754d | 754 r5 = imm64 0 | exact answer: panicked at src/ins21.rs:22:157:
+756d | 756 [r7+8] = r5 op7b | NOT NOTICED
+757d | 757 r0 = 1 opb7 | NOT NOTICED
+759d | 759 r5 = imm64 0 | exact answer: panicked at src/ins21.rs:22:157:
+761d | 761 [r7+8] = r5 op7b | NOT NOTICED
+762d | 762 r0 = 1 opb7 | NOT NOTICED
+764d | 764 [r7+8] = 109 op7a | exact answer: I21 BAD direct test, another answer: Cancel, insurance: account 1 the same as 0: new [0] wanted [109], old [109] wante
+765d | 765 r0 = 1 opb7 | NOT NOTICED
+767d | 767 [r7+8] = 109 op7a | NOT NOTICED
+768d | 768 r0 = 1 opb7 | NOT NOTICED
+770d | 770 r5 = imm64 0 | exact answer: panicked at src/ins21.rs:22:157:
+772d | 772 [r7+8] = r5 op7b | NOT NOTICED
+773d | 773 r0 = 1 opb7 | NOT NOTICED
+775d | 775 r5 = imm64 0 | exact answer: panicked at src/ins21.rs:22:157:
+777d | 777 [r7+8] = r5 op7b | exact answer: I21 BAD direct test, another answer: Cancel, insurance: one account more: new [0] wanted [InvalidArgument], old [Inval
+778d | 778 r0 = 1 opb7 | NOT NOTICED
+780d | 780 r5 = imm64 0 | exact answer: panicked at src/ins21.rs:22:157:
+782d | 782 [r7+8] = r5 op7b | exact answer: I21 BAD direct test, another answer: Cancel, insurance: one account less: new [0] wanted [NotEnoughAccountKeys], old [
+783d | 783 r0 = 1 opb7 | NOT NOTICED
+785d | 785 r6 = r1 opbf | NOT NOTICED
+786d | 786 r7 = r2 opbf | exact answer: I21 BAD direct test, another answer: Request, insurance: receipt of another program: new [0] wanted [IllegalOwner], ol
+787d | 787 r1 = [r6+0] op79 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [InvalidArgument] wanted [], old [] want
+788 | 788 if r1 < 4 goto 1095 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [NotEnoughAccountKeys] wanted [], old []
+788d | 788 if r1 < 4 goto 1095 | NOT NOTICED
+789 | 789 if r1 > 4 goto 1090 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [InvalidArgument] wanted [], old [] want
+789d | 789 if r1 > 4 goto 1090 | exact answer: I21 BAD direct test, another answer: Request, insurance: one account more: new [] wanted [InvalidArgument], old [Inval
+790d | 790 r0 = [r6+0] op79 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old
+791d | 791 [r10-64] = r0 op7b | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [NotEnoughAccountKeys] wanted [], old []
+792d | 792 r0 = [r10-64] op79 | NOT NOTICED
+793 | 793 if r0 < 4 goto 1085 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [NotEnoughAccountKeys] wanted [], old []
+793d | 793 if r0 < 4 goto 1085 | NOT NOTICED
+794d | 794 r1 = r6 opbf | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old
+795d | 795 r1 += 8 op7 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [IllegalOwner] wanted [], old [] wanted 
+796d | 796 r2 = [r6+8] op71 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [109] wanted [], old [] wanted []
+797 | 797 if r2 != 255 goto 1082 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [109] wanted [], old [] wanted []
+797d | 797 if r2 != 255 goto 1082 | NOT NOTICED
+799d | 799 r9 = r0 opbf | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old
+800d | 800 r1 = [r9+0] op71 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [109] wanted [], old [] wanted []
+801 | 801 if r1 != 255 goto 1079 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [109] wanted [], old [] wanted []
+801d | 801 if r1 != 255 goto 1079 | exact answer: I21 BAD direct test, another answer: Request, insurance: account 1 the same as 0: new [InvalidAccountData] wanted [109
+802d | 802 r1 = r9 opbf | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old
+804d | 804 [r10-72] = r0 op7b | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old
+805d | 805 r1 = [r10-72] op79 | NOT NOTICED
+806d | 806 r1 = [r1+0] op71 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [109] wanted [], old [] wanted []
+807 | 807 if r1 != 255 goto 1076 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [109] wanted [], old [] wanted []
+807d | 807 if r1 != 255 goto 1076 | exact answer: I21 BAD direct test, another answer: Request, insurance: account 2 the same as 0: new [MissingRequiredSignature] wante
+808d | 808 r1 = [r10-72] op79 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old
+810d | 810 r8 = r0 opbf | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old
+811d | 811 r1 = [r8+0] op71 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [109] wanted [], old [] wanted []
+812 | 812 if r1 != 255 goto 1073 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [109] wanted [], old [] wanted []
+812d | 812 if r1 != 255 goto 1073 | exact answer: I21 BAD direct test, another answer: Request, insurance: account 3 the same as 0: new [100] wanted [109], old [109] wa
+813d | 813 r1 = r8 opbf | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old
+815d | 815 r1 = r0 opbf | NOT NOTICED
+816d | 816 r2 = [r10-64] op79 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old
+817d | 817 r2 += -4 op7 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old
+819d | 819 [r10-64] = r0 op7b | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old
+820d | 820 r0 = [r10-64] op79 | NOT NOTICED
+821d | 821 r0 = [r0+0] op79 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old
+822d | 822 [r10-80] = r0 op7b | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [InvalidInstructionData] wanted [], old 
+823d | 823 r1 = r10 opbf | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old
+824d | 824 r1 += -40 op7 | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [96, 112] Request, insur
+826d | 826 r1 = r0 opbf | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [UnsupportedSysvar] wanted [], old [] wa
+827 | 827 if r1 != 0 goto 1068 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [UnsupportedSysvar] wanted [], old [] wa
+827d | 827 if r1 != 0 goto 1068 | NOT NOTICED
+828d | 828 r0 = [r10-40] op79 | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [96, 112] Request, insur
+829d | 829 [r10-88] = r0 op7b | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [96, 112] Request, insur
+830d | 830 r0 = [r10-80] op79 | exact answer: I21 BAD direct test, another answer: Request, insurance: data one byte short: new [108] wanted [InvalidInstructionData
+831 | 831 if r0 < 9 goto 1063 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [InvalidInstructionData] wanted [], old 
+831d | 831 if r0 < 9 goto 1063 | exact answer: I21 BAD direct test, another answer: Request, insurance: data one byte short: new [108] wanted [InvalidInstructionData
+832d | 832 r1 = [r10-64] op79 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old
+833d | 833 r1 += 8 op7 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [IllegalOwner] wanted [], old [] wanted 
+834d | 834 r5 = [r10-80] op79 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [IllegalOwner] wanted [], old [] wanted 
+835d | 835 r0 = r1 opbf | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old
+836d | 836 r0 += r5 opf | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [IllegalOwner] wanted [], old [] wanted 
+837d | 837 [r10-80] = r0 op7b | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old
+838d | 838 r1 = r6 opbf | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [IllegalOwner] wanted [], old [] wanted 
+839d | 839 r1 += 48 op7 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [IllegalOwner] wanted [], old [] wanted 
+840d | 840 r2 = [r10-80] op79 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old
+842d | 842 r1 = r0 opbf | NOT NOTICED
+843 | 843 if r1 == 0 goto 1058 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [IllegalOwner] wanted [], old [] wanted 
+843d | 843 if r1 == 0 goto 1058 | exact answer: I21 BAD direct test, another answer: Request, insurance: pool of another program: new [] wanted [IllegalOwner], old [I
+844d | 844 r1 = [r6+80] op79 | NOT NOTICED
+845 | 845 if r1 == 0 goto 1053 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [AccountNotRentExempt] wanted [], old []
+845d | 845 if r1 == 0 goto 1053 | NOT NOTICED
+846d | 846 r1 = [r6+88] op79 | exact answer: I21 BAD direct test, another answer: Request, insurance: a receipt in the pool's place: new [100] wanted [InvalidAccou
+847 | 847 if r1 < 168 goto 1048 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [InvalidAccountData] wanted [], old [] w
+847d | 847 if r1 < 168 goto 1048 | exact answer: I21 BAD direct test, another answer: Request, insurance: a receipt in the pool's place: new [100] wanted [InvalidAccou
+848d | 848 r1 = [r6+96] op61 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [100] wanted [], old [] wanted []
+849 | 849 if r1 != 1347636809 goto 1045 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [100] wanted [], old [] wanted []
+849d | 849 if r1 != 1347636809 goto 1045 | exact answer: I21 BAD direct test, another answer: Request, insurance: pool with a wrong marker: new [] wanted [100], old [100] want
+850d | 850 r1 = [r6+88] op79 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [InvalidAccountData] wanted [], old [] w
+851 | 851 if r1 != 168 goto 1040 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [InvalidAccountData] wanted [], old [] w
+851d | 851 if r1 != 168 goto 1040 | exact answer: I21 BAD direct test, another answer: Request, insurance: pool of 169 bytes: new [] wanted [InvalidAccountData], old []
+852d | 852 r1 = [r9+2] op71 | exact answer: I21 BAD direct test, another answer: Request, insurance: account 1 read only: new [ReadonlyDataModified] wanted [Inval
+853 | 853 if r1 == 0 goto 1035 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [InvalidAccountData] wanted [], old [] w
+853d | 853 if r1 == 0 goto 1035 | exact answer: I21 BAD direct test, another answer: Request, insurance: account 1 read only: new [ReadonlyDataModified] wanted [Inval
+854d | 854 r1 = r9 opbf | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old
+855d | 855 r1 += 40 op7 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [IllegalOwner] wanted [], old [] wanted 
+856d | 856 r2 = [r10-80] op79 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old
+858d | 858 r1 = r0 opbf | NOT NOTICED
+859 | 859 if r1 == 0 goto 1030 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [IllegalOwner] wanted [], old [] wanted 
+859d | 859 if r1 == 0 goto 1030 | exact answer: I21 BAD direct test, another answer: Request, insurance: receipt of another program: new [ExternalAccountDataModified]
+860d | 860 r1 = [r9+72] op79 | NOT NOTICED
+861 | 861 if r1 == 0 goto 1025 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [AccountNotRentExempt] wanted [], old []
+861d | 861 if r1 == 0 goto 1025 | NOT NOTICED
+862d | 862 r1 = [r9+80] op79 | NOT NOTICED
+863 | 863 if r1 < 136 goto 1020 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [InvalidAccountData] wanted [], old [] w
+863d | 863 if r1 < 136 goto 1020 | NOT NOTICED
+864d | 864 r1 = [r9+88] op61 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [100] wanted [], old [] wanted []
+865 | 865 if r1 != 1381191241 goto 1017 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [100] wanted [], old [] wanted []
+865d | 865 if r1 != 1381191241 goto 1017 | exact answer: I21 BAD direct test, another answer: Request, insurance: receipt with a wrong marker: new [] wanted [100], old [100] w
+866d | 866 r1 = [r9+80] op79 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [InvalidAccountData] wanted [], old [] w
+867 | 867 if r1 != 136 goto 1012 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [InvalidAccountData] wanted [], old [] w
+867d | 867 if r1 != 136 goto 1012 | exact answer: I21 BAD direct test, another answer: Request, insurance: receipt one byte long: new [] wanted [InvalidAccountData], ol
+868d | 868 r1 = [r10-72] op79 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old
+869d | 869 r1 = [r1+1] op71 | exact answer: I21 BAD direct test, another answer: Request, insurance: owner does not sign: new [] wanted [MissingRequiredSignature]
+870 | 870 if r1 == 0 goto 1007 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [MissingRequiredSignature] wanted [], ol
+870d | 870 if r1 == 0 goto 1007 | exact answer: I21 BAD direct test, another answer: Request, insurance: owner does not sign: new [] wanted [MissingRequiredSignature]
+871d | 871 r1 = [r8+80] op79 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [InvalidAccountData] wanted [], old [] w
+872 | 872 if r1 < 464 goto 1002 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [InvalidAccountData] wanted [], old [] w
+872d | 872 if r1 < 464 goto 1002 | exact answer: I21 BAD direct test, another answer: Request, insurance: market gone: new [AccountDataTooSmall] wanted [InvalidAccount
+873d | 873 r1 = [r8+88] op61 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [100] wanted [], old [] wanted []
+874 | 874 if r1 != 1347701581 goto 999 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [100] wanted [], old [] wanted []
+874d | 874 if r1 != 1347701581 goto 999 | exact answer: I21 BAD direct test, another answer: Request, insurance: market with a wrong marker: new [] wanted [100], old [100] wa
+875d | 875 r1 = r9 opbf | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old
+876d | 876 r1 += 104 op7 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [504] wanted [], old [] wanted []
+877d | 877 r2 = r6 opbf | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old
+878d | 878 r2 += 16 op7 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [504] wanted [], old [] wanted []
+880d | 880 r1 = r0 opbf | NOT NOTICED
+881 | 881 if r1 == 0 goto 996 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [504] wanted [], old [] wanted []
+881d | 881 if r1 == 0 goto 996 | exact answer: I21 BAD direct test, another answer: Request, insurance: another pool: new [502] wanted [504], old [504] wanted [504]
+882d | 882 r1 = r9 opbf | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old
+883d | 883 r1 += 136 op7 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [111] wanted [], old [] wanted []
+884d | 884 r2 = [r10-72] op79 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old
+885d | 885 r2 += 8 op7 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [111] wanted [], old [] wanted []
+887d | 887 r1 = r0 opbf | NOT NOTICED
+888 | 888 if r1 == 0 goto 993 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [111] wanted [], old [] wanted []
+888d | 888 if r1 == 0 goto 993 | exact answer: I21 BAD direct test, another answer: Request, insurance: another owner signs: new [] wanted [111], old [111] wanted [1
+889d | 889 r1 = r8 opbf | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old
+890d | 890 r1 += 8 op7 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [502] wanted [], old [] wanted []
+891d | 891 r2 = r6 opbf | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old
+892d | 892 r2 += 184 op7 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [502] wanted [], old [] wanted []
+894d | 894 r1 = r0 opbf | NOT NOTICED
+895 | 895 if r1 == 0 goto 990 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [502] wanted [], old [] wanted []
+895d | 895 if r1 == 0 goto 990 | exact answer: I21 BAD direct test, another answer: Request, insurance: another market: new [110] wanted [502], old [502] wanted [502
+896d | 896 r1 = r8 opbf | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old
+897d | 897 r1 += 40 op7 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [500] wanted [], old [] wanted []
+898d | 898 r2 = r6 opbf | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old
+899d | 899 r2 += 120 op7 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [500] wanted [], old [] wanted []
+901d | 901 r1 = r0 opbf | NOT NOTICED
+902 | 902 if r1 == 0 goto 987 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [500] wanted [], old [] wanted []
+902d | 902 if r1 == 0 goto 987 | exact answer: I21 BAD direct test, another answer: Request, insurance: market of another program: new [] wanted [500], old [500] wan
+903d | 903 r1 = [r8+96] op79 | exact answer: I21 BAD direct test, another answer: Request, insurance: market replaced: new [] wanted [110], old [110] wanted [110]
+904d | 904 r2 = [r6+256] op79 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [110] wanted [], old [] wanted []
+905 | 905 if r1 != r2 goto 984 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [110] wanted [], old [] wanted []
+905d | 905 if r1 != r2 goto 984 | exact answer: I21 BAD direct test, another answer: Request, insurance: market replaced: new [] wanted [110], old [110] wanted [110]
+906d | 906 r0 = [r6+248] op79 | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [96] Request, insurance:
+907d | 907 [r10-80] = r0 op7b | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [96, 97, 100] Request, i
+908d | 908 r0 = [r10-80] op79 | NOT NOTICED
+909 | 909 if r0 <= 0 goto 981 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [103] wanted [], old [] wanted []
+909d | 909 if r0 <= 0 goto 981 | exact answer: I21 BAD direct test, another answer: Request, insurance: a pool without waiting time: new [] wanted [103], old [103] w
+910d | 910 r1 = [r9+176] op79 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [514] wanted [], old [] wanted []
+911 | 911 if r1 != 0 goto 978 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [514] wanted [], old [] wanted []
+911d | 911 if r1 != 0 goto 978 | exact answer: I21 BAD direct test, another answer: Request, insurance: a request is open: new [] wanted [514], old [514] wanted [514
+912d | 912 r0 = [r10-64] op79 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old
+913d | 913 r0 = [r0+9] op79 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [108] wanted [], old [] wanted []
+914d | 914 [r10-72] = r0 op7b | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [108] wanted [], old [] wanted []
+915d | 915 r0 = [r10-72] op79 | NOT NOTICED
+916 | 916 if r0 <= 0 goto 975 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [103] wanted [], old [] wanted []
+916d | 916 if r0 <= 0 goto 975 | exact answer: I21 BAD direct test, another answer: Request, insurance: 0 shares: new [508] wanted [103], old [103] wanted [103]
+917d | 917 r1 = [r9+96] op79 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [108] wanted [], old [] wanted []
+918d | 918 r0 = [r10-72] op79 | NOT NOTICED
+919 | 919 if r0 > r1 goto 972 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [108] wanted [], old [] wanted []
+919d | 919 if r0 > r1 goto 972 | exact answer: I21 BAD direct test, another answer: Request, insurance: one share too many: new [] wanted [108], old [108] wanted [10
+920d | 920 r1 = [r6+101] op71 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [508] wanted [], old [] wanted []
+921d | 921 r3 = [r6+112] op79 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [508] wanted [], old [] wanted []
+922d | 922 r2 = [r8+272] op79 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [508] wanted [], old [] wanted []
+923d | 923 r4 = [r8+448] op79 | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [120, 121, 122, 123, 124
+924d | 924 r5 = [r8+488] op79 | exact answer: I21 BAD direct test, another answer: Request, buffer: as it should be: new [508] wanted [], old [] wanted []
+925 | 925 if r1 == 0 goto 928 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [508] wanted [], old [] wanted []
+925d | 925 if r1 == 0 goto 928 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [508] wanted [], old [] wanted []
+926d | 926 r2 = r5 opbf | exact answer: I21 BAD direct test, another answer: Request, buffer: as it should be: new [508] wanted [], old [] wanted []
+928d | 928 r1 = r2 opbf | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [120, 121, 122, 123, 124
+929d | 929 r1 += r4 opf | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [120, 121] Request, insu
+930 | 930 if r2 <= r1 goto 933 | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [120, 121, 122, 123, 124
+930d | 930 if r2 <= r1 goto 933 | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [120, 121, 122, 123, 124
+931d | 931 r2 = -1 opb7 | made up: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1N1 at [120, 121, 122, 123, 124
+933d | 933 r2 = r1 opbf | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [120, 121] Request, insu
+934d | 934 r4 = r10 opbf | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old
+935d | 935 r4 += -56 op7 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [508] wanted [], old [] wanted []
+936d | 936 r1 = [r10-72] op79 | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [120, 121, 122] Request,
+938d | 938 r1 = r0 opbf | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [0] wanted [], old [] wanted []
+939 | 939 if r1 != 0 goto 968 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [0] wanted [], old [] wanted []
+939d | 939 if r1 != 0 goto 968 | exact answer: I21 BAD direct test, another answer: Request, insurance: no shares in the pool: new [508] wanted [ArithmeticOverflow],
+940d | 940 r4 = [r10-56] op79 | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [120, 121, 124] Request,
+941 | 941 if r4 <= 0 goto 965 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [508] wanted [], old [] wanted []
+941d | 941 if r4 <= 0 goto 965 | exact answer: I21 BAD direct test, another answer: Request, insurance: 1 share, worth 0: new [] wanted [508], old [508] wanted [508]
+942d | 942 r3 = [r10-88] op79 | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [96, 97, 98] Request, in
+943d | 943 r5 = [r10-80] op79 | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [96, 100] Request, insur
+944d | 944 r3 += r5 opf | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [96] Request, insurance:
+945d | 945 r0 = [r10-88] op79 | exact answer: I21 BAD direct test, another answer: Request, insurance: waiting time over the last slot: new [] wanted [ArithmeticOve
+946 | 946 if r0 <= r3 goto 952 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [ArithmeticOverflow] wanted [], old [] w
+946d | 946 if r0 <= r3 goto 952 | exact answer: I21 BAD direct test, another answer: Request, insurance: as it should be: new [ArithmeticOverflow] wanted [], old [] w
+947d | 947 r5 = imm64 0 | exact answer: panicked at src/ins21.rs:22:157:
+949d | 949 [r7+8] = r5 op7b | exact answer: I21 BAD direct test, another answer: Request, insurance: waiting time over the last slot: new [0] wanted [ArithmeticOv
+950d | 950 r0 = 1 opb7 | NOT NOTICED
+952d | 952 r5 = [r10-72] op79 | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [88, 89] Request, insura
+953d | 953 [r9+176] = r5 op7b | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [88, 89] Request, insura
+954d | 954 r5 = [r10-88] op79 | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [112, 113] Request, insu
+955d | 955 [r9+200] = r5 op7b | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [112] Request, insurance
+956d | 956 [r9+184] = r3 op7b | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [96] Request, insurance:
+957d | 957 [r9+208] = r4 op7b | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [120, 121] Request, insu
+958d | 958 r1 = 55 opb7 | exact answer: I21 BAD events differ: ["Program log: 0x0, 0x3e8, 0x70, 0x1f4, 0x64"] ["Program log: 0x37, 0x3e8, 0x70, 0x1f4, 0x64"]
+959d | 959 r2 = [r10-72] op79 | exact answer: I21 BAD model: event of the new file: [55, 500000, 112, 500, 100] [0, 1000, 112, 500, 100]
+960d | 960 r5 = [r10-88] op79 | NOT NOTICED
+962d | 962 [r7+0] = 0 op7a | NOT NOTICED
+963d | 963 r0 = 0 opb7 | NOT NOTICED
+965d | 965 [r7+8] = 508 op7a | exact answer: I21 BAD direct test, another answer: Request, insurance: 1 share, worth 0: new [0] wanted [508], old [508] wanted [508
+966d | 966 r0 = 1 opb7 | exact answer: I21 BAD direct test, another answer: Request, insurance: 1 share, worth 0: new [] wanted [508], old [508] wanted [508]
+968d | 968 r1 = [r10-48] op79 | exact answer: I21 BAD direct test, another answer: Request, insurance: no shares in the pool: new [1] wanted [ArithmeticOverflow], o
+969d | 969 [r7+8] = r1 op7b | exact answer: I21 BAD direct test, another answer: Request, insurance: no shares in the pool: new [0] wanted [ArithmeticOverflow], o
+970d | 970 r0 = 1 opb7 | NOT NOTICED
+972d | 972 [r7+8] = 108 op7a | exact answer: I21 BAD direct test, another answer: Request, insurance: one share too many: new [0] wanted [108], old [108] wanted [1
+973d | 973 r0 = 1 opb7 | NOT NOTICED
+975d | 975 [r7+8] = 103 op7a | exact answer: I21 BAD direct test, another answer: Request, insurance: 0 shares: new [0] wanted [103], old [103] wanted [103]
+976d | 976 r0 = 1 opb7 | exact answer: I21 BAD direct test, another answer: Request, insurance: 0 shares: new [] wanted [103], old [103] wanted [103]
+978d | 978 [r7+8] = 514 op7a | exact answer: I21 BAD direct test, another answer: Request, insurance: a request is open: new [0] wanted [514], old [514] wanted [51
+979d | 979 r0 = 1 opb7 | NOT NOTICED
+981d | 981 [r7+8] = 103 op7a | exact answer: I21 BAD direct test, another answer: Request, insurance: a pool without waiting time: new [0] wanted [103], old [103] 
+982d | 982 r0 = 1 opb7 | exact answer: I21 BAD direct test, another answer: Request, insurance: a pool without waiting time: new [] wanted [103], old [103] w
+984d | 984 [r7+8] = 110 op7a | exact answer: I21 BAD direct test, another answer: Request, insurance: market replaced: new [0] wanted [110], old [110] wanted [110]
+985d | 985 r0 = 1 opb7 | NOT NOTICED
+987d | 987 [r7+8] = 500 op7a | exact answer: I21 BAD direct test, another answer: Request, insurance: market of another program: new [0] wanted [500], old [500] wa
+988d | 988 r0 = 1 opb7 | exact answer: I21 BAD direct test, another answer: Request, insurance: market of another program: new [] wanted [500], old [500] wan
+990d | 990 [r7+8] = 502 op7a | exact answer: I21 BAD direct test, another answer: Request, insurance: another market: new [0] wanted [502], old [502] wanted [502]
+991d | 991 r0 = 1 opb7 | exact answer: I21 BAD direct test, another answer: Request, insurance: another market: new [] wanted [502], old [502] wanted [502]
+993d | 993 [r7+8] = 111 op7a | exact answer: I21 BAD direct test, another answer: Request, insurance: another owner signs: new [0] wanted [111], old [111] wanted [
+994d | 994 r0 = 1 opb7 | exact answer: I21 BAD direct test, another answer: Request, insurance: another owner signs: new [] wanted [111], old [111] wanted [1
+996d | 996 [r7+8] = 504 op7a | exact answer: I21 BAD direct test, another answer: Request, insurance: another pool: new [0] wanted [504], old [504] wanted [504]
+997d | 997 r0 = 1 opb7 | exact answer: I21 BAD direct test, another answer: Request, insurance: another pool: new [] wanted [504], old [504] wanted [504]
+999d | 999 [r7+8] = 100 op7a | exact answer: I21 BAD direct test, another answer: Request, insurance: market with a wrong marker: new [0] wanted [100], old [100] w
+1000d | 1000 r0 = 1 opb7 | NOT NOTICED
+1002d | 1002 r5 = imm64 0 | exact answer: panicked at src/ins21.rs:22:157:
+1004d | 1004 [r7+8] = r5 op7b | exact answer: I21 BAD direct test, another answer: Request, insurance: market gone: new [0] wanted [InvalidAccountData], old [Invali
+1005d | 1005 r0 = 1 opb7 | NOT NOTICED
+1007d | 1007 r5 = imm64 0 | exact answer: panicked at src/ins21.rs:22:157:
+1009d | 1009 [r7+8] = r5 op7b | exact answer: I21 BAD direct test, another answer: Request, insurance: owner does not sign: new [0] wanted [MissingRequiredSignature
+1010d | 1010 r0 = 1 opb7 | NOT NOTICED
+1012d | 1012 r5 = imm64 0 | exact answer: panicked at src/ins21.rs:22:157:
+1014d | 1014 [r7+8] = r5 op7b | exact answer: I21 BAD direct test, another answer: Request, insurance: receipt one byte long: new [0] wanted [InvalidAccountData], o
+1015d | 1015 r0 = 1 opb7 | NOT NOTICED
+1017d | 1017 [r7+8] = 100 op7a | exact answer: I21 BAD direct test, another answer: Request, insurance: receipt with a wrong marker: new [0] wanted [100], old [100] 
+1018d | 1018 r0 = 1 opb7 | NOT NOTICED
+1020d | 1020 r5 = imm64 0 | exact answer: panicked at src/ins21.rs:22:157:
+1022d | 1022 [r7+8] = r5 op7b | exact answer: I21 BAD direct test, another answer: Request, insurance: receipt one byte short: new [0] wanted [InvalidAccountData], 
+1023d | 1023 r0 = 1 opb7 | NOT NOTICED
+1025d | 1025 r5 = imm64 0 | exact answer: panicked at src/ins21.rs:22:157:
+1027d | 1027 [r7+8] = r5 op7b | NOT NOTICED
+1028d | 1028 r0 = 1 opb7 | NOT NOTICED
+1030d | 1030 r5 = imm64 0 | exact answer: panicked at src/ins21.rs:22:157:
+1032d | 1032 [r7+8] = r5 op7b | exact answer: I21 BAD direct test, another answer: Request, insurance: receipt of another program: new [0] wanted [IllegalOwner], ol
+1033d | 1033 r0 = 1 opb7 | exact answer: I21 BAD direct test, another answer: Request, insurance: receipt of another program: new [] wanted [IllegalOwner], old
+1035d | 1035 r5 = imm64 0 | exact answer: panicked at src/ins21.rs:22:157:
+1037d | 1037 [r7+8] = r5 op7b | exact answer: I21 BAD direct test, another answer: Request, insurance: account 1 read only: new [0] wanted [InvalidAccountData], old
+1038d | 1038 r0 = 1 opb7 | NOT NOTICED
+1040d | 1040 r5 = imm64 0 | exact answer: panicked at src/ins21.rs:22:157:
+1042d | 1042 [r7+8] = r5 op7b | exact answer: I21 BAD direct test, another answer: Request, insurance: pool of 169 bytes: new [0] wanted [InvalidAccountData], old [
+1043d | 1043 r0 = 1 opb7 | NOT NOTICED
+1045d | 1045 [r7+8] = 100 op7a | exact answer: I21 BAD direct test, another answer: Request, insurance: pool with a wrong marker: new [0] wanted [100], old [100] wan
+1046d | 1046 r0 = 1 opb7 | NOT NOTICED
+1048d | 1048 r5 = imm64 0 | exact answer: panicked at src/ins21.rs:22:157:
+1050d | 1050 [r7+8] = r5 op7b | exact answer: I21 BAD direct test, another answer: Request, insurance: pool of 167 bytes: new [0] wanted [InvalidAccountData], old [
+1051d | 1051 r0 = 1 opb7 | NOT NOTICED
+1053d | 1053 r5 = imm64 0 | exact answer: panicked at src/ins21.rs:22:157:
+1055d | 1055 [r7+8] = r5 op7b | NOT NOTICED
+1056d | 1056 r0 = 1 opb7 | NOT NOTICED
+1058d | 1058 r5 = imm64 0 | exact answer: panicked at src/ins21.rs:22:157:
+1060d | 1060 [r7+8] = r5 op7b | exact answer: I21 BAD direct test, another answer: Request, insurance: pool of another program: new [0] wanted [IllegalOwner], old [
+1061d | 1061 r0 = 1 opb7 | exact answer: I21 BAD direct test, another answer: Request, insurance: pool of another program: new [] wanted [IllegalOwner], old [I
+1063d | 1063 r5 = imm64 0 | exact answer: panicked at src/ins21.rs:22:157:
+1065d | 1065 [r7+8] = r5 op7b | exact answer: I21 BAD direct test, another answer: Request, insurance: data one byte short: new [0] wanted [InvalidInstructionData],
+1066d | 1066 r0 = 1 opb7 | NOT NOTICED
+1068d | 1068 r5 = imm64 0 | exact answer: panicked at src/ins21.rs:22:157:
+1070d | 1070 [r7+8] = r5 op7b | NOT NOTICED
+1071d | 1071 r0 = 1 opb7 | NOT NOTICED
+1073d | 1073 [r7+8] = 109 op7a | exact answer: I21 BAD direct test, another answer: Request, insurance: account 3 the same as 0: new [0] wanted [109], old [109] want
+1074d | 1074 r0 = 1 opb7 | NOT NOTICED
+1076d | 1076 [r7+8] = 109 op7a | exact answer: I21 BAD direct test, another answer: Request, insurance: account 2 the same as 0: new [0] wanted [109], old [109] want
+1077d | 1077 r0 = 1 opb7 | NOT NOTICED
+1079d | 1079 [r7+8] = 109 op7a | exact answer: I21 BAD direct test, another answer: Request, insurance: account 1 the same as 0: new [0] wanted [109], old [109] want
+1080d | 1080 r0 = 1 opb7 | NOT NOTICED
+1082d | 1082 [r7+8] = 109 op7a | NOT NOTICED
+1083d | 1083 r0 = 1 opb7 | NOT NOTICED
+1085d | 1085 r5 = imm64 0 | exact answer: panicked at src/ins21.rs:22:157:
+1087d | 1087 [r7+8] = r5 op7b | NOT NOTICED
+1088d | 1088 r0 = 1 opb7 | NOT NOTICED
+1090d | 1090 r5 = imm64 0 | exact answer: panicked at src/ins21.rs:22:157:
+1092d | 1092 [r7+8] = r5 op7b | exact answer: I21 BAD direct test, another answer: Request, insurance: one account more: new [0] wanted [InvalidArgument], old [Inva
+1093d | 1093 r0 = 1 opb7 | NOT NOTICED
+1095d | 1095 r5 = imm64 0 | exact answer: panicked at src/ins21.rs:22:157:
+1097d | 1097 [r7+8] = r5 op7b | exact answer: I21 BAD direct test, another answer: Request, insurance: one account less: new [0] wanted [NotEnoughAccountKeys], old 
+1098d | 1098 r0 = 1 opb7 | NOT NOTICED
+2269d | 2269 r6 = r1 opbf | NOT NOTICED
+2270d | 2270 r7 = r2 opbf | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: receipt of another program: new [0] wanted [Illega
+2271d | 2271 [r10-608] = 0 op7a | NOT NOTICED
+2272d | 2272 [r10-592] = 0 op7a | NOT NOTICED
+2273d | 2273 [r10-576] = 0 op7a | NOT NOTICED
+2274d | 2274 [r10-560] = 0 op7a | NOT NOTICED
+2275d | 2275 [r10-544] = 0 op7a | NOT NOTICED
+2276d | 2276 [r10-528] = 0 op7a | NOT NOTICED
+2277d | 2277 [r10-512] = 0 op7a | NOT NOTICED
+2278d | 2278 [r10-456] = 0 op7a | NOT NOTICED
+2279d | 2279 [r10-400] = 0 op7a | NOT NOTICED
+2280d | 2280 [r10-344] = 0 op7a | NOT NOTICED
+2281d | 2281 [r10-288] = 0 op7a | NOT NOTICED
+2282d | 2282 [r10-232] = 0 op7a | NOT NOTICED
+2283d | 2283 [r10-176] = 0 op7a | NOT NOTICED
+2284d | 2284 [r10-120] = 0 op7a | NOT NOTICED
+2285d | 2285 [r10-104] = 0 op7a | NOT NOTICED
+2286d | 2286 [r10-96] = 0 op7a | NOT NOTICED
+2287d | 2287 [r10-88] = 0 op7a | NOT NOTICED
+2288d | 2288 [r10-80] = 0 op7a | NOT NOTICED
+2289d | 2289 [r10-72] = 0 op7a | NOT NOTICED
+2290d | 2290 [r10-64] = 0 op7a | NOT NOTICED
+2291d | 2291 [r10-56] = 0 op7a | NOT NOTICED
+2292d | 2292 [r10-48] = 0 op7a | NOT NOTICED
+2293d | 2293 r1 = [r6+0] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [InvalidArgument] wanted [], 
+2294 | 2294 if r1 < 10 goto 3080 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [NotEnoughAccountKeys] wanted
+2294d | 2294 if r1 < 10 goto 3080 | NOT NOTICED
+2295 | 2295 if r1 > 10 goto 3075 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [InvalidArgument] wanted [], 
+2295d | 2295 if r1 > 10 goto 3075 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: one account more: new [] wanted [InvalidArgument],
+2296d | 2296 r0 = [r6+0] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2297d | 2297 [r10-680] = r0 op7b | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [NotEnoughAccountKeys] wanted
+2298d | 2298 r0 = [r10-680] op79 | NOT NOTICED
+2299 | 2299 if r0 < 10 goto 3070 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [NotEnoughAccountKeys] wanted
+2299d | 2299 if r0 < 10 goto 3070 | NOT NOTICED
+2300d | 2300 r1 = r6 opbf | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2301d | 2301 r1 += 8 op7 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2302d | 2302 r2 = [r6+8] op71 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [109] wanted [], old [] wante
+2303 | 2303 if r2 != 255 goto 3067 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [109] wanted [], old [] wante
+2303d | 2303 if r2 != 255 goto 3067 | NOT NOTICED
+2305d | 2305 r9 = r0 opbf | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2306d | 2306 r1 = [r9+0] op71 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [109] wanted [], old [] wante
+2307 | 2307 if r1 != 255 goto 3064 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [109] wanted [], old [] wante
+2307d | 2307 if r1 != 255 goto 3064 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: account 1 the same as 0: new [InvalidAccountData] 
+2308d | 2308 r1 = r9 opbf | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2310d | 2310 [r10-696] = r0 op7b | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2311d | 2311 r1 = [r10-696] op79 | NOT NOTICED
+2312d | 2312 r1 = [r1+0] op71 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [109] wanted [], old [] wante
+2313 | 2313 if r1 != 255 goto 3061 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [109] wanted [], old [] wante
+2313d | 2313 if r1 != 255 goto 3061 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: account 2 the same as 0: new [MissingRequiredSigna
+2314d | 2314 r1 = [r10-696] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2316d | 2316 [r10-688] = r0 op7b | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2317d | 2317 r1 = [r10-688] op79 | NOT NOTICED
+2318d | 2318 r1 = [r1+0] op71 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [109] wanted [], old [] wante
+2319 | 2319 if r1 != 255 goto 3058 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [109] wanted [], old [] wante
+2319d | 2319 if r1 != 255 goto 3058 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: account 3 the same as 0: new [InvalidAccountData] 
+2320d | 2320 r1 = [r10-688] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2322d | 2322 r8 = r0 opbf | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2323d | 2323 r1 = [r8+0] op71 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [109] wanted [], old [] wante
+2324 | 2324 if r1 != 255 goto 3055 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [109] wanted [], old [] wante
+2324d | 2324 if r1 != 255 goto 3055 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: account 4 the same as 0: new [InvalidAccountData] 
+2325d | 2325 r1 = r8 opbf | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2327d | 2327 [r10-704] = r0 op7b | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2328d | 2328 r1 = [r10-704] op79 | NOT NOTICED
+2329d | 2329 r1 = [r1+0] op71 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [109] wanted [], old [] wante
+2330 | 2330 if r1 != 255 goto 3052 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [109] wanted [], old [] wante
+2330d | 2330 if r1 != 255 goto 3052 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: account 5 the same as 0: new [InvalidAccountData] 
+2331d | 2331 r1 = [r10-704] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2333d | 2333 [r10-712] = r0 op7b | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2334d | 2334 r1 = [r10-712] op79 | NOT NOTICED
+2335d | 2335 r1 = [r1+0] op71 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [109] wanted [], old [] wante
+2336 | 2336 if r1 != 255 goto 3049 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [109] wanted [], old [] wante
+2336d | 2336 if r1 != 255 goto 3049 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: account 6 the same as 0: new [503] wanted [109], o
+2337d | 2337 r1 = [r10-712] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2339d | 2339 [r10-720] = r0 op7b | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2340d | 2340 r1 = [r10-720] op79 | NOT NOTICED
+2341d | 2341 r1 = [r1+0] op71 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [109] wanted [], old [] wante
+2342 | 2342 if r1 != 255 goto 3046 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [109] wanted [], old [] wante
+2342d | 2342 if r1 != 255 goto 3046 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: account 7 the same as 0: new [InvalidAccountData] 
+2343d | 2343 r1 = [r10-720] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2345d | 2345 [r10-728] = r0 op7b | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2346d | 2346 r1 = [r10-728] op79 | NOT NOTICED
+2347d | 2347 r1 = [r1+0] op71 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [109] wanted [], old [] wante
+2348 | 2348 if r1 != 255 goto 3043 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [109] wanted [], old [] wante
+2348d | 2348 if r1 != 255 goto 3043 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: account 8 the same as 0: new [120] wanted [109], o
+2349d | 2349 r1 = [r10-728] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2351d | 2351 [r10-736] = r0 op7b | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2352d | 2352 r1 = [r10-736] op79 | NOT NOTICED
+2353d | 2353 r1 = [r1+0] op71 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [109] wanted [], old [] wante
+2354 | 2354 if r1 != 255 goto 3040 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [109] wanted [], old [] wante
+2354d | 2354 if r1 != 255 goto 3040 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: account 9 the same as 0: new [IllegalOwner] wanted
+2355d | 2355 r1 = [r10-736] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2357d | 2357 r1 = r0 opbf | NOT NOTICED
+2358d | 2358 r2 = [r10-680] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2359d | 2359 r2 += -10 op7 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2361d | 2361 [r10-680] = r0 op7b | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2362d | 2362 r0 = [r10-680] op79 | NOT NOTICED
+2363d | 2363 r0 = [r0+0] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2364d | 2364 [r10-744] = r0 op7b | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [InvalidInstructionData] want
+2365d | 2365 r1 = r10 opbf | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2366d | 2366 r1 += -40 op7 | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [80, 104] Deposit, first
+2368d | 2368 [r10-752] = r0 op7b | NOT NOTICED
+2369d | 2369 r0 = [r10-752] op79 | NOT NOTICED
+2370 | 2370 if r0 != 0 goto 3035 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [UnsupportedSysvar] wanted []
+2370d | 2370 if r0 != 0 goto 3035 | NOT NOTICED
+2371d | 2371 r0 = [r10-40] op79 | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [80, 104] Deposit, first
+2372d | 2372 [r10-760] = r0 op7b | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [80, 104] Deposit, first
+2373d | 2373 r0 = [r10-744] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: data one byte short: new [510] wanted [InvalidInst
+2374 | 2374 if r0 < 17 goto 3030 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [InvalidInstructionData] want
+2374d | 2374 if r0 < 17 goto 3030 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: data one byte short: new [510] wanted [InvalidInst
+2375d | 2375 r1 = [r6+10] op71 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: account 0 read only: new [ReadonlyDataModified] wa
+2376d | 2376 r2 = [r10-680] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2377d | 2377 r2 += 8 op7 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [IllegalOwner] wanted [], old
+2378d | 2378 r5 = [r10-744] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [IllegalOwner] wanted [], old
+2379d | 2379 r0 = r2 opbf | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2380d | 2380 r0 += r5 opf | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [IllegalOwner] wanted [], old
+2381d | 2381 [r10-744] = r0 op7b | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2382 | 2382 if r1 == 0 goto 2388 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [InvalidAccountData] wanted [
+2382d | 2382 if r1 == 0 goto 2388 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: account 0 read only: new [ReadonlyDataModified] wa
+2383d | 2383 r0 = [r10-752] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [InvalidAccountData] wanted [
+2384 | 2384 if r0 != 0 goto 2388 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [InvalidAccountData] wanted [
+2384d | 2384 if r0 != 0 goto 2388 | NOT NOTICED
+2385d | 2385 r1 = 0 opb7 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [0] wanted [], old [] wanted 
+2386d | 2386 [r10-768] = 0 op7a | NOT NOTICED
+2388d | 2388 r1 = 1 opb7 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: account 0 read only: new [ReadonlyDataModified] wa
+2389d | 2389 r5 = imm64 0 | exact answer: panicked at src/ins21.rs:22:157:
+2391d | 2391 [r10-768] = r5 op7b | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: account 0 read only: new [0] wanted [InvalidAccoun
+2392 | 2392 if r1 != 0 goto 3026 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [0] wanted [], old [] wanted 
+2392d | 2392 if r1 != 0 goto 3026 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: account 0 read only: new [ReadonlyDataModified] wa
+2393d | 2393 r1 = r6 opbf | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2394d | 2394 r1 += 48 op7 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [IllegalOwner] wanted [], old
+2395d | 2395 r2 = [r10-744] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [IllegalOwner] wanted [], old
+2397d | 2397 r1 = r0 opbf | NOT NOTICED
+2398 | 2398 if r1 == 0 goto 3021 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [IllegalOwner] wanted [], old
+2398d | 2398 if r1 == 0 goto 3021 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: pool of another program: new [ExternalAccountDataM
+2399d | 2399 r1 = [r6+80] op79 | NOT NOTICED
+2400 | 2400 if r1 == 0 goto 3016 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [AccountNotRentExempt] wanted
+2400d | 2400 if r1 == 0 goto 3016 | NOT NOTICED
+2401d | 2401 r2 = [r6+88] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: a receipt in the pool's place: new [100] wanted [I
+2402 | 2402 if r2 < 168 goto 3011 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [InvalidAccountData] wanted [
+2402d | 2402 if r2 < 168 goto 3011 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: a receipt in the pool's place: new [100] wanted [I
+2403d | 2403 r2 = [r6+96] op61 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [100] wanted [], old [] wante
+2404 | 2404 if r2 != 1347636809 goto 3008 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [100] wanted [], old [] wante
+2404d | 2404 if r2 != 1347636809 goto 3008 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: pool with a wrong marker: new [] wanted [100], old
+2405d | 2405 r2 = [r6+88] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [InvalidAccountData] wanted [
+2406 | 2406 if r2 != 168 goto 3003 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [InvalidAccountData] wanted [
+2406d | 2406 if r2 != 168 goto 3003 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: pool of 169 bytes: new [] wanted [InvalidAccountDa
+2407d | 2407 r2 = [r9+2] op71 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: account 1 read only: new [ReadonlyDataModified] wa
+2408 | 2408 if r2 == 0 goto 2412 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [InvalidAccountData] wanted [
+2408d | 2408 if r2 == 0 goto 2412 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: account 1 read only: new [ReadonlyDataModified] wa
+2409d | 2409 r0 = [r10-752] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [InvalidAccountData] wanted [
+2410 | 2410 if r0 != 0 goto 2413 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [InvalidAccountData] wanted [
+2410d | 2410 if r0 != 0 goto 2413 | NOT NOTICED
+2412 | 2412 if r1 == 0 goto 2418 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: account 1 read only: new [ReadonlyDataModified] wa
+2412d | 2412 if r1 == 0 goto 2418 | NOT NOTICED
+2413d | 2413 r1 = 1 opb7 | NOT NOTICED
+2414d | 2414 r5 = imm64 0 | exact answer: panicked at src/ins21.rs:22:157:
+2416d | 2416 [r10-776] = r5 op7b | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: account 1 read only: new [0] wanted [InvalidAccoun
+2418d | 2418 r1 = 0 opb7 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [0] wanted [], old [] wanted 
+2419d | 2419 [r10-776] = 0 op7a | NOT NOTICED
+2420 | 2420 if r1 != 0 goto 2999 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [0] wanted [], old [] wanted 
+2420d | 2420 if r1 != 0 goto 2999 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: account 1 read only: new [ReadonlyDataModified] wa
+2421d | 2421 r1 = r9 opbf | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2422d | 2422 r1 += 40 op7 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [IllegalOwner] wanted [], old
+2423d | 2423 r2 = [r10-744] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2425d | 2425 r1 = r0 opbf | NOT NOTICED
+2426 | 2426 if r1 == 0 goto 2994 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [IllegalOwner] wanted [], old
+2426d | 2426 if r1 == 0 goto 2994 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: receipt of another program: new [ExternalAccountDa
+2427d | 2427 r0 = [r9+72] op79 | exact answer: I21 BAD direct test, another answer: Deposit, insurance: a new receipt with 0 lamports: new [] wanted [AccountNotRentE
+2428d | 2428 [r10-784] = r0 op7b | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [AccountNotRentExempt] wanted
+2429d | 2429 r0 = [r10-784] op79 | NOT NOTICED
+2430 | 2430 if r0 == 0 goto 2989 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [AccountNotRentExempt] wanted
+2430d | 2430 if r0 == 0 goto 2989 | exact answer: I21 BAD direct test, another answer: Deposit, insurance: a new receipt with 0 lamports: new [] wanted [AccountNotRentE
+2431d | 2431 r0 = [r9+80] op79 | exact answer: I21 BAD direct test, another answer: Deposit, insurance: a new receipt with 1 lamports: new [InvalidAccountData] wante
+2432d | 2432 [r10-792] = r0 op7b | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [InvalidAccountData] wanted [
+2433d | 2433 r0 = [r10-792] op79 | NOT NOTICED
+2434 | 2434 if r0 < 136 goto 2984 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [InvalidAccountData] wanted [
+2434d | 2434 if r0 < 136 goto 2984 | NOT NOTICED
+2435d | 2435 r1 = [r10-696] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2436d | 2436 r1 = [r1+1] op71 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: owner does not sign: new [PrivilegeEscalation] wan
+2437 | 2437 if r1 == 0 goto 2979 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [MissingRequiredSignature] wa
+2437d | 2437 if r1 == 0 goto 2979 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: owner does not sign: new [PrivilegeEscalation] wan
+2438d | 2438 r1 = [r10-688] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2439d | 2439 r1 = [r1+2] op71 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: account 3 read only: new [PrivilegeEscalation] wan
+2440 | 2440 if r1 == 0 goto 2444 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [InvalidAccountData] wanted [
+2440d | 2440 if r1 == 0 goto 2444 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: account 3 read only: new [PrivilegeEscalation] wan
+2441d | 2441 r0 = [r10-752] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [InvalidAccountData] wanted [
+2442 | 2442 if r0 != 0 goto 2446 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [InvalidAccountData] wanted [
+2442d | 2442 if r0 != 0 goto 2446 | NOT NOTICED
+2444d | 2444 r0 = [r10-784] op79 | NOT NOTICED
+2445 | 2445 if r0 == 0 goto 2451 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: account 3 read only: new [PrivilegeEscalation] wan
+2445d | 2445 if r0 == 0 goto 2451 | NOT NOTICED
+2446d | 2446 r1 = 1 opb7 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: account 3 read only: new [PrivilegeEscalation] wan
+2447d | 2447 r5 = imm64 0 | exact answer: panicked at src/ins21.rs:22:157:
+2449d | 2449 [r10-752] = r5 op7b | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: account 3 read only: new [0] wanted [InvalidAccoun
+2451d | 2451 r1 = 0 opb7 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [0] wanted [], old [] wanted 
+2452d | 2452 [r10-752] = 0 op7a | NOT NOTICED
+2453 | 2453 if r1 != 0 goto 2975 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [0] wanted [], old [] wanted 
+2453d | 2453 if r1 != 0 goto 2975 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: account 3 read only: new [PrivilegeEscalation] wan
+2454d | 2454 r1 = [r8+2] op71 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [InvalidAccountData] wanted [
+2455 | 2455 if r1 == 0 goto 2459 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [InvalidAccountData] wanted [
+2455d | 2455 if r1 == 0 goto 2459 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: account 4 read only: new [PrivilegeEscalation] wan
+2456d | 2456 r0 = [r10-792] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [InvalidAccountData] wanted [
+2457 | 2457 if r0 < 136 goto 2461 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [InvalidAccountData] wanted [
+2457d | 2457 if r0 < 136 goto 2461 | NOT NOTICED
+2459d | 2459 r0 = [r10-784] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: account 4 read only: new [PrivilegeEscalation] wan
+2460 | 2460 if r0 == 0 goto 2466 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: account 4 read only: new [PrivilegeEscalation] wan
+2460d | 2460 if r0 == 0 goto 2466 | NOT NOTICED
+2461d | 2461 r1 = 1 opb7 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: account 4 read only: new [PrivilegeEscalation] wan
+2462d | 2462 r5 = imm64 0 | exact answer: panicked at src/ins21.rs:22:157:
+2464d | 2464 [r10-800] = r5 op7b | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: account 4 read only: new [0] wanted [InvalidAccoun
+2466d | 2466 r1 = 0 opb7 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [0] wanted [], old [] wanted 
+2467d | 2467 [r10-800] = 0 op7a | NOT NOTICED
+2468 | 2468 if r1 != 0 goto 2971 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [0] wanted [], old [] wanted 
+2468d | 2468 if r1 != 0 goto 2971 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: account 4 read only: new [PrivilegeEscalation] wan
+2469d | 2469 r1 = r8 opbf | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2470d | 2470 r1 += 40 op7 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [IllegalOwner] wanted [], old
+2471d | 2471 r2 = [r10-736] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2472d | 2472 r2 += 8 op7 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [IllegalOwner] wanted [], old
+2474d | 2474 r1 = r0 opbf | NOT NOTICED
+2475 | 2475 if r1 == 0 goto 2966 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [IllegalOwner] wanted [], old
+2475d | 2475 if r1 == 0 goto 2966 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: market of another program: new [IllegalOwner by Co
+2476d | 2476 r1 = [r8+72] op79 | NOT NOTICED
+2477 | 2477 if r1 == 0 goto 2961 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [AccountNotRentExempt] wanted
+2477d | 2477 if r1 == 0 goto 2961 | NOT NOTICED
+2478d | 2478 r1 = [r8+80] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: market one byte short: new [InvalidAccountData by 
+2479 | 2479 if r1 < 464 goto 2956 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [InvalidAccountData] wanted [
+2479d | 2479 if r1 < 464 goto 2956 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: market one byte short: new [InvalidAccountData by 
+2480d | 2480 r1 = [r8+88] op61 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [100] wanted [], old [] wante
+2481 | 2481 if r1 != 1347701581 goto 2953 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [100] wanted [], old [] wante
+2481d | 2481 if r1 != 1347701581 goto 2953 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: market with a wrong marker: new [100 by Core] want
+2482d | 2482 r1 = [r10-704] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2483d | 2483 r1 = [r1+2] op71 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: account 5 read only: new [PrivilegeEscalation] wan
+2484 | 2484 if r1 == 0 goto 2488 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [InvalidAccountData] wanted [
+2484d | 2484 if r1 == 0 goto 2488 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: account 5 read only: new [PrivilegeEscalation] wan
+2485d | 2485 r0 = [r10-792] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [InvalidAccountData] wanted [
+2486 | 2486 if r0 < 136 goto 2490 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [InvalidAccountData] wanted [
+2486d | 2486 if r0 < 136 goto 2490 | NOT NOTICED
+2488d | 2488 r0 = [r10-784] op79 | NOT NOTICED
+2489 | 2489 if r0 == 0 goto 2495 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: account 5 read only: new [PrivilegeEscalation] wan
+2489d | 2489 if r0 == 0 goto 2495 | NOT NOTICED
+2490d | 2490 r1 = 1 opb7 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: account 5 read only: new [PrivilegeEscalation] wan
+2491d | 2491 r5 = imm64 0 | exact answer: panicked at src/ins21.rs:22:157:
+2493d | 2493 [r10-784] = r5 op7b | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: account 5 read only: new [40000000] wanted [Invali
+2495d | 2495 r1 = 0 opb7 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [0] wanted [], old [] wanted 
+2496d | 2496 [r10-784] = 0 op7a | NOT NOTICED
+2497 | 2497 if r1 != 0 goto 2949 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [0] wanted [], old [] wanted 
+2497d | 2497 if r1 != 0 goto 2949 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: account 5 read only: new [PrivilegeEscalation] wan
+2498d | 2498 r1 = [r10-720] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2499d | 2499 r1 = [r1+2] op71 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: account 7 read only: new [PrivilegeEscalation] wan
+2500 | 2500 if r1 == 0 goto 2944 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [InvalidAccountData] wanted [
+2500d | 2500 if r1 == 0 goto 2944 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: account 7 read only: new [PrivilegeEscalation] wan
+2501d | 2501 r0 = r6 opbf | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2502d | 2502 r0 += 16 op7 | exact answer: I21 BAD direct test, another answer: Deposit, insurance: as it should be: new [504] wanted [], old [] wanted []
+2503d | 2503 [r10-792] = r0 op7b | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2504d | 2504 r2 = r9 opbf | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2505d | 2505 r2 += 8 op7 | NOT NOTICED
+2506d | 2506 r1 = [r10-792] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2508d | 2508 r1 = r0 opbf | NOT NOTICED
+2509 | 2509 if r1 != 0 goto 2941 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [109] wanted [], old [] wante
+2509d | 2509 if r1 != 0 goto 2941 | NOT NOTICED
+2510d | 2510 r0 = [r10-736] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2511d | 2511 r0 += 8 op7 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [500] wanted [], old [] wante
+2512d | 2512 [r10-736] = r0 op7b | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [500] wanted [], old [] wante
+2513d | 2513 r1 = [r10-736] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2514d | 2514 r2 = [r10-744] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: Insurance named as Core and owner of the market: n
+2516d | 2516 r1 = r0 opbf | NOT NOTICED
+2517 | 2517 if r1 != 0 goto 2938 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [500] wanted [], old [] wante
+2517d | 2517 if r1 != 0 goto 2938 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: Insurance named as Core and owner of the market: n
+2518d | 2518 r0 = r6 opbf | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2519d | 2519 r0 += 120 op7 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [500] wanted [], old [] wante
+2520d | 2520 [r10-744] = r0 op7b | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [500] wanted [], old [] wante
+2521d | 2521 r1 = [r10-744] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2522d | 2522 r2 = [r10-736] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [500] wanted [], old [] wante
+2524d | 2524 r1 = r0 opbf | NOT NOTICED
+2525 | 2525 if r1 == 0 goto 2935 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [500] wanted [], old [] wante
+2525d | 2525 if r1 == 0 goto 2935 | NOT NOTICED
+2526d | 2526 r0 = [r10-688] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2527d | 2527 r0 += 8 op7 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [501] wanted [], old [] wante
+2528d | 2528 [r10-808] = r0 op7b | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2529d | 2529 r2 = r6 opbf | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2530d | 2530 r2 += 152 op7 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [501] wanted [], old [] wante
+2531d | 2531 r1 = [r10-808] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2533d | 2533 r1 = r0 opbf | NOT NOTICED
+2534 | 2534 if r1 == 0 goto 2932 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [501] wanted [], old [] wante
+2534d | 2534 if r1 == 0 goto 2932 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: another Dex: new [IllegalOwner by Core] wanted [50
+2535d | 2535 r0 = r8 opbf | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2536d | 2536 r0 += 8 op7 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [502] wanted [], old [] wante
+2537d | 2537 [r10-816] = r0 op7b | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2538d | 2538 r2 = r6 opbf | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2539d | 2539 r2 += 184 op7 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [502] wanted [], old [] wante
+2540d | 2540 r1 = [r10-816] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2542d | 2542 r1 = r0 opbf | NOT NOTICED
+2543 | 2543 if r1 == 0 goto 2929 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [502] wanted [], old [] wante
+2543d | 2543 if r1 == 0 goto 2929 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: another pool: new [110] wanted [502], old [502] wa
+2544d | 2544 r0 = [r10-712] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2545d | 2545 r0 += 8 op7 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [503] wanted [], old [] wante
+2546d | 2546 [r10-824] = r0 op7b | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2547d | 2547 r2 = r6 opbf | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2548d | 2548 r2 += 216 op7 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [503] wanted [], old [] wante
+2549d | 2549 r1 = [r10-824] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2551d | 2551 r1 = r0 opbf | NOT NOTICED
+2552 | 2552 if r1 == 0 goto 2926 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [503] wanted [], old [] wante
+2552d | 2552 if r1 == 0 goto 2926 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: another mint: new [112 by Core] wanted [503], old 
+2553d | 2553 r1 = [r6+256] op79 | made up: I21 BAD model: new file refuses what is allowed: made up slot 100 new Err((0, "110")) old Ok(()) model Some(None): [([
+2554d | 2554 r0 = r8 opbf | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2555d | 2555 r0 += 88 op7 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [508] wanted [], old [] wante
+2556d | 2556 [r10-840] = r0 op7b | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2557d | 2557 r3 = [r8+96] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [110] wanted [], old [] wante
+2558 | 2558 if r1 != r3 goto 2923 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [110] wanted [], old [] wante
+2558d | 2558 if r1 != r3 goto 2923 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: market replaced: new [] wanted [110], old [110] wa
+2559d | 2559 r1 = [r8+92] op71 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [101] wanted [], old [] wante
+2560 | 2560 if r1 != 0 goto 2920 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [101] wanted [], old [] wante
+2560d | 2560 if r1 != 0 goto 2920 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: market winding down: new [] wanted [101], old [101
+2561d | 2561 r0 = [r10-728] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [MissingAccount] wanted [], o
+2562d | 2562 r0 += 8 op7 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [MissingAccount] wanted [], o
+2563d | 2563 [r10-832] = r0 op7b | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2564d | 2564 r1 = [r10-728] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2565d | 2565 r1 = [r1+8] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [120] wanted [], old [] wante
+2566d | 2566 r3 = [r10-728] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2567d | 2567 r3 = [r3+16] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [120] wanted [], old [] wante
+2568d | 2568 r4 = [r10-728] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2569d | 2569 r4 = [r4+24] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [120] wanted [], old [] wante
+2570d | 2570 r2 = [r10-728] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2571d | 2571 r2 = [r2+32] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [120] wanted [], old [] wante
+2572d | 2572 r5 = imm64 -503915258 | exact answer: panicked at src/ins21.rs:22:157:
+2574 | 2574 if r1 != r5 goto 2917 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [120] wanted [], old [] wante
+2574d | 2574 if r1 != r5 goto 2917 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: token program with word 0 changed: new [120 by Cor
+2575d | 2575 r5 = imm64 1189202905 | exact answer: panicked at src/ins21.rs:22:157:
+2577 | 2577 if r3 != r5 goto 2917 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [120] wanted [], old [] wante
+2577d | 2577 if r3 != r5 goto 2917 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: token program with word 1 changed: new [120 by Cor
+2578d | 2578 r5 = imm64 -310004708 | exact answer: panicked at src/ins21.rs:22:157:
+2580 | 2580 if r4 != r5 goto 2917 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [120] wanted [], old [] wante
+2580d | 2580 if r4 != r5 goto 2917 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: token program with word 2 changed: new [120 by Cor
+2581d | 2581 r5 = imm64 -2047505350 | exact answer: panicked at src/ins21.rs:22:157:
+2583 | 2583 if r2 != r5 goto 2917 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [120] wanted [], old [] wante
+2583d | 2583 if r2 != r5 goto 2917 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: token program with word 3 changed: new [120 by Cor
+2584d | 2584 r0 = [r6+101] op71 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [508] wanted [], old [] wante
+2585d | 2585 [r10-848] = r0 op7b | exact answer: I21 BAD direct test, another answer: Deposit, first use, buffer: as it should be: new [508] wanted [], old [] wanted [
+2586d | 2586 r1 = [r8+448] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [119] wanted [], old [] wante
+2587 | 2587 if r1 == 0 goto 2593 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [119] wanted [], old [] wante
+2587d | 2587 if r1 == 0 goto 2593 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [119] wanted [], old [] wante
+2588d | 2588 r0 = [r10-848] op79 | NOT NOTICED
+2589 | 2589 if r0 != 0 goto 2593 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: money lent out: new [] wanted [119], old [119] wan
+2589d | 2589 if r0 != 0 goto 2593 | histories: I21 BAD model: new file refuses what is allowed: step slot 356 new Err((0, "119")) old Ok(()) model Some(None): [([1, 
+2590d | 2590 [r7+8] = 119 op7a | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: money lent out: new [0] wanted [119], old [119] wa
+2591d | 2591 r0 = 1 opb7 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: money lent out: new [] wanted [119], old [119] wan
+2593d | 2593 r0 = [r10-848] op79 | NOT NOTICED
+2594 | 2594 if r0 == 0 goto 2597 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [508] wanted [], old [] wante
+2594d | 2594 if r0 == 0 goto 2597 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [508] wanted [], old [] wante
+2595d | 2595 r1 = 400 opb7 | exact answer: I21 BAD direct test, another answer: Deposit, first use, buffer: as it should be: new [103] wanted [], old [] wanted [
+2597d | 2597 r1 = 184 opb7 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [103] wanted [], old [] wante
+2598d | 2598 r0 = [r10-840] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2599d | 2599 r1 += r0 opf | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2600d | 2600 r0 = [r1+0] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [103] wanted [], old [] wante
+2601d | 2601 [r10-840] = r0 op7b | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [103] wanted [], old [] wante
+2602d | 2602 r1 = [r9+80] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [InvalidAccountData] wanted [
+2603 | 2603 if r1 != 136 goto 2912 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [InvalidAccountData] wanted [
+2603d | 2603 if r1 != 136 goto 2912 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: receipt one byte long: new [] wanted [InvalidAccou
+2604d | 2604 r0 = [r9+96] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [InvalidAccountData] wanted [
+2605d | 2605 [r10-856] = r0 op7b | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: unused receipt with shares 1: new [] wanted [Inval
+2606d | 2606 r1 = [r9+88] op61 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [100] wanted [], old [] wante
+2607 | 2607 if r1 == 0 goto 2631 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [100] wanted [], old [] wante
+2607d | 2607 if r1 == 0 goto 2631 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [100] wanted [], old [] wante
+2608 | 2608 if r1 != 1381191241 goto 2628 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: receipt with a wrong marker: new [504] wanted [100
+2608d | 2608 if r1 != 1381191241 goto 2628 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: receipt with a wrong marker: new [504] wanted [100
+2609d | 2609 r1 = r9 opbf | exact answer: I21 BAD direct test, another answer: Deposit, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old
+2610d | 2610 r1 += 104 op7 | exact answer: I21 BAD direct test, another answer: Deposit, insurance: as it should be: new [504] wanted [], old [] wanted []
+2611d | 2611 r2 = [r10-792] op79 | exact answer: I21 BAD direct test, another answer: Deposit, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old
+2613d | 2613 r1 = r0 opbf | NOT NOTICED
+2614 | 2614 if r1 == 0 goto 2625 | exact answer: I21 BAD direct test, another answer: Deposit, insurance: as it should be: new [504] wanted [], old [] wanted []
+2614d | 2614 if r1 == 0 goto 2625 | exact answer: I21 BAD direct test, another answer: Deposit, insurance: the other pool of this market: new [103] wanted [504], old [5
+2615d | 2615 r1 = r9 opbf | exact answer: I21 BAD direct test, another answer: Deposit, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old
+2616d | 2616 r1 += 136 op7 | exact answer: I21 BAD direct test, another answer: Deposit, insurance: as it should be: new [111] wanted [], old [] wanted []
+2617d | 2617 r2 = [r10-696] op79 | exact answer: I21 BAD direct test, another answer: Deposit, insurance: as it should be: new [ProgramFailedToComplete] wanted [], old
+2618d | 2618 r2 += 8 op7 | exact answer: I21 BAD direct test, another answer: Deposit, insurance: as it should be: new [111] wanted [], old [] wanted []
+2620d | 2620 r1 = r0 opbf | NOT NOTICED
+2621 | 2621 if r1 != 0 goto 2643 | exact answer: I21 BAD direct test, another answer: Deposit, insurance: as it should be: new [111] wanted [], old [] wanted []
+2621d | 2621 if r1 != 0 goto 2643 | exact answer: I21 BAD direct test, another answer: Deposit, insurance: as it should be: new [111] wanted [], old [] wanted []
+2622d | 2622 [r7+8] = 111 op7a | exact answer: I21 BAD direct test, another answer: Deposit, insurance: another owner signs: new [0] wanted [111], old [111] wanted [
+2623d | 2623 r0 = 1 opb7 | exact answer: I21 BAD direct test, another answer: Deposit, insurance: another owner signs: new [] wanted [111], old [111] wanted [1
+2625d | 2625 [r7+8] = 504 op7a | exact answer: I21 BAD direct test, another answer: Deposit, insurance: the other pool of this market: new [0] wanted [504], old [504
+2626d | 2626 r0 = 1 opb7 | exact answer: I21 BAD direct test, another answer: Deposit, insurance: the other pool of this market: new [] wanted [504], old [504]
+2628d | 2628 [r7+8] = 100 op7a | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: receipt with a wrong marker: new [0] wanted [100],
+2629d | 2629 r0 = 1 opb7 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: receipt with a wrong marker: new [] wanted [100], 
+2631d | 2631 r1 = [r9+1] op71 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [MissingRequiredSignature] wa
+2632 | 2632 if r1 == 0 goto 2907 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [MissingRequiredSignature] wa
+2632d | 2632 if r1 == 0 goto 2907 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: new receipt does not sign: new [] wanted [MissingR
+2633d | 2633 r1 = [r9+176] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [InvalidAccountData] wanted [
+2634d | 2634 r2 = [r9+184] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [InvalidAccountData] wanted [
+2635d | 2635 r3 = [r9+200] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [InvalidAccountData] wanted [
+2636d | 2636 r4 = [r9+208] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [InvalidAccountData] wanted [
+2637d | 2637 r0 = [r10-856] op79 | NOT NOTICED
+2638d | 2638 r1 |= r0 op4f | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: unused receipt with shares 1: new [] wanted [Inval
+2639d | 2639 r1 |= r2 op4f | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: unused receipt with unlock slot 1: new [] wanted [
+2640d | 2640 r1 |= r3 op4f | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: unused receipt with request slot 1: new [] wanted 
+2641d | 2641 r1 |= r4 op4f | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: unused receipt with limit 1: new [] wanted [Invali
+2642 | 2642 if r1 != 0 goto 2902 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [InvalidAccountData] wanted [
+2642d | 2642 if r1 != 0 goto 2902 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: unused receipt with shares 1: new [] wanted [Inval
+2643d | 2643 r0 = [r10-680] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2644d | 2644 r0 = [r0+9] op79 | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [8, 9, 10, 12, 128, 129,
+2645d | 2645 [r10-792] = r0 op7b | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [8, 9, 12, 128, 129, 132
+2646d | 2646 r0 = [r10-792] op79 | NOT NOTICED
+2647 | 2647 if r0 <= 0 goto 2899 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [103] wanted [], old [] wante
+2647d | 2647 if r0 <= 0 goto 2899 | NOT NOTICED
+2648d | 2648 r0 = [r10-680] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2649d | 2649 r0 = [r0+17] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [510] wanted [], old [] wante
+2650d | 2650 [r10-680] = r0 op7b | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [510] wanted [], old [] wante
+2651d | 2651 r0 = [r6+112] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [103] wanted [], old [] wante
+2652d | 2652 [r10-864] = r0 op7b | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [103] wanted [], old [] wante
+2653d | 2653 r0 = r9 opbf | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2654d | 2654 r0 += 216 op7 | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [128, 129] Deposit, firs
+2655d | 2655 [r10-872] = r0 op7b | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2656d | 2656 r0 = [r9+216] op79 | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [128, 129] Deposit, insu
+2657d | 2657 [r10-880] = r0 op7b | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [128] Deposit, insurance
+2658d | 2658 r0 = [r6+16] op79 | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [16, 17, 18, 19, 20, 21,
+2659d | 2659 [r10-888] = r0 op7b | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [16, 17, 18, 19, 20, 21,
+2660d | 2660 r0 = [r6+24] op79 | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [24, 25, 26, 27, 28, 29,
+2661d | 2661 [r10-896] = r0 op7b | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [24, 25, 26, 27, 28, 29,
+2662d | 2662 r0 = [r6+32] op79 | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [32, 33, 34, 35, 36, 37,
+2663d | 2663 [r10-904] = r0 op7b | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [32, 33, 34, 35, 36, 37,
+2664d | 2664 r0 = [r6+40] op79 | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [40, 41, 43, 44, 45, 46,
+2665d | 2665 [r10-912] = r0 op7b | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [40, 41, 42, 43, 44, 45,
+2666d | 2666 r0 = [r10-696] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2667d | 2667 r0 += 8 op7 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [MissingAccount] wanted [], o
+2668d | 2668 [r10-920] = r0 op7b | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2669d | 2669 r0 = [r10-696] op79 | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [48] Deposit, first use,
+2670d | 2670 r0 = [r0+8] op79 | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [48, 49, 50, 51, 52, 53,
+2671d | 2671 [r10-928] = r0 op7b | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [48, 49, 50, 51, 52, 53,
+2672d | 2672 r0 = [r10-696] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2673d | 2673 r0 = [r0+16] op79 | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [56, 57, 58, 59, 60, 61,
+2674d | 2674 [r10-936] = r0 op7b | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [56, 57, 58, 59, 60, 61,
+2675d | 2675 r0 = [r10-696] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2676d | 2676 r0 = [r0+24] op79 | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [64, 65, 66, 67, 68, 69,
+2677d | 2677 [r10-944] = r0 op7b | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [64, 65, 66, 67, 68, 69,
+2678d | 2678 r0 = [r10-696] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2679d | 2679 r0 = [r0+32] op79 | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [72, 73, 74, 75, 76, 77,
+2680d | 2680 [r10-952] = r0 op7b | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [72, 73, 74, 75, 76, 77,
+2681d | 2681 r0 = [r10-848] op79 | exact answer: I21 BAD model: new file leaves something else: FMaXZ9hffFAwgvnPmh6njBYgtZvLpvLEghdcR5AuBzE at [104, 105, 128, 129] Dep
+2682 | 2682 if r0 == 0 goto 2685 | exact answer: I21 BAD model: new file leaves something else: 6bGTjfQcHBfRH2GoBqctsZj9ojTSHatWqfH5BZLFaPCy at [104, 105, 128, 129] De
+2682d | 2682 if r0 == 0 goto 2685 | exact answer: I21 BAD model: new file leaves something else: Arj7whK5YRSoXT9o1syQC5sDiHGBbBLzHWnS6rzAnU4P at [184, 185, 400, 401] De
+2683d | 2683 [r10-848] = 24 op7a | exact answer: I21 BAD direct test, another answer: Deposit, first use, buffer: as it should be: new [123 by Core] wanted [], old [] 
+2685d | 2685 [r10-848] = 8 op7a | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [InvalidInstructionData by Co
+2686d | 2686 r0 = [r10-864] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [103] wanted [], old [] wante
+2687 | 2687 if r0 == 0 goto 2708 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [103] wanted [], old [] wante
+2687d | 2687 if r0 == 0 goto 2708 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: the other pool of this market: new [508] wanted [1
+2688d | 2688 r0 = [r10-840] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: no cash in the pool: new [ArithmeticOverflow] want
+2689 | 2689 if r0 <= 0 goto 2705 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [508] wanted [], old [] wante
+2689d | 2689 if r0 <= 0 goto 2705 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: no cash in the pool: new [ArithmeticOverflow] want
+2690d | 2690 r4 = r10 opbf | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2691d | 2691 r4 += -672 op7 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [103] wanted [], old [] wante
+2692d | 2692 r1 = [r10-792] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [103] wanted [], old [] wante
+2693d | 2693 r2 = [r10-864] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [103] wanted [], old [] wante
+2694d | 2694 r3 = [r10-840] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ArithmeticOverflow] wanted [
+2696d | 2696 r1 = r0 opbf | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [0] wanted [], old [] wanted 
+2697 | 2697 if r1 != 0 goto 2701 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [0] wanted [], old [] wanted 
+2697d | 2697 if r1 != 0 goto 2701 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: new shares over 64 bits: new [103] wanted [Arithme
+2698d | 2698 r1 = [r10-672] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [103] wanted [], old [] wante
+2699d | 2699 [r10-960] = r1 op7b | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [103] wanted [], old [] wante
+2701d | 2701 r1 = [r10-664] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: new shares over 64 bits: new [1] wanted [Arithmeti
+2702d | 2702 [r7+8] = r1 op7b | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: new shares over 64 bits: new [0] wanted [Arithmeti
+2703d | 2703 r0 = 1 opb7 | NOT NOTICED
+2705d | 2705 [r7+8] = 508 op7a | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: no cash in the pool: new [0] wanted [508], old [50
+2706d | 2706 r0 = 1 opb7 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: no cash in the pool: new [] wanted [508], old [508
+2708d | 2708 r0 = [r10-792] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: first deposit of 1001: new [103] wanted [], old []
+2709 | 2709 if r0 <= 1000 goto 2896 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: first deposit of 1001: new [103] wanted [], old []
+2709d | 2709 if r0 <= 1000 goto 2896 | made up: I21 BAD model: new file accepts what is not allowed: made up slot 100 new Ok(()) old Err((0, "103")) model Some(Some([
+2710d | 2710 r1 = [r10-792] op79 | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [8, 9, 10, 11, 12, 13, 1
+2711d | 2711 r1 += -1000 op7 | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [8, 9, 128, 129] Deposit
+2712d | 2712 [r10-960] = r1 op7b | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: first deposit of 1001: new [103] wanted [], old []
+2713d | 2713 r0 = [r10-960] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [103] wanted [], old [] wante
+2714 | 2714 if r0 <= 0 goto 2893 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [103] wanted [], old [] wante
+2714d | 2714 if r0 <= 0 goto 2893 | made up: I21 BAD model: new file called Core although it is not allowed: made up slot 100 new Err((0, "ArithmeticOverflow")) ol
+2715d | 2715 r0 = [r10-680] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: 1 paid in, 3 shares wanted: new [] wanted [510], o
+2716d | 2716 r5 = [r10-960] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: 1 paid in, 3 shares wanted: new [] wanted [510], o
+2717 | 2717 if r0 > r5 goto 2890 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [510] wanted [], old [] wante
+2717d | 2717 if r0 > r5 goto 2890 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: 1 paid in, 3 shares wanted: new [] wanted [510], o
+2718d | 2718 r0 = [r10-864] op79 | exact answer: I21 BAD model: new file leaves something else: BBz85DJkSo1v4o9zPAvMVPJc8b19sEet7wDZB1eJV5hM at [16, 17, 18] Deposit, f
+2719 | 2719 if r0 == 0 goto 2732 | exact answer: I21 BAD model: new file leaves something else: 7g8rs3TGRFYq3T8u7mJx44do1AFAESEVpkPvb2psztCA at [16, 17, 18] Deposit, f
+2719d | 2719 if r0 == 0 goto 2732 | exact answer: I21 BAD model: new file leaves something else: 5egyFPcJeT8g3HrdF3kZzVUEwrPpcQbCZsApVLAg1UnG at [16, 17, 18] Deposit, f
+2720d | 2720 r1 = [r10-864] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ArithmeticOverflow] wanted [
+2721d | 2721 r5 = [r10-960] op79 | NOT NOTICED
+2722d | 2722 r1 += r5 opf | exact answer: I21 BAD model: new file leaves something else: CxybsSRVrdsr2kMfyY5h5CWAnSLeEzhJvoKA12sZSnKj at [16, 17] Deposit, first
+2723d | 2723 r0 = [r10-864] op79 | NOT NOTICED
+2724 | 2724 if r0 > r1 goto 2727 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ArithmeticOverflow] wanted [
+2724d | 2724 if r0 > r1 goto 2727 | made up: I21 BAD model: new file accepts what is not allowed: made up slot 100 new Ok(()) old Err((0, "ArithmeticOverflow")) mo
+2725d | 2725 [r10-680] = r1 op7b | exact answer: I21 BAD model: new file leaves something else: oZtpwU2DCfiZjJXsT6iitSoV7fNV7XXBewGJ4UFQ3mu at [16, 17, 18] Deposit, fi
+2727d | 2727 r5 = imm64 0 | exact answer: panicked at src/ins21.rs:22:157:
+2729d | 2729 [r7+8] = r5 op7b | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: total over 64 bits: new [0] wanted [ArithmeticOver
+2730d | 2730 r0 = 1 opb7 | NOT NOTICED
+2732d | 2732 r1 = [r10-840] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: first deposit of 1001: new [ArithmeticOverflow] wa
+2733d | 2733 r5 = [r10-792] op79 | exact answer: I21 BAD model: new file leaves something else: EYfEXnu3thgbUJyUdMnRxC276duqnbmxyytBsuxr8gCa at [16, 17] Deposit, first
+2734d | 2734 r1 += r5 opf | exact answer: I21 BAD model: new file leaves something else: 63mZwCAEzwwYCzRd5EbkyU2BDP6zxPAwVCLRLf8uPuMj at [16, 17] Deposit, first
+2735d | 2735 r0 = [r10-840] op79 | made up: I21 BAD model: new file called Core although it is not allowed: made up slot 100 new Err((0, "ArithmeticOverflow")) ol
+2736 | 2736 if r0 > r1 goto 2885 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: first deposit of 1001: new [ArithmeticOverflow] wa
+2736d | 2736 if r0 > r1 goto 2885 | made up: I21 BAD model: new file called Core although it is not allowed: made up slot 100 new Err((0, "ArithmeticOverflow")) ol
+2737d | 2737 [r10-680] = r1 op7b | exact answer: I21 BAD model: new file leaves something else: DitGfZfXMkf6ieUHcSWbTDgUzNdbbUyp5NwLYxF15sFA at [16, 17, 18] Deposit, f
+2738d | 2738 r1 = [r10-856] op79 | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [8, 9, 10, 128, 129, 130
+2739d | 2739 r5 = [r10-960] op79 | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [8, 9, 128, 129] Deposit
+2740d | 2740 r1 += r5 opf | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [8, 9, 128, 129] Deposit
+2741d | 2741 r0 = [r10-856] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ArithmeticOverflow] wanted [
+2742 | 2742 if r0 > r1 goto 2880 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ArithmeticOverflow] wanted [
+2742d | 2742 if r0 > r1 goto 2880 | made up: I21 BAD model: new file accepts what is not allowed: made up slot 100 new Ok(()) old Err((0, "ArithmeticOverflow")) mo
+2743d | 2743 r5 = [r10-680] op79 | exact answer: I21 BAD model: new file leaves something else: 47PFqMmJ45H1boZdf9RmzPLMLFqbXGWe7xGknwN5H5LS at [16, 17, 18] Deposit, f
+2744d | 2744 [r6+112] = r5 op7b | exact answer: I21 BAD model: new file leaves something else: FXqtMih8nYiZzFqh52cmJsdYpvz14mXowQzmtLJCEqvq at [16, 17] Deposit, first
+2745d | 2745 [r9+88] = 1381191241 op7a | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [0, 1, 2, 3] Deposit, fi
+2746d | 2746 [r9+96] = r1 op7b | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [8, 9] Deposit, first us
+2747d | 2747 r5 = [r10-888] op79 | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [16, 17, 18, 19, 20, 21,
+2748d | 2748 [r9+104] = r5 op7b | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [16, 17, 18, 19, 20, 21,
+2749d | 2749 r5 = [r10-896] op79 | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [24, 25, 26, 27, 28, 29,
+2750d | 2750 [r9+112] = r5 op7b | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [24, 25, 26, 27, 28, 29,
+2751d | 2751 r5 = [r10-904] op79 | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [32, 33, 34, 35, 36, 37,
+2752d | 2752 [r9+120] = r5 op7b | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [32, 33, 34, 35, 36, 37,
+2753d | 2753 r5 = [r10-912] op79 | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [40, 41, 42, 43, 44, 45,
+2754d | 2754 [r9+128] = r5 op7b | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [40, 41, 42, 43, 44, 45,
+2755d | 2755 r5 = [r10-928] op79 | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [48, 49, 50, 51, 52, 53,
+2756d | 2756 [r9+136] = r5 op7b | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [48, 49, 50, 51, 52, 53,
+2757d | 2757 r5 = [r10-936] op79 | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [56] Deposit, first use,
+2758d | 2758 [r9+144] = r5 op7b | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [56, 57, 58, 59, 60, 61,
+2759d | 2759 r5 = [r10-944] op79 | NOT NOTICED
+2760d | 2760 [r9+152] = r5 op7b | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [64, 65, 66, 67, 68, 69,
+2761d | 2761 r5 = [r10-952] op79 | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [79] Deposit, first use,
+2762d | 2762 [r9+160] = r5 op7b | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [72, 73, 74, 75, 76, 77,
+2763d | 2763 r5 = [r10-760] op79 | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [80, 81, 82, 83, 84, 85,
+2764d | 2764 [r9+168] = r5 op7b | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [80] Deposit, first use,
+2765d | 2765 r5 = [r10-760] op79 | NOT NOTICED
+2766d | 2766 [r9+192] = r5 op7b | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [104] Deposit, first use
+2767d | 2767 r0 = [r10-856] op79 | NOT NOTICED
+2768 | 2768 if r0 == 0 goto 2774 | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [128, 129] Deposit, firs
+2768d | 2768 if r0 == 0 goto 2774 | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [128, 129] Deposit, firs
+2769d | 2769 r5 = [r10-880] op79 | made up: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1N5 at [128, 130, 131, 132] mad
+2770 | 2770 if r1 < r5 goto 2773 | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [128, 129] Deposit, insu
+2770d | 2770 if r1 < r5 goto 2773 | made up: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1N3 at [128, 129, 130, 131, 132
+2771d | 2771 r1 = [r10-880] op79 | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [128, 129] Deposit, insu
+2774d | 2774 r0 = [r10-872] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2775d | 2775 [r0+0] = r1 op7b | exact answer: I21 BAD model: new file leaves something else: V4UN9c2k2xbwz5R5ejoG2VF7Dw4P6nBt2M6AFRxK1My at [128, 129] Deposit, firs
+2776d | 2776 r1 = [r10-736] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2777d | 2777 r2 = [r10-744] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2779d | 2779 r1 = r0 opbf | NOT NOTICED
+2780 | 2780 if r1 == 0 goto 2877 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [500] wanted [], old [] wante
+2780d | 2780 if r1 == 0 goto 2877 | NOT NOTICED
+2781d | 2781 r6 = r10 opbf | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2782d | 2782 r6 += -112 op7 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [InvalidInstructionData by Co
+2783d | 2783 r0 = [r10-848] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [123 by Core] wanted [], old 
+2784d | 2784 [r10-112] = r0 op73 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [InvalidInstructionData by Co
+2785d | 2785 r0 = [r10-792] op79 | exact answer: I21 BAD model: new file leaves something else: 7sQwoNwCA6yvFgNc1QXm5WAEoVs6zGXFzkyCfAwhYRd9 at [88, 89, 104, 105] Depo
+2786d | 2786 [r10-111] = r0 op7b | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [103 by Core] wanted [], old 
+2787d | 2787 r0 = r10 opbf | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2788d | 2788 r0 += -656 op7 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2789d | 2789 [r10-864] = r0 op7b | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2790d | 2790 r9 = r10 opbf | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2791d | 2791 r9 += -504 op7 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2792d | 2792 r1 = r9 opbf | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2793d | 2793 r2 = [r10-688] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2795d | 2795 r1 = r10 opbf | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [PrivilegeEscalation] wanted 
+2796d | 2796 r1 += -448 op7 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2797d | 2797 r2 = r8 opbf | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [MissingAccount] wanted [], o
+2799d | 2799 r1 = r10 opbf | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [AccountDataTooSmall] wanted 
+2800d | 2800 r1 += -392 op7 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2801d | 2801 r2 = [r10-696] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [MissingAccount] wanted [], o
+2803d | 2803 r1 = r10 opbf | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2804d | 2804 r1 += -336 op7 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2805d | 2805 r2 = [r10-704] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [AccountDataTooSmall] wanted 
+2807d | 2807 r1 = r10 opbf | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2808d | 2808 r1 += -280 op7 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2809d | 2809 r2 = [r10-712] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [MissingAccount] wanted [], o
+2811d | 2811 r1 = r10 opbf | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2812d | 2812 r1 += -224 op7 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2813d | 2813 r2 = [r10-720] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [MissingAccount] wanted [], o
+2815d | 2815 r1 = r10 opbf | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2816d | 2816 r1 += -168 op7 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2817d | 2817 r2 = [r10-728] op79 | made up: I21 BAD model: new file refuses what is allowed: made up slot 101 new Err((0, "AccountDataTooSmall")) old Err((0, "113
+2819d | 2819 r1 = r10 opbf | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2820d | 2820 r1 += -616 op7 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2821d | 2821 r0 = [r10-808] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2822d | 2822 [r10-616] = r0 op7b | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2823d | 2823 [r10-608] = 1 op72 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [InvalidAccountData by Core] 
+2824d | 2824 [r10-607] = 0 op72 | NOT NOTICED
+2825d | 2825 r0 = [r10-816] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [109 by Core] wanted [], old 
+2826d | 2826 [r10-600] = r0 op7b | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2827d | 2827 [r10-592] = 1 op72 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [InvalidAccountData by Core] 
+2828d | 2828 [r10-591] = 0 op72 | NOT NOTICED
+2829d | 2829 r0 = [r10-920] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [PrivilegeEscalation] wanted 
+2830d | 2830 [r10-584] = r0 op7b | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2831d | 2831 [r10-576] = 0 op72 | NOT NOTICED
+2832d | 2832 [r10-575] = 1 op72 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [MissingRequiredSignature by 
+2833d | 2833 r2 = [r10-704] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [MissingAccount] wanted [], o
+2834d | 2834 r2 += 8 op7 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [MissingAccount] wanted [], o
+2835d | 2835 [r10-568] = r2 op7b | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2836d | 2836 [r10-560] = 1 op72 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [InvalidAccountData by Core] 
+2837d | 2837 [r10-559] = 0 op72 | NOT NOTICED
+2838d | 2838 r0 = [r10-824] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [109 by Core] wanted [], old 
+2839d | 2839 [r10-552] = r0 op7b | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2840d | 2840 [r10-544] = 0 op72 | NOT NOTICED
+2841d | 2841 [r10-543] = 0 op72 | NOT NOTICED
+2842d | 2842 r2 = [r10-720] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [MissingAccount] wanted [], o
+2843d | 2843 r2 += 8 op7 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [MissingAccount] wanted [], o
+2844d | 2844 [r10-536] = r2 op7b | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2845d | 2845 [r10-528] = 1 op72 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [InvalidAccountData by Core] 
+2846d | 2846 [r10-527] = 0 op72 | NOT NOTICED
+2847d | 2847 r0 = [r10-832] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [109 by Core] wanted [], old 
+2848d | 2848 [r10-520] = r0 op7b | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2849d | 2849 [r10-512] = 0 op72 | NOT NOTICED
+2850d | 2850 [r10-511] = 0 op72 | NOT NOTICED
+2851d | 2851 r0 = [r10-736] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [InvalidAccountData by Core] 
+2852d | 2852 [r10-656] = r0 op7b | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2853d | 2853 [r10-648] = r1 op7b | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2854d | 2854 [r10-640] = 7 op7a | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [NotEnoughAccountKeys by Core
+2855d | 2855 [r10-632] = r6 op7b | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2856d | 2856 [r10-624] = 9 op7a | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [InvalidInstructionData by Co
+2857d | 2857 r1 = [r10-864] op79 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2858d | 2858 r2 = r9 opbf | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2859d | 2859 r3 = 7 opb7 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [ProgramFailedToComplete] wan
+2860d | 2860 r4 = 0 opb7 | NOT NOTICED
+2861d | 2861 r5 = 0 opb7 | NOT NOTICED
+2863d | 2863 r1 = r0 opbf | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [InvalidError by Core] wanted
+2864 | 2864 if r1 == 0 goto 2868 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [0 by Core] wanted [], old []
+2864d | 2864 if r1 == 0 goto 2868 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: as it should be: new [0 by Core] wanted [], old []
+2865d | 2865 [r7+8] = r1 op7b | NOT NOTICED
+2866d | 2866 r0 = 1 opb7 | NOT NOTICED
+2868d | 2868 r1 = 52 opb7 | exact answer: I21 BAD events differ: ["Program log: 0x0, 0x3e8, 0x7d0, 0xf4a10, 0x7a120"] ["Program log: 0x34, 0x3e8, 0x7d0, 0xf4a10
+2869d | 2869 r2 = [r10-792] op79 | exact answer: I21 BAD model: event of the new file: [52, 8589946376, 2000, 1002000, 500000] [0, 1000, 2000, 1002000, 500000]
+2870d | 2870 r3 = [r10-960] op79 | exact answer: I21 BAD model: event of the new file: [52, 1000, 7, 1002000, 500000] [0, 1000, 2000, 1002000, 500000]
+2871d | 2871 r4 = [r10-680] op79 | exact answer: I21 BAD model: event of the new file: [52, 1000, 2000, 0, 500000] [0, 1000, 2000, 1002000, 500000]
+2872d | 2872 r5 = [r10-840] op79 | exact answer: I21 BAD model: event of the new file: [52, 1000, 2000, 1002000, 0] [0, 1000, 2000, 1002000, 500000]
+2874d | 2874 [r7+0] = 0 op7a | NOT NOTICED
+2875d | 2875 r0 = 0 opb7 | NOT NOTICED
+2877d | 2877 [r7+8] = 500 op7a | NOT NOTICED
+2878d | 2878 r0 = 1 opb7 | NOT NOTICED
+2880d | 2880 r5 = imm64 0 | exact answer: panicked at src/ins21.rs:22:157:
+2882d | 2882 [r7+8] = r5 op7b | exact answer: I21 BAD direct test, another answer: Deposit, insurance: shares of the receipt over 64 bits: new [0] wanted [Arithmeti
+2883d | 2883 r0 = 1 opb7 | NOT NOTICED
+2885d | 2885 r5 = imm64 0 | exact answer: panicked at src/ins21.rs:22:157:
+2887d | 2887 [r7+8] = r5 op7b | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: first total over 64 bits: new [0] wanted [Arithmet
+2888d | 2888 r0 = 1 opb7 | NOT NOTICED
+2890d | 2890 [r7+8] = 510 op7a | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: 1 paid in, 3 shares wanted: new [0] wanted [510], 
+2891d | 2891 r0 = 1 opb7 | NOT NOTICED
+2893d | 2893 [r7+8] = 103 op7a | NOT NOTICED
+2894d | 2894 r0 = 1 opb7 | made up: I21 BAD model: new file accepts what is not allowed: made up slot 100 new Ok(()) old Err((0, "103")) model Some(Some([
+2896d | 2896 [r7+8] = 103 op7a | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: the other pool of this market: new [0] wanted [103
+2897d | 2897 r0 = 1 opb7 | NOT NOTICED
+2899d | 2899 [r7+8] = 103 op7a | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: 0 paid in: new [0] wanted [103], old [103] wanted 
+2900d | 2900 r0 = 1 opb7 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: 0 paid in: new [] wanted [103], old [103] wanted [
+2902d | 2902 r5 = imm64 0 | exact answer: panicked at src/ins21.rs:22:157:
+2904d | 2904 [r7+8] = r5 op7b | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: unused receipt with shares 1: new [0] wanted [Inva
+2905d | 2905 r0 = 1 opb7 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: unused receipt with queued shares 1: new [] wanted
+2907d | 2907 r5 = imm64 0 | exact answer: panicked at src/ins21.rs:22:157:
+2909d | 2909 [r7+8] = r5 op7b | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: new receipt does not sign: new [0] wanted [Missing
+2910d | 2910 r0 = 1 opb7 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: new receipt does not sign: new [] wanted [MissingR
+2912d | 2912 r5 = imm64 0 | exact answer: panicked at src/ins21.rs:22:157:
+2914d | 2914 [r7+8] = r5 op7b | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: receipt one byte long: new [0] wanted [InvalidAcco
+2915d | 2915 r0 = 1 opb7 | made up: I21 BAD model: new file accepts what is not allowed: made up slot 100 new Ok(()) old Err((0, "InvalidAccountData")) mo
+2917d | 2917 [r7+8] = 120 op7a | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: Token-2022 named: new [0] wanted [120], old [120 b
+2918d | 2918 r0 = 1 opb7 | NOT NOTICED
+2920d | 2920 [r7+8] = 101 op7a | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: market winding down: new [0] wanted [101], old [10
+2921d | 2921 r0 = 1 opb7 | NOT NOTICED
+2923d | 2923 [r7+8] = 110 op7a | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: market replaced: new [0] wanted [110], old [110] w
+2924d | 2924 r0 = 1 opb7 | NOT NOTICED
+2926d | 2926 [r7+8] = 503 op7a | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: another mint: new [0] wanted [503], old [503] want
+2927d | 2927 r0 = 1 opb7 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: another mint: new [] wanted [503], old [503] wante
+2929d | 2929 [r7+8] = 502 op7a | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: another pool: new [0] wanted [502], old [502] want
+2930d | 2930 r0 = 1 opb7 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: another pool: new [] wanted [502], old [502] wante
+2932d | 2932 [r7+8] = 501 op7a | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: another Dex: new [0] wanted [501], old [501] wante
+2933d | 2933 r0 = 1 opb7 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: another Dex: new [] wanted [501], old [501] wanted
+2935d | 2935 [r7+8] = 500 op7a | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: another Core that owns the market: new [0] wanted 
+2936d | 2936 r0 = 1 opb7 | made up: I21 BAD model: new file accepts what is not allowed: made up slot 100 new Ok(()) old Err((0, "ArithmeticOverflow")) mo
+2938d | 2938 [r7+8] = 500 op7a | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: Insurance named as Core and owner of the market: n
+2939d | 2939 r0 = 1 opb7 | NOT NOTICED
+2941d | 2941 [r7+8] = 109 op7a | NOT NOTICED
+2942d | 2942 r0 = 1 opb7 | NOT NOTICED
+2944d | 2944 r5 = imm64 0 | exact answer: panicked at src/ins21.rs:22:157:
+2946d | 2946 [r7+8] = r5 op7b | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: account 7 read only: new [0] wanted [InvalidAccoun
+2947d | 2947 r0 = 1 opb7 | NOT NOTICED
+2949d | 2949 r5 = [r10-784] op79 | NOT NOTICED
+2950d | 2950 [r7+8] = r5 op7b | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: account 5 read only: new [0] wanted [InvalidAccoun
+2951d | 2951 r0 = 1 opb7 | NOT NOTICED
+2953d | 2953 [r7+8] = 100 op7a | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: market with a wrong marker: new [0] wanted [100], 
+2954d | 2954 r0 = 1 opb7 | NOT NOTICED
+2956d | 2956 r5 = imm64 0 | exact answer: panicked at src/ins21.rs:22:157:
+2958d | 2958 [r7+8] = r5 op7b | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: market one byte short: new [0] wanted [InvalidAcco
+2959d | 2959 r0 = 1 opb7 | NOT NOTICED
+2961d | 2961 r5 = imm64 0 | exact answer: panicked at src/ins21.rs:22:157:
+2963d | 2963 [r7+8] = r5 op7b | NOT NOTICED
+2964d | 2964 r0 = 1 opb7 | NOT NOTICED
+2966d | 2966 r5 = imm64 0 | exact answer: panicked at src/ins21.rs:22:157:
+2968d | 2968 [r7+8] = r5 op7b | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: market of another program: new [0] wanted [Illegal
+2969d | 2969 r0 = 1 opb7 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: market of another program: new [] wanted [IllegalO
+2971d | 2971 r5 = [r10-800] op79 | NOT NOTICED
+2972d | 2972 [r7+8] = r5 op7b | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: account 4 read only: new [0] wanted [InvalidAccoun
+2973d | 2973 r0 = 1 opb7 | NOT NOTICED
+2975d | 2975 r5 = [r10-752] op79 | NOT NOTICED
+2976d | 2976 [r7+8] = r5 op7b | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: account 3 read only: new [0] wanted [InvalidAccoun
+2977d | 2977 r0 = 1 opb7 | NOT NOTICED
+2979d | 2979 r5 = imm64 0 | exact answer: panicked at src/ins21.rs:22:157:
+2981d | 2981 [r7+8] = r5 op7b | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: owner does not sign: new [0] wanted [MissingRequir
+2982d | 2982 r0 = 1 opb7 | NOT NOTICED
+2984d | 2984 r5 = imm64 0 | exact answer: panicked at src/ins21.rs:22:157:
+2986d | 2986 [r7+8] = r5 op7b | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: receipt one byte short: new [0] wanted [InvalidAcc
+2987d | 2987 r0 = 1 opb7 | NOT NOTICED
+2989d | 2989 r5 = imm64 0 | exact answer: panicked at src/ins21.rs:22:157:
+2991d | 2991 [r7+8] = r5 op7b | exact answer: I21 BAD direct test, another answer: Deposit, insurance: a new receipt with 0 lamports: new [0] wanted [AccountNotRent
+2992d | 2992 r0 = 1 opb7 | exact answer: I21 BAD direct test, another answer: Deposit, insurance: a new receipt with 0 lamports: new [] wanted [AccountNotRentE
+2994d | 2994 r5 = imm64 0 | exact answer: panicked at src/ins21.rs:22:157:
+2996d | 2996 [r7+8] = r5 op7b | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: receipt of another program: new [0] wanted [Illega
+2997d | 2997 r0 = 1 opb7 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: receipt of another program: new [] wanted [Illegal
+2999d | 2999 r5 = [r10-776] op79 | NOT NOTICED
+3000d | 3000 [r7+8] = r5 op7b | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: account 1 read only: new [0] wanted [InvalidAccoun
+3001d | 3001 r0 = 1 opb7 | NOT NOTICED
+3003d | 3003 r5 = imm64 0 | exact answer: panicked at src/ins21.rs:22:157:
+3005d | 3005 [r7+8] = r5 op7b | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: pool of 169 bytes: new [0] wanted [InvalidAccountD
+3006d | 3006 r0 = 1 opb7 | NOT NOTICED
+3008d | 3008 [r7+8] = 100 op7a | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: pool with a wrong marker: new [0] wanted [100], ol
+3009d | 3009 r0 = 1 opb7 | NOT NOTICED
+3011d | 3011 r5 = imm64 0 | exact answer: panicked at src/ins21.rs:22:157:
+3013d | 3013 [r7+8] = r5 op7b | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: pool of 167 bytes: new [0] wanted [InvalidAccountD
+3014d | 3014 r0 = 1 opb7 | NOT NOTICED
+3016d | 3016 r5 = imm64 0 | exact answer: panicked at src/ins21.rs:22:157:
+3018d | 3018 [r7+8] = r5 op7b | NOT NOTICED
+3019d | 3019 r0 = 1 opb7 | NOT NOTICED
+3021d | 3021 r5 = imm64 0 | exact answer: panicked at src/ins21.rs:22:157:
+3023d | 3023 [r7+8] = r5 op7b | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: pool of another program: new [0] wanted [IllegalOw
+3024d | 3024 r0 = 1 opb7 | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: pool of another program: new [] wanted [IllegalOwn
+3026d | 3026 r5 = [r10-768] op79 | NOT NOTICED
+3027d | 3027 [r7+8] = r5 op7b | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: account 0 read only: new [0] wanted [InvalidAccoun
+3028d | 3028 r0 = 1 opb7 | NOT NOTICED
+3030d | 3030 r5 = imm64 0 | exact answer: panicked at src/ins21.rs:22:157:
+3032d | 3032 [r7+8] = r5 op7b | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: data one byte short: new [0] wanted [InvalidInstru
+3033d | 3033 r0 = 1 opb7 | NOT NOTICED
+3035d | 3035 r5 = imm64 0 | exact answer: panicked at src/ins21.rs:22:157:
+3037d | 3037 [r7+8] = r5 op7b | NOT NOTICED
+3038d | 3038 r0 = 1 opb7 | NOT NOTICED
+3040d | 3040 [r7+8] = 109 op7a | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: account 9 the same as 0: new [0] wanted [109], old
+3041d | 3041 r0 = 1 opb7 | NOT NOTICED
+3043d | 3043 [r7+8] = 109 op7a | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: account 8 the same as 0: new [0] wanted [109], old
+3044d | 3044 r0 = 1 opb7 | NOT NOTICED
+3046d | 3046 [r7+8] = 109 op7a | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: account 7 the same as 0: new [0] wanted [109], old
+3047d | 3047 r0 = 1 opb7 | NOT NOTICED
+3049d | 3049 [r7+8] = 109 op7a | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: account 6 the same as 0: new [0] wanted [109], old
+3050d | 3050 r0 = 1 opb7 | NOT NOTICED
+3052d | 3052 [r7+8] = 109 op7a | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: account 5 the same as 0: new [0] wanted [109], old
+3053d | 3053 r0 = 1 opb7 | NOT NOTICED
+3055d | 3055 [r7+8] = 109 op7a | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: account 4 the same as 0: new [0] wanted [109], old
+3056d | 3056 r0 = 1 opb7 | NOT NOTICED
+3058d | 3058 [r7+8] = 109 op7a | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: account 3 the same as 0: new [0] wanted [109], old
+3059d | 3059 r0 = 1 opb7 | NOT NOTICED
+3061d | 3061 [r7+8] = 109 op7a | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: account 2 the same as 0: new [0] wanted [109], old
+3062d | 3062 r0 = 1 opb7 | NOT NOTICED
+3064d | 3064 [r7+8] = 109 op7a | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: account 1 the same as 0: new [0] wanted [109], old
+3065d | 3065 r0 = 1 opb7 | NOT NOTICED
+3067d | 3067 [r7+8] = 109 op7a | NOT NOTICED
+3068d | 3068 r0 = 1 opb7 | NOT NOTICED
+3070d | 3070 r5 = imm64 0 | exact answer: panicked at src/ins21.rs:22:157:
+3072d | 3072 [r7+8] = r5 op7b | NOT NOTICED
+3073d | 3073 r0 = 1 opb7 | NOT NOTICED
+3075d | 3075 r5 = imm64 0 | exact answer: panicked at src/ins21.rs:22:157:
+3077d | 3077 [r7+8] = r5 op7b | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: one account more: new [0] wanted [InvalidArgument]
+3078d | 3078 r0 = 1 opb7 | NOT NOTICED
+3080d | 3080 r5 = imm64 0 | exact answer: panicked at src/ins21.rs:22:157:
+3082d | 3082 [r7+8] = r5 op7b | exact answer: I21 BAD direct test, another answer: Deposit, first use, insurance: one account less: new [0] wanted [NotEnoughAccount
+3083d | 3083 r0 = 1 opb7 | NOT NOTICED
+clean | 0 r2 = r10 opbf | NOT NOTICED

@@ -1,0 +1,1309 @@
+== init
+test boring_tests::ins21::i23_init ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 231 filtered out; finished in 0.29s
+      101  4356..4392     CU InitPool new
+      101  4356..4392     CU InitPool old
+      515                 InitPool refused: a parameter or a spoiled account
+      544                 accepted InitPool
+      443                 accepted System
+      443                 accepted, several instructions
+        3                 both refuse InitPool 1
+      506                 both refuse InitPool 103
+       38                 both refuse InitPool 109
+        6                 both refuse InitPool 501
+        6                 both refuse InitPool 503
+       78                 both refuse InitPool 506
+      767                 both refuse InitPool AccountAlreadyInitialized
+       13                 both refuse InitPool IllegalOwner
+       12                 both refuse InitPool IncorrectProgramId
+       11                 both refuse InitPool InvalidAccountData
+        3                 both refuse InitPool InvalidArgument
+        6                 both refuse InitPool MissingRequiredSignature
+       43                 both refuse InitPool NotEnoughAccountKeys
+        3                 both refuse InitPool PrivilegeEscalation
+        3                 both refuse InitPool ProgramFailedToComplete
+        1                 both refuse Request InvalidArgument
+      906                 both refuse System MissingRequiredSignature
+        1                 both refuse unknown 123
+        1                 one fault | Request | number of accounts | new InvalidArgument old InvalidArgument
+      101                 pool opened, lamports there before: 0: 168 bytes
+      123                 pool opened, lamports there before: 1: 168 bytes
+      112                 pool opened, lamports there before: 2060160: 168 bytes
+      103                 pool opened, lamports there before: 8589934592: 168 bytes
+      105                 pool opened, lamports there before: 890880: 168 bytes
+      544                 second InitPool refused
+     2950                 transactions in both banks
+== made
+test boring_tests::ins21::i23_made0 ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 229 filtered out; finished in 21.86s
+     1775                 ANNOUNCED: only the old file accepts, Deposit Token-2022: 120
+       20                 ANNOUNCED: only the old file accepts, Deposit Token-2022: InvalidAccountData
+      216                 ANNOUNCED: only the old file accepts, Deposit pool of more than 168 bytes: InvalidAccountData
+      152                 ANNOUNCED: only the old file accepts, Forfeit pool of more than 168 bytes: InvalidAccountData
+      207                 ANNOUNCED: only the old file accepts, Request pool of more than 168 bytes: InvalidAccountData
+    51261  438..438       CU Cancel new
+    51261  431..431       CU Cancel old
+    27234  4066..4320     CU Deposit new
+    27234  4083..4337     CU Deposit old
+    18034  655..732       CU Forfeit new
+    18034  649..727       CU Forfeit old
+    28010  660..832       CU Request new
+    28010  658..831       CU Request old
+    51261                 accepted Cancel
+    27234                 accepted Deposit
+    18034                 accepted Forfeit
+    28010                 accepted Request
+     1986                 allowed, but Core refuses: 1
+      206                 allowed, but Core refuses: 113
+       96                 allowed, but Core refuses: 120
+      104                 allowed, but Core refuses: 127
+       29                 allowed, but Core refuses: 3
+       65                 allowed, but Core refuses: 4
+    14817                 allowed, but Core refuses: ArithmeticOverflow
+       21                 allowed, but Core refuses: ExternalAccountDataModified
+       57                 allowed, but Core refuses: IllegalOwner
+      444                 allowed, but Core refuses: InvalidAccountData
+     1180                 both refuse Cancel 100
+      494                 both refuse Cancel 109
+     1656                 both refuse Cancel 111
+     2452                 both refuse Cancel 511
+     2143                 both refuse Cancel IllegalOwner
+     1199                 both refuse Cancel InvalidAccountData
+      887                 both refuse Cancel InvalidArgument
+      684                 both refuse Cancel MissingRequiredSignature
+      829                 both refuse Cancel NotEnoughAccountKeys
+       15                 both refuse CloseReceipt InvalidArgument
+     1986                 both refuse Deposit 1
+     5657                 both refuse Deposit 100
+     1629                 both refuse Deposit 101
+    29476                 both refuse Deposit 103
+     3632                 both refuse Deposit 109
+      380                 both refuse Deposit 110
+     1173                 both refuse Deposit 111
+      206                 both refuse Deposit 113
+     6960                 both refuse Deposit 119
+      725                 both refuse Deposit 120
+      104                 both refuse Deposit 127
+       29                 both refuse Deposit 3
+       65                 both refuse Deposit 4
+      123                 both refuse Deposit 500
+      903                 both refuse Deposit 501
+      302                 both refuse Deposit 502
+      840                 both refuse Deposit 503
+     1013                 both refuse Deposit 504
+     2522                 both refuse Deposit 508
+    12451                 both refuse Deposit 510
+    51941                 both refuse Deposit ArithmeticOverflow
+       21                 both refuse Deposit ExternalAccountDataModified
+    12771                 both refuse Deposit IllegalOwner
+     9158                 both refuse Deposit InvalidAccountData
+     2602                 both refuse Deposit InvalidArgument
+     1307                 both refuse Deposit InvalidInstructionData
+     3523                 both refuse Deposit MissingRequiredSignature
+     2726                 both refuse Deposit NotEnoughAccountKeys
+     1543                 both refuse Forfeit 100
+     5238                 both refuse Forfeit 108
+      826                 both refuse Forfeit 109
+     1062                 both refuse Forfeit 111
+     4129                 both refuse Forfeit 119
+      675                 both refuse Forfeit 502
+      735                 both refuse Forfeit 504
+    23892                 both refuse Forfeit 516
+     3273                 both refuse Forfeit IllegalOwner
+     1543                 both refuse Forfeit InvalidAccountData
+      861                 both refuse Forfeit InvalidArgument
+      344                 both refuse Forfeit MissingRequiredSignature
+      855                 both refuse Forfeit NotEnoughAccountKeys
+       21                 both refuse InitPool InvalidInstructionData
+       18                 both refuse InitPool NotEnoughAccountKeys
+     4404                 both refuse Request 100
+    13923                 both refuse Request 103
+    14649                 both refuse Request 108
+     1605                 both refuse Request 109
+      269                 both refuse Request 110
+     2212                 both refuse Request 111
+     1415                 both refuse Request 500
+      271                 both refuse Request 502
+     1502                 both refuse Request 504
+    11776                 both refuse Request 508
+     7334                 both refuse Request 514
+    23554                 both refuse Request ArithmeticOverflow
+     6531                 both refuse Request IllegalOwner
+     5519                 both refuse Request InvalidAccountData
+     1694                 both refuse Request InvalidArgument
+     1014                 both refuse Request InvalidInstructionData
+      681                 both refuse Request MissingRequiredSignature
+     1785                 both refuse Request NotEnoughAccountKeys
+      129                 both refuse Withdraw InvalidInstructionData
+     1505                 both refuse unknown 123
+      776                 both refuse unknown InvalidInstructionData
+      134                 both refuse, other code: Deposit old 1 -> new 120
+       15                 both refuse, other code: Deposit old 1 -> new InvalidAccountData
+      140                 both refuse, other code: Deposit old 100 -> new 120
+     1821                 both refuse, other code: Deposit old 103 -> new 120
+       94                 both refuse, other code: Deposit old 103 -> new 500
+      255                 both refuse, other code: Deposit old 103 -> new InvalidAccountData
+       78                 both refuse, other code: Deposit old 111 -> new 120
+       15                 both refuse, other code: Deposit old 113 -> new 120
+      449                 both refuse, other code: Deposit old 119 -> new 120
+        8                 both refuse, other code: Deposit old 119 -> new 500
+       65                 both refuse, other code: Deposit old 119 -> new InvalidAccountData
+        7                 both refuse, other code: Deposit old 127 -> new 120
+        3                 both refuse, other code: Deposit old 4 -> new 120
+       39                 both refuse, other code: Deposit old 501 -> new 500
+       75                 both refuse, other code: Deposit old 504 -> new 120
+      173                 both refuse, other code: Deposit old 508 -> new 120
+        5                 both refuse, other code: Deposit old 508 -> new 500
+       18                 both refuse, other code: Deposit old 508 -> new InvalidAccountData
+      827                 both refuse, other code: Deposit old 510 -> new 120
+       29                 both refuse, other code: Deposit old 510 -> new 500
+      107                 both refuse, other code: Deposit old 510 -> new InvalidAccountData
+     3481                 both refuse, other code: Deposit old ArithmeticOverflow -> new 120
+      100                 both refuse, other code: Deposit old ArithmeticOverflow -> new 500
+      423                 both refuse, other code: Deposit old ArithmeticOverflow -> new InvalidAccountData
+        7                 both refuse, other code: Deposit old IncorrectProgramId -> new 120
+      301                 both refuse, other code: Deposit old InvalidAccountData -> new 120
+        4                 both refuse, other code: Deposit old InvalidAccountData -> new 500
+      197                 both refuse, other code: Deposit old MissingRequiredSignature -> new 120
+       11                 both refuse, other code: Deposit old MissingRequiredSignature -> new 500
+       20                 both refuse, other code: Deposit old MissingRequiredSignature -> new InvalidAccountData
+       57                 both refuse, other code: Forfeit old 108 -> new InvalidAccountData
+       27                 both refuse, other code: Forfeit old 119 -> new InvalidAccountData
+      223                 both refuse, other code: Forfeit old 516 -> new InvalidAccountData
+       98                 both refuse, other code: Request old 103 -> new InvalidAccountData
+      117                 both refuse, other code: Request old 108 -> new InvalidAccountData
+      109                 both refuse, other code: Request old 508 -> new InvalidAccountData
+       46                 both refuse, other code: Request old 514 -> new InvalidAccountData
+      186                 both refuse, other code: Request old ArithmeticOverflow -> new InvalidAccountData
+    51261                 model equal, accepted: Cancel new
+    51261                 model equal, accepted: Cancel old
+    27234                 model equal, accepted: Deposit new
+    29245                 model equal, accepted: Deposit old
+    18034                 model equal, accepted: Forfeit new
+    18186                 model equal, accepted: Forfeit old
+    28010                 model equal, accepted: Request new
+    28217                 model equal, accepted: Request old
+     2452                 one fault | Cancel | no request open | new 511 old 511
+      887                 one fault | Cancel | number of accounts | new InvalidArgument old InvalidArgument
+      829                 one fault | Cancel | number of accounts | new NotEnoughAccountKeys old NotEnoughAccountKeys
+      397                 one fault | Cancel | owner does not sign | new MissingRequiredSignature old MissingRequiredSignature
+      761                 one fault | Cancel | receipt marker | new 100 old 100
+      452                 one fault | Cancel | receipt not writable | new InvalidAccountData old InvalidAccountData
+     1578                 one fault | Cancel | receipt of another owner | new 111 old 111
+      497                 one fault | Cancel | receipt of another program | new IllegalOwner old IllegalOwner
+      151                 one fault | Cancel | receipt size | new 100 old 100
+      731                 one fault | Cancel | receipt size | new InvalidAccountData old InvalidAccountData
+       82                 one fault | Deposit | Dex not writable | new InvalidAccountData old InvalidAccountData
+      134                 one fault | Deposit | Token-2022 | new 120 old 1
+       15                 one fault | Deposit | Token-2022 | new 120 old 113
+        6                 one fault | Deposit | Token-2022 | new 120 old 120
+        7                 one fault | Deposit | Token-2022 | new 120 old 127
+        3                 one fault | Deposit | Token-2022 | new 120 old 4
+      987                 one fault | Deposit | Token-2022 | new 120 old ArithmeticOverflow
+        7                 one fault | Deposit | Token-2022 | new 120 old IncorrectProgramId
+       25                 one fault | Deposit | Token-2022 | new 120 old InvalidAccountData
+     1775                 one fault | Deposit | Token-2022 | new 120 old accepted
+     1152                 one fault | Deposit | a new receipt does not sign | new MissingRequiredSignature old MissingRequiredSignature
+      274                 one fault | Deposit | an account twice | new 109 old 109
+     1318                 one fault | Deposit | an unused receipt with something in it | new InvalidAccountData old InvalidAccountData
+      217                 one fault | Deposit | another Core | new IllegalOwner old IllegalOwner
+      256                 one fault | Deposit | another Dex | new 501 old 501
+       75                 one fault | Deposit | another market | new 502 old 502
+      257                 one fault | Deposit | another mint | new 503 old 503
+     9270                 one fault | Deposit | fewer shares than wanted | new 510 old 510
+     1307                 one fault | Deposit | length of the data | new InvalidInstructionData old InvalidInstructionData
+      507                 one fault | Deposit | market not active | new 101 old 101
+       65                 one fault | Deposit | market not writable | new InvalidAccountData old InvalidAccountData
+     2296                 one fault | Deposit | money is lent out | new 119 old 119
+    17467                 one fault | Deposit | no share for it | new 103 old 103
+     1815                 one fault | Deposit | no share for it | new 508 old 508
+      202                 one fault | Deposit | no token program | new 120 old 120
+      583                 one fault | Deposit | not the pool's market | new 100 old 100
+      124                 one fault | Deposit | not the pool's market | new 110 old 110
+      509                 one fault | Deposit | not the pool's market | new IllegalOwner old IllegalOwner
+      132                 one fault | Deposit | not the pool's market | new InvalidAccountData old InvalidAccountData
+     3405                 one fault | Deposit | nothing paid in | new 103 old 103
+     2602                 one fault | Deposit | number of accounts | new InvalidArgument old InvalidArgument
+     2726                 one fault | Deposit | number of accounts | new NotEnoughAccountKeys old NotEnoughAccountKeys
+       92                 one fault | Deposit | owner does not sign | new MissingRequiredSignature old MissingRequiredSignature
+      603                 one fault | Deposit | pool marker | new 100 old 100
+       88                 one fault | Deposit | pool not writable | new InvalidAccountData old InvalidAccountData
+      471                 one fault | Deposit | pool of another program | new IllegalOwner old IllegalOwner
+      883                 one fault | Deposit | pool size | new InvalidAccountData old InvalidAccountData
+       13                 one fault | Deposit | pool too large | new InvalidAccountData old 1
+      115                 one fault | Deposit | pool too large | new InvalidAccountData old ArithmeticOverflow
+      216                 one fault | Deposit | pool too large | new InvalidAccountData old accepted
+      354                 one fault | Deposit | receipt marker | new 100 old 100
+       66                 one fault | Deposit | receipt not writable | new InvalidAccountData old InvalidAccountData
+      399                 one fault | Deposit | receipt of another owner | new 111 old 111
+      332                 one fault | Deposit | receipt of another pool | new 504 old 504
+      457                 one fault | Deposit | receipt of another program | new IllegalOwner old IllegalOwner
+       62                 one fault | Deposit | receipt size | new 119 old 119
+        3                 one fault | Deposit | receipt size | new 120 old 119
+       74                 one fault | Deposit | receipt size | new 120 old InvalidAccountData
+     2061                 one fault | Deposit | receipt size | new InvalidAccountData old InvalidAccountData
+       76                 one fault | Deposit | source not writable | new InvalidAccountData old InvalidAccountData
+    37124                 one fault | Deposit | the shares do not fit | new ArithmeticOverflow old ArithmeticOverflow
+       87                 one fault | Deposit | vault not writable | new InvalidAccountData old InvalidAccountData
+      513                 one fault | Forfeit | another market | new 502 old 502
+     1552                 one fault | Forfeit | more shares than the pool knows | new 119 old 119
+     5238                 one fault | Forfeit | no shares in the receipt | new 108 old 108
+      861                 one fault | Forfeit | number of accounts | new InvalidArgument old InvalidArgument
+      855                 one fault | Forfeit | number of accounts | new NotEnoughAccountKeys old NotEnoughAccountKeys
+       63                 one fault | Forfeit | owner does not sign | new MissingRequiredSignature old MissingRequiredSignature
+      200                 one fault | Forfeit | pool marker | new 100 old 100
+       80                 one fault | Forfeit | pool not writable | new InvalidAccountData old InvalidAccountData
+      165                 one fault | Forfeit | pool of another program | new IllegalOwner old IllegalOwner
+      397                 one fault | Forfeit | pool size | new InvalidAccountData old InvalidAccountData
+      152                 one fault | Forfeit | pool too large | new InvalidAccountData old accepted
+      212                 one fault | Forfeit | receipt marker | new 100 old 100
+       76                 one fault | Forfeit | receipt not writable | new InvalidAccountData old InvalidAccountData
+      348                 one fault | Forfeit | receipt of another owner | new 111 old 111
+      206                 one fault | Forfeit | receipt of another pool | new 504 old 504
+      168                 one fault | Forfeit | receipt of another program | new IllegalOwner old IllegalOwner
+       60                 one fault | Forfeit | receipt size | new 100 old 100
+      673                 one fault | Forfeit | receipt size | new InvalidAccountData old InvalidAccountData
+    23892                 one fault | Forfeit | the shares are worth something | new 516 old 516
+     2442                 one fault | Request | a pool without waiting time | new 103 old 103
+     2307                 one fault | Request | a request is open | new 514 old 514
+       58                 one fault | Request | another market | new 502 old 502
+     1014                 one fault | Request | length of the data | new InvalidInstructionData old InvalidInstructionData
+     6490                 one fault | Request | more than the receipt holds | new 108 old 108
+     1526                 one fault | Request | no shares in the pool | new ArithmeticOverflow old ArithmeticOverflow
+     1694                 one fault | Request | number of accounts | new InvalidArgument old InvalidArgument
+     1785                 one fault | Request | number of accounts | new NotEnoughAccountKeys old NotEnoughAccountKeys
+      146                 one fault | Request | owner does not sign | new MissingRequiredSignature old MissingRequiredSignature
+      381                 one fault | Request | pool marker | new 100 old 100
+      290                 one fault | Request | pool of another program | new IllegalOwner old IllegalOwner
+      784                 one fault | Request | pool size | new InvalidAccountData old InvalidAccountData
+      207                 one fault | Request | pool too large | new InvalidAccountData old accepted
+      343                 one fault | Request | receipt marker | new 100 old 100
+      130                 one fault | Request | receipt not writable | new InvalidAccountData old InvalidAccountData
+      638                 one fault | Request | receipt of another owner | new 111 old 111
+      375                 one fault | Request | receipt of another pool | new 504 old 504
+      294                 one fault | Request | receipt of another program | new IllegalOwner old IllegalOwner
+      122                 one fault | Request | receipt size | new 100 old 100
+     1329                 one fault | Request | receipt size | new InvalidAccountData old InvalidAccountData
+     3436                 one fault | Request | the limit does not fit | new ArithmeticOverflow old ArithmeticOverflow
+    16560                 one fault | Request | the slot does not fit | new ArithmeticOverflow old ArithmeticOverflow
+     7351                 one fault | Request | worth nothing | new 508 old 508
+        3                 threads done
+   450000                 transactions in both banks
+== hist
+test boring_tests::ins21::i23_many2 ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 229 filtered out; finished in 57.54s
+    25135                 ANNOUNCED: only the old file accepts, Deposit Token-2022: 120
+    15107  438..438       CU Cancel new
+    15107  431..431       CU Cancel old
+     2883  443..443       CU CloseReceipt new
+     2883  443..443       CU CloseReceipt old
+    93847  4066..4320     CU Deposit new
+    93847  4083..4337     CU Deposit old
+     6694  655..732       CU Forfeit new
+     6694  649..727       CU Forfeit old
+    34764  660..831       CU Request new
+    34764  658..830       CU Request old
+    28045  1332..6555     CU Withdraw new
+    28045  1332..6555     CU Withdraw old
+    14337                 Core: a loan is repaid
+    65100                 Core: a loss
+    11999                 Core: money for an empty pool
+    17289                 Core: money is lent out
+     6434                 a market winding down, resolved, gone or replaced
+    16355                 accepted Cancel
+     8718                 accepted CloseReceipt
+   102919                 accepted Deposit
+     6888                 accepted Forfeit
+    36101                 accepted Request
+    22434                 accepted System
+    34265                 accepted Withdraw
+    17417                 accepted, several instructions
+      121                 allowed, but Core refuses: 1
+      295                 allowed, but Core refuses: 113
+       82                 allowed, but Core refuses: 3
+      116                 allowed, but Core refuses: 4
+      156                 allowed, but Core refuses: InvalidAccountData
+      163                 both refuse Cancel 100
+      568                 both refuse Cancel 109
+     4310                 both refuse Cancel 111
+    62503                 both refuse Cancel 511
+     1162                 both refuse Cancel IllegalOwner
+      439                 both refuse Cancel InvalidAccountData
+      989                 both refuse Cancel InvalidArgument
+      659                 both refuse Cancel MissingRequiredSignature
+     1003                 both refuse Cancel NotEnoughAccountKeys
+      106                 both refuse CloseReceipt 100
+      358                 both refuse CloseReceipt 109
+     2595                 both refuse CloseReceipt 111
+    52798                 both refuse CloseReceipt 509
+      875                 both refuse CloseReceipt IllegalOwner
+      474                 both refuse CloseReceipt InvalidAccountData
+      670                 both refuse CloseReceipt InvalidArgument
+      351                 both refuse CloseReceipt MissingRequiredSignature
+      598                 both refuse CloseReceipt NotEnoughAccountKeys
+      129                 both refuse Deposit 1
+     2240                 both refuse Deposit 101
+     6639                 both refuse Deposit 103
+     3802                 both refuse Deposit 109
+     2955                 both refuse Deposit 110
+     3736                 both refuse Deposit 111
+      321                 both refuse Deposit 113
+    33300                 both refuse Deposit 119
+      590                 both refuse Deposit 120
+       90                 both refuse Deposit 3
+      120                 both refuse Deposit 4
+      694                 both refuse Deposit 501
+       52                 both refuse Deposit 502
+      651                 both refuse Deposit 503
+     7173                 both refuse Deposit 504
+     5268                 both refuse Deposit 508
+     1002                 both refuse Deposit 510
+     3935                 both refuse Deposit ArithmeticOverflow
+     6261                 both refuse Deposit IllegalOwner
+     1873                 both refuse Deposit InvalidAccountData
+     2675                 both refuse Deposit InvalidArgument
+     1342                 both refuse Deposit InvalidInstructionData
+     5651                 both refuse Deposit MissingRequiredSignature
+     2875                 both refuse Deposit NotEnoughAccountKeys
+       51                 both refuse Forfeit 100
+     7326                 both refuse Forfeit 108
+      901                 both refuse Forfeit 109
+     3328                 both refuse Forfeit 111
+      587                 both refuse Forfeit 502
+     6162                 both refuse Forfeit 504
+    61590                 both refuse Forfeit 516
+     1224                 both refuse Forfeit IllegalOwner
+      553                 both refuse Forfeit InvalidAccountData
+      966                 both refuse Forfeit InvalidArgument
+      329                 both refuse Forfeit MissingRequiredSignature
+      948                 both refuse Forfeit NotEnoughAccountKeys
+       46                 both refuse InitPool InvalidInstructionData
+       27                 both refuse InitPool NotEnoughAccountKeys
+      134                 both refuse Request 100
+    39806                 both refuse Request 103
+     9291                 both refuse Request 108
+     1626                 both refuse Request 109
+     1951                 both refuse Request 110
+     6043                 both refuse Request 111
+       69                 both refuse Request 502
+     8897                 both refuse Request 504
+     9993                 both refuse Request 508
+    33888                 both refuse Request 514
+     1996                 both refuse Request IllegalOwner
+     4240                 both refuse Request InvalidAccountData
+     1740                 both refuse Request InvalidArgument
+     1049                 both refuse Request InvalidInstructionData
+      638                 both refuse Request MissingRequiredSignature
+     1844                 both refuse Request NotEnoughAccountKeys
+        5                 both refuse Withdraw 100
+    30276                 both refuse Withdraw 103
+    15663                 both refuse Withdraw 108
+     2715                 both refuse Withdraw 109
+     6992                 both refuse Withdraw 111
+       79                 both refuse Withdraw 113
+       67                 both refuse Withdraw 120
+       15                 both refuse Withdraw 3
+      495                 both refuse Withdraw 500
+      524                 both refuse Withdraw 501
+      505                 both refuse Withdraw 502
+      469                 both refuse Withdraw 503
+    10423                 both refuse Withdraw 504
+     7109                 both refuse Withdraw 505
+    64493                 both refuse Withdraw 511
+     3839                 both refuse Withdraw 512
+     7393                 both refuse Withdraw 513
+      896                 both refuse Withdraw IllegalOwner
+       15                 both refuse Withdraw IncorrectProgramId
+      665                 both refuse Withdraw InvalidAccountData
+     4010                 both refuse Withdraw InvalidInstructionData
+      225                 both refuse Withdraw MissingRequiredSignature
+     2273                 both refuse unknown 123
+     1252                 both refuse unknown InvalidInstructionData
+       26                 both refuse, other code: Deposit old 1 -> new 120
+        4                 both refuse, other code: Deposit old 100 -> new 120, other place
+     1719                 both refuse, other code: Deposit old 103 -> new 120
+      334                 both refuse, other code: Deposit old 103 -> new 120, other place
+       10                 both refuse, other code: Deposit old 108 -> new 120, other place
+       38                 both refuse, other code: Deposit old 109 -> new 120, other place
+        1                 both refuse, other code: Deposit old 110 -> new 120, other place
+      926                 both refuse, other code: Deposit old 111 -> new 120
+       19                 both refuse, other code: Deposit old 111 -> new 120, other place
+       96                 both refuse, other code: Deposit old 113 -> new 120
+        1                 both refuse, other code: Deposit old 113 -> new 120, other place
+     8495                 both refuse, other code: Deposit old 119 -> new 120
+       54                 both refuse, other code: Deposit old 119 -> new 120, other place
+        2                 both refuse, other code: Deposit old 120 -> new 120, other place
+       11                 both refuse, other code: Deposit old 123 -> new 120, other place
+       30                 both refuse, other code: Deposit old 4 -> new 120
+        3                 both refuse, other code: Deposit old 500 -> new 120, other place
+        2                 both refuse, other code: Deposit old 501 -> new 120, other place
+       29                 both refuse, other code: Deposit old 501 -> new 500
+        5                 both refuse, other code: Deposit old 502 -> new 120, other place
+        3                 both refuse, other code: Deposit old 503 -> new 120, other place
+     1767                 both refuse, other code: Deposit old 504 -> new 120
+      463                 both refuse, other code: Deposit old 504 -> new 120, other place
+      214                 both refuse, other code: Deposit old 505 -> new 120, other place
+     1245                 both refuse, other code: Deposit old 508 -> new 120
+       48                 both refuse, other code: Deposit old 508 -> new 120, other place
+      817                 both refuse, other code: Deposit old 509 -> new 120, other place
+      243                 both refuse, other code: Deposit old 510 -> new 120
+        1                 both refuse, other code: Deposit old 510 -> new 120, other place
+      842                 both refuse, other code: Deposit old 511 -> new 120, other place
+       74                 both refuse, other code: Deposit old 512 -> new 120, other place
+       26                 both refuse, other code: Deposit old 513 -> new 120, other place
+      185                 both refuse, other code: Deposit old 514 -> new 120, other place
+      697                 both refuse, other code: Deposit old 516 -> new 120, other place
+     1018                 both refuse, other code: Deposit old ArithmeticOverflow -> new 120
+       25                 both refuse, other code: Deposit old IllegalOwner -> new 120, other place
+       66                 both refuse, other code: Deposit old IncorrectProgramId -> new 120
+        3                 both refuse, other code: Deposit old IncorrectProgramId -> new 120, other place
+       12                 both refuse, other code: Deposit old InvalidAccountData -> new 120
+        5                 both refuse, other code: Deposit old InvalidAccountData -> new 120, other place
+       16                 both refuse, other code: Deposit old InvalidArgument -> new 120, other place
+       22                 both refuse, other code: Deposit old InvalidInstructionData -> new 120, other place
+     1362                 both refuse, other code: Deposit old MissingRequiredSignature -> new 120
+        6                 both refuse, other code: Deposit old MissingRequiredSignature -> new 120, other place
+       21                 both refuse, other code: Deposit old NotEnoughAccountKeys -> new 120, other place
+     1748                 left a Token-2022 pool, market alive: Close
+     1540                 left a Token-2022 pool, market alive: Forfeit > Close
+      405                 left a Token-2022 pool, market alive: Request > Withdraw 0 > Close
+     7138                 left a Token-2022 pool, market alive: Request > Withdraw > Close
+      221                 left a Token-2022 pool, market alive: Withdraw 0 > Close
+       17                 left a Token-2022 pool, market alive: Withdraw 0 > Forfeit > Close
+      148                 left a Token-2022 pool, market alive: Withdraw 0 > Request > Withdraw 0 > Close
+      351                 left a Token-2022 pool, market alive: Withdraw 0 > Request > Withdraw > Close
+     3524                 left a Token-2022 pool, market alive: Withdraw > Close
+      238                 left a Token-2022 pool, market alive: Withdraw > Forfeit > Close
+       70                 left a Token-2022 pool, market alive: Withdraw > Request > Withdraw 0 > Close
+     2120                 left a Token-2022 pool, market alive: Withdraw > Request > Withdraw > Close
+      235                 left a Token-2022 pool, market gone: Close
+      485                 left a Token-2022 pool, market gone: Forfeit > Close
+      176                 left a Token-2022 pool, market replaced: Close
+      429                 left a Token-2022 pool, market replaced: Forfeit > Close
+       92                 left a Token-2022 pool, market winding down or resolved: Close
+       54                 left a Token-2022 pool, market winding down or resolved: Forfeit > Close
+       20                 left a Token-2022 pool, market winding down or resolved: Request > Withdraw 0 > Close
+      198                 left a Token-2022 pool, market winding down or resolved: Request > Withdraw > Close
+        8                 left a Token-2022 pool, market winding down or resolved: Withdraw 0 > Close
+        6                 left a Token-2022 pool, market winding down or resolved: Withdraw 0 > Request > Withdraw 0 > Close
+       16                 left a Token-2022 pool, market winding down or resolved: Withdraw 0 > Request > Withdraw > Close
+       79                 left a Token-2022 pool, market winding down or resolved: Withdraw > Close
+        7                 left a Token-2022 pool, market winding down or resolved: Withdraw > Forfeit > Close
+        3                 left a Token-2022 pool, market winding down or resolved: Withdraw > Request > Withdraw 0 > Close
+       80                 left a Token-2022 pool, market winding down or resolved: Withdraw > Request > Withdraw > Close
+     6396                 left, market alive: Close
+     5701                 left, market alive: Forfeit > Close
+     1473                 left, market alive: Request > Withdraw 0 > Close
+    28120                 left, market alive: Request > Withdraw > Close
+      795                 left, market alive: Withdraw 0 > Close
+       47                 left, market alive: Withdraw 0 > Forfeit > Close
+      473                 left, market alive: Withdraw 0 > Request > Withdraw 0 > Close
+     1384                 left, market alive: Withdraw 0 > Request > Withdraw > Close
+    13012                 left, market alive: Withdraw > Close
+      860                 left, market alive: Withdraw > Forfeit > Close
+      360                 left, market alive: Withdraw > Request > Withdraw 0 > Close
+     8177                 left, market alive: Withdraw > Request > Withdraw > Close
+     1275                 left, market gone: Close
+     2948                 left, market gone: Forfeit > Close
+      937                 left, market replaced: Close
+     2220                 left, market replaced: Forfeit > Close
+      421                 left, market winding down or resolved: Close
+      277                 left, market winding down or resolved: Forfeit > Close
+       63                 left, market winding down or resolved: Request > Withdraw 0 > Close
+      748                 left, market winding down or resolved: Request > Withdraw > Close
+       28                 left, market winding down or resolved: Withdraw 0 > Close
+        4                 left, market winding down or resolved: Withdraw 0 > Forfeit > Close
+       26                 left, market winding down or resolved: Withdraw 0 > Request > Withdraw 0 > Close
+       60                 left, market winding down or resolved: Withdraw 0 > Request > Withdraw > Close
+      372                 left, market winding down or resolved: Withdraw > Close
+       42                 left, market winding down or resolved: Withdraw > Forfeit > Close
+       32                 left, market winding down or resolved: Withdraw > Request > Withdraw 0 > Close
+      255                 left, market winding down or resolved: Withdraw > Request > Withdraw > Close
+    15107                 model equal, accepted: Cancel new
+    15107                 model equal, accepted: Cancel old
+    93847                 model equal, accepted: Deposit new
+   117398                 model equal, accepted: Deposit old
+     6694                 model equal, accepted: Forfeit new
+     6694                 model equal, accepted: Forfeit old
+    34764                 model equal, accepted: Request new
+    34764                 model equal, accepted: Request old
+    45218                 one fault | Cancel | no request open | new 511 old 511
+      875                 one fault | Cancel | number of accounts | new InvalidArgument old InvalidArgument
+      861                 one fault | Cancel | number of accounts | new NotEnoughAccountKeys old NotEnoughAccountKeys
+      105                 one fault | Cancel | owner does not sign | new MissingRequiredSignature old MissingRequiredSignature
+      106                 one fault | Cancel | receipt not writable | new InvalidAccountData old InvalidAccountData
+      876                 one fault | Cancel | receipt of another owner | new 111 old 111
+      137                 one fault | Cancel | receipt size | new 100 old 100
+      129                 one fault | Deposit | Dex not writable | new InvalidAccountData old InvalidAccountData
+       26                 one fault | Deposit | Token-2022 | new 120 old 1
+       92                 one fault | Deposit | Token-2022 | new 120 old 113
+       29                 one fault | Deposit | Token-2022 | new 120 old 4
+       65                 one fault | Deposit | Token-2022 | new 120 old IncorrectProgramId
+    23551                 one fault | Deposit | Token-2022 | new 120 old accepted
+     4452                 one fault | Deposit | a new receipt does not sign | new MissingRequiredSignature old MissingRequiredSignature
+      387                 one fault | Deposit | an account twice | new 109 old 109
+      280                 one fault | Deposit | another Core | new IllegalOwner old IllegalOwner
+      329                 one fault | Deposit | another Dex | new 501 old 501
+        4                 one fault | Deposit | another market | new 502 old 502
+      282                 one fault | Deposit | another mint | new 503 old 503
+      956                 one fault | Deposit | fewer shares than wanted | new 510 old 510
+     1231                 one fault | Deposit | length of the data | new InvalidInstructionData old InvalidInstructionData
+      694                 one fault | Deposit | market not active | new 101 old 101
+      138                 one fault | Deposit | market not writable | new InvalidAccountData old InvalidAccountData
+    19874                 one fault | Deposit | money is lent out | new 119 old 119
+     5516                 one fault | Deposit | no share for it | new 103 old 103
+     1970                 one fault | Deposit | no share for it | new 508 old 508
+      372                 one fault | Deposit | no token program | new 120 old 120
+      714                 one fault | Deposit | not the pool's market | new 110 old 110
+     2451                 one fault | Deposit | number of accounts | new InvalidArgument old InvalidArgument
+     2588                 one fault | Deposit | number of accounts | new NotEnoughAccountKeys old NotEnoughAccountKeys
+      139                 one fault | Deposit | owner does not sign | new MissingRequiredSignature old MissingRequiredSignature
+      113                 one fault | Deposit | pool not writable | new InvalidAccountData old InvalidAccountData
+      123                 one fault | Deposit | pool size | new InvalidAccountData old InvalidAccountData
+      127                 one fault | Deposit | receipt not writable | new InvalidAccountData old InvalidAccountData
+     2609                 one fault | Deposit | receipt of another owner | new 111 old 111
+     2235                 one fault | Deposit | receipt of another pool | new 504 old 504
+        9                 one fault | Deposit | receipt size | new 119 old 119
+        2                 one fault | Deposit | receipt size | new 120 old 119
+       10                 one fault | Deposit | receipt size | new 120 old InvalidAccountData
+        1                 one fault | Deposit | receipt size | new IllegalOwner old IllegalOwner
+       47                 one fault | Deposit | receipt size | new InvalidAccountData old InvalidAccountData
+      126                 one fault | Deposit | source not writable | new InvalidAccountData old InvalidAccountData
+     3632                 one fault | Deposit | the shares do not fit | new ArithmeticOverflow old ArithmeticOverflow
+      123                 one fault | Deposit | vault not writable | new InvalidAccountData old InvalidAccountData
+      472                 one fault | Forfeit | another market | new 502 old 502
+     5497                 one fault | Forfeit | no shares in the receipt | new 108 old 108
+      837                 one fault | Forfeit | number of accounts | new InvalidArgument old InvalidArgument
+      831                 one fault | Forfeit | number of accounts | new NotEnoughAccountKeys old NotEnoughAccountKeys
+       24                 one fault | Forfeit | owner does not sign | new MissingRequiredSignature old MissingRequiredSignature
+       24                 one fault | Forfeit | pool not writable | new InvalidAccountData old InvalidAccountData
+       91                 one fault | Forfeit | pool size | new InvalidAccountData old InvalidAccountData
+       15                 one fault | Forfeit | receipt not writable | new InvalidAccountData old InvalidAccountData
+      328                 one fault | Forfeit | receipt of another owner | new 111 old 111
+      237                 one fault | Forfeit | receipt of another pool | new 504 old 504
+       45                 one fault | Forfeit | receipt size | new 100 old 100
+    45117                 one fault | Forfeit | the shares are worth something | new 516 old 516
+    10653                 one fault | Request | a pool without waiting time | new 103 old 103
+    18410                 one fault | Request | a request is open | new 514 old 514
+        1                 one fault | Request | another market | new 502 old 502
+      894                 one fault | Request | length of the data | new InvalidInstructionData old InvalidInstructionData
+     6447                 one fault | Request | more than the receipt holds | new 108 old 108
+     1640                 one fault | Request | number of accounts | new InvalidArgument old InvalidArgument
+     1713                 one fault | Request | number of accounts | new NotEnoughAccountKeys old NotEnoughAccountKeys
+      122                 one fault | Request | owner does not sign | new MissingRequiredSignature old MissingRequiredSignature
+      207                 one fault | Request | pool size | new InvalidAccountData old InvalidAccountData
+      112                 one fault | Request | receipt not writable | new InvalidAccountData old InvalidAccountData
+     1624                 one fault | Request | receipt of another owner | new 111 old 111
+     1033                 one fault | Request | receipt of another pool | new 504 old 504
+      111                 one fault | Request | receipt size | new 100 old 100
+     8629                 one fault | Request | worth nothing | new 508 old 508
+        3                 threads done
+   836514                 transactions in both banks
+== inc-e703a87
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 230 filtered out; finished in 5.22s
+test boring_tests::inc13::i13_r_ins0 ... E12T	12	2377	6877	Apply add | new refuses | deadline over | 1, InvalidArgument
+E12T	3	3748	5248	Apply add | new refuses | not passed | 1, InvalidArgument
+E12T	1	2408	2408	Apply add | new refuses | over the whole | 1, InvalidArgument
+E12T	1	3908	3908	Apply add | new refuses | target exists | 1, InvalidArgument
+E12T	1	3896	3896	Apply add | new refuses | too many targets | 1, InvalidArgument
+E12T	1	3891	3891	Apply add | new refuses | value above the whole | 1, InvalidArgument
+E12T	6	10772	24272	Apply add | old refuses | deadline over | 2, Custom(820
+E12T	1	29675	29675	Apply add | old refuses | deadline over | 3, Custom(800
+E12T	5	14676	29676	Apply add | old refuses | deadline over | 3, Custom(820
+E12T	1	5915	5915	Apply add | old refuses | not passed | 2, Custom(813
+E12T	2	12819	12819	Apply add | old refuses | not passed | 3, Custom(813
+E12T	1	23829	23829	Apply add | old refuses | over the whole | 3, Custom(800
+E12T	1	9411	9411	Apply add | old refuses | target exists | 2, AccountAlreadyInitialized
+E12T	1	20818	20818	Apply add | old refuses | too many targets | 3, Custom(815
+E12T	1	13771	13771	Apply add | old refuses | value above the whole | 2, Custom(800
+E12T	4	6299	9299	Apply rate | new accepts, CU
+E12T	1	3825	3825	Apply rate | new refuses | applied already | 1, InvalidArgument
+E12T	32	2325	12825	Apply rate | new refuses | deadline over | 1, InvalidArgument
+E12T	4	2219	3719	Apply rate | new refuses | not passed | 1, InvalidArgument
+E12T	2	2339	2339	Apply rate | new refuses | value above the whole | 1, InvalidArgument
+E12T	4	7775	13775	Apply rate | old accepts, CU
+E12T	1	2287	2287	Apply rate | old refuses | applied already | 1, Custom(814
+E12T	3	7699	10699	Apply rate | old refuses | deadline over | 2, Custom(800
+E12T	29	7700	19700	Apply rate | old refuses | deadline over | 2, Custom(820
+E12T	4	5915	8915	Apply rate | old refuses | not passed | 2, Custom(813
+E12T	2	10699	10699	Apply rate | old refuses | value above the whole | 2, Custom(800
+E12T	1	9456	9456	Apply weight | new accepts, CU
+E12T	13	2219	3719	Apply weight | new refuses | deadline over | 1, IllegalOwner
+E12T	8	2464	3964	Apply weight | new refuses | deadline over | 1, InvalidArgument
+E12T	2	2219	2219	Apply weight | new refuses | no target | 1, IllegalOwner
+E12T	1	2219	2219	Apply weight | new refuses | not passed | 1, IllegalOwner
+E12T	1	7916	7916	Apply weight | old accepts, CU
+E12T	3	7699	7699	Apply weight | old refuses | deadline over | 2, Custom(800
+E12T	18	7700	28700	Apply weight | old refuses | deadline over | 2, Custom(820
+E12T	2	10832	10833	Apply weight | old refuses | no target | 2, IllegalOwner
+E12T	1	5915	5915	Apply weight | old refuses | not passed | 2, Custom(813
+E12T	817	3907	14426	Claim | new accepts, CU
+E12T	10	2463	8463	Claim | new refuses | claimed already | 1, InvalidArgument
+E12T	46	2548	13048	Claim | new refuses | claims are not open | 1, InvalidArgument
+E12T	47	2272	12816	Claim | new refuses | no checkpoint | 1, IllegalOwner
+E12T	1	5214	5214	Claim | new refuses | no checkpoint | 1, MissingRequiredSignature
+E12T	5	2272	8272	Claim | new refuses | no pool | 1, IllegalOwner
+E12T	31	2465	12965	Claim | new refuses | no score | 1, InvalidArgument
+E12T	2	5214	5214	Claim | new refuses | not signed | 1, MissingRequiredSignature
+E12T	3	2450	5450	Claim | new refuses | not the checkpoint's owner | 1, IllegalOwner
+E12T	4	2461	12961	Claim | new refuses | scored in another epoch | 1, InvalidArgument
+E12T	675	2284	2462	Claim | old accepts, CU
+E12T	10	1013	1013	Claim | old refuses | claimed already | 1, Custom(808
+E12T	38	997	1008	Claim | old refuses | claims are not open | 1, Custom(809
+E12T	1	2580	2580	Claim | old refuses | mint is full | 1, Custom(14
+E12T	51	586	633	Claim | old refuses | no checkpoint | 1, IllegalOwner
+E12T	4	586	586	Claim | old refuses | no pool | 1, IllegalOwner
+E12T	28	997	1008	Claim | old refuses | no score | 1, Custom(809
+E12T	151	1015	1015	Claim | old refuses | no score | 1, Custom(810
+E12T	1	664	664	Claim | old refuses | not signed | 1, MissingRequiredSignature
+E12T	3	781	781	Claim | old refuses | not the checkpoint's owner | 1, Custom(816
+E12T	2	1011	1011	Claim | old refuses | scored in another epoch | 1, Custom(808
+E12T	2	1008	1008	Claim | old refuses | scored in another epoch | 1, Custom(809
+E12T	4	595	595	CloseA | new accepts, CU
+E12T	10	436	436	CloseA | new refuses | a new target has no mark of its own | 1, IllegalOwner
+E12T	1	483	483	CloseA | new refuses | deadline not over | 1, InvalidArgument
+E12T	43	436	436	CloseA | new refuses | no mark | 1, IllegalOwner
+E12T	4	2328	3828	CloseA | old accepts, CU
+E12T	1	3786	3786	CloseA | old refuses | deadline not over | 1, Custom(800
+E12T	53	443	443	CloseA | old refuses | no mark | 1, IllegalOwner
+E12T	951	726	737	CloseC | new accepts, CU
+E12T	29	623	624	CloseC | new refuses | claims are not open | 1, InvalidArgument
+E12T	19	472	472	CloseC | new refuses | no checkpoint | 1, IllegalOwner
+E12T	2	448	448	CloseC | new refuses | not signed | 1, MissingRequiredSignature
+E12T	2	564	564	CloseC | new refuses | not the checkpoint's owner | 1, IllegalOwner
+E12T	23	579	579	CloseC | new refuses | unclaimed score | 1, InvalidArgument
+E12T	755	609	620	CloseC | old accepts, CU
+E12T	32	611	612	CloseC | old refuses | claims are not open | 1, Custom(809
+E12T	216	345	345	CloseC | old refuses | no checkpoint | 1, IllegalOwner
+E12T	2	363	363	CloseC | old refuses | not signed | 1, MissingRequiredSignature
+E12T	2	422	422	CloseC | old refuses | not the checkpoint's owner | 1, Custom(816
+E12T	19	437	437	CloseC | old refuses | unclaimed score | 1, Custom(810
+E12T	1	0	0	DIFFERENCE | Claim | only the old one refuses | mint is full
+E12T	1	0	0	DIFFERENCE | Claim | only the old one refuses | no checkpoint
+E12T	140	0	0	DIFFERENCE | Claim | only the old one refuses | no score
+E12T	1	0	0	DIFFERENCE | CloseC | only the new one refuses | unclaimed score
+E12T	197	0	0	DIFFERENCE | CloseC | only the old one refuses | no checkpoint
+E12T	37	0	0	DIFFERENCE | Open | only the new one refuses | checkpoint exists
+E12T	2	0	0	DIFFERENCE | Open | only the new one refuses | no receipt
+E12T	114	0	0	Insurance cancel | accepted
+E12T	575	0	0	Insurance cancel | refused
+E12T	36	0	0	Insurance close | accepted
+E12T	644	0	0	Insurance close | refused
+E12T	1353	0	0	Insurance deposit | accepted
+E12T	288	0	0	Insurance request | accepted
+E12T	1032	0	0	Insurance request | refused
+E12T	576	0	0	Insurance withdraw | accepted
+E12T	746	0	0	Insurance withdraw | refused
+E12T	400	6368	21368	Open | new accepts, CU
+E12T	37	2664	8664	Open | new refuses | checkpoint exists | 1, AccountAlreadyInitialized
+E12T	2	2210	3710	Open | new refuses | no receipt | 1, InvalidAccountData
+E12T	439	150	150	Open | old accepts, CU
+E12T	1681	6265	19775	Pool | new accepts, CU
+E12T	9	2152	5152	Pool | new refuses | no target | 1, IllegalOwner
+E12T	5	2255	3755	Pool | new refuses | not the running epoch | 1, InvalidArgument
+E12T	152	2572	10414	Pool | new refuses | pool exists | 1, AccountAlreadyInitialized
+E12T	1681	7747	43757	Pool | old accepts, CU
+E12T	9	5799	14799	Pool | old refuses | no target | 2, IllegalOwner
+E12T	2	2250	6750	Pool | old refuses | not the running epoch | 1, AccountAlreadyInitialized
+E12T	3	10658	10658	Pool | old refuses | not the running epoch | 2, Custom(803
+E12T	152	2250	11250	Pool | old refuses | pool exists | 1, AccountAlreadyInitialized
+E12T	3930	1282	22518	Submit | new accepts, CU
+E12T	5	1070	1070	Submit | new refuses | empty pool | 1, InvalidArgument
+E12T	10	7288	22288	Submit | new refuses | empty pool | 2, InvalidArgument
+E12T	56	625	625	Submit | new refuses | no pool | 1, IllegalOwner
+E12T	14	6843	21843	Submit | new refuses | no pool | 2, IllegalOwner
+E12T	34	2210	9710	Submit | new refuses | no receipt | 1, InvalidAccountData
+E12T	6	589	6690	Submit | new refuses | no target | 1, IllegalOwner
+E12T	2	683	683	Submit | new refuses | not signed | 1, MissingRequiredSignature
+E12T	3	625	854	Submit | new refuses | not the receipt's owner | 1, IllegalOwner
+E12T	3	6843	13072	Submit | new refuses | not the receipt's owner | 2, IllegalOwner
+E12T	7	1114	1114	Submit | new refuses | older epoch | 1, InvalidArgument
+E12T	6	625	2263	Submit | new refuses | receipt of something else | 1, IllegalOwner
+E12T	30	1102	1111	Submit | new refuses | submissions are over | 1, InvalidArgument
+E12T	4	8829	14829	Submit | new refuses | submissions are over | 2, InvalidArgument
+E12T	2	1169	1177	Submit | new refuses | unclaimed score | 1, InvalidArgument
+E12T	3930	4404	29278	Submit | old accepts, CU
+E12T	14	9639	17139	Submit | old refuses | empty pool | 2, Custom(800
+E12T	1	14130	14130	Submit | old refuses | empty pool | 2, Custom(818
+E12T	53	551	551	Submit | old refuses | no pool | 1, IllegalOwner
+E12T	17	5953	8953	Submit | old refuses | no pool | 2, IllegalOwner
+E12T	27	6110	12110	Submit | old refuses | no receipt | 2, Custom(804
+E12T	7	5953	7453	Submit | old refuses | no receipt | 2, IllegalOwner
+E12T	1	504	504	Submit | old refuses | no target | 1, IllegalOwner
+E12T	5	5906	11906	Submit | old refuses | no target | 2, IllegalOwner
+E12T	2	905	905	Submit | old refuses | not signed | 1, MissingRequiredSignature
+E12T	1	924	924	Submit | old refuses | not the receipt's owner | 1, Custom(816
+E12T	2	551	551	Submit | old refuses | not the receipt's owner | 1, IllegalOwner
+E12T	1	7797	7797	Submit | old refuses | not the receipt's owner | 2, Custom(816
+E12T	2	7453	11953	Submit | old refuses | not the receipt's owner | 2, IllegalOwner
+E12T	7	5768	10268	Submit | old refuses | older epoch | 1, Custom(806
+E12T	5	551	551	Submit | old refuses | receipt of something else | 1, IllegalOwner
+E12T	1	5953	5953	Submit | old refuses | receipt of something else | 2, IllegalOwner
+E12T	28	4257	13257	Submit | old refuses | submissions are over | 1, Custom(818
+E12T	6	9630	20130	Submit | old refuses | submissions are over | 2, Custom(818
+E12T	2	7276	7276	Submit | old refuses | unclaimed score | 1, Custom(807
+E12T	3	553	553	Veto add | new refuses | not vetoed | 1, IllegalOwner
+E12T	4	647	647	Veto add | new refuses | not vetoed | 1, InvalidArgument
+E12T	7	433	433	Veto add | old refuses | not vetoed | 1, Custom(813
+E12T	4	519	519	Veto rate | new refuses | another proposal waits | 1, InvalidArgument
+E12T	16	514	514	Veto rate | new refuses | not vetoed | 1, InvalidArgument
+E12T	4	605	605	Veto rate | old refuses | another proposal waits | 1, Custom(800
+E12T	16	433	433	Veto rate | old refuses | not vetoed | 1, Custom(813
+E12T	10	512	512	Veto weight | new refuses | not vetoed | 1, IllegalOwner
+E12T	4	605	605	Veto weight | new refuses | not vetoed | 1, InvalidArgument
+E12T	14	433	433	Veto weight | old refuses | not vetoed | 1, Custom(813
+E12T	88	3916	14416	last claim | new accepts, CU
+E12T	4	4101	5602	last claim | new refuses | mint is full | 1, Custom(14
+E12T	66	2295	2463	last claim | old accepts, CU
+E12T	3	2581	2581	last claim | old refuses | mint is full | 1, Custom(14
+E12T	1	595	595	last close of a mark | new accepts, CU
+E12T	1	5328	5328	last close of a mark | old accepts, CU
+E12T	189	727	736	last close | new accepts, CU
+E12T	171	618	619	last close | old accepts, CU
+E12T	4	737	737	last close, given up | new accepts, CU
+E12T	3	620	620	last close, given up | old accepts, CU
+E12T	4	0	0	new | not claimable: the mint has 2^64 coins
+E12T	60	3	47	new | submissions that counted, real receipts, per world
+E12T	481	0	0	old | fewer slots because of a request
+E12T	3	0	0	old | not claimable: the mint has 2^64 coins
+E12T	60	3	43	old | submissions that counted, real receipts, per world
+E12T	27	0	0	real receipts: the new program counts more share-slots than the old one
+E12T	344	0	0	withdrawn and put into another receipt in the same slot
+E12T	60	4	7	worlds with real receipts of Insurance
+test boring_tests::inc13::i13_r_ins1 ... E12T	21	2377	6877	Apply add | new refuses | deadline over | 1, InvalidArgument
+E12T	6	2248	5248	Apply add | new refuses | not passed | 1, InvalidArgument
+E12T	1	2408	2408	Apply add | new refuses | over the whole | 1, InvalidArgument
+E12T	2	2396	3908	Apply add | new refuses | target exists | 1, InvalidArgument
+E12T	2	2396	3896	Apply add | new refuses | too many targets | 1, InvalidArgument
+E12T	1	3891	3891	Apply add | new refuses | value above the whole | 1, InvalidArgument
+E12T	8	9272	24272	Apply add | old refuses | deadline over | 2, Custom(820
+E12T	2	23675	29675	Apply add | old refuses | deadline over | 3, Custom(800
+E12T	11	14676	29676	Apply add | old refuses | deadline over | 3, Custom(820
+E12T	1	5915	5915	Apply add | old refuses | not passed | 2, Custom(813
+E12T	5	11319	12819	Apply add | old refuses | not passed | 3, Custom(813
+E12T	1	23829	23829	Apply add | old refuses | over the whole | 3, Custom(800
+E12T	2	9411	9411	Apply add | old refuses | target exists | 2, AccountAlreadyInitialized
+E12T	2	14818	20818	Apply add | old refuses | too many targets | 3, Custom(815
+E12T	1	13771	13771	Apply add | old refuses | value above the whole | 2, Custom(800
+E12T	4	6299	9299	Apply rate | new accepts, CU
+E12T	1	3825	3825	Apply rate | new refuses | applied already | 1, InvalidArgument
+E12T	50	2325	12825	Apply rate | new refuses | deadline over | 1, InvalidArgument
+E12T	10	2219	6719	Apply rate | new refuses | not passed | 1, InvalidArgument
+E12T	3	2339	2339	Apply rate | new refuses | value above the whole | 1, InvalidArgument
+E12T	4	7775	13775	Apply rate | old accepts, CU
+E12T	1	2287	2287	Apply rate | old refuses | applied already | 1, Custom(814
+E12T	10	7699	13699	Apply rate | old refuses | deadline over | 2, Custom(800
+E12T	40	7700	19700	Apply rate | old refuses | deadline over | 2, Custom(820
+E12T	10	5915	11915	Apply rate | old refuses | not passed | 2, Custom(813
+E12T	3	10699	10699	Apply rate | old refuses | value above the whole | 2, Custom(800
+E12T	2	6456	9456	Apply weight | new accepts, CU
+E12T	27	2219	11219	Apply weight | new refuses | deadline over | 1, IllegalOwner
+E12T	23	2464	5464	Apply weight | new refuses | deadline over | 1, InvalidArgument
+E12T	4	2219	2219	Apply weight | new refuses | no target | 1, IllegalOwner
+E12T	2	2219	2219	Apply weight | new refuses | not passed | 1, IllegalOwner
+E12T	1	3813	3813	Apply weight | new refuses | not passed | 1, InvalidArgument
+E12T	1	2498	2498	Apply weight | new refuses | over the whole | 1, InvalidArgument
+E12T	2	7916	7916	Apply weight | old accepts, CU
+E12T	7	7699	19699	Apply weight | old refuses | deadline over | 2, Custom(800
+E12T	43	7700	28700	Apply weight | old refuses | deadline over | 2, Custom(820
+E12T	4	7833	10833	Apply weight | old refuses | no target | 2, IllegalOwner
+E12T	3	5915	7415	Apply weight | old refuses | not passed | 2, Custom(813
+E12T	1	7912	7912	Apply weight | old refuses | over the whole | 2, Custom(800
+E12T	1674	3907	15916	Claim | new accepts, CU
+E12T	20	2463	8463	Claim | new refuses | claimed already | 1, InvalidArgument
+E12T	97	2539	14548	Claim | new refuses | claims are not open | 1, InvalidArgument
+E12T	1	7101	7101	Claim | new refuses | mint is full | 1, Custom(14
+E12T	78	2272	12816	Claim | new refuses | no checkpoint | 1, IllegalOwner
+E12T	1	5214	5214	Claim | new refuses | no checkpoint | 1, MissingRequiredSignature
+E12T	10	2272	8272	Claim | new refuses | no pool | 1, IllegalOwner
+E12T	57	2465	12965	Claim | new refuses | no score | 1, InvalidArgument
+E12T	3	2214	5214	Claim | new refuses | not signed | 1, MissingRequiredSignature
+E12T	3	2450	5450	Claim | new refuses | not the checkpoint's owner | 1, IllegalOwner
+E12T	8	2461	12961	Claim | new refuses | scored in another epoch | 1, InvalidArgument
+E12T	1368	2284	2463	Claim | old accepts, CU
+E12T	17	1013	1013	Claim | old refuses | claimed already | 1, Custom(808
+E12T	78	997	1008	Claim | old refuses | claims are not open | 1, Custom(809
+E12T	2	2580	2581	Claim | old refuses | mint is full | 1, Custom(14
+E12T	87	586	633	Claim | old refuses | no checkpoint | 1, IllegalOwner
+E12T	7	586	586	Claim | old refuses | no pool | 1, IllegalOwner
+E12T	58	997	1008	Claim | old refuses | no score | 1, Custom(809
+E12T	321	1015	1015	Claim | old refuses | no score | 1, Custom(810
+E12T	2	664	664	Claim | old refuses | not signed | 1, MissingRequiredSignature
+E12T	3	781	781	Claim | old refuses | not the checkpoint's owner | 1, Custom(816
+E12T	6	1011	1011	Claim | old refuses | scored in another epoch | 1, Custom(808
+E12T	3	1008	1008	Claim | old refuses | scored in another epoch | 1, Custom(809
+E12T	5	595	595	CloseA | new accepts, CU
+E12T	21	436	436	CloseA | new refuses | a new target has no mark of its own | 1, IllegalOwner
+E12T	1	483	483	CloseA | new refuses | deadline not over | 1, InvalidArgument
+E12T	86	436	436	CloseA | new refuses | no mark | 1, IllegalOwner
+E12T	5	2328	3828	CloseA | old accepts, CU
+E12T	1	3786	3786	CloseA | old refuses | deadline not over | 1, Custom(800
+E12T	107	443	443	CloseA | old refuses | no mark | 1, IllegalOwner
+E12T	1935	726	737	CloseC | new accepts, CU
+E12T	47	623	624	CloseC | new refuses | claims are not open | 1, InvalidArgument
+E12T	30	472	472	CloseC | new refuses | no checkpoint | 1, IllegalOwner
+E12T	2	448	448	CloseC | new refuses | not signed | 1, MissingRequiredSignature
+E12T	3	564	564	CloseC | new refuses | not the checkpoint's owner | 1, IllegalOwner
+E12T	60	579	579	CloseC | new refuses | unclaimed score | 1, InvalidArgument
+E12T	1584	609	620	CloseC | old accepts, CU
+E12T	58	611	612	CloseC | old refuses | claims are not open | 1, Custom(809
+E12T	382	345	345	CloseC | old refuses | no checkpoint | 1, IllegalOwner
+E12T	2	363	363	CloseC | old refuses | not signed | 1, MissingRequiredSignature
+E12T	3	422	422	CloseC | old refuses | not the checkpoint's owner | 1, Custom(816
+E12T	48	437	437	CloseC | old refuses | unclaimed score | 1, Custom(810
+E12T	1	0	0	DIFFERENCE | Claim | only the old one refuses | mint is full
+E12T	2	0	0	DIFFERENCE | Claim | only the old one refuses | no checkpoint
+E12T	302	0	0	DIFFERENCE | Claim | only the old one refuses | no score
+E12T	1	0	0	DIFFERENCE | Claim | only the old one refuses | scored in another epoch
+E12T	2	0	0	DIFFERENCE | CloseC | only the new one refuses | unclaimed score
+E12T	1	0	0	DIFFERENCE | CloseC | only the old one refuses | claims are not open
+E12T	352	0	0	DIFFERENCE | CloseC | only the old one refuses | no checkpoint
+E12T	63	0	0	DIFFERENCE | Open | only the new one refuses | checkpoint exists
+E12T	5	0	0	DIFFERENCE | Open | only the new one refuses | no receipt
+E12T	2	0	0	DIFFERENCE | Submit | only the new one refuses | unclaimed score
+E12T	254	0	0	Insurance cancel | accepted
+E12T	1130	0	0	Insurance cancel | refused
+E12T	86	0	0	Insurance close | accepted
+E12T	1258	0	0	Insurance close | refused
+E12T	2727	0	0	Insurance deposit | accepted
+E12T	630	0	0	Insurance request | accepted
+E12T	1981	0	0	Insurance request | refused
+E12T	1127	0	0	Insurance withdraw | accepted
+E12T	1552	0	0	Insurance withdraw | refused
+E12T	763	6368	21368	Open | new accepts, CU
+E12T	63	2664	14664	Open | new refuses | checkpoint exists | 1, AccountAlreadyInitialized
+E12T	5	2210	3710	Open | new refuses | no receipt | 1, InvalidAccountData
+E12T	831	150	150	Open | old accepts, CU
+E12T	3325	6265	27273	Pool | new accepts, CU
+E12T	13	2152	8152	Pool | new refuses | no target | 1, IllegalOwner
+E12T	12	2255	9755	Pool | new refuses | not the running epoch | 1, InvalidArgument
+E12T	293	2572	10414	Pool | new refuses | pool exists | 1, AccountAlreadyInitialized
+E12T	3325	7747	43757	Pool | old accepts, CU
+E12T	13	5799	14799	Pool | old refuses | no target | 2, IllegalOwner
+E12T	5	2250	11250	Pool | old refuses | not the running epoch | 1, AccountAlreadyInitialized
+E12T	7	7658	16658	Pool | old refuses | not the running epoch | 2, Custom(803
+E12T	293	2250	11250	Pool | old refuses | pool exists | 1, AccountAlreadyInitialized
+E12T	8054	1282	22518	Submit | new accepts, CU
+E12T	5	1070	1070	Submit | new refuses | empty pool | 1, InvalidArgument
+E12T	10	7288	22288	Submit | new refuses | empty pool | 2, InvalidArgument
+E12T	96	625	625	Submit | new refuses | no pool | 1, IllegalOwner
+E12T	34	6843	21843	Submit | new refuses | no pool | 2, IllegalOwner
+E12T	1	625	625	Submit | new refuses | no receipt | 1, IllegalOwner
+E12T	55	680	9710	Submit | new refuses | no receipt | 1, InvalidAccountData
+E12T	11	589	6690	Submit | new refuses | no target | 1, IllegalOwner
+E12T	1	625	625	Submit | new refuses | not signed | 1, IllegalOwner
+E12T	4	683	683	Submit | new refuses | not signed | 1, MissingRequiredSignature
+E12T	7	625	854	Submit | new refuses | not the receipt's owner | 1, IllegalOwner
+E12T	4	6843	13072	Submit | new refuses | not the receipt's owner | 2, IllegalOwner
+E12T	11	1114	1114	Submit | new refuses | older epoch | 1, InvalidArgument
+E12T	9	625	2263	Submit | new refuses | receipt of something else | 1, IllegalOwner
+E12T	68	1102	1111	Submit | new refuses | submissions are over | 1, InvalidArgument
+E12T	7	7329	14829	Submit | new refuses | submissions are over | 2, InvalidArgument
+E12T	10	1169	1177	Submit | new refuses | unclaimed score | 1, InvalidArgument
+E12T	8056	4404	33778	Submit | old accepts, CU
+E12T	14	9639	17139	Submit | old refuses | empty pool | 2, Custom(800
+E12T	1	14130	14130	Submit | old refuses | empty pool | 2, Custom(818
+E12T	89	551	551	Submit | old refuses | no pool | 1, IllegalOwner
+E12T	41	5953	11953	Submit | old refuses | no pool | 2, IllegalOwner
+E12T	2	708	708	Submit | old refuses | no receipt | 1, Custom(804
+E12T	1	551	551	Submit | old refuses | no receipt | 1, IllegalOwner
+E12T	41	6110	16610	Submit | old refuses | no receipt | 2, Custom(804
+E12T	12	5953	10453	Submit | old refuses | no receipt | 2, IllegalOwner
+E12T	3	504	504	Submit | old refuses | no target | 1, IllegalOwner
+E12T	8	5906	11906	Submit | old refuses | no target | 2, IllegalOwner
+E12T	1	551	551	Submit | old refuses | not signed | 1, IllegalOwner
+E12T	4	905	905	Submit | old refuses | not signed | 1, MissingRequiredSignature
+E12T	2	924	924	Submit | old refuses | not the receipt's owner | 1, Custom(816
+E12T	5	551	551	Submit | old refuses | not the receipt's owner | 1, IllegalOwner
+E12T	2	7797	10797	Submit | old refuses | not the receipt's owner | 2, Custom(816
+E12T	2	7453	11953	Submit | old refuses | not the receipt's owner | 2, IllegalOwner
+E12T	11	5768	10268	Submit | old refuses | older epoch | 1, Custom(806
+E12T	8	551	551	Submit | old refuses | receipt of something else | 1, IllegalOwner
+E12T	1	5953	5953	Submit | old refuses | receipt of something else | 2, IllegalOwner
+E12T	64	4257	13257	Submit | old refuses | submissions are over | 1, Custom(818
+E12T	11	9630	20130	Submit | old refuses | submissions are over | 2, Custom(818
+E12T	8	4276	8776	Submit | old refuses | unclaimed score | 1, Custom(807
+E12T	14	553	553	Veto add | new refuses | not vetoed | 1, IllegalOwner
+E12T	9	647	647	Veto add | new refuses | not vetoed | 1, InvalidArgument
+E12T	23	433	433	Veto add | old refuses | not vetoed | 1, Custom(813
+E12T	9	519	519	Veto rate | new refuses | another proposal waits | 1, InvalidArgument
+E12T	39	514	514	Veto rate | new refuses | not vetoed | 1, InvalidArgument
+E12T	9	605	605	Veto rate | old refuses | another proposal waits | 1, Custom(800
+E12T	39	433	433	Veto rate | old refuses | not vetoed | 1, Custom(813
+E12T	1	658	658	Veto weight | new refuses | another proposal waits | 1, InvalidArgument
+E12T	21	512	512	Veto weight | new refuses | not vetoed | 1, IllegalOwner
+E12T	12	605	605	Veto weight | new refuses | not vetoed | 1, InvalidArgument
+E12T	1	731	731	Veto weight | old refuses | another proposal waits | 1, Custom(800
+E12T	33	433	433	Veto weight | old refuses | not vetoed | 1, Custom(813
+E12T	188	3916	15916	last claim | new accepts, CU
+E12T	9	4101	7102	last claim | new refuses | mint is full | 1, Custom(14
+E12T	148	2295	2463	last claim | old accepts, CU
+E12T	6	2580	2582	last claim | old refuses | mint is full | 1, Custom(14
+E12T	1	595	595	last close of a mark | new accepts, CU
+E12T	1	5328	5328	last close of a mark | old accepts, CU
+E12T	392	727	736	last close | new accepts, CU
+E12T	364	618	619	last close | old accepts, CU
+E12T	9	737	737	last close, given up | new accepts, CU
+E12T	6	620	620	last close, given up | old accepts, CU
+E12T	9	0	0	new | not claimable: the mint has 2^64 coins
+E12T	120	3	47	new | submissions that counted, real receipts, per world
+E12T	1036	0	0	old | fewer slots because of a request
+E12T	6	0	0	old | not claimable: the mint has 2^64 coins
+E12T	120	3	45	old | submissions that counted, real receipts, per world
+E12T	62	0	0	real receipts: the new program counts more share-slots than the old one
+E12T	691	0	0	withdrawn and put into another receipt in the same slot
+E12T	120	4	7	worlds with real receipts of Insurance
+== inc-ab09741
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 230 filtered out; finished in 5.59s
+test boring_tests::inc13::i13_r_ins0 ... E12T	12	2377	3877	Apply add | new refuses | deadline over | 1, InvalidArgument
+E12T	3	2248	5248	Apply add | new refuses | not passed | 1, InvalidArgument
+E12T	1	2408	2408	Apply add | new refuses | over the whole | 1, InvalidArgument
+E12T	1	3908	3908	Apply add | new refuses | target exists | 1, InvalidArgument
+E12T	1	3896	3896	Apply add | new refuses | too many targets | 1, InvalidArgument
+E12T	1	5391	5391	Apply add | new refuses | value above the whole | 1, InvalidArgument
+E12T	6	9272	24272	Apply add | old refuses | deadline over | 2, Custom(820
+E12T	1	29675	29675	Apply add | old refuses | deadline over | 3, Custom(800
+E12T	5	14676	29676	Apply add | old refuses | deadline over | 3, Custom(820
+E12T	1	5915	5915	Apply add | old refuses | not passed | 2, Custom(813
+E12T	2	12819	12819	Apply add | old refuses | not passed | 3, Custom(813
+E12T	1	23829	23829	Apply add | old refuses | over the whole | 3, Custom(800
+E12T	1	9411	9411	Apply add | old refuses | target exists | 2, AccountAlreadyInitialized
+E12T	1	20818	20818	Apply add | old refuses | too many targets | 3, Custom(815
+E12T	1	12271	12271	Apply add | old refuses | value above the whole | 2, Custom(800
+E12T	4	6299	9299	Apply rate | new accepts, CU
+E12T	1	3825	3825	Apply rate | new refuses | applied already | 1, InvalidArgument
+E12T	32	2325	12825	Apply rate | new refuses | deadline over | 1, InvalidArgument
+E12T	4	2219	3719	Apply rate | new refuses | not passed | 1, InvalidArgument
+E12T	2	2339	2339	Apply rate | new refuses | value above the whole | 1, InvalidArgument
+E12T	4	7775	13775	Apply rate | old accepts, CU
+E12T	1	2287	2287	Apply rate | old refuses | applied already | 1, Custom(814
+E12T	3	7699	10699	Apply rate | old refuses | deadline over | 2, Custom(800
+E12T	29	7700	19700	Apply rate | old refuses | deadline over | 2, Custom(820
+E12T	4	5915	8915	Apply rate | old refuses | not passed | 2, Custom(813
+E12T	2	10699	10699	Apply rate | old refuses | value above the whole | 2, Custom(800
+E12T	1	9456	9456	Apply weight | new accepts, CU
+E12T	13	2219	3719	Apply weight | new refuses | deadline over | 1, IllegalOwner
+E12T	8	2464	3964	Apply weight | new refuses | deadline over | 1, InvalidArgument
+E12T	2	2219	2219	Apply weight | new refuses | no target | 1, IllegalOwner
+E12T	1	2219	2219	Apply weight | new refuses | not passed | 1, IllegalOwner
+E12T	1	7916	7916	Apply weight | old accepts, CU
+E12T	3	7699	7699	Apply weight | old refuses | deadline over | 2, Custom(800
+E12T	18	7700	28700	Apply weight | old refuses | deadline over | 2, Custom(820
+E12T	2	10832	10833	Apply weight | old refuses | no target | 2, IllegalOwner
+E12T	1	5915	5915	Apply weight | old refuses | not passed | 2, Custom(813
+E12T	817	3907	14426	Claim | new accepts, CU
+E12T	10	2463	8463	Claim | new refuses | claimed already | 1, InvalidArgument
+E12T	46	2548	13048	Claim | new refuses | claims are not open | 1, InvalidArgument
+E12T	47	2272	12816	Claim | new refuses | no checkpoint | 1, IllegalOwner
+E12T	1	5214	5214	Claim | new refuses | no checkpoint | 1, MissingRequiredSignature
+E12T	5	2272	8272	Claim | new refuses | no pool | 1, IllegalOwner
+E12T	31	2465	12965	Claim | new refuses | no score | 1, InvalidArgument
+E12T	2	5214	5214	Claim | new refuses | not signed | 1, MissingRequiredSignature
+E12T	3	2450	5450	Claim | new refuses | not the checkpoint's owner | 1, IllegalOwner
+E12T	4	2461	12961	Claim | new refuses | scored in another epoch | 1, InvalidArgument
+E12T	675	2284	2462	Claim | old accepts, CU
+E12T	10	1013	1013	Claim | old refuses | claimed already | 1, Custom(808
+E12T	38	997	1008	Claim | old refuses | claims are not open | 1, Custom(809
+E12T	1	2580	2580	Claim | old refuses | mint is full | 1, Custom(14
+E12T	51	586	633	Claim | old refuses | no checkpoint | 1, IllegalOwner
+E12T	4	586	586	Claim | old refuses | no pool | 1, IllegalOwner
+E12T	28	997	1008	Claim | old refuses | no score | 1, Custom(809
+E12T	151	1015	1015	Claim | old refuses | no score | 1, Custom(810
+E12T	1	664	664	Claim | old refuses | not signed | 1, MissingRequiredSignature
+E12T	3	781	781	Claim | old refuses | not the checkpoint's owner | 1, Custom(816
+E12T	2	1011	1011	Claim | old refuses | scored in another epoch | 1, Custom(808
+E12T	2	1008	1008	Claim | old refuses | scored in another epoch | 1, Custom(809
+E12T	4	595	595	CloseA | new accepts, CU
+E12T	10	436	436	CloseA | new refuses | a new target has no mark of its own | 1, IllegalOwner
+E12T	1	483	483	CloseA | new refuses | deadline not over | 1, InvalidArgument
+E12T	43	436	436	CloseA | new refuses | no mark | 1, IllegalOwner
+E12T	4	2328	3828	CloseA | old accepts, CU
+E12T	1	3786	3786	CloseA | old refuses | deadline not over | 1, Custom(800
+E12T	53	443	443	CloseA | old refuses | no mark | 1, IllegalOwner
+E12T	951	726	737	CloseC | new accepts, CU
+E12T	29	623	624	CloseC | new refuses | claims are not open | 1, InvalidArgument
+E12T	19	472	472	CloseC | new refuses | no checkpoint | 1, IllegalOwner
+E12T	2	448	448	CloseC | new refuses | not signed | 1, MissingRequiredSignature
+E12T	2	564	564	CloseC | new refuses | not the checkpoint's owner | 1, IllegalOwner
+E12T	23	579	579	CloseC | new refuses | unclaimed score | 1, InvalidArgument
+E12T	755	609	620	CloseC | old accepts, CU
+E12T	32	611	612	CloseC | old refuses | claims are not open | 1, Custom(809
+E12T	216	345	345	CloseC | old refuses | no checkpoint | 1, IllegalOwner
+E12T	2	363	363	CloseC | old refuses | not signed | 1, MissingRequiredSignature
+E12T	2	422	422	CloseC | old refuses | not the checkpoint's owner | 1, Custom(816
+E12T	19	437	437	CloseC | old refuses | unclaimed score | 1, Custom(810
+E12T	1	0	0	DIFFERENCE | Claim | only the old one refuses | mint is full
+E12T	1	0	0	DIFFERENCE | Claim | only the old one refuses | no checkpoint
+E12T	140	0	0	DIFFERENCE | Claim | only the old one refuses | no score
+E12T	1	0	0	DIFFERENCE | CloseC | only the new one refuses | unclaimed score
+E12T	197	0	0	DIFFERENCE | CloseC | only the old one refuses | no checkpoint
+E12T	37	0	0	DIFFERENCE | Open | only the new one refuses | checkpoint exists
+E12T	2	0	0	DIFFERENCE | Open | only the new one refuses | no receipt
+E12T	114	0	0	Insurance cancel | accepted
+E12T	575	0	0	Insurance cancel | refused
+E12T	36	0	0	Insurance close | accepted
+E12T	644	0	0	Insurance close | refused
+E12T	1353	0	0	Insurance deposit | accepted
+E12T	288	0	0	Insurance request | accepted
+E12T	1032	0	0	Insurance request | refused
+E12T	576	0	0	Insurance withdraw | accepted
+E12T	746	0	0	Insurance withdraw | refused
+E12T	400	6368	21368	Open | new accepts, CU
+E12T	37	2664	10164	Open | new refuses | checkpoint exists | 1, AccountAlreadyInitialized
+E12T	2	2210	2210	Open | new refuses | no receipt | 1, InvalidAccountData
+E12T	439	150	150	Open | old accepts, CU
+E12T	1681	6265	19775	Pool | new accepts, CU
+E12T	9	2152	5152	Pool | new refuses | no target | 1, IllegalOwner
+E12T	5	2255	8255	Pool | new refuses | not the running epoch | 1, InvalidArgument
+E12T	152	2572	14580	Pool | new refuses | pool exists | 1, AccountAlreadyInitialized
+E12T	1681	7747	43757	Pool | old accepts, CU
+E12T	9	5799	14799	Pool | old refuses | no target | 2, IllegalOwner
+E12T	2	2250	3750	Pool | old refuses | not the running epoch | 1, AccountAlreadyInitialized
+E12T	3	7658	10658	Pool | old refuses | not the running epoch | 2, Custom(803
+E12T	152	2250	11250	Pool | old refuses | pool exists | 1, AccountAlreadyInitialized
+E12T	3930	1282	22517	Submit | new accepts, CU
+E12T	5	1070	1070	Submit | new refuses | empty pool | 1, InvalidArgument
+E12T	10	7288	13288	Submit | new refuses | empty pool | 2, InvalidArgument
+E12T	56	625	625	Submit | new refuses | no pool | 1, IllegalOwner
+E12T	14	6843	18843	Submit | new refuses | no pool | 2, IllegalOwner
+E12T	34	2210	5210	Submit | new refuses | no receipt | 1, InvalidAccountData
+E12T	6	589	3690	Submit | new refuses | no target | 1, IllegalOwner
+E12T	2	683	683	Submit | new refuses | not signed | 1, MissingRequiredSignature
+E12T	3	625	854	Submit | new refuses | not the receipt's owner | 1, IllegalOwner
+E12T	3	6843	8343	Submit | new refuses | not the receipt's owner | 2, IllegalOwner
+E12T	7	1114	1114	Submit | new refuses | older epoch | 1, InvalidArgument
+E12T	6	625	2263	Submit | new refuses | receipt of something else | 1, IllegalOwner
+E12T	30	1102	1111	Submit | new refuses | submissions are over | 1, InvalidArgument
+E12T	4	8829	11829	Submit | new refuses | submissions are over | 2, InvalidArgument
+E12T	2	1169	1177	Submit | new refuses | unclaimed score | 1, InvalidArgument
+E12T	3930	4404	32267	Submit | old accepts, CU
+E12T	14	11139	32139	Submit | old refuses | empty pool | 2, Custom(800
+E12T	1	32130	32130	Submit | old refuses | empty pool | 2, Custom(818
+E12T	53	551	551	Submit | old refuses | no pool | 1, IllegalOwner
+E12T	17	5953	11953	Submit | old refuses | no pool | 2, IllegalOwner
+E12T	27	6110	15110	Submit | old refuses | no receipt | 2, Custom(804
+E12T	7	5953	5953	Submit | old refuses | no receipt | 2, IllegalOwner
+E12T	1	504	504	Submit | old refuses | no target | 1, IllegalOwner
+E12T	5	5906	16406	Submit | old refuses | no target | 2, IllegalOwner
+E12T	2	905	905	Submit | old refuses | not signed | 1, MissingRequiredSignature
+E12T	1	924	924	Submit | old refuses | not the receipt's owner | 1, Custom(816
+E12T	2	551	551	Submit | old refuses | not the receipt's owner | 1, IllegalOwner
+E12T	1	7797	7797	Submit | old refuses | not the receipt's owner | 2, Custom(816
+E12T	2	5953	5953	Submit | old refuses | not the receipt's owner | 2, IllegalOwner
+E12T	7	4268	8768	Submit | old refuses | older epoch | 1, Custom(806
+E12T	5	551	551	Submit | old refuses | receipt of something else | 1, IllegalOwner
+E12T	1	7453	7453	Submit | old refuses | receipt of something else | 2, IllegalOwner
+E12T	28	4257	11757	Submit | old refuses | submissions are over | 1, Custom(818
+E12T	6	9630	15630	Submit | old refuses | submissions are over | 2, Custom(818
+E12T	2	11776	13276	Submit | old refuses | unclaimed score | 1, Custom(807
+E12T	3	553	553	Veto add | new refuses | not vetoed | 1, IllegalOwner
+E12T	4	647	647	Veto add | new refuses | not vetoed | 1, InvalidArgument
+E12T	7	433	433	Veto add | old refuses | not vetoed | 1, Custom(813
+E12T	4	519	519	Veto rate | new refuses | another proposal waits | 1, InvalidArgument
+E12T	16	514	514	Veto rate | new refuses | not vetoed | 1, InvalidArgument
+E12T	4	605	605	Veto rate | old refuses | another proposal waits | 1, Custom(800
+E12T	16	433	433	Veto rate | old refuses | not vetoed | 1, Custom(813
+E12T	10	512	512	Veto weight | new refuses | not vetoed | 1, IllegalOwner
+E12T	4	605	605	Veto weight | new refuses | not vetoed | 1, InvalidArgument
+E12T	14	433	433	Veto weight | old refuses | not vetoed | 1, Custom(813
+E12T	88	3916	14416	last claim | new accepts, CU
+E12T	4	4101	5602	last claim | new refuses | mint is full | 1, Custom(14
+E12T	66	2295	2463	last claim | old accepts, CU
+E12T	3	2581	2581	last claim | old refuses | mint is full | 1, Custom(14
+E12T	1	595	595	last close of a mark | new accepts, CU
+E12T	1	5328	5328	last close of a mark | old accepts, CU
+E12T	189	727	736	last close | new accepts, CU
+E12T	171	618	619	last close | old accepts, CU
+E12T	4	737	737	last close, given up | new accepts, CU
+E12T	3	620	620	last close, given up | old accepts, CU
+E12T	4	0	0	new | not claimable: the mint has 2^64 coins
+E12T	60	3	47	new | submissions that counted, real receipts, per world
+E12T	481	0	0	old | fewer slots because of a request
+E12T	3	0	0	old | not claimable: the mint has 2^64 coins
+E12T	60	3	43	old | submissions that counted, real receipts, per world
+E12T	27	0	0	real receipts: the new program counts more share-slots than the old one
+E12T	344	0	0	withdrawn and put into another receipt in the same slot
+E12T	60	4	7	worlds with real receipts of Insurance
+test boring_tests::inc13::i13_r_ins1 ... E12T	21	2377	5377	Apply add | new refuses | deadline over | 1, InvalidArgument
+E12T	6	2248	5248	Apply add | new refuses | not passed | 1, InvalidArgument
+E12T	1	2408	2408	Apply add | new refuses | over the whole | 1, InvalidArgument
+E12T	2	2396	3908	Apply add | new refuses | target exists | 1, InvalidArgument
+E12T	2	2396	3896	Apply add | new refuses | too many targets | 1, InvalidArgument
+E12T	1	5391	5391	Apply add | new refuses | value above the whole | 1, InvalidArgument
+E12T	8	9272	24272	Apply add | old refuses | deadline over | 2, Custom(820
+E12T	2	23675	29675	Apply add | old refuses | deadline over | 3, Custom(800
+E12T	11	14676	29676	Apply add | old refuses | deadline over | 3, Custom(820
+E12T	1	5915	5915	Apply add | old refuses | not passed | 2, Custom(813
+E12T	5	11319	12819	Apply add | old refuses | not passed | 3, Custom(813
+E12T	1	23829	23829	Apply add | old refuses | over the whole | 3, Custom(800
+E12T	2	9411	9411	Apply add | old refuses | target exists | 2, AccountAlreadyInitialized
+E12T	2	14818	20818	Apply add | old refuses | too many targets | 3, Custom(815
+E12T	1	12271	12271	Apply add | old refuses | value above the whole | 2, Custom(800
+E12T	4	6299	9299	Apply rate | new accepts, CU
+E12T	1	3825	3825	Apply rate | new refuses | applied already | 1, InvalidArgument
+E12T	50	2325	12825	Apply rate | new refuses | deadline over | 1, InvalidArgument
+E12T	10	2219	6719	Apply rate | new refuses | not passed | 1, InvalidArgument
+E12T	3	2339	2339	Apply rate | new refuses | value above the whole | 1, InvalidArgument
+E12T	4	7775	13775	Apply rate | old accepts, CU
+E12T	1	2287	2287	Apply rate | old refuses | applied already | 1, Custom(814
+E12T	10	7699	13699	Apply rate | old refuses | deadline over | 2, Custom(800
+E12T	40	7700	19700	Apply rate | old refuses | deadline over | 2, Custom(820
+E12T	10	5915	11915	Apply rate | old refuses | not passed | 2, Custom(813
+E12T	3	10699	10699	Apply rate | old refuses | value above the whole | 2, Custom(800
+E12T	2	6456	9456	Apply weight | new accepts, CU
+E12T	27	2219	11219	Apply weight | new refuses | deadline over | 1, IllegalOwner
+E12T	23	2464	5464	Apply weight | new refuses | deadline over | 1, InvalidArgument
+E12T	4	2219	2219	Apply weight | new refuses | no target | 1, IllegalOwner
+E12T	2	2219	2219	Apply weight | new refuses | not passed | 1, IllegalOwner
+E12T	1	3813	3813	Apply weight | new refuses | not passed | 1, InvalidArgument
+E12T	1	2498	2498	Apply weight | new refuses | over the whole | 1, InvalidArgument
+E12T	2	7916	7916	Apply weight | old accepts, CU
+E12T	7	7699	19699	Apply weight | old refuses | deadline over | 2, Custom(800
+E12T	43	7700	28700	Apply weight | old refuses | deadline over | 2, Custom(820
+E12T	4	7833	10833	Apply weight | old refuses | no target | 2, IllegalOwner
+E12T	3	5915	7415	Apply weight | old refuses | not passed | 2, Custom(813
+E12T	1	7912	7912	Apply weight | old refuses | over the whole | 2, Custom(800
+E12T	1674	3907	15916	Claim | new accepts, CU
+E12T	20	2463	8463	Claim | new refuses | claimed already | 1, InvalidArgument
+E12T	97	2539	14548	Claim | new refuses | claims are not open | 1, InvalidArgument
+E12T	1	7101	7101	Claim | new refuses | mint is full | 1, Custom(14
+E12T	78	2272	12816	Claim | new refuses | no checkpoint | 1, IllegalOwner
+E12T	1	5214	5214	Claim | new refuses | no checkpoint | 1, MissingRequiredSignature
+E12T	10	2272	8272	Claim | new refuses | no pool | 1, IllegalOwner
+E12T	57	2465	12965	Claim | new refuses | no score | 1, InvalidArgument
+E12T	3	2214	5214	Claim | new refuses | not signed | 1, MissingRequiredSignature
+E12T	3	2450	5450	Claim | new refuses | not the checkpoint's owner | 1, IllegalOwner
+E12T	8	2461	12961	Claim | new refuses | scored in another epoch | 1, InvalidArgument
+E12T	1368	2284	2463	Claim | old accepts, CU
+E12T	17	1013	1013	Claim | old refuses | claimed already | 1, Custom(808
+E12T	78	997	1008	Claim | old refuses | claims are not open | 1, Custom(809
+E12T	2	2580	2581	Claim | old refuses | mint is full | 1, Custom(14
+E12T	87	586	633	Claim | old refuses | no checkpoint | 1, IllegalOwner
+E12T	7	586	586	Claim | old refuses | no pool | 1, IllegalOwner
+E12T	58	997	1008	Claim | old refuses | no score | 1, Custom(809
+E12T	321	1015	1015	Claim | old refuses | no score | 1, Custom(810
+E12T	2	664	664	Claim | old refuses | not signed | 1, MissingRequiredSignature
+E12T	3	781	781	Claim | old refuses | not the checkpoint's owner | 1, Custom(816
+E12T	6	1011	1011	Claim | old refuses | scored in another epoch | 1, Custom(808
+E12T	3	1008	1008	Claim | old refuses | scored in another epoch | 1, Custom(809
+E12T	5	595	595	CloseA | new accepts, CU
+E12T	21	436	436	CloseA | new refuses | a new target has no mark of its own | 1, IllegalOwner
+E12T	1	483	483	CloseA | new refuses | deadline not over | 1, InvalidArgument
+E12T	86	436	436	CloseA | new refuses | no mark | 1, IllegalOwner
+E12T	5	2328	3828	CloseA | old accepts, CU
+E12T	1	3786	3786	CloseA | old refuses | deadline not over | 1, Custom(800
+E12T	107	443	443	CloseA | old refuses | no mark | 1, IllegalOwner
+E12T	1935	726	737	CloseC | new accepts, CU
+E12T	47	623	624	CloseC | new refuses | claims are not open | 1, InvalidArgument
+E12T	30	472	472	CloseC | new refuses | no checkpoint | 1, IllegalOwner
+E12T	2	448	448	CloseC | new refuses | not signed | 1, MissingRequiredSignature
+E12T	3	564	564	CloseC | new refuses | not the checkpoint's owner | 1, IllegalOwner
+E12T	60	579	579	CloseC | new refuses | unclaimed score | 1, InvalidArgument
+E12T	1584	609	620	CloseC | old accepts, CU
+E12T	58	611	612	CloseC | old refuses | claims are not open | 1, Custom(809
+E12T	382	345	345	CloseC | old refuses | no checkpoint | 1, IllegalOwner
+E12T	2	363	363	CloseC | old refuses | not signed | 1, MissingRequiredSignature
+E12T	3	422	422	CloseC | old refuses | not the checkpoint's owner | 1, Custom(816
+E12T	48	437	437	CloseC | old refuses | unclaimed score | 1, Custom(810
+E12T	1	0	0	DIFFERENCE | Claim | only the old one refuses | mint is full
+E12T	2	0	0	DIFFERENCE | Claim | only the old one refuses | no checkpoint
+E12T	302	0	0	DIFFERENCE | Claim | only the old one refuses | no score
+E12T	1	0	0	DIFFERENCE | Claim | only the old one refuses | scored in another epoch
+E12T	2	0	0	DIFFERENCE | CloseC | only the new one refuses | unclaimed score
+E12T	1	0	0	DIFFERENCE | CloseC | only the old one refuses | claims are not open
+E12T	352	0	0	DIFFERENCE | CloseC | only the old one refuses | no checkpoint
+E12T	63	0	0	DIFFERENCE | Open | only the new one refuses | checkpoint exists
+E12T	5	0	0	DIFFERENCE | Open | only the new one refuses | no receipt
+E12T	2	0	0	DIFFERENCE | Submit | only the new one refuses | unclaimed score
+E12T	254	0	0	Insurance cancel | accepted
+E12T	1130	0	0	Insurance cancel | refused
+E12T	86	0	0	Insurance close | accepted
+E12T	1258	0	0	Insurance close | refused
+E12T	2727	0	0	Insurance deposit | accepted
+E12T	630	0	0	Insurance request | accepted
+E12T	1981	0	0	Insurance request | refused
+E12T	1127	0	0	Insurance withdraw | accepted
+E12T	1552	0	0	Insurance withdraw | refused
+E12T	763	6368	21368	Open | new accepts, CU
+E12T	63	2664	11664	Open | new refuses | checkpoint exists | 1, AccountAlreadyInitialized
+E12T	5	2210	3710	Open | new refuses | no receipt | 1, InvalidAccountData
+E12T	831	150	150	Open | old accepts, CU
+E12T	3325	6265	22773	Pool | new accepts, CU
+E12T	13	2152	8152	Pool | new refuses | no target | 1, IllegalOwner
+E12T	12	2255	8255	Pool | new refuses | not the running epoch | 1, InvalidArgument
+E12T	293	2572	14580	Pool | new refuses | pool exists | 1, AccountAlreadyInitialized
+E12T	3325	7747	43761	Pool | old accepts, CU
+E12T	13	5799	14799	Pool | old refuses | no target | 2, IllegalOwner
+E12T	5	2250	8250	Pool | old refuses | not the running epoch | 1, AccountAlreadyInitialized
+E12T	7	7658	10658	Pool | old refuses | not the running epoch | 2, Custom(803
+E12T	293	2250	14250	Pool | old refuses | pool exists | 1, AccountAlreadyInitialized
+E12T	8054	1282	22517	Submit | new accepts, CU
+E12T	5	1070	1070	Submit | new refuses | empty pool | 1, InvalidArgument
+E12T	10	7288	13288	Submit | new refuses | empty pool | 2, InvalidArgument
+E12T	96	625	625	Submit | new refuses | no pool | 1, IllegalOwner
+E12T	34	6843	18843	Submit | new refuses | no pool | 2, IllegalOwner
+E12T	1	625	625	Submit | new refuses | no receipt | 1, IllegalOwner
+E12T	55	680	11210	Submit | new refuses | no receipt | 1, InvalidAccountData
+E12T	11	589	8190	Submit | new refuses | no target | 1, IllegalOwner
+E12T	1	625	625	Submit | new refuses | not signed | 1, IllegalOwner
+E12T	4	683	683	Submit | new refuses | not signed | 1, MissingRequiredSignature
+E12T	7	625	854	Submit | new refuses | not the receipt's owner | 1, IllegalOwner
+E12T	4	6843	8343	Submit | new refuses | not the receipt's owner | 2, IllegalOwner
+E12T	11	1114	1114	Submit | new refuses | older epoch | 1, InvalidArgument
+E12T	9	625	2263	Submit | new refuses | receipt of something else | 1, IllegalOwner
+E12T	68	1102	1111	Submit | new refuses | submissions are over | 1, InvalidArgument
+E12T	7	7329	11829	Submit | new refuses | submissions are over | 2, InvalidArgument
+E12T	10	1169	1177	Submit | new refuses | unclaimed score | 1, InvalidArgument
+E12T	8056	4404	41274	Submit | old accepts, CU
+E12T	14	11139	32139	Submit | old refuses | empty pool | 2, Custom(800
+E12T	1	32130	32130	Submit | old refuses | empty pool | 2, Custom(818
+E12T	89	551	551	Submit | old refuses | no pool | 1, IllegalOwner
+E12T	41	5953	11953	Submit | old refuses | no pool | 2, IllegalOwner
+E12T	2	708	708	Submit | old refuses | no receipt | 1, Custom(804
+E12T	1	551	551	Submit | old refuses | no receipt | 1, IllegalOwner
+E12T	41	6110	15110	Submit | old refuses | no receipt | 2, Custom(804
+E12T	12	5953	10453	Submit | old refuses | no receipt | 2, IllegalOwner
+E12T	3	504	504	Submit | old refuses | no target | 1, IllegalOwner
+E12T	8	5906	16406	Submit | old refuses | no target | 2, IllegalOwner
+E12T	1	551	551	Submit | old refuses | not signed | 1, IllegalOwner
+E12T	4	905	905	Submit | old refuses | not signed | 1, MissingRequiredSignature
+E12T	2	924	924	Submit | old refuses | not the receipt's owner | 1, Custom(816
+E12T	5	551	551	Submit | old refuses | not the receipt's owner | 1, IllegalOwner
+E12T	2	6297	7797	Submit | old refuses | not the receipt's owner | 2, Custom(816
+E12T	2	5953	5953	Submit | old refuses | not the receipt's owner | 2, IllegalOwner
+E12T	11	4268	11768	Submit | old refuses | older epoch | 1, Custom(806
+E12T	8	551	551	Submit | old refuses | receipt of something else | 1, IllegalOwner
+E12T	1	7453	7453	Submit | old refuses | receipt of something else | 2, IllegalOwner
+E12T	64	4257	16257	Submit | old refuses | submissions are over | 1, Custom(818
+E12T	11	9630	20130	Submit | old refuses | submissions are over | 2, Custom(818
+E12T	8	4276	13276	Submit | old refuses | unclaimed score | 1, Custom(807
+E12T	14	553	553	Veto add | new refuses | not vetoed | 1, IllegalOwner
+E12T	9	647	647	Veto add | new refuses | not vetoed | 1, InvalidArgument
+E12T	23	433	433	Veto add | old refuses | not vetoed | 1, Custom(813
+E12T	9	519	519	Veto rate | new refuses | another proposal waits | 1, InvalidArgument
+E12T	39	514	514	Veto rate | new refuses | not vetoed | 1, InvalidArgument
+E12T	9	605	605	Veto rate | old refuses | another proposal waits | 1, Custom(800
+E12T	39	433	433	Veto rate | old refuses | not vetoed | 1, Custom(813
+E12T	1	658	658	Veto weight | new refuses | another proposal waits | 1, InvalidArgument
+E12T	21	512	512	Veto weight | new refuses | not vetoed | 1, IllegalOwner
+E12T	12	605	605	Veto weight | new refuses | not vetoed | 1, InvalidArgument
+E12T	1	731	731	Veto weight | old refuses | another proposal waits | 1, Custom(800
+E12T	33	433	433	Veto weight | old refuses | not vetoed | 1, Custom(813
+E12T	188	3916	15916	last claim | new accepts, CU
+E12T	9	4101	7102	last claim | new refuses | mint is full | 1, Custom(14
+E12T	148	2295	2463	last claim | old accepts, CU
+E12T	6	2580	2582	last claim | old refuses | mint is full | 1, Custom(14
+E12T	1	595	595	last close of a mark | new accepts, CU
+E12T	1	5328	5328	last close of a mark | old accepts, CU
+E12T	392	727	736	last close | new accepts, CU
+E12T	364	618	619	last close | old accepts, CU
+E12T	9	737	737	last close, given up | new accepts, CU
+E12T	6	620	620	last close, given up | old accepts, CU
+E12T	9	0	0	new | not claimable: the mint has 2^64 coins
+E12T	120	3	47	new | submissions that counted, real receipts, per world
+E12T	1036	0	0	old | fewer slots because of a request
+E12T	6	0	0	old | not claimable: the mint has 2^64 coins
+E12T	120	3	45	old | submissions that counted, real receipts, per world
+E12T	62	0	0	real receipts: the new program counts more share-slots than the old one
+E12T	691	0	0	withdrawn and put into another receipt in the same slot
+E12T	120	4	7	worlds with real receipts of Insurance
