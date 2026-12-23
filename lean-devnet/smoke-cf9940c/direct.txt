@@ -1,0 +1,170 @@
+E22 nothing wrong: old accepted | new accepted
+E22 nothing wrong (no settle feed): old accepted | new accepted
+E22 OWNER of the oracle: System: old 1, IllegalOwner | new 1, IllegalOwner
+E22 OWNER of the oracle: System (no settle feed): old 1, IllegalOwner | new 1, IllegalOwner
+E22 OWNER of the oracle: Core: old 1, IllegalOwner | new 1, IllegalOwner
+E22 OWNER of the oracle: Core (no settle feed): old 1, IllegalOwner | new 1, IllegalOwner
+E22 OWNER of the oracle: the other oracle program: old 1, IllegalOwner | new 1, IllegalOwner
+E22 OWNER of the oracle: the other oracle program (no settle feed): old 1, IllegalOwner | new 1, IllegalOwner
+E22 OWNER of the market: a stranger's program: old 1, IllegalOwner | new 1, IllegalOwner
+E22 OWNER of the market: a stranger's program (no settle feed): old 1, IllegalOwner | new 1, IllegalOwner
+E22 OWNER of the market: the oracle program: old 1, IllegalOwner | new 1, IllegalOwner
+E22 OWNER of the market: the oracle program (no settle feed): old 1, IllegalOwner | new 1, IllegalOwner
+E22 OWNER of the market and account 2: the oracle program: old 1, 103 | new 1, 103
+E22 OWNER of the market and account 2: the oracle program (no settle feed): old 1, 103 | new 1, 103
+E22 account 2 and the market's owner are another program (a Core of one's own): old accepted | new accepted
+E22 account 2 and the market's owner are another program (a Core of one's own) (no settle feed): old accepted | new accepted
+E22 account 2 and the market's owner are no program: old 1, 103 | new accepted
+E22 account 2 and the market's owner are no program (no settle feed): old 1, 103 | new accepted
+E22 the oracle does not sign: old 1, MissingRequiredSignature | new 1, MissingRequiredSignature
+E22 the oracle does not sign (no settle feed): old 1, MissingRequiredSignature | new 1, MissingRequiredSignature
+E22 the oracle is not writable: old 1, InvalidAccountData | new 1, InvalidAccountData
+E22 the oracle is not writable (no settle feed): old 1, InvalidAccountData | new 1, InvalidAccountData
+E22 the oracle is set up already: old 1, AccountAlreadyInitialized | new 1, InvalidAccountData
+E22 the oracle is set up already (no settle feed): old 1, AccountAlreadyInitialized | new 1, InvalidAccountData
+E22 one bit in the marker: old 1, AccountAlreadyInitialized | new 1, InvalidAccountData
+E22 one bit in the marker (no settle feed): old 1, AccountAlreadyInitialized | new 1, InvalidAccountData
+E22 oracle of 375 bytes: old 1, InvalidAccountData | new 1, InvalidAccountData
+E22 oracle of 375 bytes (no settle feed): old 1, InvalidAccountData | new 1, InvalidAccountData
+E22 oracle of 377 bytes: old 1, InvalidAccountData | new 1, InvalidAccountData
+E22 oracle of 377 bytes (no settle feed): old 1, InvalidAccountData | new 1, InvalidAccountData
+E22 bytes behind an empty marker are overwritten: old accepted | new accepted
+E22 bytes behind an empty marker are overwritten (no settle feed): old accepted | new accepted
+E22 authority of another oracle: old 1, 705 | new 1, InvalidSeeds
+E22 authority of another oracle (no settle feed): old 1, 705 | new 1, InvalidSeeds
+E22 an ordinary key as authority, named by the market: old 1, 705 | new 1, InvalidSeeds
+E22 an ordinary key as authority, named by the market (no settle feed): old 1, 705 | new 1, InvalidSeeds
+E22 the market names another authority: old 1, 102 | new 1, 102
+E22 the market names another authority (no settle feed): old 1, 102 | new 1, 102
+E22 market winding down: old 1, 101 | new 1, 101
+E22 market winding down (no settle feed): old 1, 101 | new 1, 101
+E22 market resolved: old 1, 101 | new 1, 101
+E22 market resolved (no settle feed): old 1, 101 | new 1, 101
+E22 market 3: old 1, 101 | new 1, 101
+E22 market 3 (no settle feed): old 1, 101 | new 1, 101
+E22 market marker: old 1, 100 | new 1, 100
+E22 market marker (no settle feed): old 1, 100 | new 1, 100
+E22 market of 463 bytes: old 1, InvalidAccountData | new 1, InvalidAccountData
+E22 market of 463 bytes (no settle feed): old 1, InvalidAccountData | new 1, InvalidAccountData
+E22 market of 465 bytes: old 1, InvalidAccountData | new 1, InvalidAccountData
+E22 market of 465 bytes (no settle feed): old 1, InvalidAccountData | new 1, InvalidAccountData
+E22 no feed account: old 1, AccountNotRentExempt | new 1, AccountNotRentExempt
+E22 no feed account (no settle feed): old 1, AccountNotRentExempt | new 1, AccountNotRentExempt
+E22 no settle feed account: old 1, AccountNotRentExempt | new 1, AccountNotRentExempt
+E22 a feed address without an account but with 1 lamport: owner System is recorded: old accepted | new accepted
+E22 a feed address without an account but with 1 lamport: owner System is recorded (no settle feed): old accepted | new accepted
+E22 in place of the oracle: the authority: old 1, 109 | new 1, InvalidAccountData
+E22 in place of the oracle: the authority (no settle feed): old 1, 109 | new 1, InvalidAccountData
+E22 in place of the oracle: the Core: old 1, 109 | new 1, InvalidAccountData
+E22 in place of the oracle: the Core (no settle feed): old 1, 109 | new 1, InvalidAccountData
+E22 in place of the oracle: the market: old 1, 109 | new 1, InvalidAccountData
+E22 in place of the oracle: the market (no settle feed): old 1, 109 | new 1, InvalidAccountData
+E22 in place of the oracle: the feed: old 1, 109 | new 1, InvalidAccountData
+E22 in place of the oracle: the feed (no settle feed): old 1, 109 | new 1, InvalidAccountData
+E22 in place of the oracle: the settle feed: old 1, IllegalOwner | new 1, InvalidAccountData
+E22 in place of the authority: the oracle: old 1, 109 | new 1, InvalidAccountData
+E22 in place of the authority: the oracle (no settle feed): old 1, 109 | new 1, InvalidAccountData
+E22 in place of the authority: the Core: old 1, 109 | new 1, InvalidAccountData
+E22 in place of the authority: the Core (no settle feed): old 1, 109 | new 1, InvalidAccountData
+E22 in place of the authority: the market: old 1, 109 | new 1, InvalidAccountData
+E22 in place of the authority: the market (no settle feed): old 1, 109 | new 1, InvalidAccountData
+E22 in place of the authority: the feed: old 1, 109 | new 1, InvalidAccountData
+E22 in place of the authority: the feed (no settle feed): old 1, 109 | new 1, InvalidAccountData
+E22 in place of the authority: the settle feed: old 1, 705 | new 1, InvalidAccountData
+E22 in place of the Core: the oracle: old 1, 109 | new 1, InvalidAccountData
+E22 in place of the Core: the oracle (no settle feed): old 1, 109 | new 1, InvalidAccountData
+E22 in place of the Core: the authority: old 1, 109 | new 1, InvalidAccountData
+E22 in place of the Core: the authority (no settle feed): old 1, 109 | new 1, InvalidAccountData
+E22 in place of the Core: the market: old 1, 109 | new 1, InvalidAccountData
+E22 in place of the Core: the market (no settle feed): old 1, 109 | new 1, InvalidAccountData
+E22 in place of the Core: the feed: old 1, 109 | new 1, InvalidAccountData
+E22 in place of the Core: the feed (no settle feed): old 1, 109 | new 1, InvalidAccountData
+E22 in place of the Core: the settle feed: old 1, 103 | new 1, InvalidAccountData
+E22 in place of the market: the oracle: old 1, 109 | new 1, InvalidAccountData
+E22 in place of the market: the oracle (no settle feed): old 1, 109 | new 1, InvalidAccountData
+E22 in place of the market: the authority: old 1, 109 | new 1, InvalidAccountData
+E22 in place of the market: the authority (no settle feed): old 1, 109 | new 1, InvalidAccountData
+E22 in place of the market: the Core: old 1, 109 | new 1, InvalidAccountData
+E22 in place of the market: the Core (no settle feed): old 1, 109 | new 1, InvalidAccountData
+E22 in place of the market: the feed: old 1, 109 | new 1, InvalidAccountData
+E22 in place of the market: the feed (no settle feed): old 1, 109 | new 1, InvalidAccountData
+E22 in place of the market: the settle feed: old 1, IllegalOwner | new 1, InvalidAccountData
+E22 in place of the feed: the oracle: old 1, 109 | new 1, InvalidAccountData
+E22 in place of the feed: the oracle (no settle feed): old 1, 109 | new 1, InvalidAccountData
+E22 in place of the feed: the authority: old 1, 109 | new 1, InvalidAccountData
+E22 in place of the feed: the authority (no settle feed): old 1, 109 | new 1, InvalidAccountData
+E22 in place of the feed: the Core: old 1, 109 | new 1, InvalidAccountData
+E22 in place of the feed: the Core (no settle feed): old 1, 109 | new 1, InvalidAccountData
+E22 in place of the feed: the market: old 1, 109 | new 1, InvalidAccountData
+E22 in place of the feed: the market (no settle feed): old 1, 109 | new 1, InvalidAccountData
+E22 in place of the feed: the settle feed: old 1, 109 | new 1, InvalidAccountData
+E22 in place of the settle feed: the oracle: old 1, 109 | new 1, InvalidAccountData
+E22 in place of the settle feed: the authority: old 1, 109 | new 1, InvalidAccountData
+E22 in place of the settle feed: the Core: old 1, 109 | new 1, InvalidAccountData
+E22 in place of the settle feed: the market: old 1, 109 | new 1, InvalidAccountData
+E22 in place of the settle feed: the feed: old 1, 109 | new 1, InvalidAccountData
+E22 byte 1 = 0, 4 accounts: old 1, NotEnoughAccountKeys | new 1, NotEnoughAccountKeys
+E22 byte 1 = 0, 5 accounts: old accepted | new accepted
+E22 byte 1 = 0, 6 accounts: old accepted | new 1, InvalidArgument
+E22 byte 1 = 0, 7 accounts: old accepted | new 1, InvalidArgument
+E22 byte 1 = 0, 8 accounts: old accepted | new 1, InvalidArgument
+E22 byte 1 = 1, 4 accounts: old 1, NotEnoughAccountKeys | new 1, NotEnoughAccountKeys
+E22 byte 1 = 1, 5 accounts: old accepted | new 1, NotEnoughAccountKeys
+E22 byte 1 = 1, 6 accounts: old accepted | new accepted
+E22 byte 1 = 1, 7 accounts: old accepted | new 1, InvalidArgument
+E22 byte 1 = 1, 8 accounts: old accepted | new 1, InvalidArgument
+E22 byte 1 = 2, 4 accounts: old 1, NotEnoughAccountKeys | new 1, InvalidInstructionData
+E22 byte 1 = 2, 5 accounts: old accepted | new 1, InvalidInstructionData
+E22 byte 1 = 2, 6 accounts: old accepted | new 1, InvalidInstructionData
+E22 byte 1 = 2, 7 accounts: old accepted | new 1, InvalidInstructionData
+E22 byte 1 = 2, 8 accounts: old accepted | new 1, InvalidInstructionData
+E22 byte 1 = 3, 4 accounts: old 1, NotEnoughAccountKeys | new 1, InvalidInstructionData
+E22 byte 1 = 3, 5 accounts: old accepted | new 1, InvalidInstructionData
+E22 byte 1 = 3, 6 accounts: old accepted | new 1, InvalidInstructionData
+E22 byte 1 = 3, 7 accounts: old accepted | new 1, InvalidInstructionData
+E22 byte 1 = 3, 8 accounts: old accepted | new 1, InvalidInstructionData
+E22 byte 1 = 128, 4 accounts: old 1, NotEnoughAccountKeys | new 1, InvalidInstructionData
+E22 byte 1 = 128, 5 accounts: old accepted | new 1, InvalidInstructionData
+E22 byte 1 = 128, 6 accounts: old accepted | new 1, InvalidInstructionData
+E22 byte 1 = 128, 7 accounts: old accepted | new 1, InvalidInstructionData
+E22 byte 1 = 128, 8 accounts: old accepted | new 1, InvalidInstructionData
+E22 byte 1 = 255, 4 accounts: old 1, NotEnoughAccountKeys | new 1, InvalidInstructionData
+E22 byte 1 = 255, 5 accounts: old accepted | new 1, InvalidInstructionData
+E22 byte 1 = 255, 6 accounts: old accepted | new 1, InvalidInstructionData
+E22 byte 1 = 255, 7 accounts: old accepted | new 1, InvalidInstructionData
+E22 byte 1 = 255, 8 accounts: old accepted | new 1, InvalidInstructionData
+E22 0 bytes of data: old 1, InvalidInstructionData | new 1, InvalidInstructionData
+E22 0 bytes of data (no settle feed): old 1, InvalidInstructionData | new 1, InvalidInstructionData
+E22 1 bytes of data: old 1, InvalidInstructionData | new 1, InvalidInstructionData
+E22 1 bytes of data (no settle feed): old 1, InvalidInstructionData | new 1, InvalidInstructionData
+E22 2 bytes of data: old 1, InvalidInstructionData | new 1, InvalidInstructionData
+E22 2 bytes of data (no settle feed): old 1, InvalidInstructionData | new 1, InvalidInstructionData
+E22 77 bytes of data: old 1, InvalidInstructionData | new 1, InvalidInstructionData
+E22 77 bytes of data (no settle feed): old 1, InvalidInstructionData | new 1, InvalidInstructionData
+E22 140 bytes of data: old 1, InvalidInstructionData | new 1, InvalidInstructionData
+E22 140 bytes of data (no settle feed): old 1, InvalidInstructionData | new 1, InvalidInstructionData
+E22 142 bytes of data: old accepted | new 1, InvalidInstructionData
+E22 142 bytes of data (no settle feed): old accepted | new 1, InvalidInstructionData
+E22 200 bytes of data: old accepted | new 1, InvalidInstructionData
+E22 200 bytes of data (no settle feed): old accepted | new 1, InvalidInstructionData
+E22 a lower bump, named by the market, new file: Some1, InvalidSeeds
+E22 a lower bump, 40 oracles: accepted by the old file 40, by the new file 0
+E22 old file, created by System with rent-exempt and Init in one transaction: None, the account afterwards has 376 bytes (slot 1000000)
+E22 old file, created by System with one lamport less than rent-exempt and Init in one transaction: SomeInsufficientFundsForRent { account_index: 1 }, the account afterwards has 0 bytes (slot 1000000)
+E22 old file, created by System with 1 lamport and Init in one transaction: SomeInsufficientFundsForRent { account_index: 1 }, the account afterwards has 0 bytes (slot 1000000)
+E22 old file, created by System with 0 lamports and Init in one transaction: Some2, AccountNotRentExempt, the account afterwards has 0 bytes (slot 1000000)
+E22 new file, created by System with rent-exempt and Init in one transaction: None, the account afterwards has 376 bytes (slot 1000000)
+E22 new file, created by System with one lamport less than rent-exempt and Init in one transaction: SomeInsufficientFundsForRent { account_index: 1 }, the account afterwards has 0 bytes (slot 1000000)
+E22 new file, created by System with 1 lamport and Init in one transaction: SomeInsufficientFundsForRent { account_index: 1 }, the account afterwards has 0 bytes (slot 1000000)
+E22 new file, created by System with 0 lamports and Init in one transaction: Some2, AccountNotRentExempt, the account afterwards has 0 bytes (slot 1000000)
+E22 old file, created by System with rent-exempt and Init in one transaction: None, the account afterwards has 376 bytes (slot 1000000)
+E22 old file, created by System with one lamport less than rent-exempt and Init in one transaction: SomeInsufficientFundsForRent { account_index: 1 }, the account afterwards has 0 bytes (slot 1000000)
+E22 old file, created by System with 1 lamport and Init in one transaction: SomeInsufficientFundsForRent { account_index: 1 }, the account afterwards has 0 bytes (slot 1000000)
+E22 old file, created by System with 0 lamports and Init in one transaction: Some2, AccountNotRentExempt, the account afterwards has 0 bytes (slot 1000000)
+E22 new file, created by System with rent-exempt and Init in one transaction: None, the account afterwards has 376 bytes (slot 1000000)
+E22 new file, created by System with one lamport less than rent-exempt and Init in one transaction: SomeInsufficientFundsForRent { account_index: 1 }, the account afterwards has 0 bytes (slot 1000000)
+E22 new file, created by System with 1 lamport and Init in one transaction: SomeInsufficientFundsForRent { account_index: 1 }, the account afterwards has 0 bytes (slot 1000000)
+E22 new file, created by System with 0 lamports and Init in one transaction: Some2, AccountNotRentExempt, the account afterwards has 0 bytes (slot 1000000)
+test boring_tests::ewma12::e22_direct ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 192 filtered out; finished in 0.05s
+

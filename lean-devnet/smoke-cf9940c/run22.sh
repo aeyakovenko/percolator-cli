@@ -1,0 +1,4 @@
+#!/bin/bash
+# run22.sh <test> <cases or worlds per thread> <seed>: EwmaOracle of cf9940c against 252c3b4. e22_made, e22_edges, e22_direct, e22_settle (Init), e22_again (new file alone), e12_grid, e12_hist, e12_accts (Crank and TriggerSettle on records that each file's own Init made). STEPS, THREADS, TMO, NEW, OLD
+. $(dirname $0)/env.sh; case $1 in *hist*|*again*) V=H_E12W;; *) V=H_E12;; esac
+systemd-run --user --scope -q -p MemoryMax=16G env $V=$2 H_E12S=$3 H_E12N=${STEPS:-200} H_SAME=1 H_FMT=1 H_CORE=$F/frozen-252c3b4/percolator.so H_OLD=${OLD:-$F/frozen-252c3b4/ewma_oracle.so} H_NEW=${NEW:-$F/frozen-cf9940c/ewma_oracle.so} CARGO_MANIFEST_DIR=$D/w6/svm-runner nice timeout ${TMO:-500} $D/tests-w22 --test-threads=${THREADS:-3} --nocapture $1 2>&1 | grep -aE -A1 "E12|E15|E22|panicked|test result" | grep -av "^--"

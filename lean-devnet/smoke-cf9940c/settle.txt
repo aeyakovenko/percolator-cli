@@ -1,0 +1,35 @@
+E22 new file, TriggerSettle before expiry, settle feed as named: 1, 702 (96 cases)
+E22 new file, TriggerSettle before expiry, settle feed in another format: 1, 702 (384 cases)
+E22 old file, TriggerSettle before expiry, settle feed as named: 1, 702 (96 cases)
+E22 old file, TriggerSettle before expiry, settle feed in another format: 1, 702 (384 cases)
+E22 mode 0, own settle feed | live feed another format | settle feed another format | crank refused | settle refused | 256 cases | codes 1, 100;1, 706;1, AccountDataTooSmall;1, 304;
+E22 mode 0, own settle feed | live feed another format | settle feed as named | crank refused | settle refused | 64 cases | codes 1, 100;1, 706;1, AccountDataTooSmall;1, 304;
+E22 mode 0, own settle feed | live feed as named | settle feed another format | crank accepted | settle refused | 64 cases | codes 1, 706;
+E22 mode 0, own settle feed | live feed as named | settle feed as named | crank accepted | settle refused | 16 cases | codes 1, 706;
+E22 mode 0, settles with the live feed | live feed another format | settle feed another format | crank refused | settle refused | 52 cases | codes 1, 100;1, 706;1, 304;1, AccountDataTooSmall;
+E22 mode 0, settles with the live feed | live feed another format | settle feed as named | crank refused | settle refused | 12 cases | codes 1, 100;1, 706;1, AccountDataTooSmall;1, 304;
+E22 mode 0, settles with the live feed | live feed as named | settle feed another format | crank accepted | settle refused | 12 cases | codes 1, 706;
+E22 mode 0, settles with the live feed | live feed as named | settle feed as named | crank accepted | settle refused | 4 cases | codes 1, 706;
+E22 mode 1, own settle feed | live feed another format | settle feed another format | crank refused | settle refused | 256 cases | codes 1, 100;1, AccountDataTooSmall;1, 304;
+E22 mode 1, own settle feed | live feed another format | settle feed as named | crank refused | settle accepted | 64 cases | codes 1, 100;1, AccountDataTooSmall;1, 304;
+E22 mode 1, own settle feed | live feed as named | settle feed another format | crank accepted | settle refused | 64 cases | codes 1, 100;1, AccountDataTooSmall;1, 304;
+E22 mode 1, own settle feed | live feed as named | settle feed as named | crank accepted | settle accepted | 16 cases | codes 
+E22 mode 1, settles with the live feed | live feed another format | settle feed another format | crank refused | settle refused | 52 cases | codes 1, 100;1, 304;1, AccountDataTooSmall;
+E22 mode 1, settles with the live feed | live feed another format | settle feed as named | crank refused | settle accepted | 12 cases | codes 1, 100;1, AccountDataTooSmall;1, 304;
+E22 mode 1, settles with the live feed | live feed as named | settle feed another format | crank accepted | settle refused | 12 cases | codes 1, AccountDataTooSmall;1, 100;1, 304;
+E22 mode 1, settles with the live feed | live feed as named | settle feed as named | crank accepted | settle accepted | 4 cases | codes 
+E22 CHOICE a good choice: Init accepted, crank accepted, settle accepted, then nobody cranks: StartWindDown at maxStaleness 1, 105; StartWindDown one slot later accepted; ResolveMarket accepted, status 2
+E22 CHOICE expiry = the largest number: Init accepted, crank accepted, settle 1, 702, then nobody cranks: StartWindDown at maxStaleness 1, 105; StartWindDown one slot later accepted; ResolveMarket accepted, status 2
+E22 CHOICE settle prices that the feed never has: Init accepted, crank accepted, settle 1, 703, then nobody cranks: StartWindDown at maxStaleness 1, 105; StartWindDown one slot later accepted; ResolveMarket accepted, status 2
+E22 CHOICE settleConf 0, a feed with a spread: Init accepted, crank accepted, settle 1, 301, then nobody cranks: StartWindDown at maxStaleness 1, 105; StartWindDown one slot later accepted; ResolveMarket accepted, status 2
+E22 CHOICE another Pyth id for the settle feed: Init accepted, crank accepted, settle 1, 305, then nobody cranks: StartWindDown at maxStaleness 1, 105; StartWindDown one slot later accepted; ResolveMarket accepted, status 2
+E22 CHOICE settle feed in another format: Init accepted, crank accepted, settle 1, AccountDataTooSmall, then nobody cranks: StartWindDown at maxStaleness 1, 105; StartWindDown one slot later accepted; ResolveMarket accepted, status 2
+E22 CHOICE live and settle feed in another format: Init accepted, crank 1, AccountDataTooSmall, settle 1, AccountDataTooSmall, then nobody cranks: StartWindDown at maxStaleness 1, 105; StartWindDown one slot later accepted; ResolveMarket accepted, status 2
+E22 LATE FEED no account there: old Init 1, AccountNotRentExempt, settle once the real feed exists - | new Init 1, AccountNotRentExempt, settle once the real feed exists -
+E22 LATE FEED a stranger sent lamports there first: old Init accepted, settle once the real feed exists 1, IllegalOwner | new Init accepted, settle once the real feed exists 1, IllegalOwner
+E22 Init + crank in one transaction: old accepted | new accepted | same accounts true
+E22 Init + settle in one transaction: old accepted | new accepted | same accounts true
+E22 Init + Init in one transaction: old 2, AccountAlreadyInitialized | new 2, InvalidAccountData | same accounts true
+test boring_tests::ewma12::e22_settle ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 192 filtered out; finished in 0.22s
+

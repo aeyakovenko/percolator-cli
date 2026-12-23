@@ -1,0 +1,45 @@
+percolator-lean: EwmaOracle with Init as a declared handler (83706f53 to cf9940c), file fead9152 (72,936 bytes) against a612eac0 of 252c3b4 (65,184 bytes).
+LiteSVM only, nothing sent to a network. Real Core (f0b7160b). Each file has its own oracle and its own market in one bank, everything else equal.
+
+RESULT
+  No way found for anybody but the creator to take over, change or make an oracle, or to take or strand money. Init does exactly what its promise says, and the record is the same byte for byte as the old file's for the same choices (own keys and bump aside).
+  LOW, in the old file too: a stranger can make a feed useless for an oracle, live or settle, if the creator names an address where no feed exists yet (question 3). Name only feeds that exist.
+  TO KNOW: Init accepts a settle feed that can never settle, as the old file did, and nothing shows it before expiry (question 3). The creator should try the settle feed first with a throw-away market and oracle whose expiry is in the past.
+
+WHAT CHANGED
+  Announced and confirmed: 141 bytes, byte 1 is 0 or 1 and fits the number of accounts, exactly 5 or 6 accounts, only the canonical bump (40 lower bumps: the old file took all, the new one none), a Pyth feed needs an id, account 2 need not be a program, the authority need not be a non-signer (it is a program address and cannot sign outside the program anyway).
+  NOT A CHANGE: a market with mark 0 is accepted by both files.
+  Not announced, harmless:
+    Other error codes: accounts repeated 109 -> InvalidAccountData; oracle set up already AccountAlreadyInitialized -> InvalidAccountData; wrong authority 705 -> InvalidSeeds; trade fee above 100% 103 -> 704. With several faults at once the order is another one.
+    Init costs 2,686 to about 20,800 compute units, before about 1,500: the program looks for the bump itself, so it depends on the key.
+    Pyth cranks cost 2 units more in rare cases (the compiler placed values differently). Same results.
+
+QUESTIONS
+  1. Same choices, both files: the same answer and the same record in 249,886 pairs, except for the announced points. Both files were also held against a model written from the promise, and the event of the new file too.
+  2. A second Init never worked: 138,472 tries on oracles that were live, settling or ended, 0 accepted; also twice in one transaction. No setting ever changed, the state never went back, the settle price never changed (360,000 calls, 144,392 of them Init, with keys, markets and authorities mixed).
+     Closed and made again: does not happen. No call lowers the lamports, and the oracle's own key cannot move them, resize the account or give it away (35,956 System calls signed by that key; the accepted ones assign it to the owner that it has). An account without lamports, which would be gone after the transaction, is refused, and with too few Solana refuses.
+     The market must have named the authority, and the oracle's key must sign. Anybody can make an oracle for a market of a Core of his own, but then the crank calls that Core with that market and the authority only, so real markets are out of reach (from the source and the calls seen; no hostile Core was built).
+  3. Settle feed. Refused: byte 1 above 1, byte 1 that does not fit the number of accounts, every doubled account (also settle feed = live feed; use byte 1 = 0 for that).
+     After-hours with a settle feed: accepted and stored, TriggerSettle always refuses (706). Its settle values are not checked, except an age above 9,000. Same as before.
+     Terminal, all 4 named formats against 5 real contents, for both feeds: settles exactly when the format is right. Accepted but never settled: a settle feed in another format, an expiry that never comes, settle prices that the feed never has, settleConf 0 with a feed that has a spread, another Pyth id. The same in both files.
+     How the creator notices: a wrong live feed at the first crank, which refuses (100, 304 or AccountDataTooSmall). A wrong settle feed NOT before expiry: until then TriggerSettle says 702, right or wrong (480 cases).
+     What becomes of the market: after maxStaleness slots without a crank anybody can start the wind-down, and it resolves (tested on empty markets). But while the live feed is good anybody can go on cranking after expiry, and then the market stays open; positions can only be closed by trading. It would end at the live price, not at a settle price.
+     Can somebody else cause it? Not through Init: the oracle's key signs. Two things outside it, both as before: (a) the creator names an address where no feed exists yet. Init refuses that, but if a stranger has sent lamports there, Init accepts and records System as the owner, and the later real feed is refused for ever (IllegalOwner). The live feed is open to the same; then the first crank shows it. (b) whoever controls the feed account can close it or stop writing.
+  4. Limits: 87 rows in runs.txt ("edge"), each 336 to 900 times on random markets, one step on each side: band (0, 1, widest, widest + 1, 10,000, 10,001, and with high bits set), ages, horizon, settle prices, confidences, fee budget (shortest horizon, lowest fee, longest decay), mark, maxMove, margins, funding, mode, formats. All on the right side, both files alike. Expiry has no limit: past, now and the largest number are accepted.
+  5. Crank and TriggerSettle on records that each file's own Init made: no difference in results, accounts, events or calls into Core in 2.5 million calls (1.2 million of them settlements with hard prices, 480,000 cranks, settlements and trades in 600 worlds). The compute units are the same except for the 2 above. The code is the same but for registers and stack places in the Pyth crank.
+
+OWNER CHECKS (direct.txt), one direct test each, answer by the program itself
+  Oracle of System, of Core or of the other oracle program: IllegalOwner. Market of a stranger or of the oracle program: IllegalOwner. The oracle program as Core: 103. Nobody checks who owns a feed (the audit page says so); the owner at Init is recorded.
+
+WOULD THE TESTS NOTICE? (planted.txt; faults in Init and in the choice of the operation)
+  Unbroken copy: nothing noticed. 183 conditional jumps turned round: all noticed. The same left out, so that the check is gone: 143 noticed. 1,340 other instructions left out: 978 noticed.
+  The 40 checks: 6 belong to Crank and TriggerSettle (which row to run). The others are checks that another one repeats (count, length, sizes, lamports of the feed, horizon 0, funding 0, a repeated account that is refused later), calls that do not fail (hash, clock), and a market without lamports, which Core cannot leave behind.
+  Of the 362 others most are error codes, values loaded twice and stack places that are 0 already; I sorted them by kind, not one by one. Two belong to the zero test of the Pyth settle id and are noticed with ten times the cases.
+  The missing lamports check of the oracle went unnoticed at first; the test that creates the account without lamports fails on it now.
+  At first the direct tests used only the form with a settle feed; the form without has code of its own. They run on both now.
+
+NOT COVERED
+  Records that only the old Init can make (a lower bump, a Pyth feed without an id) under the new Crank and TriggerSettle. Moving from the old file to this one.
+  Devnet. Init called by another program. A market with open positions whose settle feed never works, up to the last payout. A hostile program as Core. Real feed accounts from mainnet. Core never makes a market with mark 0, those bytes are written here. Markets for the limits are written too, not made by Core.
+
+RUN AGAIN   KIT, root.sh w6, frozen folders and helper files as in ../smoke-67f3715, add ewma22.rs and ewma22b.rs; ./build22.sh; ./all22.sh; ./plant22.sh <n | nd | clean>.
