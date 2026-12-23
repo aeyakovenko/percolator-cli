@@ -1,0 +1,83 @@
+L16 ATTACK  [no pools] after the first trade: rewardAccrued 2000, activeQuote 0, quoteVault 0
+L16 ATTACK  [no pools] StartEpoch: OK; epoch account exists: false
+L16 ATTACK  [no pools] after StartEpoch: rewardAccrued 0, activeQuote 2000, quoteVault 2000
+L16 ATTACK  [no pools] after a later trade: rewardAccrued 4000, activeQuote 2000, quoteVault 2000
+L16 ATTACK  [no pools] SettleEpoch after the end slot: InstructionError(0, IllegalOwner)
+L16 ATTACK  [no pools] SettleEpoch, address created again, funded and blank: InstructionError(0, Custom(100))
+L16 ATTACK  [no pools] after closing the positions: rewardAccrued 4000, activeQuote 2000, quoteVault 2000
+L16 ATTACK  [no pools] StartWindDown: OK
+L16 ATTACK  [no pools] ResolveMarket: OK, status 2
+L16 ATTACK  [no pools] resolved: rewardAccrued 4000, activeQuote 2000, quoteVault 2000
+L16 ATTACK  [no pools] trader withdraws 4999997000, wallet 9999997000, closes portfolio: OK
+L16 ATTACK  [no pools] trader withdraws 4999997000, wallet 9999997000, closes portfolio: OK
+L16 ATTACK  [no pools] left in the market: insurance 0, buffer 0, insurance shares 0
+L16 ATTACK  [no pools] CloseAccount(market): InstructionError(0, Custom(119))
+L16 ATTACK  [no pools] StartEpoch on the resolved market: InstructionError(0, Custom(405))
+L16 ATTACK  [no pools] after that: rewardAccrued 4000, activeQuote 2000, quoteVault 2000
+L16 ATTACK  [no pools] CloseAccount(market) again: InstructionError(0, Custom(119))
+L16 ATTACK  [no pools] CloseAccount(DEX): InstructionError(0, Custom(100))
+L16 ATTACK  [no pools] tokens left in the DEX vault: 4000
+L16 CONTROL [no pools] after the first trade: rewardAccrued 2000, activeQuote 0, quoteVault 0
+L16 CONTROL [no pools] StartEpoch: OK; epoch account exists: true
+L16 CONTROL [no pools] after StartEpoch: rewardAccrued 0, activeQuote 2000, quoteVault 2000
+L16 CONTROL [no pools] after a later trade: rewardAccrued 4000, activeQuote 2000, quoteVault 2000
+L16 CONTROL [no pools] SettleEpoch after the end slot: OK
+L16 CONTROL [no pools] after closing the positions: rewardAccrued 4000, activeQuote 0, quoteVault 2000
+L16 CONTROL [no pools] StartWindDown: OK
+L16 CONTROL [no pools] ResolveMarket: OK, status 2
+L16 CONTROL [no pools] resolved: rewardAccrued 4000, activeQuote 0, quoteVault 2000
+L16 CONTROL [no pools] trader withdraws 4999997000, wallet 9999997000, closes portfolio: OK
+L16 CONTROL [no pools] trader withdraws 4999997000, wallet 9999997000, closes portfolio: OK
+L16 CONTROL [no pools] left in the market: insurance 0, buffer 0, insurance shares 0
+L16 CONTROL [no pools] CloseAccount(market): InstructionError(0, Custom(119))
+L16 CONTROL [no pools] StartEpoch on the resolved market: OK
+L16 CONTROL [no pools] after that: rewardAccrued 0, activeQuote 6000, quoteVault 6000
+L16 CONTROL [no pools] CloseAccount(market) again: OK
+L16 CONTROL [no pools] CloseAccount(DEX): InstructionError(0, Custom(100))
+L16 CONTROL [no pools] tokens left in the DEX vault: 0
+L16 ATTACK  [module pools, as live] after the first trade: rewardAccrued 2000, activeQuote 0, quoteVault 0
+L16 ATTACK  [module pools, as live] StartEpoch: OK; epoch account exists: false
+L16 ATTACK  [module pools, as live] after StartEpoch: rewardAccrued 0, activeQuote 2000, quoteVault 2000
+L16 ATTACK  [module pools, as live] after a later trade: rewardAccrued 4000, activeQuote 2000, quoteVault 2000
+L16 ATTACK  [module pools, as live] SettleEpoch after the end slot: InstructionError(0, IllegalOwner)
+L16 ATTACK  [module pools, as live] SettleEpoch, address created again, funded and blank: InstructionError(0, Custom(100))
+L16 ATTACK  [module pools, as live] after closing the positions: rewardAccrued 4000, activeQuote 2000, quoteVault 2000
+L16 ATTACK  [module pools, as live] request withdraw insurance: OK
+L16 ATTACK  [module pools, as live] request withdraw buffer: OK
+L16 ATTACK  [module pools, as live] StartWindDown: OK
+L16 ATTACK  [module pools, as live] ResolveMarket: OK, status 2
+L16 ATTACK  [module pools, as live] resolved: rewardAccrued 4000, activeQuote 2000, quoteVault 2000
+L16 ATTACK  [module pools, as live] trader withdraws 4999997000, wallet 9999997000, closes portfolio: OK
+L16 ATTACK  [module pools, as live] trader withdraws 4999997000, wallet 9999997000, closes portfolio: OK
+L16 ATTACK  [module pools, as live] insurance depositor withdraws 999999000 of 1000000000: OK
+L16 ATTACK  [module pools, as live] buffer depositor withdraws 999999000 of 1000000000: OK
+L16 ATTACK  [module pools, as live] left in the market: insurance 1000, buffer 1000, insurance shares 0
+L16 ATTACK  [module pools, as live] CloseAccount(market): InstructionError(0, Custom(119))
+L16 ATTACK  [module pools, as live] StartEpoch on the resolved market: InstructionError(0, Custom(405))
+L16 ATTACK  [module pools, as live] after that: rewardAccrued 4000, activeQuote 2000, quoteVault 2000
+L16 ATTACK  [module pools, as live] CloseAccount(market) again: InstructionError(0, Custom(119))
+L16 ATTACK  [module pools, as live] CloseAccount(DEX): InstructionError(0, Custom(100))
+L16 ATTACK  [module pools, as live] tokens left in the DEX vault: 6000
+L16 CONTROL [module pools, as live] after the first trade: rewardAccrued 2000, activeQuote 0, quoteVault 0
+L16 CONTROL [module pools, as live] StartEpoch: OK; epoch account exists: true
+L16 CONTROL [module pools, as live] after StartEpoch: rewardAccrued 0, activeQuote 2000, quoteVault 2000
+L16 CONTROL [module pools, as live] after a later trade: rewardAccrued 4000, activeQuote 2000, quoteVault 2000
+L16 CONTROL [module pools, as live] SettleEpoch after the end slot: OK
+L16 CONTROL [module pools, as live] after closing the positions: rewardAccrued 4000, activeQuote 0, quoteVault 2000
+L16 CONTROL [module pools, as live] request withdraw insurance: OK
+L16 CONTROL [module pools, as live] request withdraw buffer: OK
+L16 CONTROL [module pools, as live] StartWindDown: OK
+L16 CONTROL [module pools, as live] ResolveMarket: OK, status 2
+L16 CONTROL [module pools, as live] resolved: rewardAccrued 4000, activeQuote 0, quoteVault 2000
+L16 CONTROL [module pools, as live] trader withdraws 4999997000, wallet 9999997000, closes portfolio: OK
+L16 CONTROL [module pools, as live] trader withdraws 4999997000, wallet 9999997000, closes portfolio: OK
+L16 CONTROL [module pools, as live] insurance depositor withdraws 999999000 of 1000000000: OK
+L16 CONTROL [module pools, as live] buffer depositor withdraws 999999000 of 1000000000: OK
+L16 CONTROL [module pools, as live] left in the market: insurance 1000, buffer 1000, insurance shares 0
+L16 CONTROL [module pools, as live] CloseAccount(market): InstructionError(0, Custom(119))
+L16 CONTROL [module pools, as live] StartEpoch on the resolved market: OK
+L16 CONTROL [module pools, as live] after that: rewardAccrued 0, activeQuote 6000, quoteVault 6000
+L16 CONTROL [module pools, as live] CloseAccount(market) again: InstructionError(0, Custom(119))
+L16 CONTROL [module pools, as live] CloseAccount(DEX): InstructionError(0, Custom(100))
+L16 CONTROL [module pools, as live] tokens left in the DEX vault: 2000
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 149 filtered out; finished in 0.03s

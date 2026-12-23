@@ -1,0 +1,106 @@
+ewma_oracle cases 79364 different 0 entered on both 79364 abort 1 | calls taken from tests 109 | with fault set 38
+  groups: {'base': 147, 'account word': 14115, 'duplicate': 318, 'ix byte': 3084, 'ix length': 933, 'ix word': 12798, 'opcode': 4608, 'other key': 249, 'owner': 412, 'random mix': 5400, 'readonly': 83, 'shape': 101, 'signer': 166, 'size': 424, 'slot': 6219, 'timestamp': 6327, '0 lamports': 62, '0 lamports + fault': 1620, '0 lamports twice': 66, '1 lamport': 62, 'extra at the end': 354, 'extra at the end, 0 lamports': 60, 'account byte': 8757, 'fault pair': 12999}
+governance_module cases 100390 different 0 entered on both 100390 abort 2 | calls taken from tests 182 | with fault set 116
+  groups: {'base': 298, '0 lamports': 255, '0 lamports + fault': 7466, '0 lamports twice': 357, '1 lamport': 255, 'extra at the end': 1185, 'extra at the end, 0 lamports': 228, 'account word': 11615, 'duplicate': 598, 'ix byte': 2840, 'ix length': 1070, 'ix word': 10008, 'opcode': 10240, 'other key': 495, 'owner': 955, 'random mix': 12000, 'readonly': 165, 'shape': 205, 'signer': 330, 'size': 1008, 'slot': 1006, 'timestamp': 1246, 'account byte': 9927, 'fault pair': 15810, 'fault on dusted: account byte': 240, 'fault on dusted: account word': 176, 'fault on dusted: duplicate': 12, 'fault on dusted: ix byte': 4, 'fault on dusted: ix length': 10, 'fault on dusted: opcode': 256, 'fault on dusted: other key': 12, 'fault on dusted: owner': 42, 'fault on dusted: readonly': 4, 'fault on dusted: shape': 5, 'fault on dusted: signer': 8, 'fault on dusted: size': 48, 'fault on dusted: slot': 8, 'fault on dusted: timestamp': 14, 'fault on governance, vote open: account byte': 672, 'fault on governance, vote open: account word': 452, 'fault on governance, vote open: duplicate': 12, 'fault on governance, vote open: ix byte': 4, 'fault on governance, vote open: ix length': 10, 'fault on governance, vote open: opcode': 256, 'fault on governance, vote open: other key': 12, 'fault on governance, vote open: owner': 42, 'fault on governance, vote open: readonly': 4, 'fault on governance, vote open: shape': 5, 'fault on governance, vote open: signer': 8, 'fault on governance, vote open: size': 48, 'fault on governance, vote open: slot': 14, 'fault on governance, vote open: timestamp': 20, 'fault on other program, live bytes: account byte': 672, 'fault on other program, live bytes: account word': 452, 'fault on other program, live bytes: duplicate': 12, 'fault on other program, live bytes: ix byte': 4, 'fault on other program, live bytes: ix length': 10, 'fault on other program, live bytes: opcode': 256, 'fault on other program, live bytes: other key': 12, 'fault on other program, live bytes: owner': 42, 'fault on other program, live bytes: readonly': 4, 'fault on other program, live bytes: shape': 5, 'fault on other program, live bytes: signer': 8, 'fault on other program, live bytes: size': 48, 'fault on other program, live bytes: slot': 14, 'fault on other program, live bytes: timestamp': 20, 'fault on purged: account byte': 240, 'fault on purged: account word': 176, 'fault on purged: duplicate': 12, 'fault on purged: ix byte': 4, 'fault on purged: ix length': 10, 'fault on purged: opcode': 256, 'fault on purged: other key': 12, 'fault on purged: owner': 42, 'fault on purged: readonly': 4, 'fault on purged: shape': 5, 'fault on purged: signer': 8, 'fault on purged: size': 48, 'fault on purged: slot': 8, 'fault on purged: timestamp': 14, 'fault pair on dusted': 465, 'fault pair on governance, vote open': 741, 'fault pair on other program, live bytes': 741, 'fault pair on purged': 465, 'matrix': 3620}
+incentives_module cases 165279 different 0 entered on both 165279 abort 1 | calls taken from tests 141 | with fault set 121
+  groups: {'base': 262, '0 lamports': 209, '0 lamports + fault': 5797, '0 lamports twice': 272, '1 lamport': 209, 'extra at the end': 1056, 'extra at the end, 0 lamports': 210, 'account word': 20616, 'duplicate': 728, 'fault pair (order)': 17058, 'ix byte': 8112, 'ix length': 2487, 'ix word': 33300, 'opcode': 13056, 'other key': 624, 'owner': 1334, 'random mix': 15300, 'readonly': 208, 'shape': 259, 'signer': 416, 'size': 1432, 'slot': 3514, 'timestamp': 3820, 'account byte': 13131, 'fault pair': 21869}
+insurance_module cases 352081 different 0 entered on both 352081 abort 757 | calls taken from tests 814 | with fault set 257
+  groups: {'base': 1071, '0 lamports': 1165, '0 lamports + fault': 59137, '0 lamports twice': 3506, '1 lamport': 1165, 'extra at the end': 5124, 'extra at the end, 0 lamports': 540, 'account word': 67809, 'duplicate': 5496, 'ix byte': 4104, 'ix length': 1719, 'ix word': 9090, 'opcode': 19712, 'other key': 1995, 'owner': 6305, 'random mix': 23100, 'readonly': 665, 'shape': 742, 'signer': 1330, 'size': 4120, 'slot': 6464, 'timestamp': 6926, 'account byte': 39708, 'fault pair': 81088}
+limit_matcher cases 185716 different 0 entered on both 176191 abort 0 | calls taken from tests 139 | with fault set 74
+  groups: {'base': 213, '0 lamports': 129, '0 lamports + fault': 3481, '0 lamports twice': 163, '1 lamport': 129, 'extra at the end': 588, 'extra at the end, 0 lamports': 141, 'account byte': 17928, 'account word': 23462, 'duplicate': 548, 'fault pair': 6815, 'ix byte': 3536, 'ix length': 1127, 'ix word': 13392, 'opcode': 6912, 'other key': 339, 'owner': 770, 'random book': 84000, 'random mix': 8100, 'readonly': 113, 'shape': 140, 'signer': 226, 'size': 712, 'slot': 1030, 'timestamp': 1192, 'cancel matrix': 10530}
+matcher cases 40303 different 0 entered on both 36041 abort 0 | calls taken from tests 66 | with fault set 56
+  groups: {'base': 122, '0 lamports': 95, '0 lamports + fault': 2563, '0 lamports twice': 114, '1 lamport': 95, 'extra at the end': 426, 'extra at the end, 0 lamports': 123, 'account word': 3818, 'duplicate': 100, 'ix byte': 3200, 'ix length': 935, 'ix word': 12510, 'opcode': 3840, 'other key': 105, 'owner': 215, 'random mix': 4500, 'readonly': 35, 'shape': 50, 'signer': 70, 'size': 256, 'slot': 284, 'timestamp': 374, 'account byte': 4080, 'fault pair': 2393}
+oracle_adapter cases 92852 different 0 entered on both 92852 abort 3 | calls taken from tests 1404 | with fault set 72
+  groups: {'base': 1476, '0 lamports': 169, '0 lamports + fault': 4757, '0 lamports twice': 238, '1 lamport': 169, 'extra at the end': 840, 'extra at the end, 0 lamports': 135, 'account word': 18331, 'duplicate': 556, 'ix byte': 2556, 'ix length': 882, 'opcode': 6912, 'other key': 393, 'owner': 758, 'random mix': 8100, 'readonly': 131, 'shape': 158, 'signer': 262, 'size': 744, 'slot': 7153, 'timestamp': 7315, 'account byte': 8634, 'fault pair': 12355, 'ix word': 9828}
+oracle_amm_matcher cases 763422 different 0 entered on both 747863 abort 0 | calls taken from tests 364 | with fault set 117
+  groups: {'base': 483, '0 lamports': 276, '0 lamports + fault': 9893, '0 lamports twice': 564, '1 lamport': 276, 'extra at the end': 1203, 'extra at the end, 0 lamports': 201, 'account word': 116728, 'duplicate': 1006, 'ix byte': 12816, 'ix length': 3654, 'opcode': 12800, 'other key': 660, 'owner': 1678, 'random mix': 15000, 'readonly': 220, 'shape': 270, 'signer': 440, 'size': 1592, 'slot': 21779, 'timestamp': 22079, 'ix word': 52668, 'account byte': 88599, 'fault pair': 46450, 'fault on alpha: account word': 9776, 'fault on alpha: duplicate': 306, 'fault on alpha: ix byte': 3584, 'fault on alpha: ix length': 932, 'fault on alpha: ix word': 15624, 'fault on alpha: opcode': 1024, 'fault on alpha: other key': 108, 'fault on alpha: owner': 402, 'fault on alpha: readonly': 36, 'fault on alpha: shape': 40, 'fault on alpha: signer': 72, 'fault on alpha: size': 256, 'fault on alpha: slot': 1237, 'fault on alpha: timestamp': 1261, 'fault on both+quote: account word': 9772, 'fault on both+quote: duplicate': 306, 'fault on both+quote: ix byte': 3584, 'fault on both+quote: ix length': 932, 'fault on both+quote: ix word': 15624, 'fault on both+quote: opcode': 1024, 'fault on both+quote: other key': 108, 'fault on both+quote: owner': 402, 'fault on both+quote: readonly': 36, 'fault on both+quote: shape': 40, 'fault on both+quote: signer': 72, 'fault on both+quote: size': 256, 'fault on both+quote: slot': 1056, 'fault on both+quote: timestamp': 1080, 'fault on hybrid: account word': 9772, 'fault on hybrid: duplicate': 306, 'fault on hybrid: ix byte': 3584, 'fault on hybrid: ix length': 932, 'fault on hybrid: ix word': 15624, 'fault on hybrid: opcode': 1024, 'fault on hybrid: other key': 108, 'fault on hybrid: owner': 402, 'fault on hybrid: readonly': 36, 'fault on hybrid: shape': 40, 'fault on hybrid: signer': 72, 'fault on hybrid: size': 256, 'fault on hybrid: slot': 1056, 'fault on hybrid: timestamp': 1080, 'fault on last market alpha: account word': 9772, 'fault on last market alpha: duplicate': 306, 'fault on last market alpha: ix byte': 3584, 'fault on last market alpha: ix length': 932, 'fault on last market alpha: ix word': 15624, 'fault on last market alpha: opcode': 1024, 'fault on last market alpha: other key': 108, 'fault on last market alpha: owner': 402, 'fault on last market alpha: readonly': 36, 'fault on last market alpha: shape': 40, 'fault on last market alpha: signer': 72, 'fault on last market alpha: size': 256, 'fault on last market alpha: slot': 1056, 'fault on last market alpha: timestamp': 1080, 'fault on last market hybrid: account word': 9772, 'fault on last market hybrid: duplicate': 306, 'fault on last market hybrid: ix byte': 3584, 'fault on last market hybrid: ix length': 932, 'fault on last market hybrid: ix word': 15624, 'fault on last market hybrid: opcode': 1024, 'fault on last market hybrid: other key': 108, 'fault on last market hybrid: owner': 402, 'fault on last market hybrid: readonly': 36, 'fault on last market hybrid: shape': 40, 'fault on last market hybrid: signer': 72, 'fault on last market hybrid: size': 256, 'fault on last market hybrid: slot': 1056, 'fault on last market hybrid: timestamp': 1080, 'fault pair on alpha': 31395, 'fault pair on both+quote': 31395, 'fault pair on hybrid': 31278, 'fault pair on last market alpha': 31395, 'fault pair on last market hybrid': 31278, 'matrix': 23520}
+percolator cases 1093421 different 0 entered on both 992198 abort 32 | calls taken from tests 11493 | with fault set 2086
+  groups: {'base': 13579, '0 lamports': 6042, '0 lamports + fault': 197896, '0 lamports twice': 10568, '1 lamport': 6042, 'extra at the end': 26028, 'extra at the end, 0 lamports': 5820, 'account byte': 187368, 'account word': 166559, 'duplicate': 6102, 'fault pair': 122378, 'ix byte': 8356, 'ix length': 3403, 'ix word': 23778, 'opcode': 37376, 'other key': 2718, 'owner': 7989, 'random mix': 43800, 'readonly': 906, 'shape': 1052, 'signer': 1812, 'size': 6032, 'slot': 15923, 'timestamp': 16799, 'mode byte': 1280, 'more markets all': 432, 'more markets closed': 432, 'more markets first missing': 432, 'more markets foreign owner': 432, 'more markets last missing': 432, 'more markets leg stale': 432, 'more markets main market first': 432, 'more markets none': 432, 'more markets reversed': 432, 'more markets stale': 432, 'more markets twice': 432, 'trade data length': 155, 'trade leg slot': 12288, 'trade matrix': 23400, 'header fault': 1910, 'header pair': 84510, 'leg slot': 21760, 'state matrix': 23760, 'status byte': 1280}
+percolator_vault cases 488172 different 0 entered on both 488172 abort 16 | calls taken from tests 307 | with fault set 194
+  groups: {'base': 501, '0 lamports': 978, '0 lamports + fault': 55900, '0 lamports twice': 3546, '1 lamport': 978, 'extra at the end': 4320, 'extra at the end, 0 lamports': 414, 'account word': 134477, 'duplicate': 5298, 'ix byte': 1884, 'ix length': 975, 'ix word': 3906, 'opcode': 14336, 'other key': 1596, 'owner': 5649, 'random mix': 16800, 'readonly': 532, 'shape': 588, 'signer': 1064, 'size': 3200, 'slot': 29968, 'timestamp': 30304, 'account byte': 94800, 'fault pair': 76158}
+reward_module cases 410389 different 0 entered on both 410389 abort 9 | calls taken from tests 130 | with fault set 92
+  groups: {'base': 222, '0 lamports': 395, '0 lamports + fault': 19564, '0 lamports twice': 1177, '1 lamport': 395, 'extra at the end': 1812, 'extra at the end, 0 lamports': 177, 'account word': 35134, 'duplicate': 2800, 'ix byte': 1264, 'ix length': 613, 'ix word': 3582, 'opcode': 8448, 'other key': 939, 'owner': 2822, 'random mix': 9900, 'readonly': 313, 'shape': 346, 'signer': 626, 'size': 1752, 'slot': 3503, 'timestamp': 3701, 'fault pair (order)': 183092, 'mint extensions': 50736, 'account byte': 25017, 'fault pair': 48759, 'start matrix': 3300}
+
+error codes that changed with 0 lamports on an account
+   other cases | op 0 | 100 -> AccountNotRentExempt
+   other cases | op 0 | 102 -> AccountNotRentExempt
+   other cases | op 0 | 103 -> AccountNotRentExempt
+   other cases | op 0 | 304 -> AccountNotRentExempt
+   other cases | op 0 | 305 -> AccountNotRentExempt
+   other cases | op 0 | 704 -> AccountNotRentExempt
+   other cases | op 0 | 705 -> AccountNotRentExempt
+   other cases | op 0 | AccountAlreadyInitialized -> AccountNotRentExempt
+   other cases | op 0 | IllegalOwner -> AccountNotRentExempt
+   other cases | op 0 | InvalidAccountData -> AccountNotRentExempt
+   other cases | op 0 | OK -> AccountNotRentExempt
+1 -> AccountNotRentExempt
+100 -> AccountNotRentExempt
+102 -> AccountNotRentExempt
+103 -> AccountNotRentExempt
+105 -> AccountNotRentExempt
+106 -> AccountNotRentExempt
+107 -> AccountNotRentExempt
+109 -> AccountNotRentExempt
+111 -> AccountNotRentExempt
+112 -> AccountNotRentExempt
+113 -> AccountNotRentExempt
+120 -> AccountNotRentExempt
+122 -> AccountNotRentExempt
+126 -> AccountNotRentExempt
+129 -> AccountNotRentExempt
+3 -> AccountNotRentExempt
+302 -> AccountNotRentExempt
+304 -> AccountNotRentExempt
+306 -> AccountNotRentExempt
+4 -> AccountNotRentExempt
+400 -> AccountNotRentExempt
+401 -> AccountNotRentExempt
+402 -> AccountNotRentExempt
+403 -> AccountNotRentExempt
+406 -> AccountNotRentExempt
+407 -> AccountNotRentExempt
+408 -> AccountNotRentExempt
+413 -> AccountNotRentExempt
+5 -> AccountNotRentExempt
+502 -> AccountNotRentExempt
+504 -> AccountNotRentExempt
+505 -> AccountNotRentExempt
+507 -> AccountNotRentExempt
+605 -> AccountNotRentExempt
+700 -> AccountNotRentExempt
+701 -> AccountNotRentExempt
+703 -> AccountNotRentExempt
+704 -> AccountNotRentExempt
+705 -> AccountNotRentExempt
+708 -> AccountNotRentExempt
+709 -> AccountNotRentExempt
+710 -> AccountNotRentExempt
+711 -> AccountNotRentExempt
+712 -> AccountNotRentExempt
+713 -> AccountNotRentExempt
+800 -> AccountNotRentExempt
+801 -> AccountNotRentExempt
+802 -> AccountNotRentExempt
+803 -> AccountNotRentExempt
+804 -> AccountNotRentExempt
+806 -> AccountNotRentExempt
+809 -> AccountNotRentExempt
+812 -> AccountNotRentExempt
+816 -> AccountNotRentExempt
+818 -> AccountNotRentExempt
+820 -> AccountNotRentExempt
+===  fold counts (expected-difference tally) ===
+AccountAlreadyInitialized -> AccountNotRentExempt
+AccountDataTooSmall -> AccountNotRentExempt
+AccountNotRentExempt -> AccountNotRentExempt
+ArithmeticOverflow -> AccountNotRentExempt
+ExternalAccountDataModified -> AccountNotRentExempt
+ExternalAccountLamportSpend -> AccountNotRentExempt
+IllegalOwner -> AccountNotRentExempt
+IncorrectProgramId -> AccountNotRentExempt
+InvalidAccountData -> AccountNotRentExempt
+InvalidInstructionData -> AccountNotRentExempt
+MissingRequiredSignature -> AccountNotRentExempt
+NotEnoughAccountKeys -> AccountNotRentExempt
+OK -> AccountNotRentExempt
+PrivilegeEscalation -> AccountNotRentExempt

@@ -1,0 +1,23 @@
+=== round-16 program hashes (frozen-85709e4) vs lean-mainnet-v13.json .programs ===
+a79323f143268571169ff496118d9e8149e0eb942297a40779e5280d0d947e26  /home/ubuntu/build-tree/frozen-85709e4/percolator.so
+90d26feb8c8fe1aa06a8996db790700d1595ae8a6e2c246ae9ca5804d4bfc097  /home/ubuntu/build-tree/frozen-85709e4/reward_module.so
+6602dad35552568a7d97a3d61a654cad4724868d32cfb650bab12ac0fd111164  /home/ubuntu/build-tree/frozen-85709e4/insurance_module.so
+
+=== r16_start_epoch_unfunded full run ===
+R16 DBG mkt magic/status/recip-first8 = [77, 75, 84, 80] 0 [66, 15, 0, 0, 0, 0, 0, 100]
+R16 DBG trade_fee=0 create=Ok(()) init_reward=Ok(())
+R16 setup init_reward = Ok(())
+R16 rewardAccrued after trade = 20
+R16 attack tx result = Ok(())
+R16 epoch account after tx = GONE
+R16 cfg.activeQuote = 20; mkt.rewardAccrued now = 0
+R16 (1) StartEpoch again = Err("InstructionError(0, Custom(405)) LOGS=[\"Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs invoke [1]\", \"Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: custom program error: 0x195\"]")  (expect epochActive 405/already)
+R16 (1) SubmitBid on dead epoch = Err("InstructionError(0, IllegalOwner) LOGS=[\"Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs invoke [1]\", \"Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: Provided owner is not allowed\"]")  (expect account-missing)
+R16 (2) recreate dead epoch addr funded = Ok(())
+R16 (2) SubmitBid on recreated zero-data epoch = Err("InstructionError(0, Custom(100)) LOGS=[\"Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs invoke [1]\", \"Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: custom program error: 0x64\"]") (zero data -> not a live epoch)
+R16 (2) StartEpoch with recreated-addr still active? = Err("InstructionError(0, Custom(405)) LOGS=[\"Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs invoke [1]\", \"Program 11157t3sqMV725NVRLrVQbAu98Jjfk1uCKehJnXXQs failed: custom program error: 0x195\"]")
+R16 (3) trader withdraw_all after attack: t1=4999999990 t2=4999999990 (nonzero => collateral recoverable)
+R16 (3) windDown=Ok(()) resolve=Ok(()) status=2 rewardAccrued=0
+R16 (3) Core CloseAccount(market) = Ok(())  (119 => cannot close while rewardAccrued>0)
+R16 (3) quoteVault stranded tokens = 20
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 148 filtered out; finished in 0.01s

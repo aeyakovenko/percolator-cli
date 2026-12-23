@@ -1,0 +1,65 @@
+percolator-lean a7d72f2b "Records and bound accounts must hold lamports" against its parent 9c6c8f7a (program files of 7d294bb, identical). LiteSVM only, nothing sent to a network.
+
+RESULT
+  No difference outside the expected one. 3,771,389 cases, all 11 programs. With every account funded: same result, error code, account data, lamports, logs, return data and calls.
+  The only change: an account with 0 lamports gives accountNotRentExempt where it was accepted before, or where another error came first.
+
+1. FUNDED ACCOUNTS (cases.txt)
+  Every call of the test suite, sampled by shape, with changed keys, owners, sizes, flags, words, repeated accounts, pairs of faults, and 1 to 3 extra accounts at the end (repeated or foreign).
+  Inputs wrong in two ways changed the error code only when an account had 0 lamports. The 82 (op, old code) pairs are at the end of cases.txt. No funded input changed its code.
+
+2. 0 LAMPORTS ON EACH ACCOUNT IN TURN (positions.txt has every op and position)
+  Refused now:
+    Core        dex, market, portfolio in ops 0, 2, 4, 5, 10, 11 (both portfolios), 14, 16, 17, 19; portfolio in op 22
+    Vault       new vault (op 0), new matcher context (op 1), deposit receipt (op 2)
+    Reward      new config, epoch, bid receipt (ops 0, 1, 2). This closes the round 16 StartEpoch case for new files.
+    Governance  all its own records in every op. Incentives: its own records in every op (ops 4 and 8 ignore the target account when the proposal is about the mint rate; then it is not checked).
+    AMM         new context and feeds (op 0), context in ops 3 and 4. Limit: context in ops 0, 1, 3, 4. Matcher: new context.
+    Adapter     new record and both feeds. EWMA: new record and both feeds.
+  STILL ACCEPTED where an account is bound or gets its first record:
+    Insurance op 1   the new deposit receipt. The only record that can still be written for the first time without lamports. Bytes unchanged, as announced.
+    Core op 22       the matcher context that is bound to the portfolio
+    AMM op 0         the portfolio (also a blank one), the markets, the adapters
+    Limit op 0       the dex. EWMA op 0 and Adapter op 0: the market.
+    Insurance op 0   market, dex, mint
+    Reward op 0      dex, market, mint, token accounts. Vault op 0, Governance ops 0 and 3, Incentives op 0, Core ops 0 and 2: mint and/or token account.
+    Incentives ops 4 and 8 the Governance proposal, op 2 the foreign receipt
+  Still accepted where an existing record is only loaded: Core ops 6-9, 12, 13, 21, 23-25, market 6 and 7 in Trade, Vault ops 2-9, Reward ops 1-4, Insurance ops 1-5, all oracle and matcher fill/update ops.
+    I found no way to bring an initialized record to 0 lamports except closing it, and in all 224 tried "close, then use in the same transaction" flows the use failed in both files.
+
+3. FLOWS IN ONE TRANSACTION (flows.txt; whole program sets old against new, taken from the test suite)
+  10,620 merged sequences of 2 to 4 neighbouring transactions, create + use, close + use, close + refill + use: no flow that has only funded accounts broke. Vault init with its portfolio, matcher switch, wind-down and claims are among them.
+  One order that worked before fails now: allocate + assign, init, and only then transfer the lamports, all in one transaction. The transfer must come before the init. 29 kinds of init calls. I found no client code in this repo that does it.
+  Close, then use or init the same address without new lamports: failed before with 100, 701, 818, invalidAccountData or accountAlreadyInitialized, fails now with accountNotRentExempt (95 flows). With new lamports in between: same as before.
+
+4. SIZE AND COMPUTE UNITS (per-op.txt has every op)
+  bytes: ewma 27360 -> 27536, governance 28272 -> 29336, incentives 39680 -> 39904, limit 22320 -> 22296, matcher 12096 -> 12152, adapter 25032 -> 25216, amm 35688 -> 35928, core 133512 -> 134752, vault 74192 -> 74480, reward 37968 -> 38136, insurance 28528 same bytes.
+  CU, successful calls, old mean and change:
+    Vault deposit (op 2)      4870   +9 to +15 (largest)
+    Incentives op 2           6138   +8
+    AMM init                  3088   +5 to +11
+    Core Trade (op 11)        3624   +7        Core refreshLeg (op 10)  1055  +7       Core claimResolved (op 17)  658  +6
+    Core Liquidate (op 12)    5905   0         TradeWithMatcher (op 23) 6266  0        vault exits (ops 3, 4, 9)   5538 to 12557  0
+    Core updateOracle (op 4)   701   +3        everything else +2 to +6 or 0; Limit CancelOrder 281  -1 to -17
+  LimitMatcher is smaller because CancelOrder is: the partner-order checks used to store each comparison as 0/1 and test it again, now they branch directly (instructions 377-485 old, 384-465 new, 27 fewer). The commit does not touch that code, so it comes from the lean-svm pin. Same results on random order books.
+
+WOULD THE KIT NOTICE? (planted.txt)
+  The new file on both sides: 0 differences, each of the 10 changed programs.
+  One zero check at a time taken out of the changed code (67 copies: 64 lamports checks, 3 checks of another field): all noticed. The smallest count is 3 cases.
+  30 other copies with one jump inverted, 3 per program, picked at random in the changed code: all noticed.
+
+NOT COVERED
+  Devnet. Signer and writable flags inside calls to other programs. An unmarked repeated account (the runtime always marks it).
+  1 lamport is accepted by both files, as the rule only asks for more than 0. LiteSVM's own rent rule for such an account was not looked at.
+  Few successful starting calls: Core op 21 (3), 9 (4), 25 (4), Vault op 4 (2), Limit op 4 (1). Flows are only those next to each other in the test suite plus the made ones.
+  The program files were copied when the build of the files had finished; their hashes equal the pins in a7d72f2b. I did not check that the proof build of a7d72f2b passed.
+
+ROUND 16, REWARD StartEpoch (round16-start-epoch.txt, test r16.rs, files of 85709e4 checked against lean-mainnet-v13.json)
+  A stranger can start an epoch with an account without lamports. The account is gone after the transaction, activeQuote stays above 0. No op gets out of it: StartEpoch 405, SubmitBid and SettleEpoch fail, also when the address is created again.
+  Later fees stay in rewardAccrued, and CloseAccount of the market then fails with 119. In the control without the attack the market closes (no insurance or buffer deposits).
+  With used module pools 1,000 atoms each stay in insurance and buffer, and the market cannot be closed in the control either. A DEX can never be closed with Op 19.
+  Traders, insurance and buffer depositors get the same money as in the control. The live reward config and epoch state were not read.
+
+RUN AGAIN
+  Copy this folder to a scratch place, export KIT=<that copy>, mkdir -p logs mut. READ=<clone of percolator-lean> ./root.sh a7 a7d72f2b <folder with the new files>; litesvm needs the feature persistence-internal; ./build.sh a7
+  ./runlam.sh <program.so>, python3 -I lamreport.py diff-lam-*.jsonl, ./runwin.sh --skip unfunded_, ./plant7.sh. The folders of the old and new files are at the top of the scripts.

@@ -1,0 +1,107 @@
+limit_matcher | same file on both sides | cases 134028 different 0 | 
+limit_matcher | lamports check at 288 (r6+80) removed | cases 134097 different 8 |  direct op 4;
+limit_matcher | lamports check at 385 (r6+80) removed | cases 134048 different 24 |  direct op 3;
+limit_matcher | lamports check at 2505 (r6+80) removed | cases 132171 different 42 |  direct op 0;
+limit_matcher | jump at 422 inverted | cases 131934 different 5707 |  direct op 3;
+limit_matcher | jump at 385 inverted | cases 134016 different 21360 |  direct op 3; direct op 1;
+limit_matcher | jump at 391 inverted | cases 134016 different 21356 |  direct op 3; direct op 1;
+matcher | same file on both sides | cases 33393 different 0 | 
+matcher | lamports check at 1346 (r6+80) removed | cases 33382 different 30 |  direct op 0;
+matcher | jump at 1346 inverted | cases 33393 different 3145 |  direct op 0;
+matcher | jump at 1344 inverted | cases 33363 different 3213 |  direct op 0;
+matcher | jump at 1348 inverted | cases 33350 different 3162 |  direct op 0;
+ewma_oracle | same file on both sides | cases 56147 different 0 | 
+ewma_oracle | lamports check at 2949 (r6+80) removed | cases 55777 different 155 |  direct op 0;
+ewma_oracle | lamports check at 2952 (r1+72) removed | cases 56377 different 269 |  direct op 0;
+ewma_oracle | lamports check at 3114 (r1+72) removed | cases 56262 different 48 |  direct op 0;
+ewma_oracle | jump at 2949 inverted | cases 56168 different 182 |  direct op 0;
+ewma_oracle | jump at 2947 inverted | cases 56197 different 21325 |  direct op 0;
+ewma_oracle | jump at 3114 inverted | cases 56262 different 48 |  direct op 0;
+oracle_adapter | same file on both sides | cases 57676 different 0 | 
+oracle_adapter | lamports check at 2812 (r6+80) removed | cases 56575 different 264 |  direct op 0;
+oracle_adapter | lamports check at 2815 (r1+72) removed | cases 56889 different 335 |  direct op 0;
+oracle_adapter | lamports check at 2916 (r1+72) removed | cases 56735 different 56 |  direct op 0;
+oracle_adapter | jump at 2812 inverted | cases 56424 different 12932 |  direct op 0;
+oracle_adapter | jump at 2815 inverted | cases 57057 different 12931 |  direct op 0;
+oracle_adapter | jump at 2810 inverted | cases 56416 different 13926 |  direct op 0;
+oracle_amm_matcher | same file on both sides | cases 656196 different 0 | 
+oracle_amm_matcher | lamports check at 99 (r6+80) removed | cases 654941 different 71 |  inner as direct op 4; through CPI Vault/other op 8; direct op 4;
+oracle_amm_matcher | lamports check at 248 (r6+80) removed | cases 656376 different 71 |  inner as direct op 3; through CPI Vault/other op 7; direct op 3;
+oracle_amm_matcher | lamports check at 3781 (r1+72) removed | cases 657583 different 164 |  direct op 0;
+oracle_amm_matcher | lamports check at 4023 (r6+80) removed | cases 656636 different 292 |  direct op 0;
+oracle_amm_matcher | jump at 4025 inverted | cases 655155 different 368779 |  direct op 0;
+oracle_amm_matcher | jump at 3718 inverted | cases 653898 different 56784 |  direct op 0;
+oracle_amm_matcher | jump at 3787 inverted | cases 636830 different 45337 |  direct op 0;
+governance_module | same file on both sides | cases 77032 different 0 | 
+governance_module | lamports check at 109 (r6+80) removed | cases 75018 different 57 |  direct op 10;
+governance_module | lamports check at 123 (r9+72) removed | cases 76500 different 42 |  direct op 10;
+governance_module | lamports check at 135 (r8+72) removed | cases 76791 different 30 |  direct op 10;
+governance_module | lamports check at 538 (r6+80) removed | cases 76817 different 52 |  direct op 9;
+governance_module | lamports check at 552 (r8+72) removed | cases 76495 different 34 |  direct op 9;
+governance_module | lamports check at 760 (r6+80) removed | cases 76524 different 56 |  direct op 8;
+governance_module | lamports check at 1004 (r6+80) removed | cases 76787 different 16 |  direct op 7;
+governance_module | lamports check at 1563 (r6+80) removed | cases 76342 different 42 |  direct op 5;
+governance_module | lamports check at 1575 (r9+72) removed | cases 77011 different 30 |  direct op 5;
+governance_module | lamports check at 1818 (r6+80) removed | cases 76813 different 66 |  direct op 4;
+governance_module | lamports check at 1832 (r8+72) removed | cases 76570 different 51 |  direct op 4;
+governance_module | lamports check at 1858 (r9+72) removed | cases 76808 different 18 |  direct op 4;
+governance_module | lamports check at 2124 (r6+80) removed | cases 77026 different 242 |  direct op 3;
+governance_module | lamports check at 2140 (r8+72) removed | cases 76994 different 165 |  direct op 3;
+governance_module | lamports check at 2491 (r6+80) removed | cases 76719 different 86 |  direct op 2;
+governance_module | lamports check at 2505 (r8+72) removed | cases 76128 different 74 |  direct op 2;
+governance_module | lamports check at 2843 (r6+80) removed | cases 77036 different 442 |  direct op 1;
+governance_module | lamports check at 2859 (r8+72) removed | cases 76788 different 365 |  direct op 1;
+governance_module | lamports check at 3248 (r6+80) removed | cases 77015 different 69 |  direct op 0;
+governance_module | jump at 762 inverted | cases 76134 different 9672 |  direct op 8; direct op 4; direct op 10;
+governance_module | jump at 2489 inverted | cases 76808 different 8110 |  direct op 2;
+governance_module | jump at 1822 inverted | cases 75074 different 3163 |  direct op 4; direct op 10;
+incentives_module | same file on both sides | cases 115616 different 0 | 
+incentives_module | lamports check at 74 (r6+72) removed | cases 114257 different 1302 |  direct op 0; direct op 1; made up op 7;
+incentives_module | lamports check at 807 (r6+80) removed | cases 114875 different 60 |  direct op 6;
+incentives_module | lamports check at 821 (r9+72) removed | cases 114553 different 40 |  direct op 6;
+incentives_module | lamports check at 1470 (r6+72) removed | cases 114984 different 219 |  direct op 0; direct op 1; direct op 4;
+incentives_module | jump at 819 inverted | cases 111829 different 4118 |  direct op 6; made up op 6;
+incentives_module | jump at 805 inverted | cases 114501 different 4586 |  direct op 6; made up op 6; direct op 5;
+incentives_module | jump at 76 inverted | cases 103302 different 70879 |  direct op 0; direct op 1; direct op 2;
+reward_module | same file on both sides | cases 319429 different 0 | 
+reward_module | lamports check at 1936 (r9+72) removed | cases 319284 different 343 |  direct op 2;
+reward_module | lamports check at 2534 (r8+72) removed | cases 321460 different 114 |  direct op 1;
+reward_module | lamports check at 3942 (r6+80) removed | cases 319805 different 764 |  direct op 0; made up op 0;
+reward_module | jump at 3940 inverted | cases 319858 different 110558 |  direct op 0; made up op 0;
+reward_module | jump at 2536 inverted | cases 331408 different 25491 |  direct op 1;
+reward_module | jump at 3942 inverted | cases 321441 different 3071 |  direct op 0; made up op 0;
+percolator_vault | same file on both sides | cases 384706 different 0 | 
+percolator_vault | lamports check at 7696 (r9+72) removed | cases 383432 different 779 |  direct op 2;
+percolator_vault | lamports check at 7725 (r9+176) removed | cases 379715 different 551 |  direct op 2;
+percolator_vault | lamports check at 7896 (r0+152) removed | cases 381645 different 13701 |  direct op 2;
+percolator_vault | lamports check at 8396 (r9+72) removed | cases 379777 different 36 |  direct op 1;
+percolator_vault | lamports check at 8787 (r6+80) removed | cases 379351 different 450 |  direct op 0;
+percolator_vault | jump at 7896 inverted | cases 378960 different 17760 |  direct op 2;
+percolator_vault | jump at 8396 inverted | cases 383828 different 40 |  direct op 1;
+percolator_vault | jump at 7694 inverted | cases 385251 different 32690 |  direct op 2;
+percolator | same file on both sides | cases 782496 different 0 | 
+percolator | lamports check at 6550 (r6+80) removed | cases 791615 different 3 |  direct op 22;
+percolator | lamports check at 6661 (r6+80) removed | cases 782755 different 69 |  direct op 22; through CPI Vault/other op 1;
+percolator | lamports check at 7187 (r6+80) removed | cases 783071 different 36 |  direct op 19;
+percolator | lamports check at 7769 (r6+80) removed | cases 791814 different 45 |  direct op 17;
+percolator | lamports check at 7794 (r9+72) removed | cases 792472 different 30 |  direct op 17;
+percolator | lamports check at 7811 (r8+72) removed | cases 798316 different 15 |  direct op 17;
+percolator | lamports check at 8224 (r6+80) removed | cases 788858 different 30 |  direct op 16;
+percolator | lamports check at 8754 (r6+80) removed | cases 791210 different 33 |  direct op 14;
+percolator | lamports check at 8762 (r6+88) removed | cases 793437 different 4260 |  direct op 14; direct op 4; inner as direct op 4;
+percolator | lamports check at 11496 (r1+80) removed | cases 787523 different 856 |  direct op 11;
+percolator | lamports check at 11525 (r9+72) removed | cases 792038 different 726 |  direct op 11;
+percolator | lamports check at 11554 (r8+72) removed | cases 787983 different 596 |  direct op 11;
+percolator | lamports check at 11571 (r6+72) removed | cases 789568 different 466 |  direct op 11;
+percolator | lamports check at 11934 (r1+80) removed | cases 785392 different 102 |  direct op 10;
+percolator | lamports check at 11961 (r9+72) removed | cases 785947 different 72 |  direct op 10;
+percolator | lamports check at 11978 (r8+72) removed | cases 787216 different 42 |  direct op 10;
+percolator | lamports check at 13972 (r6+80) removed | cases 788969 different 190 |  through CPI Vault/other op 0; direct op 5;
+percolator | lamports check at 13986 (r9+72) removed | cases 790762 different 164 |  through CPI Vault/other op 0; direct op 5;
+percolator | lamports check at 14147 (r1+80) removed | cases 788491 different 8273 |  direct op 4; through CPI Vault/other op 1;
+percolator | lamports check at 15027 (r6+80) removed | cases 790945 different 460 |  direct op 2;
+percolator | lamports check at 15041 (r9+72) removed | cases 789846 different 375 |  direct op 2;
+percolator | lamports check at 16095 (r6+80) removed | cases 791691 different 378 |  direct op 0;
+percolator | jump at 13986 inverted | cases 783861 different 6857 |  direct op 5; through CPI Vault/other op 0; direct op 7;
+percolator | jump at 11561 inverted | cases 801372 different 63911 |  direct op 11;
+percolator | jump at 8777 inverted | cases 789365 different 4260 |  direct op 14; direct op 4; inner as direct op 4;

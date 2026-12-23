@@ -1,0 +1,357 @@
+one-transaction flows, count by kind (the tests that send unfunded accounts on purpose left out)
+428 RENT|allocate without lamports
+428 RENT|allocate, use, lamports last
+95 RENT|close then
+95 RENT|close then, refill last
+2465 same|2 merged
+517 same|2 merged, first clock
+2714 same|3 merged
+963 same|3 merged, first clock
+2684 same|4 merged
+1277 same|4 merged, first clock
+30 same|allocate without lamports
+30 same|allocate, use, lamports last
+129 same|close then
+129 same|close then, refill last
+224 same|close, 1 lamport, then
+224 same|close, refill, then
+458 same|create in it
+458 same|lamports, allocate, use
+
+every flow except the merged ones with the same result: count result|kind|calls|old -> new|accounts gone at the end
+30 RENT|allocate without lamports|sys.8 sys.1 core.0/6|OK -> (3, AccountNotRentExempt)|gone 1
+30 RENT|allocate without lamports|sys.8 sys.1 core.2/5|OK -> (3, AccountNotRentExempt)|gone 1
+30 RENT|allocate without lamports|sys.8 sys.1 core.5/3|OK -> (3, AccountNotRentExempt)|gone 1
+7 RENT|allocate without lamports|sys.8 sys.1 ewma_oracle.0/5|OK -> (3, AccountNotRentExempt)|gone 1
+2 RENT|allocate without lamports|sys.8 sys.1 ewma_oracle.0/6|OK -> (3, AccountNotRentExempt)|gone 1
+7 RENT|allocate without lamports|sys.8 sys.1 governance.0/4|OK -> (3, AccountNotRentExempt)|gone 1
+11 RENT|allocate without lamports|sys.8 sys.1 governance.1/7|OK -> (3, AccountNotRentExempt)|gone 1
+21 RENT|allocate without lamports|sys.8 sys.1 governance.3/3|OK -> (3, AccountNotRentExempt)|gone 1
+30 RENT|allocate without lamports|sys.8 sys.1 governance.4/4|OK -> (3, AccountNotRentExempt)|gone 1
+1 RENT|allocate without lamports|sys.8 sys.1 incentives.0/3|OK -> (3, AccountNotRentExempt)|gone 1
+20 RENT|allocate without lamports|sys.8 sys.1 incentives.0/4|OK -> (3, AccountNotRentExempt)|gone 1
+6 RENT|allocate without lamports|sys.8 sys.1 incentives.0/5|OK -> (3, AccountNotRentExempt)|gone 1
+13 RENT|allocate without lamports|sys.8 sys.1 incentives.1/3|OK -> (3, AccountNotRentExempt)|gone 1
+11 RENT|allocate without lamports|sys.8 sys.1 incentives.2/6|OK -> (3, AccountNotRentExempt)|gone 1
+8 RENT|allocate without lamports|sys.8 sys.1 incentives.4/4|OK -> (3, AccountNotRentExempt)|gone 1
+10 RENT|allocate without lamports|sys.8 sys.1 limit_matcher.0/4|OK -> (3, AccountNotRentExempt)|gone 1
+8 RENT|allocate without lamports|sys.8 sys.1 matcher.0/2|OK -> (3, AccountNotRentExempt)|gone 1
+30 RENT|allocate without lamports|sys.8 sys.1 oracle_adapter.0/5|OK -> (3, AccountNotRentExempt)|gone 1
+1 RENT|allocate without lamports|sys.8 sys.1 oracle_adapter.0/6|OK -> (3, AccountNotRentExempt)|gone 1
+30 RENT|allocate without lamports|sys.8 sys.1 oracle_amm_matcher.0/6|OK -> (3, AccountNotRentExempt)|gone 1
+2 RENT|allocate without lamports|sys.8 sys.1 oracle_amm_matcher.0/9|OK -> (3, AccountNotRentExempt)|gone 1
+18 RENT|allocate without lamports|sys.8 sys.1 reward.0/12|OK -> (3, AccountNotRentExempt)|gone 1
+1 RENT|allocate without lamports|sys.8 sys.1 reward.0/13|OK -> (3, AccountNotRentExempt)|gone 1
+19 RENT|allocate without lamports|sys.8 sys.1 reward.1/10|OK -> (3, AccountNotRentExempt)|gone 1
+15 RENT|allocate without lamports|sys.8 sys.1 reward.2/8|OK -> (3, AccountNotRentExempt)|gone 1
+30 RENT|allocate without lamports|sys.8 sys.1 vault.0/8|OK -> (3, AccountNotRentExempt)|gone 1
+30 RENT|allocate without lamports|sys.8 sys.1 vault.2/10|OK -> (3, AccountNotRentExempt)|gone 1
+1 RENT|allocate without lamports|sys.8 sys.1 vault.2/11|OK -> (3, AccountNotRentExempt)|gone 1
+6 RENT|allocate without lamports|sys.8 sys.1 vault.2/13|OK -> (3, AccountNotRentExempt)|gone 1
+30 RENT|allocate, use, lamports last|sys.8 sys.1 core.0/6 sys.2|OK -> (3, AccountNotRentExempt)|gone 0
+30 RENT|allocate, use, lamports last|sys.8 sys.1 core.2/5 sys.2|OK -> (3, AccountNotRentExempt)|gone 0
+30 RENT|allocate, use, lamports last|sys.8 sys.1 core.5/3 sys.2|OK -> (3, AccountNotRentExempt)|gone 0
+7 RENT|allocate, use, lamports last|sys.8 sys.1 ewma_oracle.0/5 sys.2|OK -> (3, AccountNotRentExempt)|gone 0
+2 RENT|allocate, use, lamports last|sys.8 sys.1 ewma_oracle.0/6 sys.2|OK -> (3, AccountNotRentExempt)|gone 0
+7 RENT|allocate, use, lamports last|sys.8 sys.1 governance.0/4 sys.2|OK -> (3, AccountNotRentExempt)|gone 0
+11 RENT|allocate, use, lamports last|sys.8 sys.1 governance.1/7 sys.2|OK -> (3, AccountNotRentExempt)|gone 0
+21 RENT|allocate, use, lamports last|sys.8 sys.1 governance.3/3 sys.2|OK -> (3, AccountNotRentExempt)|gone 0
+30 RENT|allocate, use, lamports last|sys.8 sys.1 governance.4/4 sys.2|OK -> (3, AccountNotRentExempt)|gone 0
+1 RENT|allocate, use, lamports last|sys.8 sys.1 incentives.0/3 sys.2|OK -> (3, AccountNotRentExempt)|gone 0
+20 RENT|allocate, use, lamports last|sys.8 sys.1 incentives.0/4 sys.2|OK -> (3, AccountNotRentExempt)|gone 0
+6 RENT|allocate, use, lamports last|sys.8 sys.1 incentives.0/5 sys.2|OK -> (3, AccountNotRentExempt)|gone 0
+13 RENT|allocate, use, lamports last|sys.8 sys.1 incentives.1/3 sys.2|OK -> (3, AccountNotRentExempt)|gone 0
+11 RENT|allocate, use, lamports last|sys.8 sys.1 incentives.2/6 sys.2|OK -> (3, AccountNotRentExempt)|gone 0
+8 RENT|allocate, use, lamports last|sys.8 sys.1 incentives.4/4 sys.2|OK -> (3, AccountNotRentExempt)|gone 0
+10 RENT|allocate, use, lamports last|sys.8 sys.1 limit_matcher.0/4 sys.2|OK -> (3, AccountNotRentExempt)|gone 0
+8 RENT|allocate, use, lamports last|sys.8 sys.1 matcher.0/2 sys.2|OK -> (3, AccountNotRentExempt)|gone 0
+30 RENT|allocate, use, lamports last|sys.8 sys.1 oracle_adapter.0/5 sys.2|OK -> (3, AccountNotRentExempt)|gone 0
+1 RENT|allocate, use, lamports last|sys.8 sys.1 oracle_adapter.0/6 sys.2|OK -> (3, AccountNotRentExempt)|gone 0
+30 RENT|allocate, use, lamports last|sys.8 sys.1 oracle_amm_matcher.0/6 sys.2|OK -> (3, AccountNotRentExempt)|gone 0
+2 RENT|allocate, use, lamports last|sys.8 sys.1 oracle_amm_matcher.0/9 sys.2|OK -> (3, AccountNotRentExempt)|gone 0
+18 RENT|allocate, use, lamports last|sys.8 sys.1 reward.0/12 sys.2|OK -> (3, AccountNotRentExempt)|gone 0
+1 RENT|allocate, use, lamports last|sys.8 sys.1 reward.0/13 sys.2|OK -> (3, AccountNotRentExempt)|gone 0
+19 RENT|allocate, use, lamports last|sys.8 sys.1 reward.1/10 sys.2|OK -> (3, AccountNotRentExempt)|gone 0
+15 RENT|allocate, use, lamports last|sys.8 sys.1 reward.2/8 sys.2|OK -> (3, AccountNotRentExempt)|gone 0
+30 RENT|allocate, use, lamports last|sys.8 sys.1 vault.0/8 sys.2|OK -> (3, AccountNotRentExempt)|gone 0
+30 RENT|allocate, use, lamports last|sys.8 sys.1 vault.2/10 sys.2|OK -> (3, AccountNotRentExempt)|gone 0
+1 RENT|allocate, use, lamports last|sys.8 sys.1 vault.2/11 sys.2|OK -> (3, AccountNotRentExempt)|gone 0
+6 RENT|allocate, use, lamports last|sys.8 sys.1 vault.2/13 sys.2|OK -> (3, AccountNotRentExempt)|gone 0
+1 RENT|close then, refill last|core.19/3 core.10/3 sys.2|(2, (100)) -> (2, AccountNotRentExempt)|gone 0
+4 RENT|close then, refill last|core.19/3 core.11/6 sys.2|(2, (100)) -> (2, AccountNotRentExempt)|gone 0
+12 RENT|close then, refill last|core.19/3 core.14/2 sys.2|(2, (100)) -> (2, AccountNotRentExempt)|gone 0
+15 RENT|close then, refill last|core.19/3 core.16/2 sys.2|(2, (100)) -> (2, AccountNotRentExempt)|gone 0
+4 RENT|close then, refill last|core.19/3 core.17/3 sys.2|(2, (100)) -> (2, AccountNotRentExempt)|gone 0
+17 RENT|close then, refill last|core.19/3 core.19/3 sys.2|(2, (100)) -> (2, AccountNotRentExempt)|gone 0
+15 RENT|close then, refill last|core.19/3 core.2/5 sys.2|(2, AccountAlreadyInitialized) -> (2, AccountNotRentExempt)|gone 0
+4 RENT|close then, refill last|core.19/3 core.4/2 sys.2|(2, (100)) -> (2, AccountNotRentExempt)|gone 0
+2 RENT|close then, refill last|core.19/3 core.5/3 sys.2|(2, AccountAlreadyInitialized) -> (2, AccountNotRentExempt)|gone 0
+1 RENT|close then, refill last|governance.8/4 governance.8/4 sys.2|(2, (701)) -> (2, AccountNotRentExempt)|gone 0
+1 RENT|close then, refill last|governance.9/3 governance.10/4 sys.2|(2, (701)) -> (2, AccountNotRentExempt)|gone 0
+1 RENT|close then, refill last|governance.9/3 governance.3/3 sys.2|(2, AccountAlreadyInitialized) -> (2, AccountNotRentExempt)|gone 0
+1 RENT|close then, refill last|governance.9/3 governance.4/4 sys.2|(2, (701)) -> (2, AccountNotRentExempt)|gone 0
+1 RENT|close then, refill last|governance.9/3 governance.5/3 sys.2|(2, (701)) -> (2, AccountNotRentExempt)|gone 0
+1 RENT|close then, refill last|governance.9/3 governance.9/3 sys.2|(2, (701)) -> (2, AccountNotRentExempt)|gone 0
+3 RENT|close then, refill last|incentives.6/3 incentives.2/6 sys.2|(2, (818)) -> (2, AccountNotRentExempt)|gone 0
+1 RENT|close then, refill last|incentives.6/3 incentives.3/8 sys.2|(2, (701)) -> (2, AccountNotRentExempt)|gone 0
+3 RENT|close then, refill last|incentives.6/3 incentives.6/3 sys.2|(2, InvalidAccountData) -> (2, AccountNotRentExempt)|gone 0
+4 RENT|close then, refill last|vault.3/11 vault.2/10 sys.2|(2, (100)) -> (2, AccountNotRentExempt)|gone 0
+1 RENT|close then, refill last|vault.3/14 vault.2/11 sys.2|(2, (100)) -> (2, AccountNotRentExempt)|gone 0
+3 RENT|close then, refill last|vault.3/14 vault.2/13 sys.2|(2, (100)) -> (2, AccountNotRentExempt)|gone 0
+1 RENT|close then|core.19/3 core.10/3|(2, (100)) -> (2, AccountNotRentExempt)|gone 0
+4 RENT|close then|core.19/3 core.11/6|(2, (100)) -> (2, AccountNotRentExempt)|gone 0
+12 RENT|close then|core.19/3 core.14/2|(2, (100)) -> (2, AccountNotRentExempt)|gone 0
+15 RENT|close then|core.19/3 core.16/2|(2, (100)) -> (2, AccountNotRentExempt)|gone 0
+4 RENT|close then|core.19/3 core.17/3|(2, (100)) -> (2, AccountNotRentExempt)|gone 0
+17 RENT|close then|core.19/3 core.19/3|(2, (100)) -> (2, AccountNotRentExempt)|gone 0
+15 RENT|close then|core.19/3 core.2/5|(2, AccountAlreadyInitialized) -> (2, AccountNotRentExempt)|gone 0
+4 RENT|close then|core.19/3 core.4/2|(2, (100)) -> (2, AccountNotRentExempt)|gone 0
+2 RENT|close then|core.19/3 core.5/3|(2, AccountAlreadyInitialized) -> (2, AccountNotRentExempt)|gone 0
+1 RENT|close then|governance.8/4 governance.8/4|(2, (701)) -> (2, AccountNotRentExempt)|gone 0
+1 RENT|close then|governance.9/3 governance.10/4|(2, (701)) -> (2, AccountNotRentExempt)|gone 0
+1 RENT|close then|governance.9/3 governance.3/3|(2, AccountAlreadyInitialized) -> (2, AccountNotRentExempt)|gone 0
+1 RENT|close then|governance.9/3 governance.4/4|(2, (701)) -> (2, AccountNotRentExempt)|gone 0
+1 RENT|close then|governance.9/3 governance.5/3|(2, (701)) -> (2, AccountNotRentExempt)|gone 0
+1 RENT|close then|governance.9/3 governance.9/3|(2, (701)) -> (2, AccountNotRentExempt)|gone 0
+3 RENT|close then|incentives.6/3 incentives.2/6|(2, (818)) -> (2, AccountNotRentExempt)|gone 0
+1 RENT|close then|incentives.6/3 incentives.3/8|(2, (701)) -> (2, AccountNotRentExempt)|gone 0
+3 RENT|close then|incentives.6/3 incentives.6/3|(2, InvalidAccountData) -> (2, AccountNotRentExempt)|gone 0
+4 RENT|close then|vault.3/11 vault.2/10|(2, (100)) -> (2, AccountNotRentExempt)|gone 0
+1 RENT|close then|vault.3/14 vault.2/11|(2, (100)) -> (2, AccountNotRentExempt)|gone 0
+3 RENT|close then|vault.3/14 vault.2/13|(2, (100)) -> (2, AccountNotRentExempt)|gone 0
+30 same|allocate without lamports|sys.8 sys.1 insurance.1/10|OK -> OK|gone 1
+30 same|allocate, use, lamports last|sys.8 sys.1 insurance.1/10 sys.2|OK -> OK|gone 0
+1 same|close then, refill last|core.19/3 core.11/6 sys.2|(2, IllegalOwner) -> (2, IllegalOwner)|gone 0
+3 same|close then, refill last|core.19/3 core.12/7 sys.2|(2, (100)) -> (2, (100))|gone 0
+4 same|close then, refill last|core.19/3 core.13/3 sys.2|(2, (100)) -> (2, (100))|gone 0
+1 same|close then, refill last|core.19/3 core.13/3 sys.2|(2, IllegalOwner) -> (2, IllegalOwner)|gone 0
+2 same|close then, refill last|core.19/3 core.15/4 sys.2|(2, (123)) -> (2, (123))|gone 0
+1 same|close then, refill last|core.19/3 core.17/3 sys.2|(2, IllegalOwner) -> (2, IllegalOwner)|gone 0
+6 same|close then, refill last|core.19/3 core.18/1 sys.2|(2, (123)) -> (2, (123))|gone 0
+2 same|close then, refill last|core.19/3 core.21/7 sys.2|(2, (100)) -> (2, (100))|gone 0
+8 same|close then, refill last|core.19/3 core.24/7 sys.2|(2, (100)) -> (2, (100))|gone 0
+2 same|close then, refill last|core.19/3 core.25/7 sys.2|(2, (100)) -> (2, (100))|gone 0
+2 same|close then, refill last|core.19/3 core.6/7 sys.2|(2, (100)) -> (2, (100))|gone 0
+2 same|close then, refill last|core.19/3 core.7/7 sys.2|(2, (100)) -> (2, (100))|gone 0
+3 same|close then, refill last|core.19/3 core.8/7 sys.2|(2, (100)) -> (2, (100))|gone 0
+2 same|close then, refill last|core.19/3 core.9/7 sys.2|(2, (100)) -> (2, (100))|gone 0
+3 same|close then, refill last|core.19/3 insurance.0/7 sys.2|(2, AccountAlreadyInitialized) -> (2, AccountAlreadyInitialized)|gone 0
+3 same|close then, refill last|core.19/3 insurance.1/10 sys.2|(2, (100)) -> (2, (100))|gone 0
+1 same|close then, refill last|core.19/3 insurance.2/10 sys.2|(2, (108)) -> (2, (108))|gone 0
+2 same|close then, refill last|core.19/3 insurance.4/4 sys.2|(2, (514)) -> (2, (514))|gone 0
+6 same|close then, refill last|core.19/3 reward.0/12 sys.2|(2, AccountAlreadyInitialized) -> (2, AccountAlreadyInitialized)|gone 0
+5 same|close then, refill last|core.19/3 reward.1/10 sys.2|(2, AccountAlreadyInitialized) -> (2, AccountAlreadyInitialized)|gone 0
+1 same|close then, refill last|governance.8/4 governance.4/4 sys.2|(2, IllegalOwner) -> (2, IllegalOwner)|gone 0
+2 same|close then, refill last|insurance.3/2 insurance.1/10 sys.2|(2, (100)) -> (2, (100))|gone 0
+1 same|close then, refill last|insurance.3/2 insurance.1/10 sys.2|(2, (101)) -> (2, (101))|gone 0
+4 same|close then, refill last|insurance.3/2 insurance.1/10 sys.2|(2, (110)) -> (2, (110))|gone 0
+1 same|close then, refill last|insurance.3/2 insurance.1/10 sys.2|(2, IllegalOwner) -> (2, IllegalOwner)|gone 0
+3 same|close then, refill last|insurance.3/2 insurance.1/10 sys.2|(2, InvalidAccountData) -> (2, InvalidAccountData)|gone 0
+11 same|close then, refill last|insurance.3/2 insurance.2/10 sys.2|(2, (100)) -> (2, (100))|gone 0
+11 same|close then, refill last|insurance.3/2 insurance.3/2 sys.2|(2, (100)) -> (2, (100))|gone 0
+7 same|close then, refill last|insurance.3/2 insurance.4/4 sys.2|(2, (100)) -> (2, (100))|gone 0
+11 same|close then, refill last|reward.4/9 reward.2/8 sys.2|(2, (409)) -> (2, (409))|gone 0
+11 same|close then, refill last|reward.4/9 reward.4/9 sys.2|(2, (100)) -> (2, (100))|gone 0
+4 same|close then, refill last|vault.3/11 vault.3/11 sys.2|(2, (100)) -> (2, (100))|gone 0
+3 same|close then, refill last|vault.3/14 vault.3/14 sys.2|(2, (100)) -> (2, (100))|gone 0
+1 same|close then|core.19/3 core.11/6|(2, IllegalOwner) -> (2, IllegalOwner)|gone 0
+3 same|close then|core.19/3 core.12/7|(2, (100)) -> (2, (100))|gone 0
+4 same|close then|core.19/3 core.13/3|(2, (100)) -> (2, (100))|gone 0
+1 same|close then|core.19/3 core.13/3|(2, IllegalOwner) -> (2, IllegalOwner)|gone 0
+2 same|close then|core.19/3 core.15/4|(2, (123)) -> (2, (123))|gone 0
+1 same|close then|core.19/3 core.17/3|(2, IllegalOwner) -> (2, IllegalOwner)|gone 0
+6 same|close then|core.19/3 core.18/1|(2, (123)) -> (2, (123))|gone 0
+2 same|close then|core.19/3 core.21/7|(2, (100)) -> (2, (100))|gone 0
+8 same|close then|core.19/3 core.24/7|(2, (100)) -> (2, (100))|gone 0
+2 same|close then|core.19/3 core.25/7|(2, (100)) -> (2, (100))|gone 0
+2 same|close then|core.19/3 core.6/7|(2, (100)) -> (2, (100))|gone 0
+2 same|close then|core.19/3 core.7/7|(2, (100)) -> (2, (100))|gone 0
+3 same|close then|core.19/3 core.8/7|(2, (100)) -> (2, (100))|gone 0
+2 same|close then|core.19/3 core.9/7|(2, (100)) -> (2, (100))|gone 0
+3 same|close then|core.19/3 insurance.0/7|(2, AccountAlreadyInitialized) -> (2, AccountAlreadyInitialized)|gone 0
+3 same|close then|core.19/3 insurance.1/10|(2, (100)) -> (2, (100))|gone 0
+1 same|close then|core.19/3 insurance.2/10|(2, (108)) -> (2, (108))|gone 0
+2 same|close then|core.19/3 insurance.4/4|(2, (514)) -> (2, (514))|gone 0
+6 same|close then|core.19/3 reward.0/12|(2, AccountAlreadyInitialized) -> (2, AccountAlreadyInitialized)|gone 0
+5 same|close then|core.19/3 reward.1/10|(2, AccountAlreadyInitialized) -> (2, AccountAlreadyInitialized)|gone 0
+1 same|close then|governance.8/4 governance.4/4|(2, IllegalOwner) -> (2, IllegalOwner)|gone 0
+2 same|close then|insurance.3/2 insurance.1/10|(2, (100)) -> (2, (100))|gone 0
+1 same|close then|insurance.3/2 insurance.1/10|(2, (101)) -> (2, (101))|gone 0
+4 same|close then|insurance.3/2 insurance.1/10|(2, (110)) -> (2, (110))|gone 0
+1 same|close then|insurance.3/2 insurance.1/10|(2, IllegalOwner) -> (2, IllegalOwner)|gone 0
+3 same|close then|insurance.3/2 insurance.1/10|(2, InvalidAccountData) -> (2, InvalidAccountData)|gone 0
+11 same|close then|insurance.3/2 insurance.2/10|(2, (100)) -> (2, (100))|gone 0
+11 same|close then|insurance.3/2 insurance.3/2|(2, (100)) -> (2, (100))|gone 0
+7 same|close then|insurance.3/2 insurance.4/4|(2, (100)) -> (2, (100))|gone 0
+11 same|close then|reward.4/9 reward.2/8|(2, (409)) -> (2, (409))|gone 0
+11 same|close then|reward.4/9 reward.4/9|(2, (100)) -> (2, (100))|gone 0
+4 same|close then|vault.3/11 vault.3/11|(2, (100)) -> (2, (100))|gone 0
+3 same|close then|vault.3/14 vault.3/14|(2, (100)) -> (2, (100))|gone 0
+1 same|close, 1 lamport, then|core.19/3 sys.2 core.10/3|(3, (100)) -> (3, (100))|gone 0
+4 same|close, 1 lamport, then|core.19/3 sys.2 core.11/6|(3, (100)) -> (3, (100))|gone 0
+1 same|close, 1 lamport, then|core.19/3 sys.2 core.11/6|(3, IllegalOwner) -> (3, IllegalOwner)|gone 0
+3 same|close, 1 lamport, then|core.19/3 sys.2 core.12/7|(3, (100)) -> (3, (100))|gone 0
+4 same|close, 1 lamport, then|core.19/3 sys.2 core.13/3|(3, (100)) -> (3, (100))|gone 0
+1 same|close, 1 lamport, then|core.19/3 sys.2 core.13/3|(3, IllegalOwner) -> (3, IllegalOwner)|gone 0
+12 same|close, 1 lamport, then|core.19/3 sys.2 core.14/2|(3, (100)) -> (3, (100))|gone 0
+2 same|close, 1 lamport, then|core.19/3 sys.2 core.15/4|(3, (123)) -> (3, (123))|gone 0
+15 same|close, 1 lamport, then|core.19/3 sys.2 core.16/2|(3, (100)) -> (3, (100))|gone 0
+4 same|close, 1 lamport, then|core.19/3 sys.2 core.17/3|(3, (100)) -> (3, (100))|gone 0
+1 same|close, 1 lamport, then|core.19/3 sys.2 core.17/3|(3, IllegalOwner) -> (3, IllegalOwner)|gone 0
+6 same|close, 1 lamport, then|core.19/3 sys.2 core.18/1|(3, (123)) -> (3, (123))|gone 0
+17 same|close, 1 lamport, then|core.19/3 sys.2 core.19/3|(3, (100)) -> (3, (100))|gone 0
+15 same|close, 1 lamport, then|core.19/3 sys.2 core.2/5|(3, AccountAlreadyInitialized) -> (3, AccountAlreadyInitialized)|gone 0
+2 same|close, 1 lamport, then|core.19/3 sys.2 core.21/7|(3, (100)) -> (3, (100))|gone 0
+8 same|close, 1 lamport, then|core.19/3 sys.2 core.24/7|(3, (100)) -> (3, (100))|gone 0
+2 same|close, 1 lamport, then|core.19/3 sys.2 core.25/7|(3, (100)) -> (3, (100))|gone 0
+4 same|close, 1 lamport, then|core.19/3 sys.2 core.4/2|(3, (100)) -> (3, (100))|gone 0
+2 same|close, 1 lamport, then|core.19/3 sys.2 core.5/3|(3, AccountAlreadyInitialized) -> (3, AccountAlreadyInitialized)|gone 0
+2 same|close, 1 lamport, then|core.19/3 sys.2 core.6/7|(3, (100)) -> (3, (100))|gone 0
+2 same|close, 1 lamport, then|core.19/3 sys.2 core.7/7|(3, (100)) -> (3, (100))|gone 0
+3 same|close, 1 lamport, then|core.19/3 sys.2 core.8/7|(3, (100)) -> (3, (100))|gone 0
+2 same|close, 1 lamport, then|core.19/3 sys.2 core.9/7|(3, (100)) -> (3, (100))|gone 0
+3 same|close, 1 lamport, then|core.19/3 sys.2 insurance.0/7|(3, AccountAlreadyInitialized) -> (3, AccountAlreadyInitialized)|gone 0
+3 same|close, 1 lamport, then|core.19/3 sys.2 insurance.1/10|(3, (100)) -> (3, (100))|gone 0
+1 same|close, 1 lamport, then|core.19/3 sys.2 insurance.2/10|(3, (108)) -> (3, (108))|gone 0
+2 same|close, 1 lamport, then|core.19/3 sys.2 insurance.4/4|(3, (514)) -> (3, (514))|gone 0
+6 same|close, 1 lamport, then|core.19/3 sys.2 reward.0/12|(3, AccountAlreadyInitialized) -> (3, AccountAlreadyInitialized)|gone 0
+5 same|close, 1 lamport, then|core.19/3 sys.2 reward.1/10|(3, AccountAlreadyInitialized) -> (3, AccountAlreadyInitialized)|gone 0
+1 same|close, 1 lamport, then|governance.8/4 sys.2 governance.4/4|(3, IllegalOwner) -> (3, IllegalOwner)|gone 0
+1 same|close, 1 lamport, then|governance.8/4 sys.2 governance.8/4|(3, (701)) -> (3, (701))|gone 0
+1 same|close, 1 lamport, then|governance.9/3 sys.2 governance.10/4|(3, (701)) -> (3, (701))|gone 0
+1 same|close, 1 lamport, then|governance.9/3 sys.2 governance.3/3|(3, AccountAlreadyInitialized) -> (3, AccountAlreadyInitialized)|gone 0
+1 same|close, 1 lamport, then|governance.9/3 sys.2 governance.4/4|(3, (701)) -> (3, (701))|gone 0
+1 same|close, 1 lamport, then|governance.9/3 sys.2 governance.5/3|(3, (701)) -> (3, (701))|gone 0
+1 same|close, 1 lamport, then|governance.9/3 sys.2 governance.9/3|(3, (701)) -> (3, (701))|gone 0
+3 same|close, 1 lamport, then|incentives.6/3 sys.2 incentives.2/6|(3, (818)) -> (3, (818))|gone 0
+1 same|close, 1 lamport, then|incentives.6/3 sys.2 incentives.3/8|(3, (701)) -> (3, (701))|gone 0
+3 same|close, 1 lamport, then|incentives.6/3 sys.2 incentives.6/3|(3, InvalidAccountData) -> (3, InvalidAccountData)|gone 0
+2 same|close, 1 lamport, then|insurance.3/2 sys.2 insurance.1/10|(3, (100)) -> (3, (100))|gone 0
+1 same|close, 1 lamport, then|insurance.3/2 sys.2 insurance.1/10|(3, (101)) -> (3, (101))|gone 0
+4 same|close, 1 lamport, then|insurance.3/2 sys.2 insurance.1/10|(3, (110)) -> (3, (110))|gone 0
+1 same|close, 1 lamport, then|insurance.3/2 sys.2 insurance.1/10|(3, IllegalOwner) -> (3, IllegalOwner)|gone 0
+3 same|close, 1 lamport, then|insurance.3/2 sys.2 insurance.1/10|(3, InvalidAccountData) -> (3, InvalidAccountData)|gone 0
+11 same|close, 1 lamport, then|insurance.3/2 sys.2 insurance.2/10|(3, (100)) -> (3, (100))|gone 0
+11 same|close, 1 lamport, then|insurance.3/2 sys.2 insurance.3/2|(3, (100)) -> (3, (100))|gone 0
+7 same|close, 1 lamport, then|insurance.3/2 sys.2 insurance.4/4|(3, (100)) -> (3, (100))|gone 0
+11 same|close, 1 lamport, then|reward.4/9 sys.2 reward.2/8|(3, (409)) -> (3, (409))|gone 0
+11 same|close, 1 lamport, then|reward.4/9 sys.2 reward.4/9|(3, (100)) -> (3, (100))|gone 0
+4 same|close, 1 lamport, then|vault.3/11 sys.2 vault.2/10|(3, (100)) -> (3, (100))|gone 0
+4 same|close, 1 lamport, then|vault.3/11 sys.2 vault.3/11|(3, (100)) -> (3, (100))|gone 0
+1 same|close, 1 lamport, then|vault.3/14 sys.2 vault.2/11|(3, (100)) -> (3, (100))|gone 0
+3 same|close, 1 lamport, then|vault.3/14 sys.2 vault.2/13|(3, (100)) -> (3, (100))|gone 0
+3 same|close, 1 lamport, then|vault.3/14 sys.2 vault.3/14|(3, (100)) -> (3, (100))|gone 0
+1 same|close, refill, then|core.19/3 sys.2 core.10/3|(3, (100)) -> (3, (100))|gone 0
+4 same|close, refill, then|core.19/3 sys.2 core.11/6|(3, (100)) -> (3, (100))|gone 0
+1 same|close, refill, then|core.19/3 sys.2 core.11/6|(3, IllegalOwner) -> (3, IllegalOwner)|gone 0
+3 same|close, refill, then|core.19/3 sys.2 core.12/7|(3, (100)) -> (3, (100))|gone 0
+4 same|close, refill, then|core.19/3 sys.2 core.13/3|(3, (100)) -> (3, (100))|gone 0
+1 same|close, refill, then|core.19/3 sys.2 core.13/3|(3, IllegalOwner) -> (3, IllegalOwner)|gone 0
+12 same|close, refill, then|core.19/3 sys.2 core.14/2|(3, (100)) -> (3, (100))|gone 0
+2 same|close, refill, then|core.19/3 sys.2 core.15/4|(3, (123)) -> (3, (123))|gone 0
+15 same|close, refill, then|core.19/3 sys.2 core.16/2|(3, (100)) -> (3, (100))|gone 0
+4 same|close, refill, then|core.19/3 sys.2 core.17/3|(3, (100)) -> (3, (100))|gone 0
+1 same|close, refill, then|core.19/3 sys.2 core.17/3|(3, IllegalOwner) -> (3, IllegalOwner)|gone 0
+6 same|close, refill, then|core.19/3 sys.2 core.18/1|(3, (123)) -> (3, (123))|gone 0
+17 same|close, refill, then|core.19/3 sys.2 core.19/3|(3, (100)) -> (3, (100))|gone 0
+15 same|close, refill, then|core.19/3 sys.2 core.2/5|(3, AccountAlreadyInitialized) -> (3, AccountAlreadyInitialized)|gone 0
+2 same|close, refill, then|core.19/3 sys.2 core.21/7|(3, (100)) -> (3, (100))|gone 0
+8 same|close, refill, then|core.19/3 sys.2 core.24/7|(3, (100)) -> (3, (100))|gone 0
+2 same|close, refill, then|core.19/3 sys.2 core.25/7|(3, (100)) -> (3, (100))|gone 0
+4 same|close, refill, then|core.19/3 sys.2 core.4/2|(3, (100)) -> (3, (100))|gone 0
+2 same|close, refill, then|core.19/3 sys.2 core.5/3|(3, AccountAlreadyInitialized) -> (3, AccountAlreadyInitialized)|gone 0
+2 same|close, refill, then|core.19/3 sys.2 core.6/7|(3, (100)) -> (3, (100))|gone 0
+2 same|close, refill, then|core.19/3 sys.2 core.7/7|(3, (100)) -> (3, (100))|gone 0
+3 same|close, refill, then|core.19/3 sys.2 core.8/7|(3, (100)) -> (3, (100))|gone 0
+2 same|close, refill, then|core.19/3 sys.2 core.9/7|(3, (100)) -> (3, (100))|gone 0
+3 same|close, refill, then|core.19/3 sys.2 insurance.0/7|(3, AccountAlreadyInitialized) -> (3, AccountAlreadyInitialized)|gone 0
+3 same|close, refill, then|core.19/3 sys.2 insurance.1/10|(3, (100)) -> (3, (100))|gone 0
+1 same|close, refill, then|core.19/3 sys.2 insurance.2/10|(3, (108)) -> (3, (108))|gone 0
+2 same|close, refill, then|core.19/3 sys.2 insurance.4/4|(3, (514)) -> (3, (514))|gone 0
+6 same|close, refill, then|core.19/3 sys.2 reward.0/12|(3, AccountAlreadyInitialized) -> (3, AccountAlreadyInitialized)|gone 0
+5 same|close, refill, then|core.19/3 sys.2 reward.1/10|(3, AccountAlreadyInitialized) -> (3, AccountAlreadyInitialized)|gone 0
+1 same|close, refill, then|governance.8/4 sys.2 governance.4/4|(3, IllegalOwner) -> (3, IllegalOwner)|gone 0
+1 same|close, refill, then|governance.8/4 sys.2 governance.8/4|(3, (701)) -> (3, (701))|gone 0
+1 same|close, refill, then|governance.9/3 sys.2 governance.10/4|(3, (701)) -> (3, (701))|gone 0
+1 same|close, refill, then|governance.9/3 sys.2 governance.3/3|(3, AccountAlreadyInitialized) -> (3, AccountAlreadyInitialized)|gone 0
+1 same|close, refill, then|governance.9/3 sys.2 governance.4/4|(3, (701)) -> (3, (701))|gone 0
+1 same|close, refill, then|governance.9/3 sys.2 governance.5/3|(3, (701)) -> (3, (701))|gone 0
+1 same|close, refill, then|governance.9/3 sys.2 governance.9/3|(3, (701)) -> (3, (701))|gone 0
+3 same|close, refill, then|incentives.6/3 sys.2 incentives.2/6|(3, (818)) -> (3, (818))|gone 0
+1 same|close, refill, then|incentives.6/3 sys.2 incentives.3/8|(3, (701)) -> (3, (701))|gone 0
+3 same|close, refill, then|incentives.6/3 sys.2 incentives.6/3|(3, InvalidAccountData) -> (3, InvalidAccountData)|gone 0
+2 same|close, refill, then|insurance.3/2 sys.2 insurance.1/10|(3, (100)) -> (3, (100))|gone 0
+1 same|close, refill, then|insurance.3/2 sys.2 insurance.1/10|(3, (101)) -> (3, (101))|gone 0
+4 same|close, refill, then|insurance.3/2 sys.2 insurance.1/10|(3, (110)) -> (3, (110))|gone 0
+1 same|close, refill, then|insurance.3/2 sys.2 insurance.1/10|(3, IllegalOwner) -> (3, IllegalOwner)|gone 0
+3 same|close, refill, then|insurance.3/2 sys.2 insurance.1/10|(3, InvalidAccountData) -> (3, InvalidAccountData)|gone 0
+11 same|close, refill, then|insurance.3/2 sys.2 insurance.2/10|(3, (100)) -> (3, (100))|gone 0
+11 same|close, refill, then|insurance.3/2 sys.2 insurance.3/2|(3, (100)) -> (3, (100))|gone 0
+7 same|close, refill, then|insurance.3/2 sys.2 insurance.4/4|(3, (100)) -> (3, (100))|gone 0
+11 same|close, refill, then|reward.4/9 sys.2 reward.2/8|(3, (409)) -> (3, (409))|gone 0
+11 same|close, refill, then|reward.4/9 sys.2 reward.4/9|(3, (100)) -> (3, (100))|gone 0
+4 same|close, refill, then|vault.3/11 sys.2 vault.2/10|(3, (100)) -> (3, (100))|gone 0
+4 same|close, refill, then|vault.3/11 sys.2 vault.3/11|(3, (100)) -> (3, (100))|gone 0
+1 same|close, refill, then|vault.3/14 sys.2 vault.2/11|(3, (100)) -> (3, (100))|gone 0
+3 same|close, refill, then|vault.3/14 sys.2 vault.2/13|(3, (100)) -> (3, (100))|gone 0
+3 same|close, refill, then|vault.3/14 sys.2 vault.3/14|(3, (100)) -> (3, (100))|gone 0
+30 same|create in it|sys.0 core.0/6|OK -> OK|gone 0
+30 same|create in it|sys.0 core.2/5|OK -> OK|gone 0
+30 same|create in it|sys.0 core.5/3|OK -> OK|gone 0
+7 same|create in it|sys.0 ewma_oracle.0/5|OK -> OK|gone 0
+2 same|create in it|sys.0 ewma_oracle.0/6|OK -> OK|gone 0
+7 same|create in it|sys.0 governance.0/4|OK -> OK|gone 0
+11 same|create in it|sys.0 governance.1/7|OK -> OK|gone 0
+21 same|create in it|sys.0 governance.3/3|OK -> OK|gone 0
+30 same|create in it|sys.0 governance.4/4|OK -> OK|gone 0
+1 same|create in it|sys.0 incentives.0/3|OK -> OK|gone 0
+20 same|create in it|sys.0 incentives.0/4|OK -> OK|gone 0
+6 same|create in it|sys.0 incentives.0/5|OK -> OK|gone 0
+13 same|create in it|sys.0 incentives.1/3|OK -> OK|gone 0
+11 same|create in it|sys.0 incentives.2/6|OK -> OK|gone 0
+8 same|create in it|sys.0 incentives.4/4|OK -> OK|gone 0
+30 same|create in it|sys.0 insurance.1/10|OK -> OK|gone 0
+10 same|create in it|sys.0 limit_matcher.0/4|OK -> OK|gone 0
+8 same|create in it|sys.0 matcher.0/2|OK -> OK|gone 0
+30 same|create in it|sys.0 oracle_adapter.0/5|OK -> OK|gone 0
+1 same|create in it|sys.0 oracle_adapter.0/6|OK -> OK|gone 0
+30 same|create in it|sys.0 oracle_amm_matcher.0/6|OK -> OK|gone 0
+2 same|create in it|sys.0 oracle_amm_matcher.0/9|OK -> OK|gone 0
+18 same|create in it|sys.0 reward.0/12|OK -> OK|gone 0
+1 same|create in it|sys.0 reward.0/13|OK -> OK|gone 0
+19 same|create in it|sys.0 reward.1/10|OK -> OK|gone 0
+15 same|create in it|sys.0 reward.2/8|OK -> OK|gone 0
+30 same|create in it|sys.0 vault.0/8|OK -> OK|gone 0
+30 same|create in it|sys.0 vault.2/10|OK -> OK|gone 0
+1 same|create in it|sys.0 vault.2/11|OK -> OK|gone 0
+6 same|create in it|sys.0 vault.2/13|OK -> OK|gone 0
+30 same|lamports, allocate, use|sys.2 sys.8 sys.1 core.0/6|OK -> OK|gone 0
+30 same|lamports, allocate, use|sys.2 sys.8 sys.1 core.2/5|OK -> OK|gone 0
+30 same|lamports, allocate, use|sys.2 sys.8 sys.1 core.5/3|OK -> OK|gone 0
+7 same|lamports, allocate, use|sys.2 sys.8 sys.1 ewma_oracle.0/5|OK -> OK|gone 0
+2 same|lamports, allocate, use|sys.2 sys.8 sys.1 ewma_oracle.0/6|OK -> OK|gone 0
+7 same|lamports, allocate, use|sys.2 sys.8 sys.1 governance.0/4|OK -> OK|gone 0
+11 same|lamports, allocate, use|sys.2 sys.8 sys.1 governance.1/7|OK -> OK|gone 0
+21 same|lamports, allocate, use|sys.2 sys.8 sys.1 governance.3/3|OK -> OK|gone 0
+30 same|lamports, allocate, use|sys.2 sys.8 sys.1 governance.4/4|OK -> OK|gone 0
+1 same|lamports, allocate, use|sys.2 sys.8 sys.1 incentives.0/3|OK -> OK|gone 0
+20 same|lamports, allocate, use|sys.2 sys.8 sys.1 incentives.0/4|OK -> OK|gone 0
+6 same|lamports, allocate, use|sys.2 sys.8 sys.1 incentives.0/5|OK -> OK|gone 0
+13 same|lamports, allocate, use|sys.2 sys.8 sys.1 incentives.1/3|OK -> OK|gone 0
+11 same|lamports, allocate, use|sys.2 sys.8 sys.1 incentives.2/6|OK -> OK|gone 0
+8 same|lamports, allocate, use|sys.2 sys.8 sys.1 incentives.4/4|OK -> OK|gone 0
+30 same|lamports, allocate, use|sys.2 sys.8 sys.1 insurance.1/10|OK -> OK|gone 0
+10 same|lamports, allocate, use|sys.2 sys.8 sys.1 limit_matcher.0/4|OK -> OK|gone 0
+8 same|lamports, allocate, use|sys.2 sys.8 sys.1 matcher.0/2|OK -> OK|gone 0
+30 same|lamports, allocate, use|sys.2 sys.8 sys.1 oracle_adapter.0/5|OK -> OK|gone 0
+1 same|lamports, allocate, use|sys.2 sys.8 sys.1 oracle_adapter.0/6|OK -> OK|gone 0
+30 same|lamports, allocate, use|sys.2 sys.8 sys.1 oracle_amm_matcher.0/6|OK -> OK|gone 0
+2 same|lamports, allocate, use|sys.2 sys.8 sys.1 oracle_amm_matcher.0/9|OK -> OK|gone 0
+18 same|lamports, allocate, use|sys.2 sys.8 sys.1 reward.0/12|OK -> OK|gone 0
+1 same|lamports, allocate, use|sys.2 sys.8 sys.1 reward.0/13|OK -> OK|gone 0
+19 same|lamports, allocate, use|sys.2 sys.8 sys.1 reward.1/10|OK -> OK|gone 0
+15 same|lamports, allocate, use|sys.2 sys.8 sys.1 reward.2/8|OK -> OK|gone 0
+30 same|lamports, allocate, use|sys.2 sys.8 sys.1 vault.0/8|OK -> OK|gone 0
+30 same|lamports, allocate, use|sys.2 sys.8 sys.1 vault.2/10|OK -> OK|gone 0
+1 same|lamports, allocate, use|sys.2 sys.8 sys.1 vault.2/11|OK -> OK|gone 0
+6 same|lamports, allocate, use|sys.2 sys.8 sys.1 vault.2/13|OK -> OK|gone 0

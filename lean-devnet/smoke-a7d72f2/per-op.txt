@@ -1,0 +1,113 @@
+ewma_oracle   direct  op 0: test calls ok 10 / err 11 | base 1309..1393, change 5..7 | all -1089..7 | ok mean 1338 CU, change 5..7 mean +5.4
+ewma_oracle   direct  op 1: test calls ok 62 / err 13 | base 2374..2711, change 0..0 | all 0..0 | ok mean 2511 CU, change 0..0 mean +0.0
+ewma_oracle   direct  op 2: test calls ok 4 / err 8 | base 761..762, change 0..0 | all 0..0 | ok mean 763 CU, change 0..0 mean +0.0
+governance_module   direct  op 0: test calls ok 14 / err 1 | base 1948..9448, change 2..2 | all -9212..2 | ok mean 5877 CU, change 2..2 mean +2.0
+governance_module   direct  op 1: test calls ok 17 / err 0 | base 3457..10957, change 4..4 | all -1399500..4 | ok mean 8946 CU, change 4..4 mean +4.0
+governance_module   direct  op 10: test calls ok 6 / err 5 | base 681..681, change 6..6 | all -477..6 | ok mean 683 CU, change 6..6 mean +6.0
+governance_module   direct  op 2: test calls ok 2 / err 1 | base 2065..2065, change 4..4 | all -1399466..4 | ok mean 2066 CU, change 4..4 mean +4.0
+governance_module   direct  op 3: test calls ok 27 / err 2 | base 493..493, change 4..4 | all -297..4 | ok mean 496 CU, change 4..4 mean +4.0
+governance_module   direct  op 4: test calls ok 64 / err 6 | base 2161..9661, change 6..6 | all -7928..6 | ok mean 3644 CU, change 6..6 mean +6.0
+governance_module   direct  op 5: test calls ok 12 / err 1 | base 487..487, change 4..4 | all -315..4 | ok mean 490 CU, change 4..4 mean +4.0
+governance_module   direct  op 6: test calls ok 9 / err 2 | base 4180..9885, change 0..0 | all 0..0 | ok mean 6350 CU, change 0..0 mean +0.0
+governance_module   direct  op 7: test calls ok 1 / err 1 | base 425..425, change 2..2 | all -229..2 | ok mean 427 CU, change 2..2 mean +2.0
+governance_module   direct  op 8: test calls ok 3 / err 2 | base 1933..3433, change 2..2 | all -9070..2 | ok mean 2123 CU, change 2..2 mean +2.0
+governance_module   direct  op 9: test calls ok 4 / err 2 | base 454..456, change 4..4 | all -256..4 | ok mean 458 CU, change 4..4 mean +4.0
+incentives_module   direct  op 0: test calls ok 19 / err 3 | base 4014..14827, change 2..6 | all -14543..6 | ok mean 8439 CU, change 2..6 mean +4.2
+incentives_module   direct  op 1: test calls ok 14 / err 1 | base 2194..5194, change 6..6 | all -4979..6 | ok mean 4548 CU, change 6..6 mean +6.0
+incentives_module   direct  op 2: test calls ok 15 / err 8 | base 4203..11751, change 8..8 | all -11434..8 | ok mean 6138 CU, change 8..8 mean +8.0
+incentives_module   direct  op 3: test calls ok 8 / err 2 | base 2128..2190, change 6..6 | all -1399451..6 | ok mean 2136 CU, change 6..6 mean +6.0
+incentives_module   direct  op 4: test calls ok 9 / err 8 | base 2218..17421, change 4..6 | all -17170..6 | ok mean 6951 CU, change 4..6 mean +4.5
+incentives_module   direct  op 5: test calls ok 17 / err 4 | base 4192..17404, change 0..0 | all 0..0 | ok mean 7125 CU, change 0..0 mean +0.0
+incentives_module   direct  op 6: test calls ok 4 / err 9 | base 451..453, change 4..4 | all -280..4 | ok mean 453 CU, change 4..4 mean +4.0
+incentives_module   direct  op 8: test calls ok 4 / err 4 | base 455..14146, change 2..4 | all -13925..4 | ok mean 1942 CU, change 2..4 mean +2.4
+incentives_module   made up  op 6: test calls ok 0 / err 9, fault sets 0+2, cases 2517 (success 1), different 0 | all 0..4 | ok mean 474 CU, change 4..4 mean +4.0
+incentives_module   made up  op 7: test calls ok 3 / err 0 | base 2174..15674, change 4..4 | all -15420..4 | ok mean 5099 CU, change 4..4 mean +4.0
+insurance_module   direct  op 0: test calls ok 31 / err 14 | base 4354..4366, change 0..0 | all 0..0 | ok mean 4359 CU, change 0..0 mean +0.0
+insurance_module   direct  op 1: test calls ok 46 / err 23 | base 4354..6621, change 0..0 | all 0..0 | ok mean 4426 CU, change 0..0 mean +0.0
+insurance_module   direct  op 2: test calls ok 35 / err 28 | base 1378..6602, change 0..0 | all 0..0 | ok mean 3313 CU, change 0..0 mean +0.0
+insurance_module   direct  op 3: test calls ok 13 / err 0 | base 319..319, change 0..0 | all 0..0 | ok mean 323 CU, change 0..0 mean +0.0
+insurance_module   direct  op 4: test calls ok 13 / err 6 | base 725..928, change 0..0 | all 0..0 | ok mean 766 CU, change 0..0 mean +0.0
+insurance_module   direct  op 5: test calls ok 1 / err 1 | base 431..431, change 0..0 | all 0..0 | ok mean 432 CU, change 0..0 mean +0.0
+insurance_module   made up  op 0: test calls ok 243 / err 0 | base 3147..4366, change 0..0 | all 0..0 | ok mean 4104 CU, change 0..0 mean +0.0
+insurance_module   made up  op 1: test calls ok 230 / err 130 | base 4318..4518, change 0..0 | all 0..0 | ok mean 4365 CU, change 0..0 mean +0.0
+limit_matcher   direct  op 0: test calls ok 11 / err 2 | base 1064..1064, change 2..2 | all -870..2 | ok mean 1064 CU, change 2..2 mean +2.0
+limit_matcher   direct  op 1: test calls ok 32 / err 1 | base 369..407, change 0..2 | all -261..3 | ok mean 390 CU, change 0..3 mean +1.6
+limit_matcher   direct  op 3: test calls ok 3 / err 0 | base 275..295, change -17..-11 | all -152..2 | ok mean 281 CU, change -17..-1 mean -11.4
+limit_matcher   direct  op 4: test calls ok 1 / err 0 | base 732..732, change 2..2 | all -591..2 | ok mean 732 CU, change 2..2 mean +2.0
+limit_matcher   direct  op 5: test calls ok 5 / err 3 | base 388..389, change 0..0 | all 0..0 | ok mean 389 CU, change 0..0 mean +0.0
+limit_matcher   through CPI Core op 23: test calls ok 22 / err 18 | base 769..1531, change 0..0 | all 0..0 | ok mean 1016 CU, change 0..0 mean +0.0
+matcher   direct  op 0: test calls ok 9 / err 2 | base 442..453, change 2..2 | all -314..2 | ok mean 446 CU, change 2..2 mean +2.0
+matcher   direct  op 2: test calls ok 5 / err 2 | base 334..1245, change 0..0 | all 0..0 | ok mean 826 CU, change 0..0 mean +0.0
+matcher   inner as direct  op 2: test calls ok 10 / err 0 | base 322..343, change 0..0 | all 0..0 | ok mean 328 CU, change 0..0 mean +0.0
+matcher   made up  op 1: test calls ok 27 / err 0 | base 157..157, change 0..0 | all 0..0 | ok mean 160 CU, change 0..0 mean +0.0
+matcher   through CPI Core op 23: test calls ok 9 / err 1 | base 322..343, change 0..0 | all 0..0 | ok mean 335 CU, change 0..0 mean +0.0
+oracle_adapter   direct  op 0: test calls ok 42 / err 7 | base 722..870, change 5..8 | all -554..8 | ok mean 751 CU, change 5..8 mean +5.0
+oracle_adapter   direct  op 1: test calls ok 385 / err 5 | base 2398..3416, change 0..0 | all 0..0 | ok mean 2688 CU, change 0..0 mean +0.0
+oracle_adapter   made feed  op 1: test calls ok 576 / err 384 | base 2300..4260, change 0..0 | all 0..0 | ok mean 3277 CU, change 0..0 mean +0.0
+oracle_amm_matcher   direct  op 0: test calls ok 39 / err 12 | base 2911..3684, change 5..8 | all -3310..11 | ok mean 3088 CU, change 5..11 mean +5.5
+oracle_amm_matcher   direct  op 2: test calls ok 40 / err 6 | base 1270..2252, change 0..0 | all 0..0 | ok mean 1675 CU, change 0..0 mean +0.0
+oracle_amm_matcher   direct  op 3: test calls ok 1 / err 2 | base 414..414, change 2..2 | all -249..2 | ok mean 414 CU, change 2..2 mean +2.0
+oracle_amm_matcher   direct  op 4: test calls ok 1 / err 2 | base 397..397, change 2..2 | all -231..2 | ok mean 397 CU, change 2..2 mean +2.0
+oracle_amm_matcher   inner as direct  op 2: test calls ok 69 / err 18 | base 1151..2176, change 0..0 | all 0..0 | ok mean 1490 CU, change 0..0 mean +0.0
+oracle_amm_matcher   inner as direct  op 3: test calls ok 6 / err 0 | base 414..414, change 2..2 | all -249..2 | ok mean 414 CU, change 2..2 mean +2.0
+oracle_amm_matcher   inner as direct  op 4: test calls ok 5 / err 0 | base 397..397, change 2..2 | all -231..2 | ok mean 397 CU, change 2..2 mean +2.0
+oracle_amm_matcher   made feed  op 2: test calls ok 41 / err 19 | base 1096..2600, change 0..0 | all 0..0 | ok mean 1641 CU, change 0..0 mean +0.0
+oracle_amm_matcher   through CPI Core op 23: test calls ok 68 / err 19 | base 1151..2176, change 0..0 | all 0..0 | ok mean 1391 CU, change 0..0 mean +0.0
+oracle_amm_matcher   through CPI Vault/other op 7: test calls ok 6 / err 0 | base 414..414, change 2..2 | all -249..2 | ok mean 414 CU, change 2..2 mean +2.0
+oracle_amm_matcher   through CPI Vault/other op 8: test calls ok 5 / err 0 | base 397..397, change 2..2 | all -231..2 | ok mean 397 CU, change 2..2 mean +2.0
+percolator   direct  op 0: test calls ok 141 / err 7 | base 5325..7287, change 2..2 | all -5076..2 | ok mean 5527 CU, change 2..2 mean +2.0
+percolator   direct  op 10: test calls ok 339 / err 29 | base 770..1806, change 7..7 | all -741..7 | ok mean 1055 CU, change 7..7 mean +7.0
+percolator   direct  op 11: test calls ok 461 / err 38 | base 2772..13743, change 7..7 | all -13437..7 | ok mean 3624 CU, change 7..7 mean +7.0
+percolator   direct  op 12: test calls ok 59 / err 35 | base 2640..7978, change 0..0 | all 0..0 | ok mean 5905 CU, change 0..0 mean +0.0
+percolator   direct  op 13: test calls ok 81 / err 7 | base 1343..2581, change 0..0 | all 0..0 | ok mean 1566 CU, change 0..0 mean +0.0
+percolator   direct  op 14: test calls ok 30 / err 8 | base 319..319, change 2..2 | all -171..2 | ok mean 319 CU, change 2..2 mean +2.0
+percolator   direct  op 16: test calls ok 41 / err 0 | base 452..474, change 3..3 | all -323..3 | ok mean 473 CU, change 3..3 mean +3.0
+percolator   direct  op 17: test calls ok 36 / err 5 | base 651..732, change 6..6 | all -529..6 | ok mean 658 CU, change 6..6 mean +6.0
+percolator   direct  op 19: test calls ok 20 / err 8 | base 686..1153, change 2..2 | all -969..2 | ok mean 1102 CU, change 2..2 mean +2.0
+percolator   direct  op 2: test calls ok 237 / err 13 | base 728..935, change 4..4 | all -701..4 | ok mean 888 CU, change 4..4 mean +4.0
+percolator   direct  op 21: test calls ok 3 / err 1 | base 1871..1871, change 0..0 | all 0..0 | ok mean 1872 CU, change 0..0 mean +0.0
+percolator   direct  op 22: test calls ok 30 / err 0 | base 218..218, change 2..2 | all -35..2 | ok mean 218 CU, change 2..2 mean +2.0
+percolator   direct  op 23: test calls ok 99 / err 40 | base 4932..13596, change 0..0 | all 0..0 | ok mean 6266 CU, change 0..0 mean +0.0
+percolator   direct  op 24: test calls ok 40 / err 1 | base 1778..1778, change 0..0 | all 0..0 | ok mean 1782 CU, change 0..0 mean +0.0
+percolator   direct  op 25: test calls ok 4 / err 3 | base 1873..1873, change 0..0 | all 0..0 | ok mean 1874 CU, change 0..0 mean +0.0
+percolator   direct  op 4: test calls ok 7250 / err 13 | base 464..1026, change 3..3 | all -617..3 | ok mean 701 CU, change 3..3 mean +3.0
+percolator   direct  op 5: test calls ok 465 / err 2 | base 1093..1093, change 4..4 | all -925..4 | ok mean 1094 CU, change 4..4 mean +4.0
+percolator   direct  op 6: test calls ok 465 / err 7 | base 1755..4079, change 0..0 | all 0..0 | ok mean 2045 CU, change 0..0 mean +0.0
+percolator   direct  op 7: test calls ok 69 / err 15 | base 2212..4351, change 0..0 | all 0..0 | ok mean 2616 CU, change 0..0 mean +0.0
+percolator   direct  op 8: test calls ok 32 / err 1 | base 1765..1765, change 0..0 | all 0..0 | ok mean 1769 CU, change 0..0 mean +0.0
+percolator   direct  op 9: test calls ok 4 / err 4 | base 1860..1860, change 0..0 | all 0..0 | ok mean 1861 CU, change 0..0 mean +0.0
+percolator   inner as direct  op 12: test calls ok 0 / err 4, fault sets 0+1, cases 3194 (success 1), different 0 | all 0..0 | ok mean 5941 CU, change 0..0 mean +0.0
+percolator   inner as direct  op 21: test calls ok 0 / err 13, fault sets 0+1, cases 2062 (success 1), different 0 | all 0..0 | ok mean 1872 CU, change 0..0 mean +0.0
+percolator   inner as direct  op 22: test calls ok 0 / err 21, fault sets 0+1, cases 2546 (success 1), different 0 | all 0..2 | ok mean 218 CU, change 2..2 mean +2.0
+percolator   inner as direct  op 24: test calls ok 9 / err 0 | base 1778..1778, change 0..0 | all 0..0 | ok mean 1780 CU, change 0..0 mean +0.0
+percolator   inner as direct  op 25: test calls ok 0 / err 1, fault sets 0+1, cases 1749 (success 1), different 0 | all 0..0 | ok mean 1873 CU, change 0..0 mean +0.0
+percolator   inner as direct  op 4: test calls ok 0 / err 447, fault sets 0+1, cases 1817 (success 1), different 0 | all 0..3 | ok mean 464 CU, change 3..3 mean +3.0
+percolator   inner as direct  op 5: test calls ok 0 / err 33, fault sets 0+2, cases 1973 (success 1), different 0 | all 0..4 | ok mean 1093 CU, change 4..4 mean +4.0
+percolator   inner as direct  op 6: test calls ok 44 / err 4 | base 1755..3959, change 0..0 | all 0..0 | ok mean 1965 CU, change 0..0 mean +0.0
+percolator   inner as direct  op 7: test calls ok 0 / err 33, fault sets 0+3, cases 7211 (success 4), different 0 | all 0..0 | ok mean 2753 CU, change 0..0 mean +0.0
+percolator   inner as direct  op 8: test calls ok 37 / err 0 | base 1765..3969, change 0..0 | all 0..0 | ok mean 1995 CU, change 0..0 mean +0.0
+percolator   inner as direct  op 9: test calls ok 0 / err 24, fault sets 0+1, cases 1676 (success 1), different 0 | all 0..0 | ok mean 1860 CU, change 0..0 mean +0.0
+percolator   through CPI Vault/other op 0: test calls ok 32 / err 1 | base 1093..1093, change 4..4 | all -925..4 | ok mean 1093 CU, change 4..4 mean +4.0
+percolator   through CPI Vault/other op 1: test calls ok 526 / err 1 | base 218..3969, change 0..3 | all -412..3 | ok mean 1353 CU, change 0..3 mean +0.9
+percolator   through CPI Vault/other op 2: test calls ok 69 / err 0 | base 1755..3959, change 0..0 | all 0..0 | ok mean 1856 CU, change 0..0 mean +0.0
+percolator   through CPI Vault/other op 3: test calls ok 28 / err 1 | base 2212..4256, change 0..0 | all 0..0 | ok mean 2891 CU, change 0..0 mean +0.0
+percolator   through CPI Vault/other op 4: test calls ok 2 / err 2 | base 7696..8052, change 0..0 | all 0..0 | ok mean 7733 CU, change 0..0 mean +0.0
+percolator   through CPI Vault/other op 9: test calls ok 4 / err 0 | base 2212..2212, change 0..0 | all 0..0 | ok mean 2212 CU, change 0..0 mean +0.0
+percolator_vault   direct  op 0: test calls ok 32 / err 9 | base 3154..3168, change 2..2 | all -2849..2 | ok mean 3161 CU, change 2..2 mean +2.0
+percolator_vault   direct  op 1: test calls ok 21 / err 12 | base 2012..2061, change 2..2 | all -1318..2 | ok mean 2013 CU, change 2..2 mean +2.0
+percolator_vault   direct  op 2: test calls ok 44 / err 11 | base 4482..6786, change 9..15 | all -1399101..15 | ok mean 4870 CU, change 9..15 mean +9.1
+percolator_vault   direct  op 3: test calls ok 28 / err 29 | base 5249..8533, change 0..0 | all 0..0 | ok mean 6931 CU, change 0..0 mean +0.0
+percolator_vault   direct  op 4: test calls ok 2 / err 12 | base 12531..12791, change 0..0 | all 0..0 | ok mean 12557 CU, change 0..0 mean +0.0
+percolator_vault   direct  op 5: test calls ok 21 / err 2 | base 1093..1628, change 0..0 | all 0..0 | ok mean 1510 CU, change 0..0 mean +0.0
+percolator_vault   direct  op 6: test calls ok 8 / err 5 | base 623..627, change 0..0 | all 0..0 | ok mean 628 CU, change 0..0 mean +0.0
+percolator_vault   direct  op 7: test calls ok 6 / err 6 | base 2105..2277, change 0..0 | all 0..0 | ok mean 2251 CU, change 0..0 mean +0.0
+percolator_vault   direct  op 8: test calls ok 5 / err 7 | base 2023..2023, change 0..0 | all 0..0 | ok mean 2023 CU, change 0..0 mean +0.0
+percolator_vault   direct  op 9: test calls ok 4 / err 15 | base 5244..5579, change 0..0 | all 0..0 | ok mean 5538 CU, change 0..0 mean +0.0
+percolator_vault   made up  op 9: test calls ok 28 / err 0 | base 5409..8680, change 0..0 | all 0..0 | ok mean 7268 CU, change 0..0 mean +0.0
+reward_module   direct  op 0: test calls ok 20 / err 27 | base 2123..3048, change 2..2 | all -2488..2 | ok mean 2520 CU, change 2..2 mean +2.0
+reward_module   direct  op 1: test calls ok 20 / err 5 | base 1318..6633, change 2..2 | all -4091..2 | ok mean 3332 CU, change 2..2 mean +2.0
+reward_module   direct  op 2: test calls ok 17 / err 7 | base 2248..2331, change 2..2 | all -1399057..2 | ok mean 2326 CU, change 2..2 mean +2.0
+reward_module   direct  op 3: test calls ok 13 / err 0 | base 2151..2312, change 0..0 | all 0..0 | ok mean 2289 CU, change 0..0 mean +0.0
+reward_module   direct  op 4: test calls ok 11 / err 0 | base 1010..4503, change 0..0 | all 0..0 | ok mean 2285 CU, change 0..0 mean +0.0
+reward_module   made up  op 0: test calls ok 4 / err 0 | base 2119..2390, change 2..2 | all -1814..2 | ok mean 2347 CU, change 2..2 mean +2.0
+reward_module   made up  op 3: test calls ok 6 / err 0 | base 868..2428, change 0..0 | all 0..0 | ok mean 1012 CU, change 0..0 mean +0.0

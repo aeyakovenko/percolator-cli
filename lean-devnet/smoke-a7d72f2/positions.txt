@@ -1,0 +1,252 @@
+0 lamports on one account of a call that otherwise works. position:owner, first bytes, size. System-owned accounts are left out (all still accepted).
+ewma_oracle direct op 0
+   refused now: 0:own blank 376B; 4:other owner 133B; 4:other owner 392B; 5:other owner 133B
+   still accepted: 3:percolator.so PTKM 464B
+ewma_oracle direct op 1
+   refused by a program it calls (the called programs are the new files on both sides), or refused before too: 1:percolator.so PTKM 464B
+   still accepted: 0:own OAWE 376B; 2:other owner 133B
+ewma_oracle direct op 2
+   still accepted: 0:own OAWE 376B; 1:percolator.so PTKM 464B; 2:other owner 133B; 2:other owner 392B
+governance_module direct op 0
+   refused now: 0:own blank 88B
+   still accepted: 1:token 82B; 2:token 165B
+governance_module direct op 1
+   refused now: 0:own LRVG 88B; 1:own blank 88B
+   still accepted: 3:token 165B; 4:token 82B; 5:token 165B
+governance_module direct op 10
+   refused now: 0:own PRVG 144B; 1:own PRVG 144B; 2:own LRVG 88B
+   still accepted: 3:token 82B
+governance_module direct op 2
+   refused now: 0:own LRVG 88B; 1:own SEVG 88B
+   still accepted: 3:token 165B; 4:token 82B; 5:token 165B
+governance_module direct op 3
+   refused now: 0:own LRVG 88B; 1:own blank 144B
+   still accepted: 2:token 82B
+governance_module direct op 4
+   refused now: 0:own PRVG 144B; 1:own SEVG 88B; 2:own blank 80B
+governance_module direct op 5
+   refused now: 0:own PRVG 144B; 1:own LRVG 88B
+   still accepted: 2:token 82B
+governance_module direct op 6
+governance_module direct op 7
+   refused now: 0:own SEVG 88B
+governance_module direct op 8
+   refused now: 0:own TVVG 80B
+governance_module direct op 9
+   refused now: 0:own PRVG 144B; 1:own LRVG 88B
+incentives_module direct op 0
+   refused now: 0:own blank 208B; 3:own blank 144B; 4:own blank 144B
+   still accepted: 1:token 82B
+incentives_module direct op 1
+   refused now: 0:own GCNI 208B; 1:own TCNI 144B; 2:own blank 104B
+incentives_module direct op 2
+   refused now: 0:own GCNI 208B; 1:own TCNI 144B; 2:own PCNI 104B; 3:own KCNI 160B; 3:own blank 160B
+   still accepted: 4:insurance_module.so RSNI 136B; 4:other owner RLVP 152B
+incentives_module direct op 3
+   refused now: 0:own GCNI 208B; 1:own PCNI 104B; 2:own KCNI 160B
+   still accepted: 4:token 82B; 5:token 165B
+incentives_module direct op 4
+   refused now: 0:own GCNI 208B; 2:own blank 80B; 3:own 144B; 3:own TCNI 144B; 3:own blank 144B
+   still accepted: 1:governance_module.so PRVG 144B; 3:own TCNI 144B
+incentives_module direct op 5
+incentives_module direct op 6
+   refused now: 0:own GCNI 208B; 1:own KCNI 160B
+incentives_module direct op 8
+   refused now: 0:own GCNI 208B; 2:own TCNI 144B
+   still accepted: 1:governance_module.so PRVG 144B; 2:own TCNI 144B
+incentives_module made up op 7
+   refused now: 0:own GCNI 208B; 2:own ACNI 80B
+   still accepted: 1:governance_module.so PRVG 144B
+insurance_module direct op 0
+   still accepted: 2:percolator.so PTKM 464B; 3:percolator.so XEDP 136B; 4:token 82B
+insurance_module direct op 1
+   still accepted: 0:own PSNI 168B; 1:own 136B; 1:own RSNI 136B; 1:own blank 136B; 3:percolator.so XEDP 136B; 4:percolator.so PTKM 464B; 5:token 165B; 6:token 82B; 7:token 165B
+insurance_module direct op 2
+   still accepted: 0:own PSNI 168B; 1:own RSNI 136B; 3:percolator.so XEDP 136B; 4:percolator.so 1B; 4:percolator.so PTKM 464B; 4:percolator.so blank 15B; 4:percolator.so blank 463B; 5:other owner 165B; 5:token 165B; 6:other owner 239B; 6:token 82B; 7:other owner 165B; 7:token 165B
+insurance_module direct op 3
+   still accepted: 0:own RSNI 136B
+insurance_module direct op 4
+   still accepted: 0:own PSNI 168B; 1:own RSNI 136B; 3:percolator.so 1B; 3:percolator.so PTKM 464B; 3:percolator.so blank 15B; 3:percolator.so blank 463B
+insurance_module direct op 5
+   still accepted: 0:own RSNI 136B
+insurance_module made up op 0
+   still accepted: 2:percolator.so PTKM 464B; 3:percolator.so XEDP 136B; 4:token 82B
+insurance_module made up op 1
+   still accepted: 0:own PSNI 168B; 1:own 136B; 1:own RSNI 136B; 1:own blank 136B; 3:percolator.so XEDP 136B; 4:percolator.so PTKM 464B; 5:token 165B; 6:token 82B; 7:token 165B
+limit_matcher direct op 0
+   refused now: 0:own blank 896B
+   still accepted: 3:percolator.so XEDP 136B
+limit_matcher direct op 1
+   refused now: 0:own TERM 896B
+limit_matcher direct op 3
+   refused now: 0:own TERM 896B
+limit_matcher direct op 4
+   refused now: 0:own TERM 896B
+limit_matcher direct op 5
+   still accepted: 0:own TERM 896B; 1:percolator.so PTKM 464B
+limit_matcher through CPI Core op 23
+   still accepted: 0:percolator.so XEDP 136B; 1:percolator.so OLFP 976B; 3:percolator.so OLFP 976B; 5:own TERM 896B; 6:percolator.so PTKM 464B; 7:percolator.so PTKM 464B
+matcher direct op 0
+   refused now: 0:own blank 272B
+matcher direct op 2
+   still accepted: 0:own TERM 272B
+matcher inner as direct op 2
+   still accepted: 0:own TERM 272B
+matcher made up op 1
+   still accepted: 0:own TERM 272B
+matcher through CPI Core op 23
+   still accepted: 0:percolator.so XEDP 136B; 1:percolator.so OLFP 976B; 3:percolator.so OLFP 976B; 5:own TERM 272B; 6:percolator.so PTKM 464B
+oracle_adapter direct op 0
+   refused now: 0:own blank 312B; 0:own blank 328B; 4:other owner 133B; 4:other owner 134B; 4:other owner DEEF 32B; 4:other owner blank 32B; 5:other owner DEEF 32B
+   still accepted: 3:percolator.so PTKM 464B
+oracle_adapter direct op 1
+   refused by a program it calls (the called programs are the new files on both sides), or refused before too: 1:percolator.so PTKM 464B
+   still accepted: 0:own PDAO 312B; 0:own PDAO 328B; 2:other owner 133B; 2:other owner 134B; 5:other owner DEEF 32B
+oracle_adapter made feed op 1
+   refused by a program it calls (the called programs are the new files on both sides), or refused before too: 1:percolator.so PTKM 464B
+   still accepted: 0:own PDAO 312B; 0:own PDAO 328B; 2:other owner 134B; 5:other owner 134B
+oracle_amm_matcher direct op 0
+   refused now: 0:own blank 1856B; 3:other owner 133B; 3:other owner 134B; 3:other owner DEEF 32B; 3:other owner blank 32B; 6:other owner 133B
+   still accepted: 1:percolator.so OLFP 976B; 1:percolator.so blank 976B; 4:percolator.so PTKM 464B; 5:oracle_adapter.so PDAO 312B; 7:percolator.so PTKM 464B; 8:oracle_adapter.so PDAO 312B
+oracle_amm_matcher direct op 2
+   still accepted: 0:own TERM 1856B; 1:other owner 133B; 1:other owner 134B; 2:percolator.so OLFP 976B
+oracle_amm_matcher direct op 3
+   refused now: 0:own TERM 1856B
+   still accepted: 1:percolator.so OLFP 976B
+oracle_amm_matcher direct op 4
+   refused now: 0:own TERM 1856B
+   still accepted: 1:percolator.so OLFP 976B
+oracle_amm_matcher inner as direct op 2
+   still accepted: 0:own TERM 1856B; 1:other owner 133B; 1:other owner DEEF 32B; 2:percolator.so OLFP 976B
+oracle_amm_matcher inner as direct op 3
+   refused now: 0:own TERM 1856B
+   still accepted: 1:percolator.so OLFP 976B
+oracle_amm_matcher inner as direct op 4
+   refused now: 0:own TERM 1856B
+   still accepted: 1:percolator.so OLFP 976B
+oracle_amm_matcher made feed op 2
+   still accepted: 0:own TERM 1856B; 1:other owner 134B; 1:other owner 2392B; 1:other owner 344B; 2:percolator.so OLFP 976B
+oracle_amm_matcher through CPI Core op 23
+   still accepted: 0:percolator.so XEDP 136B; 1:percolator.so OLFP 976B; 3:percolator.so OLFP 976B; 5:own TERM 1856B; 6:percolator.so PTKM 464B; 7:other owner 133B; 7:other owner DEEF 32B; 8:percolator.so PTKM 464B
+oracle_amm_matcher through CPI Vault/other op 7
+   refused now: 4:own TERM 1856B
+   still accepted: 0:percolator_vault.so TLVP 320B; 1:percolator.so OLFP 976B
+oracle_amm_matcher through CPI Vault/other op 8
+   refused now: 4:own TERM 1856B
+   still accepted: 0:percolator_vault.so TLVP 320B; 1:percolator.so OLFP 976B
+percolator direct op 0
+   refused now: 0:own blank 136B
+   still accepted: 2:token 82B
+percolator direct op 10
+   refused now: 0:own XEDP 136B; 1:own PTKM 464B; 2:own OLFP 976B
+percolator direct op 11
+   refused now: 0:own XEDP 136B; 1:own PTKM 464B; 2:own OLFP 976B; 4:own OLFP 976B
+   still accepted: 6:own PTKM 464B; 7:own PTKM 464B
+percolator direct op 12
+   still accepted: 0:own XEDP 136B; 1:own PTKM 464B; 2:own OLFP 976B; 3:token 165B; 4:token 82B; 5:token 165B; 7:own OLFP 976B; 7:own PTKM 464B; 9:own PTKM 464B
+percolator direct op 13
+   still accepted: 0:own XEDP 136B; 1:own PTKM 464B; 2:own OLFP 976B; 3:own PTKM 464B
+percolator direct op 14
+   refused now: 0:own PTKM 464B
+percolator direct op 16
+   refused now: 0:own XEDP 136B; 1:own PTKM 464B
+percolator direct op 17
+   refused now: 0:own XEDP 136B; 1:own PTKM 464B; 2:own OLFP 976B
+percolator direct op 19
+   refused now: 0:own OLFP 976B; 0:own PTKM 464B
+percolator direct op 2
+   refused now: 0:own XEDP 136B; 1:own blank 464B
+   still accepted: 2:token 82B
+percolator direct op 21
+   still accepted: 0:own XEDP 136B; 1:own PTKM 464B; 3:token 82B; 4:token 165B; 5:token 165B
+percolator direct op 22
+   refused now: 0:own OLFP 976B
+   still accepted: 2:limit_matcher.so TERM 896B; 2:matcher.so TERM 272B
+percolator direct op 23
+   still accepted: 0:own XEDP 136B; 1:own OLFP 976B; 3:own OLFP 976B; 5:limit_matcher.so TERM 896B; 5:matcher.so TERM 272B; 5:oracle_amm_matcher.so TERM 1856B; 6:own PTKM 464B; 7:other owner 133B; 7:own PTKM 464B; 8:own PTKM 464B
+percolator direct op 24
+   still accepted: 0:own XEDP 136B; 1:own PTKM 464B; 3:token 165B; 4:token 82B; 5:token 165B
+percolator direct op 25
+   still accepted: 0:own XEDP 136B; 1:own PTKM 464B; 3:token 165B; 4:token 82B; 5:token 165B
+percolator direct op 4
+   refused now: 0:own PTKM 464B
+percolator direct op 5
+   refused now: 0:own XEDP 136B; 1:own blank 976B
+percolator direct op 6
+   still accepted: 0:own XEDP 136B; 1:own OLFP 976B; 3:token 165B; 4:token 82B; 5:token 165B
+percolator direct op 7
+   still accepted: 0:own XEDP 136B; 1:own OLFP 976B; 3:other owner unknown 165B; 3:token 165B; 4:other owner 239B; 4:token 82B; 5:other owner unknown 165B; 5:token 165B; 7:own PTKM 464B; 8:own PTKM 464B; 9:own PTKM 464B
+percolator direct op 8
+   still accepted: 0:own XEDP 136B; 1:own PTKM 464B; 3:token 165B; 4:token 82B; 5:token 165B
+percolator direct op 9
+   still accepted: 0:own XEDP 136B; 1:own PTKM 464B; 3:token 165B; 4:token 82B; 5:token 165B
+percolator inner as direct op 24
+   still accepted: 0:own XEDP 136B; 1:own PTKM 464B; 3:token 165B; 4:token 82B; 5:token 165B
+percolator inner as direct op 6
+   still accepted: 0:own XEDP 136B; 1:own OLFP 976B; 3:token 165B; 4:token 82B; 5:token 165B
+percolator inner as direct op 8
+   still accepted: 0:own XEDP 136B; 1:own PTKM 464B; 3:token 165B; 4:token 82B; 5:token 165B
+percolator through CPI Vault/other op 0
+   refused now: 2:own XEDP 136B; 3:own blank 976B
+   refused by a program it calls (the called programs are the new files on both sides), or refused before too: 0:percolator_vault.so blank 320B
+   still accepted: 5:token 165B
+percolator through CPI Vault/other op 1
+   refused now: 1:own PTKM 464B; 2:own OLFP 976B
+   refused by a program it calls (the called programs are the new files on both sides), or refused before too: 5:oracle_amm_matcher.so TERM 1856B
+   still accepted: 0:insurance_module.so PSNI 168B; 0:oracle_adapter.so PDAO 312B; 0:percolator_vault.so TLVP 320B; 1:insurance_module.so 136B; 1:insurance_module.so RSNI 136B; 1:insurance_module.so blank 136B; 2:other owner 133B; 3:own XEDP 136B; 4:own PTKM 464B; 5:token 165B; 6:token 82B; 7:token 165B
+percolator through CPI Vault/other op 2
+   refused by a program it calls (the called programs are the new files on both sides), or refused before too: 1:percolator_vault.so RLVP 152B; 1:percolator_vault.so blank 152B
+   still accepted: 0:insurance_module.so PSNI 168B; 0:percolator_vault.so TLVP 320B; 1:insurance_module.so RSNI 136B; 3:other owner unknown 165B; 3:own XEDP 136B; 3:token 165B; 4:own PTKM 464B; 4:own XEDP 136B; 5:own OLFP 976B; 5:token 165B; 6:other owner 239B; 6:token 82B; 7:other owner unknown 165B; 7:token 165B; 10:own PTKM 464B; 11:oracle_amm_matcher.so TERM 1856B; 12:other owner 133B
+percolator through CPI Vault/other op 3
+   still accepted: 0:percolator_vault.so TLVP 320B; 1:percolator_vault.so RLVP 152B; 3:other owner unknown 165B; 3:token 165B; 4:own XEDP 136B; 5:own OLFP 976B; 7:other owner 239B; 7:token 82B; 8:other owner unknown 165B; 8:token 165B; 11:own PTKM 464B; 12:oracle_amm_matcher.so TERM 1856B; 12:own PTKM 464B; 13:oracle_amm_matcher.so TERM 1856B; 13:other owner 133B; 13:own 0B; 14:other owner 133B; 15:other owner 133B
+percolator through CPI Vault/other op 4
+   still accepted: 0:percolator_vault.so TLVP 320B; 1:oracle_amm_matcher.so TERM 1856B; 2:own XEDP 136B; 3:own PTKM 464B; 4:own OLFP 976B; 5:token 165B; 6:token 82B; 7:token 165B; 9:own OLFP 976B; 12:other owner 133B
+percolator through CPI Vault/other op 9
+   still accepted: 0:percolator_vault.so TLVP 320B; 1:percolator_vault.so RLVP 152B; 3:token 165B; 4:own XEDP 136B; 5:own OLFP 976B; 7:token 82B; 8:token 165B
+percolator_vault direct op 0
+   refused now: 0:own blank 320B
+   refused by a program it calls (the called programs are the new files on both sides), or refused before too: 2:percolator.so XEDP 136B; 3:percolator.so blank 976B
+   still accepted: 5:token 165B
+percolator_vault direct op 1
+   refused now: 5:oracle_amm_matcher.so TERM 1856B
+   refused by a program it calls (the called programs are the new files on both sides), or refused before too: 2:percolator.so OLFP 976B
+   still accepted: 0:own TLVP 320B
+percolator_vault direct op 2
+   refused now: 1:own RLVP 152B; 1:own blank 152B
+   still accepted: 0:own TLVP 320B; 3:other owner 165B; 3:token 165B; 4:percolator.so XEDP 136B; 5:percolator.so OLFP 976B; 6:other owner 239B; 6:token 82B; 7:other owner 165B; 7:token 165B; 10:percolator.so PTKM 464B; 11:oracle_amm_matcher.so TERM 1856B; 12:other owner 133B
+percolator_vault direct op 3
+   still accepted: 0:own TLVP 320B; 1:own RLVP 152B; 3:other owner 165B; 3:token 165B; 4:percolator.so XEDP 136B; 5:percolator.so OLFP 976B; 7:other owner 239B; 7:token 82B; 8:other owner 165B; 8:token 165B; 11:percolator.so PTKM 464B; 12:oracle_amm_matcher.so TERM 1856B; 12:percolator.so PTKM 464B; 13:oracle_amm_matcher.so TERM 1856B; 13:other owner 133B; 13:percolator.so 0B; 14:other owner 133B; 15:other owner 133B
+percolator_vault direct op 4
+   still accepted: 0:own TLVP 320B; 1:oracle_amm_matcher.so TERM 1856B; 2:percolator.so XEDP 136B; 3:percolator.so PTKM 464B; 4:percolator.so OLFP 976B; 5:token 165B; 6:token 82B; 7:token 165B; 9:percolator.so OLFP 976B; 12:other owner 133B
+percolator_vault direct op 5
+   still accepted: 0:own TLVP 320B; 1:own RLVP 152B; 3:percolator.so OLFP 976B; 5:percolator.so PTKM 464B
+percolator_vault direct op 6
+   still accepted: 0:own TLVP 320B; 1:own RLVP 152B
+percolator_vault direct op 7
+   refused by a program it calls (the called programs are the new files on both sides), or refused before too: 4:oracle_amm_matcher.so TERM 1856B
+   still accepted: 0:own TLVP 320B; 1:percolator.so OLFP 976B
+percolator_vault direct op 8
+   refused by a program it calls (the called programs are the new files on both sides), or refused before too: 4:oracle_amm_matcher.so TERM 1856B
+   still accepted: 0:own TLVP 320B; 1:percolator.so OLFP 976B
+percolator_vault direct op 9
+   still accepted: 0:own TLVP 320B; 1:own RLVP 152B; 3:token 165B; 4:percolator.so XEDP 136B; 5:percolator.so OLFP 976B; 7:token 82B; 8:token 165B
+percolator_vault made up op 9
+   still accepted: 0:own TLVP 320B; 1:own RLVP 152B; 3:other owner 165B; 3:token 165B; 4:percolator.so XEDP 136B; 5:percolator.so OLFP 976B; 7:other owner 239B; 7:token 82B; 8:other owner 165B; 8:token 165B; 11:percolator.so PTKM 464B; 12:oracle_amm_matcher.so TERM 1856B; 12:percolator.so PTKM 464B; 13:oracle_amm_matcher.so TERM 1856B; 13:other owner 133B; 14:other owner 133B; 15:other owner 133B
+reward_module direct op 0
+   refused now: 0:own blank 408B
+   still accepted: 3:percolator.so XEDP 136B; 4:percolator.so PTKM 464B; 6:token 82B; 7:token 165B; 9:other owner 178B; 9:other owner 82B; 9:token 82B; 10:other owner 165B; 10:token 165B; 12:other owner 170B
+reward_module direct op 1
+   refused now: 1:own blank 112B
+   still accepted: 0:own MWER 408B; 2:percolator.so XEDP 136B; 3:percolator.so PTKM 464B; 5:token 82B; 6:token 165B; 7:token 165B
+reward_module direct op 2
+   refused now: 2:own RDIB 120B; 2:own blank 120B
+   still accepted: 0:own MWER 408B; 1:own HCPE 112B; 4:token 165B; 5:token 165B; 6:token 82B
+reward_module direct op 3
+   still accepted: 0:own MWER 408B; 1:own HCPE 112B; 3:token 165B; 4:token 82B
+reward_module direct op 4
+   still accepted: 0:own MWER 408B; 1:own HCPE 112B; 2:own RDIB 120B; 5:other owner 165B; 5:token 165B; 5:token dLgM 165B; 6:other owner 165B; 6:token 165B; 6:token dLgM 165B; 7:other owner 239B; 7:token 82B
+reward_module made up op 0
+   refused now: 0:own blank 408B
+   still accepted: 3:percolator.so XEDP 136B; 4:percolator.so PTKM 464B; 6:token 82B; 7:token 165B; 10:token 165B; 12:token 165B
+reward_module made up op 3
+   still accepted: 0:own MWER 408B; 1:own HCPE 112B; 3:token 165B; 4:token 82B; 6:token 165B
