@@ -5013,6 +5013,10 @@ for _old, _new, _v, _why in [
 # close_verified now describe the emptied account (no lamports, no data, System owner) in place of the closed mark; nothing a user had is
 # lost. Proof build at 7450da7: PROOF-EXIT=0, no sorryAx. No verdict changed.
 
+# 7450da7..bfde849 (Insurance records and promises, vault Ops 5 to 8 as declared handlers that are not wired in yet): 53 rows flagged,
+# 47 replacement names compared with 7450da7, all word for word the same. All 12 programs are byte-identical.
+# Proof build at bfde849: PROOF-EXIT=0, no sorryAx. No verdict changed.
+
 R = list({r[0]: r for r in R}.values())  # a later add() for the same row overrides an earlier one (re-reviews)
 with open(os.path.join(HERE, "replacements.tsv"), "w", encoding="utf-8") as fh:
     sha = pl.git("rev-parse", "--short=7", REV).decode().strip()
