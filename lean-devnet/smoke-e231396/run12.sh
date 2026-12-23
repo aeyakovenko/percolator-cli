@@ -1,0 +1,3 @@
+#!/bin/bash
+# run12.sh <grid|accts|hist> <cases or worlds per thread> <seed>: old and new EWMA oracle side by side (ewma12.rs, ewma12b.rs). Prints count, least and largest value, what
+. $(dirname $0)/env.sh; systemd-run --user --scope -q -p MemoryMax=16G env H_E12$([ $1 = hist ] && echo W)=$2 H_E12S=$3 H_E12N=${STEPS:-200} H_CORE=$F/frozen-f932590/percolator.so H_OLD=${OLD:-$F/frozen-56ffa7f/ewma_oracle.so} H_NEW=${NEW:-$F/frozen-f932590/ewma_oracle.so} CARGO_MANIFEST_DIR=$D/w6/svm-runner nice timeout ${TMO:-900} $D/tests-w6 --test-threads=${THREADS:-3} --nocapture ${SET:-e12}_$1 2>&1 | grep -aE -A1 "E12|E15|panicked|test result" | grep -av "^--"

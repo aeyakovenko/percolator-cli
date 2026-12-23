@@ -1,0 +1,27 @@
+percolator-lean e231396 (lean-svm 160f15a -> 46de285): three programs with new bytes and unchanged source, against 439f81a.
+reward_module 1d5a64e7 -> cc861695, oracle_amm_matcher 76754973 -> b1a03399, ewma_oracle ac8154da -> a612eac0. Same sizes. The other nine files are byte-identical.
+LiteSVM only, nothing sent to a network.
+
+RESULT
+  No difference in result, error code, accounts or calls: 2,282,744 calls of the EWMA oracle, 394,320 cases of Reward, 753,814 of the Oracle AMM (741,756 of them reached the program).
+  Compute units: Reward and AMM equal. EWMA 2 or 4 more in some cranks, 2 less in some refused settlements.
+
+THE CODE (code.txt)
+  Reward: 7 of 4,725 instructions, one place, only the order of copies between stack words. These are the bytes of 86d5cfb again, which I compared with 1d5a64e7 before (../smoke-f932590, 474,184 cases).
+  AMM: 16 of 4,449. Two stack words changed places. All ten writes and all six reads of them were changed.
+  EWMA: 35 of 8,106 on each side; the rest is the same code, partly moved by four instructions, with the jumps moved along. In two functions values lie in other stack words (three words in one, two in the other), and in three places the order is another one.
+  I followed every write and read of these words through both files: each read gets the same value as before.
+
+EWMA, FIRST PRICE
+  The part of job 4 (../smoke-67f3715) again on the new file against its model: no mismatch.
+
+WOULD THE TESTS NOTICE? (planted.txt)
+  Each of the 58 changed instructions left out once: 39 noticed, 19 not (14 in EWMA, 5 in the AMM). For those 19 the statement above rests on reading the code, not on the tests.
+
+NOT COVERED
+  Devnet. The change in lean-svm itself; only its effect on these files.
+
+ONE THING IN THE HARNESS
+  The runs of Reward and AMM end with "FAILED": 14 tests of the copy of upstream's runner need settings or files that are not there. They fail in the same way with the old file on both sides, and the comparison does not use them.
+
+RUN AGAIN   as in ../smoke-439f81a and ../smoke-67f3715 (runners n13 and w6), then ./all5.sh; ./plant5.sh <program> <instruction>d; python3 codediff.py <old> <new>, python3 codealign.py <old> <new>.
