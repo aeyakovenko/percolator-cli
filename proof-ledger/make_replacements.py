@@ -5033,6 +5033,14 @@ add("TypedGovernanceSpecs.gov_unlock_owner_only_and_disjoint_from_voting", [_G +
 # 86d5cfb: PROOF-EXIT=0, no sorryAx. No verdict changed.
 # 86d5cfb..f932590 (Reward swap; EWMA file touched): 2 EWMA rows flagged, statements word for word the same. New bytes: ewma_oracle and
 # reward_module; the other 10 programs are byte-identical. Proof build at f932590: PROOF-EXIT=0, no sorryAx. No verdict changed.
+# f932590..c5cb776 (Governance Ops 0 to 3, 7 and 9 with promises in the shared words; Incentives as declared handlers beside the old module;
+# the new OracleAmm context): 7 rows flagged. Five say word for word the same and only follow a definition. The two Governance rows below and
+# above now stand on the promises of OpenRealm, Propose, LockCoins and UnlockCoins. unlock_works also asks for the size of the data of the
+# vault authority. Proof build at c5cb776: PROOF-EXIT=0, no sorryAx, 48/48 certified. No verdict changed.
+_G = "Percolator.Governance.Proofs.Lock."
+_o, _n, _ov, _r = [r for r in R if r[0] == V + "TypedGovernanceSpecs.gov_unlock_owner_only_and_disjoint_from_voting"][-1]
+add("TypedGovernanceSpecs.gov_unlock_owner_only_and_disjoint_from_voting", [_G + "unlock_effect", _G + "unlock_works"], _ov,
+    "c5cb776 review: the promises UnlockCoins.Effect and UnlockCoins.Works in the shared words say what the two older promises said || " + _r[:700])
 R = list({r[0]: r for r in R}.values())  # a later add() for the same row overrides an earlier one (re-reviews)
 with open(os.path.join(HERE, "replacements.tsv"), "w", encoding="utf-8") as fh:
     sha = pl.git("rev-parse", "--short=7", REV).decode().strip()
