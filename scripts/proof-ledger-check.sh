@@ -6,8 +6,9 @@
 #
 # Read-only on the Lean repo (git show / cat-file / grep). Prints one line per non-SAME
 # entry and a summary line:
-#   LEDGER <sha>: N same, N changed, N missing-unreviewed, N replaced-ok, N replaced-WEAKER
-# Exit status is nonzero if anything is changed, missing-unreviewed or WEAKER/LOST.
+#   LEDGER <sha>: N same, N changed, N missing-unreviewed, N replaced-ok, N replaced-WEAKER, N parked
+# Exit status is nonzero if anything is changed, missing-unreviewed, WEAKER/LOST or parked.
+# Parked: upstream took the whole program out for a while; its rows need a review as soon as it is built again.
 #
 # Files: proof-ledger/ledger.tsv (baseline, built by proof-ledger/build_ledger.py),
 #        proof-ledger/replacements.tsv (reviewed verdicts, written by proof-ledger/make_replacements.py).

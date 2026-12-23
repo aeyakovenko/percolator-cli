@@ -5080,6 +5080,49 @@ _again("TypedCompanionStrengthened.tryFillOrderSlot_partial_stop_latches_trigger
        "now stated: Fill.Effect gives the orders after every fill (`filled`); a stop, take-profit or trailing order with a rest gets FIRED")
 _again("TypedCompanionStrengthened.tryFillOrderSlot_latched_stop_fills_after_retrace", [_LB], "STRONGER",
        "now stated forward: FillWorks, every allowed fill goes through, and Triggered holds by FIRED alone, whatever the mark is now")
+# 252c3b4..6d428d8 (PercolatorVault and OracleAmmMatcher taken out until after the port, percolator-lean#409): 39 rows flagged. 34 are only
+# about these two programs: PARKED, with the verdict that they had at 252c3b4. All their sources are on upstream's branch vault-oracleamm-archive
+# (= 252c3b49). The other five: certified_incentivesModule_claimEpoch_sound says word for word the same, only the vault receipt's layout has
+# another home; percolator6_multiProg_preserves_c13 says the same words about six programs instead of eight. No verdict changed there.
+for _n in [
+    "Percolator.Verify.TypedCancelRequeue.vault_cancel_request_exists",
+    "Percolator.Verify.TypedCancelRequeue.vault_cancel_requeue_cap_growth",
+    "Percolator.Verify.TypedCertifiedOracleAmmMatcher.certified_oracleAmm_config_requires_authority",
+    "Percolator.Verify.TypedCertifiedOracleAmmMatcher.certified_oracleAmm_quote_sound",
+    "Percolator.Verify.TypedCertifiedOracleAmmMatcher.entry_ok_iff",
+    "Percolator.Verify.TypedCertifiedPercolatorVault.certified_percolatorVault_withdraw_delayed_exists",
+    "Percolator.Verify.TypedCertifiedPercolatorVault.entry_ok_iff",
+    "Percolator.Verify.TypedCompanionFixes.percolatorVault_depositVault_enforces_ix_len",
+    "Percolator.Verify.TypedCompanionFixes.percolatorVault_initVault_enforces_minDeposit_le_depositCap",
+    "Percolator.Verify.TypedCompanionStrengthened.oracleAmm_match_enforces_paused_allowed_and_caps",
+    "Percolator.Verify.TypedCompanionSuite.percolatorVault_deposit_withdraw_nav_bounds",
+    "Percolator.Verify.TypedCompanionSuite.pv_dust_burn_exit_gate_passes",
+    "Percolator.Verify.TypedEntrypointDispatch.vault_request_delayed_exists",
+    "Percolator.Verify.TypedEntrypointDispatch.vault_withdraw_delayed_exists",
+    "Percolator.Verify.TypedMigrationBounty.bounty_pv_sequential_redemptions",
+    "Percolator.Verify.TypedOracleAmmSpecs.oracleAmm_match_bounds_and_return_header",
+    "Percolator.Verify.TypedOracleAmmSpecs.quoteBody_risk_and_header",
+    "Percolator.Verify.TypedVaultAmmRewards.compiled_pv_cancelWithdraw_resets_start_slot",
+    "Percolator.Verify.TypedVaultAmmRewards.compiled_pv_requestWithdraw_locks_timer_and_cap",
+    "Percolator.Verify.TypedVaultAuditSpecs.op7_full_preconditions_and_ungriefability",
+    "Percolator.Verify.TypedVaultAuditSpecs.op8_full_preconditions_and_symmetric_ungriefability",
+    "Percolator.Verify.TypedVaultCancelExists.vault_cancel_dispatch_exists",
+    "Percolator.Verify.TypedVaultCpiDischarge.handleWithdrawVault_end_to_end",
+    "Percolator.Verify.TypedVaultCpiDischarge.vault_withdraw_dispatch_end_to_end",
+    "Percolator.Verify.TypedVaultDelayedFlat.vault_withdraw_delayed_flat_dispatch",
+    "Percolator.Verify.TypedVaultOpenTrailGeneral.vault_withdraw_delayed_dispatch_general",
+    "Percolator.Verify.TypedVaultWithdrawFull.handleRequestWithdrawVault_delayed_exists",
+    "Percolator.Verify.TypedVaultWithdrawFull.handleWithdrawVault_delayed_exists",
+    "Percolator.Verify.TypedVaultWithdrawFull.handleWithdrawVault_full_exists",
+    "Percolator.Verify.TypedVaultWithdrawFull.handleWithdrawVault_open_lp_exists",
+    "Percolator.Verify.TypedVaultWithdrawSpotSafety.handleWithdrawVault_payout_le_spot_equity",
+    "Percolator.Verify.TypedWithdrawQueueNiAgave.pvCancel_requires_owner_signer",
+    "Percolator.Verify.TypedWithdrawQueueNiAgave.pvDeposit_requires_owner_signer",
+    "Percolator.Verify.TypedWithdrawQueueNiAgave.pvWithdraw_requires_owner_signer",
+]:
+    _r = [r for r in R if r[0] == _n]
+    add(_n, ["program:" + ("oracle_amm_matcher" if "oracleamm" in _n.lower() else "percolator_vault")], "PARKED", "taken out with its program in 6d428d8 until after the port (#409); on branch vault-oracleamm-archive (252c3b49). "
+        + (f"Verdict at 252c3b4: {_r[-1][2]}, by {', '.join(_r[-1][1])}: {_r[-1][3][:500]}" if _r else "At 252c3b4: the original itself."))
 R = list({r[0]: r for r in R}.values())  # a later add() for the same row overrides an earlier one (re-reviews)
 with open(os.path.join(HERE, "replacements.tsv"), "w", encoding="utf-8") as fh:
     sha = pl.git("rev-parse", "--short=7", REV).decode().strip()
@@ -5088,6 +5131,9 @@ with open(os.path.join(HERE, "replacements.tsv"), "w", encoding="utf-8") as fh:
     for old, news, verdict, reason in R:
         pins = []
         for n in news:
+            if verdict == "PARKED":
+                pins.append(n)
+                continue
             d = resolve(n)
             pins.append(f"{d['name']}@{pl.fingerprint(ix, d)}")
         cur = ix.full.get(old)

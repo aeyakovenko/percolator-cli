@@ -474,7 +474,11 @@ def cmd_check(rev):
     repl = {r["old_name"]: r for r in read_tsv(os.path.join(LEDGER_DIR, "replacements.tsv"))}
     ix = index(rev)
     verbose = os.environ.get("LEDGER_VERBOSE") == "1"
-    counts = dict(same=0, changed=0, missing=0, ok=0, weaker=0)
+    parked = any(r["verdict"] == "PARKED" for r in repl.values())
+    built = set(re.findall(r"-o build/(\w+)\.so", git("show", f"{rev}:scripts/build-and-test.sh").decode())) if parked else set()
+    if parked and not built:
+        sys.exit(f"no programs found in scripts/build-and-test.sh at {rev}")
+    counts = dict(same=0, changed=0, missing=0, ok=0, weaker=0, parked=0)
     for e in ledger:
         name, base = e["name"], e["stmt"]
         d, how, hint = lookup(ix, name, base)
@@ -498,7 +502,15 @@ def cmd_check(rev):
             continue
         r = repl.get(name)
         reviewed, note = None, ""
-        if r is not None:
+        if r is not None and r["verdict"] == "PARKED":
+            # the program was taken out for a while; new_names is "program:NAME". Once upstream builds that program
+            # again, every row of it needs a review, also if its theorems have other names by then.
+            if status == "MISSING" and r["new_names"].split(":")[1] not in built:
+                counts["parked"] += 1
+                print(f"PARKED          {name} :: {r['reason'][:240]}")
+                continue
+            note = "parked, but its program is back: compare it with the revision before it was taken out"
+        elif r is not None:
             stale = []
             if status == "FOUND-CHANGED":
                 want = r.get("reviewed_fp", "-") or "-"
@@ -556,8 +568,8 @@ def cmd_check(rev):
             if r is not None:
                 print(f"    (review stale: {note})")
     print(f"LEDGER {sha}: {counts['same']} same, {counts['changed']} changed, "
-          f"{counts['missing']} missing-unreviewed, {counts['ok']} replaced-ok, {counts['weaker']} replaced-WEAKER")
-    return 1 if (counts["changed"] or counts["missing"] or counts["weaker"]) else 0
+          f"{counts['missing']} missing-unreviewed, {counts['ok']} replaced-ok, {counts['weaker']} replaced-WEAKER, {counts['parked']} parked")
+    return 1 if (counts["changed"] or counts["missing"] or counts["weaker"] or counts["parked"]) else 0
 
 
 def cmd_stmt(rev, names):

@@ -6,7 +6,9 @@
 #   rev B (adds `(hq : Q)` + `include hq`)   -> FOUND-CHANGED   (an included premise was added)
 #   rev C (drops the `include hp`)           -> FOUND-CHANGED   (an included premise was removed)
 #   rev D (A plus an unrelated later theorem)-> FOUND-SAME      (control)
-# Exit 0 iff all four outcomes match.
+#   rev E (theorem gone, row parked)         -> PARKED
+#   rev F (E, and the program is built again)-> MISSING         (a review is due)
+# Exit 0 iff all six outcomes match.
 set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 tmp="$(mktemp -d)"
@@ -82,4 +84,16 @@ expect "$A" FOUND-SAME    "baseline"
 expect "$B" FOUND-CHANGED "included premise added"
 expect "$C" FOUND-CHANGED "include removed"
 expect "$D" FOUND-SAME    "unrelated change (control)"
+# a parked row: quiet while its program is out, open again as soon as the program is built, whatever its theorems are called
+printf 'Percolator.Verify.T.foo\tprogram:gone\tPARKED\t-\t-\ttaken out\n' >> "$ledger/replacements.tsv"
+mkdir -p "$repo/scripts"; s="$repo/scripts/build-and-test.sh"
+echo 'build Percolator.Core Percolator.Core.entrypoint -o build/percolator.so --certify' > "$s"
+renamed='namespace Percolator.Verify.T
+theorem other : True := trivial
+end Percolator.Verify.T'
+E=$(write E <<<"$renamed")
+echo 'build Percolator.Gone Percolator.Gone.entrypoint -o build/gone.so --certify' >> "$s"
+F=$(write F <<<"$renamed")
+expect "$E" PARKED        "parked, program out"
+expect "$F" MISSING       "parked, program back under other theorem names"
 exit $fail
