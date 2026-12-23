@@ -4973,6 +4973,41 @@ for _old, _why in [
 # op19_closeAccount_constructive has a new premise: the account that is closed has lamports (#392). An account without lamports does not
 # exist on chain, so no user loses a way to close. Proof build at bec6b6e: PROOF-EXIT=0, no sorryAx. No verdict changed.
 
+# bec6b6e..8ffe338 (#272 Insurance Ops 2, 4, 5 as declared handlers, new Op 6 Forfeit). Proof build at 8ffe338: PROOF-EXIT=0, no
+# sorryAx. Theorems about the old hand-written functions are gone; the short promises in Percolator/Insurance/Audit cover them.
+_P = "Percolator.Insurance.Proofs."
+_DEP = [_P + "DepositWitness.promises", _P + "failedCallChangesNothing"]
+_REQ = [_P + "RequestWitness.request_promises", _P + "failedCallChangesNothing"]
+_CAN = [_P + "CancelWitness.cancel_promises", _P + "failedCallChangesNothing"]
+_FOR = [_P + "ForfeitWitness.forfeit_promises"]
+for _old, _new, _v, _why in [
+    ("TypedInsSlippageAndNoSat.compiled_cancelWithdraw_resets_start_slot", _CAN, "", "RequestIsGone: the time for rewards starts at the slot of the cancel."),
+    ("TypedInsuranceSpecs.compiled_cancelWithdraw_resets_start_slot", _CAN, "", "RequestIsGone: the time for rewards starts at the slot of the cancel."),
+    ("TypedInsSlippageAndNoSat.compiled_requestWithdraw_locks_timer", _REQ, "", "RequestIsQueued: unlock = slot + waiting time, limit = worth now."),
+    ("TypedInsuranceSpecs.compiled_requestWithdraw_locks_timer", _REQ, "", "RequestIsQueued: unlock = slot + waiting time, limit = worth now."),
+    ("TypedInsuranceSpecs.compiled_requestWithdraw_requires_delay", _REQ, "", "OneRequestAtATime: 0 < delay."),
+    ("TypedInsuranceSpecs.compiled_requestWithdraw_live_binds_marketId", _REQ, "", "OnlyTheOwner: Bound asks for the pool's own market, which still exists."),
+    ("TypedInsuranceSpecs.insuranceModule_requestWithdraw_mismatched_marketId_zero_cap", _REQ, "",
+     "A request on a gone or replaced market is refused now (OnlyTheOwner), so none is queued with a limit above 0. Forfeit is the way out."),
+    ("TypedInsuranceSpecs.compiled_deposit_binds_marketId", _DEP, "", "The deposit goes into the pool's own market."),
+    ("TypedInsuranceSpecs.compiled_deposit_pricing_and_cpi", _DEP, "", "Price and the call to Core are promises of Deposit."),
+    ("TypedInsuranceSpecs.compiled_insDeposit_refines_insPoolStep", _DEP + ["Percolator.Verify.PromiseInsuranceTxSpecs.tx_insDeposit_refines_gen"], "",
+     "The step of the pool is tx_insDeposit_refines_gen, assuming Core's contract as before."),
+    ("TypedInsuranceSpecs.depositSpec_of_run", _DEP, "", "The facts of a successful run are the promises of Deposit."),
+    ("TypedInsuranceSpecs.insuranceModule_depositK_rejects_truncated_minShares", _DEP, "", "At least 17 bytes; the 9-byte form is refused too."),
+    ("TypedInsuranceSpecs.insuranceModule_deposit_enforces_ix_len", _DEP, "", "At least 17 bytes."),
+    ("TypedInsRequestCloseExists.ins_requestWithdraw_dispatch_exists", _REQ + _FOR, "WEAKER",
+     "WEAKER BY DESIGN: a request with extra accounts, for worthless shares, or on a gone or replaced market is refused now (before: queued "
+     "with limit 0, which paid nothing). OwnerCanRequest states when it succeeds, RequestOrForfeit that no holder is stuck."),
+    ("TypedInsCancelExists.ins_cancel_dispatch_exists", _CAN, "WEAKER",
+     "WEAKER BY DESIGN: a cancel with extra accounts or without an open request is refused now. OwnerCanAlwaysCancel: whoever has a request can cancel it."),
+    ("TypedCancelRequeue.ins_cancel_request_exists", _CAN + _REQ + ["Percolator.Verify.PromiseInsBufDelayedExitFwd.ins_buf_cancel_and_rerequest_exists"], "WEAKER",
+     "WEAKER BY DESIGN: needs an open request, exact accounts and shares that are worth something."),
+]:
+    _o, _n, _ov, _r = [r for r in R if r[0] == V + _old][-1]
+    add(_old, _new, _v or _ov, "8ffe338 review: " + _why + " || prior: " + _ov + ": " + _r[:600])
+# All other rows flagged here: same statement, or the same claim in the words of the new handlers with the refusals named above.
+
 R = list({r[0]: r for r in R}.values())  # a later add() for the same row overrides an earlier one (re-reviews)
 with open(os.path.join(HERE, "replacements.tsv"), "w", encoding="utf-8") as fh:
     sha = pl.git("rev-parse", "--short=7", REV).decode().strip()
