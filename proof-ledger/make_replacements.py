@@ -4976,10 +4976,10 @@ for _old, _why in [
 # bec6b6e..8ffe338 (#272 Insurance Ops 2, 4, 5 as declared handlers, new Op 6 Forfeit). Proof build at 8ffe338: PROOF-EXIT=0, no
 # sorryAx. Theorems about the old hand-written functions are gone; the short promises in Percolator/Insurance/Audit cover them.
 _P = "Percolator.Insurance.Proofs."
-_DEP = [_P + "DepositWitness.promises", _P + "failedCallChangesNothing"]
-_REQ = [_P + "RequestWitness.request_promises", _P + "failedCallChangesNothing"]
-_CAN = [_P + "CancelWitness.cancel_promises", _P + "failedCallChangesNothing"]
-_FOR = [_P + "ForfeitWitness.forfeit_promises"]
+_DEP = [_P + "DepositExamples.deposit_promises", _P + "failedCallChangesNothing"]
+_REQ = [_P + "ExitExamples.request_promises", _P + "failedCallChangesNothing"]
+_CAN = [_P + "CancelPromises.cancel_promises", _P + "failedCallChangesNothing"]
+_FOR = [_P + "ExitExamples.forfeit_promises"]
 for _old, _new, _v, _why in [
     ("TypedInsSlippageAndNoSat.compiled_cancelWithdraw_resets_start_slot", _CAN, "", "RequestIsGone: the time for rewards starts at the slot of the cancel."),
     ("TypedInsuranceSpecs.compiled_cancelWithdraw_resets_start_slot", _CAN, "", "RequestIsGone: the time for rewards starts at the slot of the cancel."),
@@ -5060,9 +5060,9 @@ add("TypedGovernanceSpecs.gov_unlock_owner_only_and_disjoint_from_voting", [_G +
 #   alignment; the promise CloseReceipt.OnlyAndAlwaysIfAllowed asks for neither.
 # - gov_participation_risk_free: the part about CastVote now is Vote.OnlyIf and Vote.Effect, about real accounts.
 # Build at 252c3b4: 48/48 certified, PROOF-EXIT=0, no sorryAx.
-def _again(old, news, verdict, why):
+def _again(old, news, verdict, why, at="252c3b4"):
     _r = [r for r in R if r[0] == V + old][-1]
-    add(old, news, verdict or _r[2], "252c3b4 review: " + why + " || prior: " + _r[2] + ": " + _r[3][:700])
+    add(old, news, verdict or _r[2], at + " review: " + why + " || prior: " + _r[2] + ": " + _r[3][:700])
 
 
 _CR = "Percolator.Insurance.Proofs.close_promises"
@@ -5123,6 +5123,20 @@ for _n in [
     _r = [r for r in R if r[0] == _n]
     add(_n, ["program:" + ("oracle_amm_matcher" if "oracleamm" in _n.lower() else "percolator_vault")], "PARKED", "taken out with its program in 6d428d8 until after the port (#409); on branch vault-oracleamm-archive (252c3b49). "
         + (f"Verdict at 252c3b4: {_r[-1][2]}, by {', '.join(_r[-1][1])}: {_r[-1][3][:500]}" if _r else "At 252c3b4: the original itself."))
+# Build at ab09741: 40/40 certified, PROOF-EXIT=0, no sorryAx; the index still has the old hash of ewma_oracle.
+# 6d428d8..ab09741 (EwmaOracle Init, then Insurance Deposit, RequestWithdraw, CancelWithdraw and Forfeit as declared handlers): 52 rows flagged.
+# Of the 37 theorems below them 32 say word for word the same; only definitions under them were ported. Read with care:
+# - Deposit, Request, Cancel, Forfeit: the promises are written new. `Allowed` is one list for both directions, so Request, Cancel and Forfeit
+#   say exactly when a call succeeds. The sentences named in the notes above are parts of it now: OnlyTheOwner, OneRequestAtATime, RightMarket
+#   and FairPrice are in Allowed, RequestIsQueued is IsQueued. Every old promise was compared by reading; none is weaker for a pool that exists.
+# - Two things changed on purpose: a deposit takes the classic SPL Token program only, and Request and Forfeit ask for exactly the size of a pool.
+#   A pool is a program address that InitPool allocates with exactly this size, and nothing resizes it, so no holder loses a way out.
+# - RequestReady, DelayedExitLive and RealCoreDelayedExitLive have this size as a condition; `price` and tx_insDeposit_refines_gen only name the
+#   new entry. ModuleInsStep and ModuleBufStep the same.
+_again("TypedCertifiedEwmaOracle.certified_ewmaOracle_init_pins_authorities", [_TC + "EwmaOracle.certified_ewmaOracle_init_sound",
+       "Percolator.Oracles.Proofs.EwmaInit.initPromises"], "STRONGER",
+       "Init is a declared handler: WhoCan says exactly when it succeeds, Effect gives the whole record, SettingsFixed holds over any history. "
+       "Left out on purpose (percolator-lean#409): the account named as Core need not be executable; the market must be owned by it", "ab09741")
 R = list({r[0]: r for r in R}.values())  # a later add() for the same row overrides an earlier one (re-reviews)
 with open(os.path.join(HERE, "replacements.tsv"), "w", encoding="utf-8") as fh:
     sha = pl.git("rev-parse", "--short=7", REV).decode().strip()
