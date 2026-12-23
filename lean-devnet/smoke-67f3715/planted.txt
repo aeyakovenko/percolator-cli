@@ -1,0 +1,401 @@
+== 221 changed instructions, first round
+1530 | 1530 r1 = 0 opb7 | NOT NOTICED
+1534 | 1534 r1 = r3 opbf | grid: E12 BAD settle Switchboard: config differs: Par { price: 32136377589, im: 5000, mm: 0, fee: 1000, mv: 3, fund: 1000, d
+2580 | 2580 r5 = [r10-136] op79 | grid: E12 BAD settle Pyth: other code: 1, 300 1, 301 Par { price: 5501434584, im: 500, mm: 250, fee: 100, mv: 2, fund: 50, d
+2581 | 2581 [r10-120] = r5 op7b | grid: E12 BAD settle Pyth: other code: 1, 300 1, 703 Par { price: 5501434584, im: 500, mm: 250, fee: 100, mv: 2, fund: 50, d
+2594 | 2594 r5 = [r10-136] op79 | NOT NOTICED
+2595 | 2595 [r10-120] = r5 op7b | NOT NOTICED
+2656 | 2656 [r10-136] = r2 op7b | NOT NOTICED
+2657 | 2657 [r10-64] = r3 op7b | NOT NOTICED
+2661 | 2661 [r10-136] = r2 op7b | grid: E12 BAD settle Pyth: old accepts, new refuses 1, 103: Par { price: 155373870, im: 500, mm: 368, fee: 30, mv: 10000, fu
+2662 | 2662 [r10-64] = r3 op7b | grid: E12 BAD settle Pyth: other code: 1, 103 1, 703 Par { price: 155373870, im: 500, mm: 368, fee: 30, mv: 10000, fund: 100
+3539 | 3539 if r8 == 0 goto 3541 | first: E12 BAD first: refused, the model accepts: 1, 103 Par { price: 458104556639, im: 5000, mm: 2500, fee: 100, mv: 3, fund
+3548 | 3548 if r8 != 0 goto 3551 | grid: E12 BAD settle Switchboard+crank: old accepts, new refuses 1, 103: Par { price: 32136377589, im: 5000, mm: 0, fee: 100
+3549 | 3549 r0 = [r10-208] op79 | NOT NOTICED
+3550 | 3550 if r0 == 0 goto 3727 | first: E12 BAD first: refused, the model accepts: 1, 103 Par { price: 458104556639, im: 5000, mm: 2500, fee: 100, mv: 3, fund
+3725 | 3725 r0 = 1 opb7 | first: E12 BAD first: accepted, but same slot: Par { price: 458104556639, im: 5000, mm: 2500, fee: 100, mv: 3, fund: 0, decay
+3726 | 3726 exit | NOT NOTICED
+3727 | 3727 [r7+8] = 103 op7a | NOT NOTICED
+4043 | 4043 r0 = [r10-152] op79 | first: E12 BAD first: refused, the model accepts: 1, ProgramFailedToComplete Par { price: 1000000000000, im: 5000, mm: 2500, 
+4044 | 4044 r0 = [r0+2456] op79 | first: E12 BAD first: refused, the model accepts: 1, 304 Par { price: 1000000000000, im: 5000, mm: 2500, fee: 10000, mv: 1000
+4045 | 4045 [r10-152] = r0 op7b | first: E12 BAD first: refused, the model accepts: 1, 103 Par { price: 1000000000000, im: 5000, mm: 2500, fee: 10000, mv: 1000
+4047 | 4047 r0 = [r10-152] op79 | grid: E12 BAD crank Switchboard: other code: 1, 304 1, 300 Par { price: 1000000000000, im: 5000, mm: 0, fee: 3, mv: 2, fund:
+4048 | 4048 if r0 == 0 goto 4575 | first: E12 BAD first: refused, the model accepts: 1, 304 Par { price: 1000000000000, im: 5000, mm: 2500, fee: 10000, mv: 1000
+4057 | 4057 r0 = [r10-152] op79 | grid: E12 BAD crank Switchboard: other code: 1, 300 1, ArithmeticOverflow Par { price: 10000, im: 200, mm: 25, fee: 729, mv:
+4060 | 4060 if r0 <= r5 goto 4062 | grid: E12 BAD crank Switchboard: other code: 1, 300 1, ArithmeticOverflow Par { price: 10000, im: 200, mm: 25, fee: 729, mv:
+4062 | 4062 r0 = [r10-152] op79 | NOT NOTICED
+4064 | 4064 if r0 <= r5 goto 4069 | first: E12 BAD first: refused, the model accepts: 1, 103 Par { price: 1000000000000, im: 5000, mm: 2500, fee: 10000, mv: 1000
+4070 | 4070 r5 = [r10-152] op79 | first: E12 BAD first: accepted, but no good quote: Par { price: 1000000000000, im: 5000, mm: 2500, fee: 10000, mv: 10000, fun
+4071 | 4071 r3 -= r5 op1f | first: E12 BAD first: refused, the model accepts: 1, 103 Par { price: 1000000000000, im: 5000, mm: 2500, fee: 10000, mv: 1000
+4119 | 4119 if r8 == 0 goto 4121 | first: E12 BAD first: refused, the model accepts: 1, 103 Par { price: 1000000000000, im: 5000, mm: 2500, fee: 10000, mv: 1000
+4128 | 4128 if r8 != 0 goto 4141 | first: E12 BAD first: accepted, but a feed below $0.01: Par { price: 10020, im: 10000, mm: 0, fee: 1000, mv: 2, fund: 0, deca
+4129 | 4129 r0 = [r10-152] op79 | NOT NOTICED
+4130 | 4130 if r0 == 0 goto 4141 | first: E12 BAD first: accepted, but a feed below $0.01: Par { price: 10020, im: 10000, mm: 0, fee: 1000, mv: 2, fund: 0, deca
+4131 | 4131 r0 = [r10-232] op79 | NOT NOTICED
+4132 | 4132 if r0 == 0 goto 4138 | first: E12 BAD first: refused, the model accepts: 1, 103 Par { price: 1000000000000, im: 5000, mm: 2500, fee: 10000, mv: 1000
+4133 | 4133 r0 = [r10-128] op79 | first: E12 BAD first: accepted, but a feed below $0.01: Par { price: 10020, im: 10000, mm: 0, fee: 1000, mv: 2, fund: 0, deca
+4134 | 4134 if r0 >= 10000 goto 4141 | first: E12 BAD first: refused, the model accepts: 1, 103 Par { price: 1000000000000, im: 5000, mm: 2500, fee: 10000, mv: 1000
+4135 | 4135 [r7+8] = 103 op7a | NOT NOTICED
+4136 | 4136 r0 = 1 opb7 | first: E12 BAD first: accepted, but no good quote: Par { price: 1000000000000, im: 5000, mm: 2500, fee: 10000, mv: 10000, fun
+4137 | 4137 exit | NOT NOTICED
+4138 | 4138 [r7+8] = 103 op7a | NOT NOTICED
+4139 | 4139 r0 = 1 opb7 | first: E12 BAD first: accepted, but open positions: Par { price: 1000000000000, im: 200, mm: 116, fee: 1000, mv: 2, fund: 1, 
+4140 | 4140 exit | NOT NOTICED
+4974 | 4974 [r10-200] = r4 op7b | first: E12 BAD first: refused, the model accepts: 1, ProgramFailedToComplete Par { price: 124596, im: 200, mm: 0, fee: 3000, 
+5002 | 5002 if r8 == 0 goto 5004 | first: E12 BAD first: refused, the model accepts: 1, 103 Par { price: 124596, im: 200, mm: 0, fee: 3000, mv: 3002, fund: 50, 
+5011 | 5011 if r8 != 0 goto 5016 | first: E12 BAD first: accepted, but a feed below $0.01: Par { price: 141955885, im: 10000, mm: 2261, fee: 1000, mv: 10000, fu
+5012 | 5012 r0 = [r10-232] op79 | NOT NOTICED
+5013 | 5013 if r0 == 0 goto 5413 | first: E12 BAD first: refused, the model accepts: 1, 103 Par { price: 124596, im: 200, mm: 0, fee: 3000, mv: 3002, fund: 50, 
+5014 | 5014 r0 = [r10-184] op79 | first: E12 BAD first: refused, the model accepts: 1, 103 Par { price: 141955885, im: 10000, mm: 2261, fee: 1000, mv: 10000, f
+5015 | 5015 if r0 < 10000 goto 5410 | first: E12 BAD first: refused, the model accepts: 1, 103 Par { price: 124596, im: 200, mm: 0, fee: 3000, mv: 3002, fund: 50, 
+5413 | 5413 [r7+8] = 103 op7a | NOT NOTICED
+5414 | 5414 r0 = 1 opb7 | first: E12 BAD first: accepted, but open positions: Par { price: 124596, im: 200, mm: 0, fee: 3000, mv: 3002, fund: 50, decay
+5415 | 5415 exit | NOT NOTICED
+5416 | 5416 [r7+8] = 103 op7a | grid: E12 BAD crank Chainlink: other code: 1, 103 1, 0 Par { price: 10000, im: 500, mm: 250, fee: 1000, mv: 10000, fund: 100
+5417 | 5417 r0 = 1 opb7 | first: E12 BAD first: accepted, but a mark between 0 and $0.01: Par { price: 999999999559, im: 500, mm: 0, fee: 1000, mv: 286
+5418 | 5418 exit | NOT NOTICED
+5885 | 5885 [r10-144] = r2 op7b | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 300: Par { price: 999999999191, im: 5000, mm: 3596, fee: 100, mv: 1000
+5890 | 5890 [r10-144] = r2 op7b | first: E12 BAD first: refused, the model accepts: 1, 300 Par { price: 30019702850, im: 2, mm: 0, fee: 10000, mv: 2, fund: 100
+5925 | 5925 if r8 == 0 goto 5927 | first: E12 BAD first: accepted, but a mark between 0 and $0.01: Par { price: 30019702850, im: 2, mm: 0, fee: 10000, mv: 2, fu
+5934 | 5934 if r8 != 0 goto 5939 | first: E12 BAD first: accepted, but a feed below $0.01: Par { price: 5182404866, im: 10000, mm: 5672, fee: 10000, mv: 181, fu
+5935 | 5935 r0 = [r10-232] op79 | NOT NOTICED
+5936 | 5936 if r0 == 0 goto 6377 | first: E12 BAD first: refused, the model accepts: 1, 103 Par { price: 30019702850, im: 2, mm: 0, fee: 10000, mv: 2, fund: 100
+5937 | 5937 r0 = [r10-256] op79 | first: E12 BAD first: accepted, but a feed below $0.01: Par { price: 5182404866, im: 10000, mm: 5672, fee: 10000, mv: 181, fu
+5938 | 5938 if r0 < 10000 goto 6374 | first: E12 BAD first: refused, the model accepts: 1, 103 Par { price: 30019702850, im: 2, mm: 0, fee: 10000, mv: 2, fund: 100
+6033 | 6033 r5 = [r10-264] op79 | NOT NOTICED
+6034 | 6034 [r10-176] = r5 op7b | grid: E12 BAD crank Pyth: config differs: Par { price: 999999999191, im: 5000, mm: 3596, fee: 100, mv: 10000, fund: 0, decay
+6043 | 6043 [r10-176] = r2 op7b | NOT NOTICED
+6053 | 6053 [r10-176] = r2 op7b | grid: E12 BAD crank Pyth: config differs: Par { price: 999999999633, im: 5000, mm: 4240, fee: 81, mv: 10000, fund: 0, decay:
+6058 | 6058 r0 = imm64 0 | grid: E12 BAD crank Pyth: old refuses 1, 300, new accepts: Par { price: 999999999916, im: 5000, mm: 0, fee: 100, mv: 681, fu
+6059 | 6059 r0 += 1073741824 op0 | grid: E12 BAD crank Pyth: old refuses 1, 300, new accepts: Par { price: 999999999633, im: 5000, mm: 4240, fee: 81, mv: 10000
+6060 | 6060 r5 = [r10-240] op79 | grid: E12 BAD crank Pyth: old refuses 1, 300, new accepts: Par { price: 1000000000000, im: 10000, mm: 0, fee: 1, mv: 72, fun
+6061 | 6061 r4 = 1 opb7 | grid: E12 BAD crank Pyth: old refuses 1, 300, new accepts: Par { price: 1000000000000, im: 10000, mm: 0, fee: 1, mv: 72, fun
+6062 | 6062 if r0 < r5 goto 6064 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 300: Par { price: 999999999191, im: 5000, mm: 3596, fee: 100, mv: 1000
+6063 | 6063 r4 = 0 opb7 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 300: Par { price: 999999999191, im: 5000, mm: 3596, fee: 100, mv: 1000
+6064 | 6064 r0 = imm64 0 | NOT NOTICED
+6065 | 6065 r0 += 1073741824 op0 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 300: Par { price: 273008, im: 2, mm: 0, fee: 10000, mv: 2, fund: 100, 
+6066 | 6066 r5 = [r10-240] op79 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 300: Par { price: 273008, im: 2, mm: 0, fee: 10000, mv: 2, fund: 100, 
+6067 | 6067 if r0 < r5 goto 6093 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 300: Par { price: 999999999191, im: 5000, mm: 3596, fee: 100, mv: 1000
+6068 | 6068 r0 = [r10-184] op79 | NOT NOTICED
+6069 | 6069 r5 = [r10-248] op79 | grid: E12 BAD crank Pyth: old refuses 1, 300, new accepts: Par { price: 999999999692, im: 500, mm: 108, fee: 10, mv: 10000, 
+6070 | 6070 if r0 < r5 goto 6073 | grid: E12 BAD crank Pyth: old refuses 1, 300, new accepts: Par { price: 1000000000000, im: 10000, mm: 0, fee: 1, mv: 72, fun
+6071 | 6071 r3 = [r10-248] op79 | NOT NOTICED
+6072 | 6072 goto 6074 | NOT NOTICED
+6073 | 6073 r3 = [r10-184] op79 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 300: Par { price: 999999999191, im: 5000, mm: 3596, fee: 100, mv: 1000
+6074 | 6074 if r3 < r8 goto 6077 | grid: E12 BAD crank Pyth: old refuses 1, 300, new accepts: Par { price: 1000000000000, im: 10000, mm: 0, fee: 1, mv: 72, fun
+6075 | 6075 r3 = 10000 opb7 | NOT NOTICED
+6076 | 6076 goto 6107 | NOT NOTICED
+6077 | 6077 r0 = [r10-184] op79 | NOT NOTICED
+6078 | 6078 r5 = [r10-248] op79 | grid: E12 BAD crank Pyth: old refuses 1, 300, new accepts: Par { price: 999999999692, im: 500, mm: 108, fee: 10, mv: 10000, 
+6079 | 6079 if r0 < r5 goto 6082 | grid: E12 BAD crank Pyth: old refuses 1, 300, new accepts: Par { price: 999999999692, im: 500, mm: 108, fee: 10, mv: 10000, 
+6080 | 6080 r5 = [r10-248] op79 | NOT NOTICED
+6081 | 6081 goto 6083 | NOT NOTICED
+6082 | 6082 r5 = [r10-184] op79 | NOT NOTICED
+6083 | 6083 r0 = r8 opbf | NOT NOTICED
+6084 | 6084 r0 -= r5 op1f | NOT NOTICED
+6085 | 6085 r5 = r0 opbf | grid: E12 BAD crank Pyth: old refuses 1, 300, new accepts: Par { price: 10000, im: 1000, mm: 500, fee: 1, mv: 2, fund: 1000,
+6086 | 6086 if r5 > 10000 goto 6089 | grid: E12 BAD crank Pyth: old refuses 1, 300, new accepts: Par { price: 1000000000000, im: 10000, mm: 0, fee: 1, mv: 72, fun
+6087 | 6087 r3 = 10000 opb7 | NOT NOTICED
+6088 | 6088 goto 6107 | NOT NOTICED
+6089 | 6089 r0 = r8 opbf | grid: E12 BAD crank Pyth: old refuses 1, 300, new accepts: Par { price: 1000000000000, im: 10000, mm: 0, fee: 1, mv: 72, fun
+6090 | 6090 r0 -= r3 op1f | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 300: Par { price: 999999999191, im: 5000, mm: 3596, fee: 100, mv: 1000
+6091 | 6091 r3 = r0 opbf | grid: E12 BAD crank Pyth: old refuses 1, 300, new accepts: Par { price: 1000000000000, im: 10000, mm: 0, fee: 1, mv: 72, fun
+6092 | 6092 goto 6107 | NOT NOTICED
+6093 | 6093 r0 = [r10-184] op79 | NOT NOTICED
+6094 | 6094 r5 = [r10-248] op79 | NOT NOTICED
+6095 | 6095 if r0 < r5 goto 6098 | grid: E12 BAD crank Pyth: old refuses 1, 300, new accepts: Par { price: 812261839, im: 1000, mm: 126, fee: 1000, mv: 2, fund
+6096 | 6096 r3 = [r10-248] op79 | NOT NOTICED
+6097 | 6097 goto 6099 | NOT NOTICED
+6098 | 6098 r3 = [r10-184] op79 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 300: Par { price: 999999999191, im: 5000, mm: 3596, fee: 100, mv: 1000
+6099 | 6099 r5 = imm64 -727379968 | NOT NOTICED
+6100 | 6100 r0 += 232 op0 | NOT NOTICED
+6101 | 6101 r5 -= r8 op1f | NOT NOTICED
+6102 | 6102 if r3 <= r5 goto 6106 | grid: E12 BAD crank Pyth: old refuses 1, 300, new accepts: Par { price: 812261839, im: 1000, mm: 126, fee: 1000, mv: 2, fund
+6103 | 6103 r3 = imm64 -727379968 | NOT NOTICED
+6104 | 6104 r0 += 232 op0 | NOT NOTICED
+6105 | 6105 goto 6107 | NOT NOTICED
+6106 | 6106 r3 += r8 opf | grid: E12 BAD crank Pyth: old refuses 1, 300, new accepts: Par { price: 812261839, im: 1000, mm: 126, fee: 1000, mv: 2, fund
+6107 | 6107 if r4 != 0 goto 6124 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 300: Par { price: 999999999191, im: 5000, mm: 3596, fee: 100, mv: 1000
+6108 | 6108 r5 = [r10-200] op79 | grid: E12 BAD crank Pyth: old refuses 1, 300, new accepts: Par { price: 999999999344, im: 2, mm: 0, fee: 10000, mv: 4948, fu
+6109 | 6109 if r1 < r5 goto 6112 | grid: E12 BAD crank Pyth: old refuses 1, 300, new accepts: Par { price: 999999999344, im: 2, mm: 0, fee: 10000, mv: 4948, fu
+6110 | 6110 r4 = 10000 opb7 | NOT NOTICED
+6111 | 6111 goto 6117 | NOT NOTICED
+6112 | 6112 r4 = [r10-200] op79 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 300: Par { price: 999999999191, im: 5000, mm: 3596, fee: 100, mv: 1000
+6113 | 6113 r4 -= r1 op1f | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 300: Par { price: 999999999633, im: 5000, mm: 4240, fee: 81, mv: 10000
+6114 | 6114 if r4 > 10000 goto 6117 | grid: E12 BAD crank Pyth: old refuses 1, 300, new accepts: Par { price: 999999999344, im: 2, mm: 0, fee: 10000, mv: 4948, fu
+6115 | 6115 r4 = 10000 opb7 | NOT NOTICED
+6116 | 6116 goto 6117 | NOT NOTICED
+6117 | 6117 if r8 <= r4 goto 6122 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 300: Par { price: 999999999191, im: 5000, mm: 3596, fee: 100, mv: 1000
+6118 | 6118 if r4 <= r3 goto 6120 | grid: E12 BAD crank Pyth: old refuses 1, 300, new accepts: Par { price: 1000000000000, im: 10000, mm: 0, fee: 1, mv: 72, fun
+6119 | 6119 goto 6146 | NOT NOTICED
+6120 | 6120 r4 = r3 opbf | grid: E12 BAD crank Pyth: old refuses 1, 300, new accepts: Par { price: 1000000000000, im: 10000, mm: 0, fee: 1, mv: 72, fun
+6121 | 6121 goto 6146 | NOT NOTICED
+6122 | 6122 r4 = r8 opbf | grid: E12 BAD crank Pyth: old refuses 1, 300, new accepts: Par { price: 1000000000000, im: 10000, mm: 0, fee: 1, mv: 72, fun
+6123 | 6123 goto 6146 | NOT NOTICED
+6124 | 6124 r5 = imm64 -727379968 | NOT NOTICED
+6125 | 6125 r0 += 232 op0 | NOT NOTICED
+6126 | 6126 if r1 <= r5 goto 6130 | grid: E12 BAD crank Pyth: old refuses 1, 300, new accepts: Par { price: 1000000000000, im: 10000, mm: 0, fee: 1, mv: 72, fun
+6127 | 6127 r4 = imm64 -727379968 | NOT NOTICED
+6128 | 6128 r0 += 232 op0 | NOT NOTICED
+6129 | 6129 goto 6140 | NOT NOTICED
+6130 | 6130 r4 = imm64 -727379968 | NOT NOTICED
+6131 | 6131 r0 += 232 op0 | NOT NOTICED
+6132 | 6132 r4 -= r1 op1f | NOT NOTICED
+6133 | 6133 r0 = [r10-200] op79 | NOT NOTICED
+6134 | 6134 if r0 <= r4 goto 6138 | grid: E12 BAD crank Pyth: old refuses 1, 300, new accepts: Par { price: 1000000000000, im: 10000, mm: 0, fee: 1, mv: 72, fun
+6135 | 6135 r4 = imm64 -727379968 | NOT NOTICED
+6136 | 6136 r0 += 232 op0 | NOT NOTICED
+6137 | 6137 goto 6140 | NOT NOTICED
+6138 | 6138 r4 = [r10-200] op79 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 300: Par { price: 31492784867, im: 10000, mm: 8616, fee: 1000, mv: 2, 
+6139 | 6139 r4 += r1 opf | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 300: Par { price: 8878559235, im: 5000, mm: 2500, fee: 1000, mv: 2, fu
+6140 | 6140 if r4 <= r8 goto 6145 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 300: Par { price: 999999999191, im: 5000, mm: 3596, fee: 100, mv: 1000
+6141 | 6141 if r3 <= r4 goto 6143 | grid: E12 BAD crank Pyth: old refuses 1, 300, new accepts: Par { price: 812261839, im: 1000, mm: 126, fee: 1000, mv: 2, fund
+6142 | 6142 goto 6146 | NOT NOTICED
+6143 | 6143 r4 = r3 opbf | grid: E12 BAD crank Pyth: old refuses 1, 300, new accepts: Par { price: 812261839, im: 1000, mm: 126, fee: 1000, mv: 2, fund
+6144 | 6144 goto 6146 | NOT NOTICED
+6145 | 6145 r4 = r8 opbf | grid: E12 BAD crank Pyth: old refuses 1, 300, new accepts: Par { price: 620917583775, im: 200, mm: 100, fee: 1000, mv: 2, fu
+6146 | 6146 if r4 == r8 goto 6246 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 300: Par { price: 999999999191, im: 5000, mm: 3596, fee: 100, mv: 1000
+6147 | 6147 r0 = [r10-176] op79 | grid: E12 BAD crank Pyth: config differs: Par { price: 999999999191, im: 5000, mm: 3596, fee: 100, mv: 10000, fund: 0, decay
+6148 | 6148 if r0 != 0 goto 6244 | grid: E12 BAD crank Pyth: config differs: Par { price: 999999999191, im: 5000, mm: 3596, fee: 100, mv: 10000, fund: 0, decay
+6210 | 6210 r1 = [r10-152] op79 | NOT NOTICED
+6211 | 6211 r8 = r3 opbf | grid: E12 BAD crank Pyth: config differs: Par { price: 760687, im: 500, mm: 490, fee: 1000, mv: 2, fund: 1000, decay: 1, sta
+6213 | 6213 r1 = [r10-152] op79 | NOT NOTICED
+6214 | 6214 r8 = r4 opbf | grid: E12 BAD crank Pyth: config differs: Par { price: 999999999191, im: 5000, mm: 3596, fee: 100, mv: 10000, fund: 0, decay
+6216 | 6216 r1 = [r10-152] op79 | NOT NOTICED
+6221 | 6221 r1 = imm64 -727379968 | NOT NOTICED
+6235 | 6235 if r4 <= r1 goto 6239 | grid: E12 BAD crank Pyth: config differs: Par { price: 999999999191, im: 5000, mm: 3596, fee: 100, mv: 10000, fund: 0, decay
+6237 | 6237 r1 = [r10-152] op79 | NOT NOTICED
+6239 | 6239 r1 = [r10-152] op79 | NOT NOTICED
+6240 | 6240 r8 = r4 opbf | grid: E12 BAD crank Pyth: config differs: Par { price: 999999999191, im: 5000, mm: 3596, fee: 100, mv: 10000, fund: 0, decay
+6242 | 6242 r1 = [r10-152] op79 | NOT NOTICED
+6243 | 6243 goto 6290 | NOT NOTICED
+6244 | 6244 r1 = [r10-152] op79 | NOT NOTICED
+6255 | 6255 r1 = r2 opbf | NOT NOTICED
+6258 | 6258 r2 = [r10-256] op79 | first: E12 BAD first: refused, the model accepts: 1, 103 Par { price: 30019702850, im: 2, mm: 0, fee: 10000, mv: 2, fund: 100
+6260 | 6260 r2 = 10000 opb7 | grid: E12 BAD crank Pyth: config differs: Par { price: 10000, im: 5000, mm: 768, fee: 10000, mv: 2, fund: 1000, decay: 25929
+6263 | 6263 if r8 <= r2 goto 6278 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 103: Par { price: 999999999191, im: 5000, mm: 3596, fee: 100, mv: 1000
+6264 | 6264 r3 = r8 opbf | grid: E12 BAD crank Pyth: config differs: Par { price: 999999999191, im: 5000, mm: 3596, fee: 100, mv: 10000, fund: 0, decay
+6265 | 6265 r3 -= r2 op1f | grid: E12 BAD crank Pyth: config differs: Par { price: 999999999191, im: 5000, mm: 3596, fee: 100, mv: 10000, fund: 0, decay
+6267 | 6267 if r3 < r5 goto 6273 | grid: E12 BAD crank Pyth: config differs: Par { price: 999999999191, im: 5000, mm: 3596, fee: 100, mv: 10000, fund: 0, decay
+6269 | 6269 r4 = r8 opbf | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 104: Par { price: 812261839, im: 1000, mm: 126, fee: 1000, mv: 2, fund
+6270 | 6270 r4 -= r5 op1f | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 103: Par { price: 812261839, im: 1000, mm: 126, fee: 1000, mv: 2, fund
+6271 | 6271 r8 = r4 opbf | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 104: Par { price: 812261839, im: 1000, mm: 126, fee: 1000, mv: 2, fund
+6272 | 6272 goto 6290 | NOT NOTICED
+6273 | 6273 r0 = r8 opbf | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 104: Par { price: 999999999191, im: 5000, mm: 3596, fee: 100, mv: 1000
+6274 | 6274 r0 -= r3 op1f | grid: E12 BAD crank Pyth: config differs: Par { price: 999999999191, im: 5000, mm: 3596, fee: 100, mv: 10000, fund: 0, decay
+6275 | 6275 r3 = r0 opbf | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 104: Par { price: 999999999191, im: 5000, mm: 3596, fee: 100, mv: 1000
+6278 | 6278 r3 = r2 opbf | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 103: Par { price: 999999999191, im: 5000, mm: 3596, fee: 100, mv: 1000
+6279 | 6279 r3 -= r8 op1f | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 103: Par { price: 999999999191, im: 5000, mm: 3596, fee: 100, mv: 1000
+6280 | 6280 r5 = [r10-248] op79 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 104: Par { price: 620917583775, im: 200, mm: 100, fee: 1000, mv: 2, fu
+6281 | 6281 if r3 < r5 goto 6287 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 103: Par { price: 999999999191, im: 5000, mm: 3596, fee: 100, mv: 1000
+6282 | 6282 r5 = [r10-248] op79 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 103: Par { price: 620917583775, im: 200, mm: 100, fee: 1000, mv: 2, fu
+6283 | 6283 r4 = r8 opbf | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 104: Par { price: 620917583775, im: 200, mm: 100, fee: 1000, mv: 2, fu
+6284 | 6284 r4 += r5 opf | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 104: Par { price: 620917583775, im: 200, mm: 100, fee: 1000, mv: 2, fu
+6285 | 6285 r8 = r4 opbf | grid: E12 BAD crank Pyth: old accepts, new refuses 1, 104: Par { price: 620917583775, im: 200, mm: 100, fee: 1000, mv: 2, fu
+6286 | 6286 goto 6290 | NOT NOTICED
+6287 | 6287 r8 += r3 opf | grid: E12 BAD crank Pyth: config differs: Par { price: 999999999191, im: 5000, mm: 3596, fee: 100, mv: 10000, fund: 0, decay
+6288 | 6288 goto 6290 | NOT NOTICED
+6290 | 6290 if r1 != 0 goto 6294 | first: E12 BAD first: the config is not as the model says: Par { price: 30019702850, im: 2, mm: 0, fee: 10000, mv: 2, fund: 1
+6372 | 6372 r0 = 1 opb7 | first: E12 BAD first: accepted, but same slot: Par { price: 30019702850, im: 2, mm: 0, fee: 10000, mv: 2, fund: 100, decay: 1
+6373 | 6373 exit | NOT NOTICED
+6374 | 6374 [r7+8] = 103 op7a | NOT NOTICED
+6375 | 6375 r0 = 1 opb7 | first: E12 BAD first: accepted, but no good quote: Par { price: 30019702850, im: 2, mm: 0, fee: 10000, mv: 2, fund: 100, deca
+6376 | 6376 exit | NOT NOTICED
+6377 | 6377 [r7+8] = 103 op7a | NOT NOTICED
+6743 | 6743 if r8 == 0 goto 6745 | first: E12 BAD first: accepted, but a mark between 0 and $0.01: Par { price: 233321823, im: 500, mm: 0, fee: 1000, mv: 2, fun
+6752 | 6752 if r8 != 0 goto 6757 | first: E12 BAD first: accepted, but a feed below $0.01: Par { price: 233321823, im: 500, mm: 0, fee: 1000, mv: 2, fund: 1000,
+6753 | 6753 r0 = [r10-216] op79 | NOT NOTICED
+6754 | 6754 if r0 == 0 goto 7171 | first: E12 BAD first: refused, the model accepts: 1, 103 Par { price: 458104556639, im: 5000, mm: 2500, fee: 100, mv: 3, fund
+6755 | 6755 r0 = [r10-232] op79 | first: E12 BAD first: accepted, but a feed below $0.01: Par { price: 233321823, im: 500, mm: 0, fee: 1000, mv: 2, fund: 1000,
+6756 | 6756 if r0 < 10000 goto 7168 | first: E12 BAD first: accepted, but a feed below $0.01: Par { price: 233321823, im: 500, mm: 0, fee: 1000, mv: 2, fund: 1000,
+7174 | 7174 [r7+8] = 103 op7a | grid: E12 BAD crank Custom: other code: 1, 103 1, 0 Par { price: 1000000000000, im: 1000, mm: 0, fee: 1000, mv: 10000, fund:
+7175 | 7175 r0 = 1 opb7 | first: E12 BAD first: accepted, but a mark between 0 and $0.01: Par { price: 233321823, im: 500, mm: 0, fee: 1000, mv: 2, fun
+7176 | 7176 exit | NOT NOTICED
+7177 | 7177 [r7+8] = 103 op7a | grid: E12 BAD crank Custom: other code: 1, 103 1, 0 Par { price: 999999999683, im: 1000, mm: 500, fee: 1, mv: 8, fund: 50, d
+7178 | 7178 r0 = 1 opb7 | first: E12 BAD first: accepted, but a mark between 0 and $0.01: Par { price: 233321823, im: 500, mm: 0, fee: 1000, mv: 2, fun
+7179 | 7179 exit | NOT NOTICED
+7573 | 7573 if r0 == 0 goto 7579 | first: E12 BAD first: Init with mark 0 is not like Init with a price: Par { price: 233321823, im: 500, mm: 0, fee: 1000, mv: 
+7574 | 7574 r0 = [r10-72] op79 | first: E12 BAD init: old accepts, new refuses 1, 103: Par { price: 233321823, im: 500, mm: 0, fee: 1000, mv: 2, fund: 1000, d
+7575 | 7575 if r0 >= 10000 goto 7579 | first: E12 BAD init: old accepts, new refuses 1, 103: Par { price: 233321823, im: 500, mm: 0, fee: 1000, mv: 2, fund: 1000, d
+7576 | 7576 [r7+8] = 103 op7a | grid: E12 BAD init: other code: 1, 103 1, 0 Par { price: 9999, im: 500, mm: 250, fee: 10000, mv: 447, fund: 1, decay: 45371,
+7577 | 7577 r0 = 1 opb7 | grid: E12 BAD init: old refuses 1, 103, new accepts: Par { price: 9999, im: 500, mm: 250, fee: 10000, mv: 447, fund: 1, deca
+7578 | 7578 exit | NOT NOTICED
+
+== the 59 real ones not noticed: again with more cases (n), left out (nd), endless loop in its place (nt)
+1530 | 1530 r1 = 0 opb7 | NOT NOTICED
+1530d | 1530 r1 = 0 opb7 | NOT NOTICED
+1530t | 1530 r1 = 0 opb7 | grid: E12 BAD settle Switchboard: other code: 1, 300 1, ProgramFailedToComplete Par { price: 10000, im: 5000, mm: 2500, fee:
+2594 | 2594 r5 = [r10-136] op79 | NOT NOTICED
+2594d | 2594 r5 = [r10-136] op79 | NOT NOTICED
+2594t | 2594 r5 = [r10-136] op79 | NOT NOTICED
+2595 | 2595 [r10-120] = r5 op7b | NOT NOTICED
+2595d | 2595 [r10-120] = r5 op7b | NOT NOTICED
+2595t | 2595 [r10-120] = r5 op7b | NOT NOTICED
+2656 | 2656 [r10-136] = r2 op7b | NOT NOTICED
+2656d | 2656 [r10-136] = r2 op7b | NOT NOTICED
+2656t | 2656 [r10-136] = r2 op7b | grid: E12 BAD settle Pyth: other code: 1, 300 1, ProgramFailedToComplete Par { price: 152029, im: 1000, mm: 797, fee: 1, mv:
+2657 | 2657 [r10-64] = r3 op7b | NOT NOTICED
+2657d | 2657 [r10-64] = r3 op7b | NOT NOTICED
+2657t | 2657 [r10-64] = r3 op7b | grid: E12 BAD settle Pyth: other code: 1, 300 1, ProgramFailedToComplete Par { price: 152029, im: 1000, mm: 797, fee: 1, mv:
+3549 | 3549 r0 = [r10-208] op79 | NOT NOTICED
+3549d | 3549 r0 = [r10-208] op79 | NOT NOTICED
+3549t | 3549 r0 = [r10-208] op79 | first: E12 BAD first: refused, the model accepts: 1, ProgramFailedToComplete Par { price: 36380, im: 500, mm: 250, fee: 10, m
+3727 | 3727 [r7+8] = 103 op7a | NOT NOTICED
+3727d | 3727 [r7+8] = 103 op7a | NOT NOTICED
+3727t | 3727 [r7+8] = 103 op7a | NOT NOTICED
+4062 | 4062 r0 = [r10-152] op79 | NOT NOTICED
+4062d | 4062 r0 = [r10-152] op79 | NOT NOTICED
+4062t | 4062 r0 = [r10-152] op79 | first: E12 BAD first: refused, the model accepts: 1, ProgramFailedToComplete Par { price: 10000, im: 5000, mm: 733, fee: 1000
+4129 | 4129 r0 = [r10-152] op79 | NOT NOTICED
+4129d | 4129 r0 = [r10-152] op79 | NOT NOTICED
+4129t | 4129 r0 = [r10-152] op79 | first: E12 BAD first: refused, the model accepts: 1, ProgramFailedToComplete Par { price: 10000, im: 5000, mm: 733, fee: 1000
+4131 | 4131 r0 = [r10-232] op79 | NOT NOTICED
+4131d | 4131 r0 = [r10-232] op79 | NOT NOTICED
+4131t | 4131 r0 = [r10-232] op79 | first: E12 BAD first: refused, the model accepts: 1, ProgramFailedToComplete Par { price: 10000, im: 5000, mm: 733, fee: 1000
+4135 | 4135 [r7+8] = 103 op7a | NOT NOTICED
+4135d | 4135 [r7+8] = 103 op7a | NOT NOTICED
+4135t | 4135 [r7+8] = 103 op7a | NOT NOTICED
+4138 | 4138 [r7+8] = 103 op7a | NOT NOTICED
+4138d | 4138 [r7+8] = 103 op7a | NOT NOTICED
+4138t | 4138 [r7+8] = 103 op7a | NOT NOTICED
+5012 | 5012 r0 = [r10-232] op79 | NOT NOTICED
+5012d | 5012 r0 = [r10-232] op79 | NOT NOTICED
+5012t | 5012 r0 = [r10-232] op79 | first: E12 BAD first: refused, the model accepts: 1, ProgramFailedToComplete Par { price: 10000, im: 10000, mm: 5000, fee: 10
+5413 | 5413 [r7+8] = 103 op7a | NOT NOTICED
+5413d | 5413 [r7+8] = 103 op7a | NOT NOTICED
+5413t | 5413 [r7+8] = 103 op7a | NOT NOTICED
+5935 | 5935 r0 = [r10-232] op79 | NOT NOTICED
+5935d | 5935 r0 = [r10-232] op79 | NOT NOTICED
+5935t | 5935 r0 = [r10-232] op79 | first: E12 BAD first: refused, the model accepts: 1, ProgramFailedToComplete Par { price: 10000, im: 5000, mm: 2500, fee: 100
+6033 | 6033 r5 = [r10-264] op79 | NOT NOTICED
+6033d | 6033 r5 = [r10-264] op79 | grid: E12 BAD crank Pyth: config differs: Par { price: 999999999191, im: 5000, mm: 3596, fee: 100, mv: 10000, fund: 0, decay
+6033t | 6033 r5 = [r10-264] op79 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, ProgramFailedToComplete: Par { price: 999999999191, im: 5000, mm: 3596
+6043 | 6043 [r10-176] = r2 op7b | NOT NOTICED
+6043d | 6043 [r10-176] = r2 op7b | NOT NOTICED
+6043t | 6043 [r10-176] = r2 op7b | NOT NOTICED
+6064 | 6064 r0 = imm64 0 | NOT NOTICED
+6064d | 6064 r0 = imm64 0 | first: panicked at src/ewma12.rs:41:210:
+6064t | 6064 r0 = imm64 0 | first: panicked at src/ewma12.rs:41:210:
+6068 | 6068 r0 = [r10-184] op79 | NOT NOTICED
+6068d | 6068 r0 = [r10-184] op79 | grid: E12 BAD crank Pyth: old refuses 1, 300, new accepts: Par { price: 1000000000000, im: 10000, mm: 0, fee: 1, mv: 72, fun
+6068t | 6068 r0 = [r10-184] op79 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, ProgramFailedToComplete: Par { price: 999999999191, im: 5000, mm: 3596
+6071 | 6071 r3 = [r10-248] op79 | NOT NOTICED
+6071d | 6071 r3 = [r10-248] op79 | NOT NOTICED
+6071t | 6071 r3 = [r10-248] op79 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, ProgramFailedToComplete: Par { price: 10000, im: 500, mm: 317, fee: 10
+6075 | 6075 r3 = 10000 opb7 | NOT NOTICED
+6075d | 6075 r3 = 10000 opb7 | NOT NOTICED
+6075t | 6075 r3 = 10000 opb7 | NOT NOTICED
+6077 | 6077 r0 = [r10-184] op79 | NOT NOTICED
+6077d | 6077 r0 = [r10-184] op79 | NOT NOTICED
+6077t | 6077 r0 = [r10-184] op79 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, ProgramFailedToComplete: Par { price: 999999999191, im: 5000, mm: 3596
+6080 | 6080 r5 = [r10-248] op79 | NOT NOTICED
+6080d | 6080 r5 = [r10-248] op79 | NOT NOTICED
+6080t | 6080 r5 = [r10-248] op79 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, ProgramFailedToComplete: Par { price: 10000, im: 500, mm: 317, fee: 10
+6082 | 6082 r5 = [r10-184] op79 | NOT NOTICED
+6082d | 6082 r5 = [r10-184] op79 | grid: E12 BAD crank Pyth: old refuses 1, 300, new accepts: Par { price: 999999999692, im: 500, mm: 108, fee: 10, mv: 10000, 
+6082t | 6082 r5 = [r10-184] op79 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, ProgramFailedToComplete: Par { price: 999999999191, im: 5000, mm: 3596
+6083 | 6083 r0 = r8 opbf | NOT NOTICED
+6083d | 6083 r0 = r8 opbf | grid: E12 BAD crank Pyth: old refuses 1, 300, new accepts: Par { price: 1000000000000, im: 10000, mm: 0, fee: 1, mv: 72, fun
+6083t | 6083 r0 = r8 opbf | grid: E12 BAD crank Pyth: old accepts, new refuses 1, ProgramFailedToComplete: Par { price: 999999999191, im: 5000, mm: 3596
+6084 | 6084 r0 -= r5 op1f | NOT NOTICED
+6084d | 6084 r0 -= r5 op1f | NOT NOTICED
+6084t | 6084 r0 -= r5 op1f | grid: E12 BAD crank Pyth: old accepts, new refuses 1, ProgramFailedToComplete: Par { price: 999999999191, im: 5000, mm: 3596
+6087 | 6087 r3 = 10000 opb7 | NOT NOTICED
+6087d | 6087 r3 = 10000 opb7 | NOT NOTICED
+6087t | 6087 r3 = 10000 opb7 | grid: E12 BAD crank Pyth: other code: 1, 300 1, ProgramFailedToComplete Par { price: 1000000000000, im: 10000, mm: 0, fee: 1
+6093 | 6093 r0 = [r10-184] op79 | NOT NOTICED
+6093d | 6093 r0 = [r10-184] op79 | grid: E12 BAD crank Pyth: old refuses 1, 300, new accepts: Par { price: 812261839, im: 1000, mm: 126, fee: 1000, mv: 2, fund
+6093t | 6093 r0 = [r10-184] op79 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, ProgramFailedToComplete: Par { price: 999999999191, im: 5000, mm: 3596
+6094 | 6094 r5 = [r10-248] op79 | NOT NOTICED
+6094d | 6094 r5 = [r10-248] op79 | NOT NOTICED
+6094t | 6094 r5 = [r10-248] op79 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, ProgramFailedToComplete: Par { price: 999999999191, im: 5000, mm: 3596
+6096 | 6096 r3 = [r10-248] op79 | NOT NOTICED
+6096d | 6096 r3 = [r10-248] op79 | NOT NOTICED
+6096t | 6096 r3 = [r10-248] op79 | grid: E12 BAD crank Pyth: other code: 1, 300 1, ProgramFailedToComplete Par { price: 347768, im: 10000, mm: 0, fee: 1000, mv
+6099 | 6099 r5 = imm64 -727379968 | NOT NOTICED
+6099d | 6099 r5 = imm64 -727379968 | first: panicked at src/ewma12.rs:41:210:
+6099t | 6099 r5 = imm64 -727379968 | first: panicked at src/ewma12.rs:41:210:
+6100 | 6100 r0 += 232 op0 | NOT NOTICED
+6100d | 6100 r0 += 232 op0 | first: panicked at src/ewma12.rs:41:210:
+6100t | 6100 r0 += 232 op0 | first: panicked at src/ewma12.rs:41:210:
+6101 | 6101 r5 -= r8 op1f | NOT NOTICED
+6101d | 6101 r5 -= r8 op1f | NOT NOTICED
+6101t | 6101 r5 -= r8 op1f | grid: E12 BAD crank Pyth: old accepts, new refuses 1, ProgramFailedToComplete: Par { price: 999999999191, im: 5000, mm: 3596
+6103 | 6103 r3 = imm64 -727379968 | NOT NOTICED
+6103d | 6103 r3 = imm64 -727379968 | first: panicked at src/ewma12.rs:41:210:
+6103t | 6103 r3 = imm64 -727379968 | first: panicked at src/ewma12.rs:41:210:
+6104 | 6104 r0 += 232 op0 | NOT NOTICED
+6104d | 6104 r0 += 232 op0 | first: panicked at src/ewma12.rs:41:210:
+6104t | 6104 r0 += 232 op0 | first: panicked at src/ewma12.rs:41:210:
+6110 | 6110 r4 = 10000 opb7 | NOT NOTICED
+6110d | 6110 r4 = 10000 opb7 | NOT NOTICED
+6110t | 6110 r4 = 10000 opb7 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, ProgramFailedToComplete: Par { price: 1000000000000, im: 10000, mm: 0,
+6115 | 6115 r4 = 10000 opb7 | NOT NOTICED
+6115d | 6115 r4 = 10000 opb7 | NOT NOTICED
+6115t | 6115 r4 = 10000 opb7 | grid: E12 BAD crank Pyth: other code: 1, 300 1, ProgramFailedToComplete Par { price: 295888, im: 2, mm: 0, fee: 9, mv: 2, fu
+6124 | 6124 r5 = imm64 -727379968 | NOT NOTICED
+6124d | 6124 r5 = imm64 -727379968 | first: panicked at src/ewma12.rs:41:210:
+6124t | 6124 r5 = imm64 -727379968 | first: panicked at src/ewma12.rs:41:210:
+6125 | 6125 r0 += 232 op0 | NOT NOTICED
+6125d | 6125 r0 += 232 op0 | first: panicked at src/ewma12.rs:41:210:
+6125t | 6125 r0 += 232 op0 | first: panicked at src/ewma12.rs:41:210:
+6127 | 6127 r4 = imm64 -727379968 | NOT NOTICED
+6127d | 6127 r4 = imm64 -727379968 | first: panicked at src/ewma12.rs:41:210:
+6127t | 6127 r4 = imm64 -727379968 | first: panicked at src/ewma12.rs:41:210:
+6128 | 6128 r0 += 232 op0 | NOT NOTICED
+6128d | 6128 r0 += 232 op0 | first: panicked at src/ewma12.rs:41:210:
+6128t | 6128 r0 += 232 op0 | first: panicked at src/ewma12.rs:41:210:
+6130 | 6130 r4 = imm64 -727379968 | NOT NOTICED
+6130d | 6130 r4 = imm64 -727379968 | first: panicked at src/ewma12.rs:41:210:
+6130t | 6130 r4 = imm64 -727379968 | first: panicked at src/ewma12.rs:41:210:
+6131 | 6131 r0 += 232 op0 | NOT NOTICED
+6131d | 6131 r0 += 232 op0 | first: panicked at src/ewma12.rs:41:210:
+6131t | 6131 r0 += 232 op0 | first: panicked at src/ewma12.rs:41:210:
+6132 | 6132 r4 -= r1 op1f | NOT NOTICED
+6132d | 6132 r4 -= r1 op1f | NOT NOTICED
+6132t | 6132 r4 -= r1 op1f | grid: E12 BAD crank Pyth: old accepts, new refuses 1, ProgramFailedToComplete: Par { price: 999999999191, im: 5000, mm: 3596
+6133 | 6133 r0 = [r10-200] op79 | NOT NOTICED
+6133d | 6133 r0 = [r10-200] op79 | NOT NOTICED
+6133t | 6133 r0 = [r10-200] op79 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, ProgramFailedToComplete: Par { price: 999999999191, im: 5000, mm: 3596
+6135 | 6135 r4 = imm64 -727379968 | NOT NOTICED
+6135d | 6135 r4 = imm64 -727379968 | first: panicked at src/ewma12.rs:41:210:
+6135t | 6135 r4 = imm64 -727379968 | first: panicked at src/ewma12.rs:41:210:
+6136 | 6136 r0 += 232 op0 | NOT NOTICED
+6136d | 6136 r0 += 232 op0 | first: panicked at src/ewma12.rs:41:210:
+6136t | 6136 r0 += 232 op0 | first: panicked at src/ewma12.rs:41:210:
+6210 | 6210 r1 = [r10-152] op79 | NOT NOTICED
+6210d | 6210 r1 = [r10-152] op79 | NOT NOTICED
+6210t | 6210 r1 = [r10-152] op79 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, ProgramFailedToComplete: Par { price: 760687, im: 500, mm: 490, fee: 1
+6213 | 6213 r1 = [r10-152] op79 | NOT NOTICED
+6213d | 6213 r1 = [r10-152] op79 | NOT NOTICED
+6213t | 6213 r1 = [r10-152] op79 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, ProgramFailedToComplete: Par { price: 999999999191, im: 5000, mm: 3596
+6216 | 6216 r1 = [r10-152] op79 | NOT NOTICED
+6216d | 6216 r1 = [r10-152] op79 | NOT NOTICED
+6216t | 6216 r1 = [r10-152] op79 | NOT NOTICED
+6221 | 6221 r1 = imm64 -727379968 | NOT NOTICED
+6221d | 6221 r1 = imm64 -727379968 | first: panicked at src/ewma12.rs:41:210:
+6221t | 6221 r1 = imm64 -727379968 | first: panicked at src/ewma12.rs:41:210:
+6237 | 6237 r1 = [r10-152] op79 | NOT NOTICED
+6237d | 6237 r1 = [r10-152] op79 | NOT NOTICED
+6237t | 6237 r1 = [r10-152] op79 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, ProgramFailedToComplete: Par { price: 273008, im: 2, mm: 0, fee: 10000
+6239 | 6239 r1 = [r10-152] op79 | NOT NOTICED
+6239d | 6239 r1 = [r10-152] op79 | NOT NOTICED
+6239t | 6239 r1 = [r10-152] op79 | grid: E12 BAD crank Pyth: old accepts, new refuses 1, ProgramFailedToComplete: Par { price: 999999999191, im: 5000, mm: 3596
+6242 | 6242 r1 = [r10-152] op79 | NOT NOTICED
+6242d | 6242 r1 = [r10-152] op79 | NOT NOTICED
+6242t | 6242 r1 = [r10-152] op79 | NOT NOTICED
+6244 | 6244 r1 = [r10-152] op79 | NOT NOTICED
+6244d | 6244 r1 = [r10-152] op79 | NOT NOTICED
+6244t | 6244 r1 = [r10-152] op79 | NOT NOTICED
+6255 | 6255 r1 = r2 opbf | NOT NOTICED
+6255d | 6255 r1 = r2 opbf | first: E12 BAD first: the config is not as the model says: Par { price: 30019702850, im: 2, mm: 0, fee: 10000, mv: 2, fund: 1
+6255t | 6255 r1 = r2 opbf | first: E12 BAD first: refused, the model accepts: 1, ProgramFailedToComplete Par { price: 10000, im: 5000, mm: 2500, fee: 100
+6374 | 6374 [r7+8] = 103 op7a | NOT NOTICED
+6374d | 6374 [r7+8] = 103 op7a | NOT NOTICED
+6374t | 6374 [r7+8] = 103 op7a | NOT NOTICED
+6377 | 6377 [r7+8] = 103 op7a | NOT NOTICED
+6377d | 6377 [r7+8] = 103 op7a | NOT NOTICED
+6377t | 6377 [r7+8] = 103 op7a | NOT NOTICED
+6753 | 6753 r0 = [r10-216] op79 | NOT NOTICED
+6753d | 6753 r0 = [r10-216] op79 | NOT NOTICED
+6753t | 6753 r0 = [r10-216] op79 | first: E12 BAD first: refused, the model accepts: 1, ProgramFailedToComplete Par { price: 233321823, im: 500, mm: 0, fee: 100

@@ -1,0 +1,38 @@
+percolator-lean: the EWMA oracle gives a market without a price its first one (67f3715), file from the build of 439f81a (ac8154da, 65,184 bytes) against 0c6c67f (be12538f, 64,608 bytes).
+LiteSVM only, nothing sent to a network. Core is f0b7160b, the same in both builds.
+
+RESULT
+  A market with a price: no difference in result, error code, state, lamports, event line or the call into Core. 3,004,747 calls on both files, 1,012,455 accepted, 1,992,292 refused (first-price.txt: grid, accts, scale, hist). Compute units: up to 7 more per crank, 2 more per Init.
+  A market with mark 0: the old file refuses Init and crank, the new one behaves as announced. That is the only difference.
+  NO SUCH MARKET CAN EXIST TODAY. Core refuses CreateMarket at price 0 and UpdateOracle to 0, also when the oracle's own key signs (code 103). In Core's source these are the only two writes of the mark. So the new branch is out of reach until Core changes, and all tests of it below write the 0 into the market's bytes.
+  No way found to take or strand funds with Core as it is.
+
+ONE CONDITION FOR A CORE THAT ALLOWS MARK 0
+  Core must refuse trades until the first price is there. Today it does not look: in a market whose bytes were set to mark 0, Core accepted an ordinary trade at the mark (mode 0, price 0). From then on the oracle refuses every crank, because the market has open positions, and the market stays without a price until those positions are closed.
+  So anybody with two portfolios could hold up a new market with a small position, and only he could close it by agreement (mode 1 at a stated price worked). I did not test wind-down, resolve or liquidation in that state.
+  The matchers in the source do refuse a mark of 0, but a direct trade does not go through them.
+
+CAN SOMEBODY SET A WRONG FIRST PRICE?
+  Not beyond what he can do in any empty market. The first price has no move limit, and neither has the price of an empty market that already has one: the same quote moved both to the same place at once, 103,404 of 103,404.
+  The feed account, its age limit and its confidence limit are the ones of every crank. Whoever cranks can choose the moment, and with a feed that anybody may post to, any quote that is still young enough.
+  Nothing below $0.01 becomes a first price. A settling market takes the settled price.
+
+CAN A MARKET WITH POSITIONS GET BACK TO MARK 0?
+  Not in anything I ran: 840,000 steps of histories, mark above 0 before each. UpdateOracle to 0 is refused, empty or not.
+
+HOW MUCH WAS RUN (ewma12.rs, ewma12b.rs, ewma15.rs)
+  first: 300,000 parameter sets at mark 0, each accepted one with 12 random moments, feeds and states, against a model written from the promises that knows the quote as it was made: 174,910 first prices, 880,790 refusals, no mismatch. Market bytes compared whole; of the config the state, the last live price and which words change.
+  core: the cases against Core above.
+  zero: 1,200 worlds of 300 steps, the same market once created with a price and once started at mark 0, both given the same first quote. From there on every call, config and market equal, and the capital of all 3,600 traders at the end. The two side sums K differ by a constant, which is taken out.
+  grid 300,000 sets, accts one pass, scale 400,000 settlements, hist 1,200 worlds of 400 steps: as in ../smoke-0c6c67f.
+
+WOULD THE TESTS NOTICE? (planted.txt)
+  Unbroken copy: nothing noticed. One fault in each of the 221 instructions that are not in the old file (compared without jump targets and stack places). 30 of them are plain jumps and exits, which this fault does not change.
+  Of the other 191, 132 were noticed at once and 20 more when the instruction was left out. 39 were not noticed.
+  Among these 39 are the loads of "no open positions" in four of the five cranks. I ran those four broken copies again: the crank is still refused, but only after the call into Core. With open positions the step from mark 0 is 0, and Core refuses the price 0. So the rule is held twice, and my test sees only that the call is refused, not by whom.
+  The rest are error codes, values loaded again, and edges of the drift with the feed down. I did not trace each of them.
+
+NOT COVERED
+  A Core that allows mark 0: there is none yet. Devnet. Real accounts of Pyth, Chainlink and Switchboard. The oracle adapter's half of the same commit: its file did not change (c86e8108).
+
+RUN AGAIN   as in ../smoke-0c6c67f, but ./all15.sh and ./plant15.sh <n>; pick.py lists the changed instructions.
