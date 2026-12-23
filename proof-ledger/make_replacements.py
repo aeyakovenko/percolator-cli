@@ -5049,6 +5049,37 @@ add("TypedGovernanceSpecs.gov_unlock_owner_only_and_disjoint_from_voting", [_G +
 # Four WEAKER rows stand on percolator6_multiProg_preserves_c13: same words, but its premise progAdm changed for Incentives. It now covers all of
 # its operations, and asks that called programs behave as Solana allows (CpiPolicyNested) and that the program ids differ. Stays WEAKER.
 # Build at 3cc2e41: 48/48 certified, PROOF-EXIT=0, no sorryAx. No verdict changed.
+# 3cc2e41..252c3b4 (Insurance CloseReceipt, the limit order book and the last three Governance votes as declared handlers; a first price in the
+# EWMA oracle; lean-svm 46de285): 73 rows flagged. Of the 59 theorems below them 48 say word for word the same; only definitions under them were
+# ported. Checked with care:
+# - EWMA: a first price has no step limit, but only a market without open positions gets one. The step limit always spoke of markets with
+#   positions, so it is as strong as before.
+# - percolator6_multiProg_preserves_c13: same words, its premise progAdm now covers all operations of Governance too, and asks for them what it
+#   already asked for Incentives (CpiPolicyNested, different program ids). Its four rows stay WEAKER.
+# - close_enabled and its companions: exactly two accounts now, and the receipt has lamports. close_verified (a helper) asks for stack room and
+#   alignment; the promise CloseReceipt.OnlyAndAlwaysIfAllowed asks for neither.
+# - gov_participation_risk_free: the part about CastVote now is Vote.OnlyIf and Vote.Effect, about real accounts.
+# Build at 252c3b4: 48/48 certified, PROOF-EXIT=0, no sorryAx.
+def _again(old, news, verdict, why):
+    _r = [r for r in R if r[0] == V + old][-1]
+    add(old, news, verdict or _r[2], "252c3b4 review: " + why + " || prior: " + _r[2] + ": " + _r[3][:700])
+
+
+_CR = "Percolator.Insurance.Proofs.close_promises"
+_again("TypedWithdrawQueueNiAgave.insClose_requires_owner_signer", [_CR, V + "PromiseInsBufDelayedExitFwd.close_enabled",
+       V + "PromiseInsBufDelayedExitFwd.close_refines"], None,
+       "compiled_closeReceipt_auth is gone; CloseReceipt.OnlyAndAlwaysIfAllowed says the same of real accounts, in both directions")
+_again("TypedModuleMathAndIns.insModule_close_requires_empty_receipt", [_CR, V + "PromiseInsBufDelayedExitFwd.close_enabled"], None,
+       "compiled_closeReceipt_auth is gone; CloseReceipt.OnlyAndAlwaysIfAllowed: closing succeeds exactly for an empty receipt whose owner signs")
+_LB = "Percolator.Matchers.Proofs.limitBook_complete"
+_PB = V + "PromiseLimitBook."
+_again("TypedCompanionStrengthened.limitMatcher_oco_sync_reduces_sibling", [_PB + "limitMatcher_oco_fill_decrement", _PB + "answered", _LB],
+       "STRONGER", "now stated, for every offer of a real transaction: the linked order loses min(fill, its size), and at 0 it is inactive "
+       "and both links are cleared")
+_again("TypedCompanionStrengthened.tryFillOrderSlot_partial_stop_latches_triggered", [_PB + "answered", _LB], "STRONGER",
+       "now stated: Fill.Effect gives the orders after every fill (`filled`); a stop, take-profit or trailing order with a rest gets FIRED")
+_again("TypedCompanionStrengthened.tryFillOrderSlot_latched_stop_fills_after_retrace", [_LB], "STRONGER",
+       "now stated forward: FillWorks, every allowed fill goes through, and Triggered holds by FIRED alone, whatever the mark is now")
 R = list({r[0]: r for r in R}.values())  # a later add() for the same row overrides an earlier one (re-reviews)
 with open(os.path.join(HERE, "replacements.tsv"), "w", encoding="utf-8") as fh:
     sha = pl.git("rev-parse", "--short=7", REV).decode().strip()
