@@ -5044,6 +5044,11 @@ add("TypedGovernanceSpecs.gov_unlock_owner_only_and_disjoint_from_voting", [_G +
 # c5cb776..0c6c67f (Governance Finalize and Veto as declared handlers; EWMA price scaling out of line; lean-svm 72f00a7): 9 rows flagged. Eight
 # say word for word the same and only follow a definition. gov_participation_risk_free now stands on Finalize.WhoCan and Finalize.Effect, which
 # say what the older finalize part said. Proof build at 0c6c67f: PROOF-EXIT=0, no sorryAx, 48/48 certified. No verdict changed.
+# 0c6c67f..3cc2e41 (Incentives as fourteen declared handlers): 6 rows flagged. certified_incentivesModule_claimEpoch_sound and
+# incentives_claimEpoch_strictly_bounded now speak of real accounts: who may claim, the exact payout, one call, nothing else changes; stronger.
+# Four WEAKER rows stand on percolator6_multiProg_preserves_c13: same words, but its premise progAdm changed for Incentives. It now covers all of
+# its operations, and asks that called programs behave as Solana allows (CpiPolicyNested) and that the program ids differ. Stays WEAKER.
+# Build at 3cc2e41: 48/48 certified, PROOF-EXIT=0, no sorryAx. No verdict changed.
 R = list({r[0]: r for r in R}.values())  # a later add() for the same row overrides an earlier one (re-reviews)
 with open(os.path.join(HERE, "replacements.tsv"), "w", encoding="utf-8") as fh:
     sha = pl.git("rev-parse", "--short=7", REV).decode().strip()
