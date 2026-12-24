@@ -5305,6 +5305,11 @@ _now("TypedCertifiedOracleAdapter.certified_oracleAdapter_crank_sound", [V + "Ty
      "Percolator.Oracles.Proofs.AdapterCrankPromises.whoCan"], None,
      "be2b9f3: the theorem itself now carries the promises of the whole call; WhoCan says that the accounts are this adapter, its market and that market's Core")
 
+# --- 8743849, pinned at 38baba9 (our build: 36/36 certified, PROOF-EXIT=0, no sorryAx, every pin equal): six rows flagged, all read, no verdict changed. Headline 0b says for every operation what ten sentences on seven pages said for some;
+# only for Op 13 it asks that every DEX is sane before.
+_now("TypedMarketSumsTrace.programAgaveTrace_preserves_fullInv", ["Percolator.Core.Proofs.Never.staysSane", "Percolator.Core.Proofs.Never.countsAreExact",
+     "Percolator.Core.Proofs.EveryDex.keepsSane"], None, "8743849: Headline 0b, for every operation")
+
 R = list({r[0]: r for r in R}.values())  # a later add() for the same row overrides an earlier one (re-reviews)
 # The theorems that each row named so far. A row that names fewer now is printed: when a sentence moves, a citation by page and line finds
 # nothing, and the row would stand without its theorem.
