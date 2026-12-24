@@ -1,11 +1,10 @@
 /** Core's instructions for the next round, as the pages in percolator-lean `Percolator/Core/Audit` list them. */
-import { AccountMeta, PublicKey, SystemProgram, TransactionInstruction } from "@solana/web3.js";
+import { PublicKey, SystemProgram, TransactionInstruction } from "@solana/web3.js";
+import { TOKEN_PROGRAM, U64_MAX, call, read, signs, u64, u8, write } from "./wire.js";
 import type { Portfolio } from "./records.js";
 
-export const TOKEN_PROGRAM = new PublicKey("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA");
 export const INSTRUCTIONS_SYSVAR = new PublicKey("Sysvar1nstructions1111111111111111111111111");
 export const NOBODY = PublicKey.default;
-export const U64_MAX = (1n << 64n) - 1n;
 
 export const OP = {
   initDex: 0, createMarket: 2, updateOracle: 4, initPortfolio: 5, depositCollateral: 6, withdrawCollateral: 7,
@@ -13,19 +12,6 @@ export const OP = {
   startWindDown: 14, takeover: 15, resolveMarket: 16, claimResolved: 17, closePortfolio: 19, claimReward: 21,
   setMatcher: 22, tradeWithMatcher: 23, depositBuffer: 24, withdrawBuffer: 25, closeMarket: 26,
 } as const;
-
-const read = (pubkey: PublicKey): AccountMeta => ({ pubkey, isSigner: false, isWritable: false });
-const write = (pubkey: PublicKey): AccountMeta => ({ pubkey, isSigner: false, isWritable: true });
-const signs = (m: AccountMeta): AccountMeta => ({ ...m, isSigner: true });
-
-const u8 = (n: number) => Buffer.from([n]);
-function u64(n: bigint): Buffer {
-  const b = Buffer.alloc(8);
-  b.writeBigUInt64LE(n);
-  return b;
-}
-const call = (programId: PublicKey, keys: AccountMeta[], ...data: Buffer[]) =>
-  new TransactionInstruction({ programId, keys, data: Buffer.concat(data) });
 
 /** One DEX: the program, its account, its money and the vault that holds it. */
 export interface DexKeys { program: PublicKey; dex: PublicKey; mint: PublicKey; vault: PublicKey }

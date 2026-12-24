@@ -1,6 +1,6 @@
 /**
- * Core's accounts for the next round, field by field as in percolator-lean `Percolator/Records.lean`.
- * tests/next/core.test.ts compares these tables with that file.
+ * The accounts of the next round, field by field as the `Records.lean` files of percolator-lean have them.
+ * tests/next/records.test.ts compares these tables with those files.
  */
 import { PublicKey } from "@solana/web3.js";
 
@@ -63,11 +63,6 @@ function decode<T extends Table>(t: T, data: Buffer, base = 0): Decoded<T> {
   return Object.fromEntries(Object.entries(t).map(([name, f]) => [name, read(f)])) as Decoded<T>;
 }
 
-export type Dex = Decoded<typeof DEX>;
-export type Market = Decoded<typeof MARKET>;
-export type Leg = Decoded<typeof LEG> & { place: number };
-export type Portfolio = Decoded<typeof PORTFOLIO> & { legs: Leg[] };
-
 /** The account has this record's exact size and first four letters, as every program checks it. */
 export const isRecord = (data: Buffer, size: number, magic: string): boolean =>
   data.length === size && data.toString("latin1", 0, 4) === magic;
@@ -75,19 +70,100 @@ export const isRecord = (data: Buffer, size: number, magic: string): boolean =>
 function checked(data: Buffer, size: number, magic: string) {
   if (!isRecord(data, size, magic)) throw new Error(`not a ${magic} account of ${size} bytes (it has ${data.length})`);
 }
-export function readDex(data: Buffer): Dex {
-  checked(data, DEX_SIZE, "PDEX");
-  return decode(DEX, data);
-}
-export function readMarket(data: Buffer): Market {
-  checked(data, MARKET_SIZE, "MKTP");
-  return decode(MARKET, data);
-}
+const reader = <T extends Table>(magic: string, t: T, size = sizeOf(t)) => (data: Buffer): Decoded<T> => {
+  checked(data, size, magic);
+  return decode(t, data);
+};
+
+export type Dex = Decoded<typeof DEX>;
+export const readDex = reader("PDEX", DEX);
+export type Market = Decoded<typeof MARKET>;
+export const readMarket = reader("MKTP", MARKET);
+export type Leg = Decoded<typeof LEG> & { place: number };
+export type Portfolio = Decoded<typeof PORTFOLIO> & { legs: Leg[] };
 /** `legs` has only the taken places; `place` is the position's place in the portfolio, which Op 17 asks for. */
 export function readPortfolio(data: Buffer): Portfolio {
-  checked(data, PORTFOLIO_SIZE, "PFLO");
+  const header = reader("PFLO", PORTFOLIO, PORTFOLIO_SIZE)(data);
   const legs = Array.from({ length: MAX_LEGS }, (_, place) => ({
     ...decode(LEG, data, sizeOf(PORTFOLIO) + place * LEG_SIZE), place,
   })).filter((l) => l.active !== 0);
-  return { ...decode(PORTFOLIO, data), legs };
+  return { ...header, legs };
 }
+
+// ---- the insurance program ----
+
+export const POOL = {
+  bump: ["u8", 4], poolKind: ["u8", 5], reserved: ["u16", 6], cooldownSlots: ["u64", 8], totalShares: ["u64", 16],
+  percolatorProg: ["pubkey", 24], dex: ["pubkey", 56], market: ["pubkey", 88], quoteMint: ["pubkey", 120],
+  withdrawDelaySlots: ["u64", 152], marketId: ["u64", 160],
+} as const satisfies Table;
+export type Pool = Decoded<typeof POOL>;
+export const readPool = reader("INSP", POOL);
+
+export const RECEIPT = {
+  shares: ["u64", 8], pool: ["pubkey", 16], owner: ["pubkey", 48], lastDepositSlot: ["u64", 80],
+  pendingWithdrawShares: ["u64", 88], withdrawUnlockSlot: ["u64", 96], startSlot: ["u64", 104],
+  exitCapPayout: ["u64", 112], minShares: ["u64", 120],
+} as const satisfies Table;
+export type Receipt = Decoded<typeof RECEIPT>;
+export const RECEIPT_SIZE = sizeOf(RECEIPT);
+export const readReceipt = reader("INSR", RECEIPT);
+
+// ---- the reward program ----
+
+export const REWARD = {
+  pdaBump: ["u8", 4], reserved: ["u8", 5], quoteDecimals: ["u8", 6], targetDecimals: ["u8", 7],
+  percProg: ["pubkey", 8], dex: ["pubkey", 40], market: ["pubkey", 72], quoteMint: ["pubkey", 104],
+  quoteVault: ["pubkey", 136], targetMint: ["pubkey", 168], targetEscrow: ["pubkey", 200],
+  targetTokProg: ["pubkey", 232], activeEpochAcc: ["pubkey", 264], epochSlots: ["u64", 296], minBatch: ["u64", 304],
+  rate: ["u64", 312], activeEpochId: ["u64", 320], activeQuote: ["u64", 328], rollover: ["u64", 336],
+  pendingClaims: ["u64", 344], marketId: ["u64", 352], minRate: ["u64", 360],
+} as const satisfies Table;
+export type Reward = Decoded<typeof REWARD>;
+export const REWARD_SIZE = sizeOf(REWARD);
+export const readReward = reader("REWM", REWARD);
+
+export const EPOCH = {
+  settled: ["u8", 4], reserved: ["u8", 5], reserved2: ["u16", 6], cfg: ["pubkey", 8], epochId: ["u64", 40],
+  pot: ["u64", 48], virtBids: ["u64", 56], totalBids: ["u64", 64], quotePaid: ["u64", 72], startSlot: ["u64", 80],
+  endSlot: ["u64", 88],
+} as const satisfies Table;
+export type Epoch = Decoded<typeof EPOCH>;
+export const EPOCH_SIZE = sizeOf(EPOCH);
+export const readEpoch = reader("EPCH", EPOCH);
+
+export const BID = {
+  cfg: ["pubkey", 8], epochAcc: ["pubkey", 40], bidder: ["pubkey", 72], epochId: ["u64", 104], amount: ["u64", 112],
+} as const satisfies Table;
+export type Bid = Decoded<typeof BID>;
+export const BID_SIZE = sizeOf(BID);
+export const readBid = reader("BIDR", BID);
+
+// ---- the oracle adapter ----
+
+export const ADAPTER = {
+  pdaBump: ["u8", 4], feedType: ["u8", 5], quoteFeedType: ["u8", 6], flags: ["u8", 7], percProg: ["pubkey", 8],
+  market: ["pubkey", 40], feedAccount: ["pubkey", 72], maxFeedAge: ["u64", 104], maxConfBps: ["u64", 112],
+  feedOwner: ["pubkey", 120], feedId: ["pubkey", 152], quoteFeed: ["pubkey", 184], quoteFeedOwner: ["pubkey", 216],
+  quoteFeedId: ["pubkey", 248], ewmaAlphaBps: ["u64", 280], average: ["u64", 288], ewmaMaxDevBps: ["u64", 296],
+  movedAt: ["u64", 304], baseSeen: ["u64", 312], baseLive: ["u64", 320], baseId: ["u64", 328],
+  basePrice: ["u64", 336], baseConf: ["u64", 344], baseTime: ["u64", 352], baseLookedAt: ["u64", 360],
+  quoteSeen: ["u64", 368], quoteLive: ["u64", 376], quoteId: ["u64", 384], quotePrice: ["u64", 392],
+  quoteConf: ["u64", 400], quoteTime: ["u64", 408], quoteLookedAt: ["u64", 416], dex: ["pubkey", 424],
+  marketId: ["u64", 456],
+} as const satisfies Table;
+export type Adapter = Decoded<typeof ADAPTER>;
+export const ADAPTER_SIZE = sizeOf(ADAPTER);
+export const readAdapter = reader("OADP", ADAPTER);
+
+// ---- the PropAMM ----
+
+export const PROP_AMM = {
+  status: ["u32", 4], seq: ["u64", 8], owner: ["pubkey", 144], halfSpreadBps: ["u64", 176], impactBps: ["u64", 184],
+  maxFillQty: ["u64", 192], paused: ["u8", 200], allowedCount: ["u8", 201], unused1: ["u8", 202],
+  unused2: ["u8", 203], unused3: ["u32", 204], market0: ["u64", 208], market1: ["u64", 216], market2: ["u64", 224],
+  market3: ["u64", 232], market4: ["u64", 240], market5: ["u64", 248], market6: ["u64", 256], market7: ["u64", 264],
+} as const satisfies Table;
+export type PropAmm = Decoded<typeof PROP_AMM>;
+export const PROP_AMM_SIZE = sizeOf(PROP_AMM);
+export const readPropAmm = reader("MRET", PROP_AMM);

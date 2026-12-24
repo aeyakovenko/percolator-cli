@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
 import { PublicKey } from "@solana/web3.js";
 import * as core from "../../src/next/core.js";
+import { U64_MAX } from "../../src/next/wire.js";
 import * as rec from "../../src/next/records.js";
 
 const key = (n: number) => new PublicKey(Buffer.alloc(32, n));
@@ -45,7 +45,7 @@ test("a takeover asks in one market and passes the markets of both, each once", 
   });
   assert.deepEqual(passed(ix, 4), names(m1, m2, m3));
   assert.equal(ix.data.length, 25);
-  assert.deepEqual([1, 9, 17].map((at) => ix.data.readBigUInt64LE(at)), [0n, core.U64_MAX, 0n]);
+  assert.deepEqual([1, 9, 17].map((at) => ix.data.readBigUInt64LE(at)), [0n, U64_MAX, 0n]);
   assert.ok(ix.keys[3].pubkey.equals(key(6)) && ix.keys[3].isSigner);
   assert.throws(() => core.takeover(d, {
     market: m3.market, loserKey: key(8), loser: portfolio(9, { 0: m2 }), takerKey: key(7), taker: portfolio(6, {}),
@@ -82,16 +82,4 @@ test("the terms of a market have 209 bytes, the keys last", () => {
   assert.equal(ix.data.length, 209);
   for (let i = 0; i < 10; i++) assert.equal(ix.data.readBigUInt64LE(1 + 8 * i), BigInt(i + 1));
   assert.ok(ix.data.subarray(177).equals(key(14).toBuffer()));
-});
-
-// LEAN_REPO=<clone> LEAN_REV=<commit>: the tables are the ones of the programs.
-const { LEAN_REPO, LEAN_REV } = process.env;
-test("the records are the ones in Records.lean", { skip: !LEAN_REPO || !LEAN_REV }, () => {
-  const text = execFileSync("git", ["-C", LEAN_REPO!, "show", `${LEAN_REV}:Percolator/Records.lean`], { encoding: "utf8" });
-  const tables = { Dex: rec.DEX, Market: rec.MARKET, Portfolio: rec.PORTFOLIO, Leg: rec.LEG };
-  for (const [name, table] of Object.entries(tables)) {
-    const body = text.split(`svm_struct ${name} `)[1].split("\n\n")[0];
-    const fields = [...body.matchAll(/\| (\w+)\s*: (\w+)\s*@ (\d+)/g)].map((f) => [f[1], [f[2], Number(f[3])]]);
-    assert.deepEqual(Object.entries(table), fields, name);
-  }
 });
