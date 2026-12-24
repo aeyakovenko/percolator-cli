@@ -5388,6 +5388,11 @@ _now("TypedCertifiedEwmaOracle.certified_ewmaOracle_crank_sound", ["Percolator.V
 _now("TypedResolveWinnerHaircut.resolve_winner_haircut_bound", ["Percolator.Core.Audit.Resolve.resolve_effect",
      "def:Percolator.Core.Audit.Resolve.ResolveCall.resolved"], None, "0228730: the payout ratio is given exactly: the pool, at most all gains")
 
+# --- a7c2357: 3 rows read again, no verdict changed. All are about the EWMA oracle (#449).
+# A crank with a good feed moves the last good price only as far as it must to lie between the new mark and the feed, so outages with a flat feed
+# between them keep the same band (`FlatFeedStays`, new). Our build of that program is reproducible but not the pinned file (53,920 bytes, pinned
+# 53,728); the other eight are the pinned ones.
+
 R = list({r[0]: r for r in R}.values())  # a later add() for the same row overrides an earlier one (re-reviews)
 # The theorems that each row named so far. A row that names fewer now is printed: when a sentence moves, a citation by page and line finds
 # nothing, and the row would stand without its theorem.
