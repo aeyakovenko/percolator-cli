@@ -1,0 +1,47 @@
+percolator-lean Reward program, old against new: old e6263938 (80c727b, config 408 and epoch 112 bytes), new 111c0e4a (cc5af0b, 360 and 96 bytes). Core for both 0a338223.
+LiteSVM only, nothing sent to a network.
+
+RESULT
+  Apart from the two layouts and their rent, the two files do the same: result code, token balances, records field by field, lamports, inner calls, logs and events.
+  The new file alone, on rewards that it made itself: no way found to take or strand money. Vault and escrow always held what was owed, nobody was paid twice, every claim was paid after settlement, in any order.
+  Rewards made by the old file do not work with the new one, see 1.
+
+WHAT IS DIFFERENT
+  1. Records do not carry over. The new file refuses every config and epoch of the old size, and the old file those of the new size (InvalidAccountData, all five operations). If the new file were put at the address of the old one, rewards that exist there would stop: open bids could not be settled, claims not be paid, and the quote in their vaults not be moved. This matters only if such rewards with open bids, unpaid claims or quote exist where the new file goes; I did not look. A new file needs new rewards, or the old ones must be paid out first. Receipts have the same size, but point to an epoch of the old size.
+  2. Error 406 (burn mode) is gone. The old file never writes anything but 0 to that byte, so no record it made could cause it.
+  3. The dropped fields (burn sink, two totals, claimedQuote, claimedBids) were always 0 in the old file. Nobody loses a number.
+  4. An account of a length between the new and the old size, in the place of a config or epoch, is refused by both, sometimes with another code (4 calls of 24.7 million).
+  5. Compute units, new less old: op 0 -6, op 1 and 3 -2, op 2 and 4 the same. Rent: config 0.0012566 SOL instead of 0.0013802, epoch 0.0005768 instead of 0.000618.
+
+1. THE MACHINE CODE (code26.py, code.txt)
+  Laid side by side, 4,469 of 4,539 (old) and 4,526 (new) instruction words are the same without their jump distances. Every other one is a record size, an offset in the config, a zero written to a dropped field, or the 406 check. The 683 jumps and calls that have a partner go to the same place. There is no constant data. The script is my own; I read the list of differences line by line.
+
+2. IDENTICAL INPUTS (histories.txt)
+  Two worlds at the same addresses, one runs the old file, one the new. Same Core, real SPL Token. Every call goes to both, and all accounts of the call are compared afterwards, the old records written in the new layout.
+  9,000 worlds of 300 steps: 14,249,389 calls compared. 1,340,526 in the histories, 9,691,682 in the pay-outs of point 3, 2,895,597 with odd numbers in records, token accounts, mints, market or data, 321,584 with a record of a wrong length.
+  With quote mints that have a freeze authority, like USDC, and DEXes that allow it (histories-freeze.txt): 2,400 more worlds, 3,804,140 calls, the same answer, nothing left over.
+  Wrong lengths that both files accept (histories-lengths.txt, 4,200 more worlds, 6,634,893 calls, the same answer): 4,897 calls, always an account of Core or SPL Token, never one of Reward, in op 1, 3 and 4. None of them moved, claimed or burned a token: with nothing to move these accounts are not read. On a chain such lengths do not occur.
+  Two DEXes, four to seven rewards, four bidders. Markets that run, wind down, are resolved, closed, and made again at the same address. Epochs with several bidders and receipts, bids added to a receipt, epochs without a bid (58,938), rollover, pots cut to the limit, claims late and in any order, calls one slot early and on time.
+  A quarter of the calls is spoiled: another account, one twice, two swapped, no signature, somebody else's, accounts of another reward, copies owned by other programs, one missing or too many, data cut or changed, another token program. Accepted ones were always calls that are right anyway, or accounts that are not looked at because there is nothing to claim, burn or pay.
+  direct.txt: 894 single calls, each account of each operation replaced, unsigned, not writable, foreign, cut, longer, gone, of the other version. Both files answer the same; accepted are only the right ones, an unused record at another address, and a bid with the bid mint not writable.
+  more.txt: claim twice in one transaction, also with SOL sent back to the receipt in between: refused. Settle, start, bid and claim in one transaction: works. Frozen token accounts, mints with a freeze authority, Token-2022, wrapped SOL, records with exactly the rent of their size, and one lamport less: accepted, the program does not look at it; that an account below the minimum may stay as it is, is the runtime's rule as far as I know, not tested further. gone.txt: the dropped fields set to 1 by hand.
+  Fees are written into market and DEX vault by the harness. With fees of real trades: upstream's own three Reward tests, passed by both files.
+
+3. THE NEW FILE ALONE
+  Beside each accepted call of the histories and the pay-outs a second calculation of what every account of the call must hold afterwards, from the source. After each: vault >= pending claims + rollover + open pot; escrow >= bids of the open epoch; open receipts add up to the epoch; their shares together <= pending claims. 9,871,540 checks of the books, no deviation. The calls with odd numbers or wrong lengths are only compared with the old file, not judged.
+  Every 100 steps, on a copy: every open epoch is settled, all receipts are claimed in random order (39,304, all paid, a second claim refused each time), the market ends, and all quote left is sold in more epochs. In all 141,695 rewards nothing was left to sell. (The bidder in this test buys enough; without bidders the quote waits.)
+  What stays by design, the same in both files: rounding leaves less than one unit of quote per receipt in the vault; a bid too small for one unit is burned and gets 0; tokens sent straight to a vault stay there; the rent of configs and epochs is never paid back. With extreme rates (above 250,000) a pot is cut to what 2^62 - 1 units of the bid token buy, the rest waits; an epoch without a bid halves the rate.
+
+WOULD THE TESTS NOTICE (plant26.sh, planted.txt)
+  Each of the 442 conditional jumps that runs reach left out of the new file, one at a time. Noticed: 295 (12 worlds, then 60 for the rest). The unbroken file: nothing.
+  With the same broken file in both worlds, so that nothing can be compared: the judge of point 3 noticed 71 in 12 worlds, the single calls 189.
+  "Left out" means never taken. The opposite, always taken, was not tried. The 12-world round ran before the harness learned the harmless case of point 4 above and the later counters; the checks were the same.
+  Not noticed: 147. 111 of these are never taken in a run of 150 worlds, so leaving them out changes nothing there. The other 36 are mostly checks made twice (length at least and exactly, a bid on a settled epoch that is already over). I did not sort them one by one. For the comparison they do not matter, there point 1 holds.
+  Reached: 3,975 of 4,321 instructions, 756 of 900 ways of the jumps, in both files the same but for the 406 check (ways.txt).
+
+NOT COVERED
+  Whether rewards of the old file exist anywhere. The odd numbers and wrong lengths judged on their own (compared only).
+  Upgrading a program in place with real records (only that the sizes are refused). A Core other than 0a338223. Oracle adapter, EwmaOracle and the other programs. The Core attacks of the landing list. Devnet.
+  LiteSVM is the copy of ../smoke-80c727b with the register trace.
+
+RUN AGAIN   KIT with ../smoke-80c727b in place, add the files of this folder; ./build26.sh; ./run26.sh histories 1500 300 11; R_FREEZE=1 ./run26.sh histories 400 300 12; ./run26.sh direct | more | gone; python3 code26.py <old> <new>; WAYS=<file> ./run26.sh histories 25 300 5; ./ways26.py <old> <new> <file>; ./plant26.sh <nd>

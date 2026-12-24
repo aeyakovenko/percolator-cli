@@ -1,0 +1,39 @@
+ROW one transaction | claim | ok paid 3333160
+ROW one transaction | claim, claim | InstructionError(1, IllegalOwner) paid 0
+ROW one transaction | claim, SOL to the receipt, claim | InstructionError(2, IllegalOwner) paid 0
+ROW one transaction | claim, SOL to the receipt | ok: the receipt then has owner System, 0 bytes, zero true
+ROW next transaction | claim again after that | InstructionError(0, IllegalOwner)
+ROW one transaction | settle, claim | ok
+ROW one transaction | settle, settle | InstructionError(1, Custom(409))
+ROW one transaction | settle, start, bid, claim of the old epoch | ok
+ROW one transaction | start again in the epoch just settled | InstructionError(1, AccountAlreadyInitialized)
+ROW one transaction | start, start | InstructionError(2, AccountAlreadyInitialized)
+ROW op 0 | quote vault frozen | InstructionError(0, Custom(413))
+ROW op 0 | escrow frozen | InstructionError(0, Custom(413))
+ROW op 0 | quote vault with a delegate | InstructionError(0, Custom(413))
+ROW op 0 | escrow with a close authority | InstructionError(0, Custom(413))
+ROW op 0 | quote vault not empty | InstructionError(0, Custom(413))
+ROW op 0 | escrow not empty | InstructionError(0, Custom(413))
+ROW op 0 | quote mint with a freeze authority | InstructionError(0, Custom(403))
+ROW op 0 | bid mint with a freeze authority | InstructionError(0, Custom(403))
+ROW op 0 | bid mint not initialised | InstructionError(0, Custom(403))
+ROW op 1 | quote vault frozen | InstructionError(0, Custom(17))
+ROW op 1 | DEX vault frozen | InstructionError(0, Custom(17))
+ROW op 2 | escrow frozen | InstructionError(0, Custom(17))
+ROW op 2 | source frozen | InstructionError(0, Custom(17))
+ROW op 3 | escrow frozen | InstructionError(0, Custom(17))
+ROW op 4 | quote vault frozen | InstructionError(0, Custom(17))
+ROW op 4 | bidder's account frozen | InstructionError(0, Custom(17))
+ROW op 4 | quote mint with a freeze authority | ok
+ROW op 0 | bid token of Token-2022, SPL Token named | InstructionError(0, IllegalOwner)
+ROW op 0 | bid token of Token-2022 | InstructionError(0, IllegalOwner)
+ROW op 0 | quote of Token-2022, SPL Token named | InstructionError(0, IllegalOwner)
+ROW op 0 | quote of Token-2022 | InstructionError(0, IllegalOwner)
+ROW op 0 | bid token is wrapped SOL | InstructionError(0, Custom(403))
+ROW op 0 | config with 1256600 lamports (old 1380200) | ok
+ROW op 0 | config with 1256599 lamports (old 1380199) | ok
+ROW op 1 | epoch with 576800 lamports (old 618000) | ok
+ROW op 1 | epoch with 576799 lamports (old 617999) | ok
+ROW op 2 | receipt with 638600 lamports (old 638600) | ok
+ROW op 2 | receipt with 638599 lamports (old 638599) | ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 138 filtered out; finished in 0.14s

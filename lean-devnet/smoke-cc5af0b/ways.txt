@@ -1,0 +1,261 @@
+old instructions run 3985 of 4334; ways of jumps 757 of 902; jumps never reached 8
+  one way only:
+    6 jump taken
+    167 jump taken
+    173 jump taken
+    200 jump taken
+    205 jump taken
+    213 jump taken
+    218 jump taken
+    242 jump taken
+    263 jump taken
+    276 jump taken
+    300 jump taken
+    324 jump taken
+    327 jump taken
+    330 jump taken
+    333 jump taken
+    451 jump not taken
+    466 jump taken
+    470 jump taken
+    474 jump taken
+    531 jump taken
+    533 jump taken
+    543 jump taken
+    559 jump taken
+    581 jump taken
+    591 jump taken
+    593 jump taken
+    609 jump taken
+    620 jump taken
+    622 jump taken
+    654 jump taken
+    666 jump taken
+    722 jump taken
+    725 jump taken
+    728 jump taken
+    731 jump taken
+    774 jump taken
+    813 jump not taken
+    826 jump not taken
+    1040 jump not taken
+    1112 jump taken
+    1116 jump taken
+    1157 jump taken
+    1215 jump taken
+    1220 jump taken
+    1224 jump taken
+    1228 jump taken
+    1241 jump taken
+    1243 jump taken
+    1252 jump taken
+    1254 jump taken
+    1270 jump taken
+    1294 jump taken
+    1305 jump taken
+    1307 jump taken
+    1355 jump taken
+    1358 jump taken
+    1361 jump taken
+    1364 jump taken
+    1369 jump not taken
+    1413 jump taken
+    1423 jump taken
+    1459 jump taken
+    1472 jump taken
+    1495 jump taken
+    1531 jump taken
+    1536 jump taken
+    1614 jump not taken
+    1831 jump taken
+    1835 jump taken
+    1890 jump taken
+    1916 jump taken
+    1929 jump taken
+    1931 jump taken
+    1947 jump taken
+    1957 jump taken
+    1959 jump taken
+    1983 jump taken
+    2013 jump taken
+    2025 jump taken
+    2232 jump taken
+    2251 jump taken
+    2564 jump taken
+    2568 jump taken
+    2634 jump taken
+    2692 jump taken
+    2697 jump taken
+    2701 jump taken
+    2705 jump taken
+    2718 jump taken
+    2720 jump taken
+    2730 jump taken
+    2732 jump taken
+    2749 jump taken
+    2775 jump taken
+    2786 jump taken
+    2849 jump taken
+    2852 jump taken
+    2855 jump taken
+    2858 jump taken
+    2875 jump taken
+    3008 jump taken
+    3031 jump taken
+    3115 jump not taken
+    3120 jump taken
+    3229 jump not taken
+    3464 jump taken
+    3468 jump taken
+    3568 jump taken
+    3583 jump taken
+    3597 jump taken
+    3599 jump taken
+    3625 jump taken
+    3651 jump taken
+    3680 jump taken
+    3702 jump taken
+    3723 jump taken
+    3737 jump taken
+    3765 jump taken
+    3783 jump taken
+    3785 jump taken
+    3789 jump taken
+    3810 jump taken
+    3930 jump not taken
+    3937 jump not taken
+    3944 jump not taken
+    3952 jump taken
+    3955 jump taken
+    3958 jump not taken
+    3981 jump taken
+new instructions run 3975 of 4321; ways of jumps 756 of 900; jumps never reached 8
+  one way only:
+    6 jump taken
+    167 jump taken
+    173 jump taken
+    200 jump taken
+    205 jump taken
+    213 jump taken
+    218 jump taken
+    242 jump taken
+    263 jump taken
+    276 jump taken
+    300 jump taken
+    324 jump taken
+    327 jump taken
+    330 jump taken
+    333 jump taken
+    451 jump not taken
+    466 jump taken
+    470 jump taken
+    474 jump taken
+    531 jump taken
+    533 jump taken
+    543 jump taken
+    559 jump taken
+    581 jump taken
+    591 jump taken
+    593 jump taken
+    609 jump taken
+    620 jump taken
+    622 jump taken
+    654 jump taken
+    666 jump taken
+    722 jump taken
+    725 jump taken
+    728 jump taken
+    731 jump taken
+    774 jump taken
+    813 jump not taken
+    826 jump not taken
+    1040 jump not taken
+    1112 jump taken
+    1116 jump taken
+    1157 jump taken
+    1215 jump taken
+    1220 jump taken
+    1224 jump taken
+    1228 jump taken
+    1241 jump taken
+    1243 jump taken
+    1252 jump taken
+    1254 jump taken
+    1270 jump taken
+    1294 jump taken
+    1305 jump taken
+    1353 jump taken
+    1356 jump taken
+    1359 jump taken
+    1362 jump taken
+    1367 jump not taken
+    1411 jump taken
+    1421 jump taken
+    1457 jump taken
+    1470 jump taken
+    1493 jump taken
+    1529 jump taken
+    1534 jump taken
+    1612 jump not taken
+    1826 jump taken
+    1830 jump taken
+    1885 jump taken
+    1911 jump taken
+    1924 jump taken
+    1926 jump taken
+    1942 jump taken
+    1952 jump taken
+    1954 jump taken
+    1978 jump taken
+    2008 jump taken
+    2020 jump taken
+    2227 jump taken
+    2246 jump taken
+    2559 jump taken
+    2563 jump taken
+    2629 jump taken
+    2687 jump taken
+    2692 jump taken
+    2696 jump taken
+    2700 jump taken
+    2713 jump taken
+    2715 jump taken
+    2725 jump taken
+    2727 jump taken
+    2744 jump taken
+    2770 jump taken
+    2781 jump taken
+    2844 jump taken
+    2847 jump taken
+    2850 jump taken
+    2853 jump taken
+    2870 jump taken
+    3003 jump taken
+    3026 jump taken
+    3108 jump not taken
+    3113 jump taken
+    3222 jump not taken
+    3457 jump taken
+    3461 jump taken
+    3561 jump taken
+    3576 jump taken
+    3590 jump taken
+    3592 jump taken
+    3618 jump taken
+    3644 jump taken
+    3673 jump taken
+    3695 jump taken
+    3716 jump taken
+    3730 jump taken
+    3758 jump taken
+    3776 jump taken
+    3778 jump taken
+    3782 jump taken
+    3803 jump taken
+    3923 jump not taken
+    3930 jump not taken
+    3937 jump not taken
+    3945 jump taken
+    3948 jump taken
+    3951 jump not taken
+    3974 jump taken

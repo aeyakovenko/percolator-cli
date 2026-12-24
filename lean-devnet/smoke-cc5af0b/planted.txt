@@ -1,0 +1,611 @@
+12 worlds each:
+clean | compared: nothing | alone: nothing | rows of direct and more changed: 0
+4d | compared: histories: DIFF op 0: old ok new InstructionError(0, Custom(0)) | alone: nothing | rows of direct and more changed: 741
+6d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+15d | compared: histories: DIFF op 0: old ok new InstructionError(0, Custom(109)) | alone: nothing | rows of direct and more changed: 835
+27d | compared: histories: DIFF op 0: old ok new InstructionError(0, ProgramFailedToComplete) | alone: nothing | rows of direct and more changed: 918
+37d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+39d | compared: odd numbers: DIFF op 0: old InstructionError(0, Custom(403)) new ok | alone: nothing | rows of direct and more changed: 0
+44d | compared: histories: DIFF op 0: old ok new InstructionError(0, Custom(407)) | alone: nothing | rows of direct and more changed: 822
+49d | compared: histories: DIFF op 0: old ok new InstructionError(0, Custom(407)) | alone: nothing | rows of direct and more changed: 822
+55d | compared: histories: DIFF op 0: old ok new InstructionError(0, Custom(407)) | alone: nothing | rows of direct and more changed: 822
+99d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+100d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+103d | compared: exit: DIFF op 1: logs ["Program FcnRjPAgnx6fxTbUDytfe4VPRSDgTTbVi31dFoj2GjpQ invoke [1]", "Program log: 0x29,  | alone: exit: op 1: GkGtnJ9TD9mHfTxyf8ZC65eGfYzgFsuLaUjQSAwNP6Rq (96 bytes) is not what it should be: [(48, 4382381920 | rows of direct and more changed: 0
+113d | compared: exit: DIFF op 3: logs ["Program FcnRjPAgnx6fxTbUDytfe4VPRSDgTTbVi31dFoj2GjpQ invoke [1]", "Program TokenkegQfe | alone: exit: op 3: 5P7FiFfeXe55PxridYF3Y3CZy9dbhLHM9u4Mp5KkmSiU (96 bytes) is not what it should be: [(72, 2565604251 | rows of direct and more changed: 0
+119d | compared: exit: DIFF op 3: logs ["Program FcnRjPAgnx6fxTbUDytfe4VPRSDgTTbVi31dFoj2GjpQ invoke [1]", "Program TokenkegQfe | alone: exit: op 3: HwrdshaDQQYaKE6mx1iBrBXLmu64fQnjMtb436NAiK77 (360 bytes) is not what it should be: [(336, 28506648 | rows of direct and more changed: 0
+125d | compared: exit: DIFF op 3: logs ["Program FcnRjPAgnx6fxTbUDytfe4VPRSDgTTbVi31dFoj2GjpQ invoke [1]", "Program TokenkegQfe | alone: exit: op 3: 78apRWcbFhEhqvmpbTBxpkJbouj8X7R86giXCMjpD3fp (96 bytes) is not what it should be: [(72, 2646155244 | rows of direct and more changed: 0
+131d | compared: exit: DIFF op 3: logs ["Program FcnRjPAgnx6fxTbUDytfe4VPRSDgTTbVi31dFoj2GjpQ invoke [1]", "Program TokenkegQfe | alone: exit: op 3: 2zekeQk5BcGV7aexPB3BrmBUPLrNLM2ZYMRwKSXPH9zt (360 bytes) is not what it should be: [(336, 38316621 | rows of direct and more changed: 0
+137d | compared: exit: DIFF op 3: logs ["Program FcnRjPAgnx6fxTbUDytfe4VPRSDgTTbVi31dFoj2GjpQ invoke [1]", "Program TokenkegQfe | alone: exit: op 3: 2zekeQk5BcGV7aexPB3BrmBUPLrNLM2ZYMRwKSXPH9zt (360 bytes) is not what it should be: [(336, 42865906 | rows of direct and more changed: 0
+141d | compared: odd numbers: DIFF op 3: old ok new InstructionError(0, ArithmeticOverflow) | alone: nothing | rows of direct and more changed: 0
+167d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+173d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+181d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+190d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+196d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+200d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+205d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+213d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+218d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+225d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+232d | compared: exit: DIFF op 3: logs ["Program FcnRjPAgnx6fxTbUDytfe4VPRSDgTTbVi31dFoj2GjpQ invoke [1]", "Program TokenkegQfe | alone: exit: op 3: 4dmqH5awQeSTxUY6SHprNv93yaFjEYKJryyHKBGLrTVH (360 bytes) is not what it should be: [(336, 58495829 | rows of direct and more changed: 0
+238d | compared: exit: DIFF op 3: logs ["Program FcnRjPAgnx6fxTbUDytfe4VPRSDgTTbVi31dFoj2GjpQ invoke [1]", "Program TokenkegQfe | alone: exit: op 3: 36WCmLxihV16tfPCV2uCsk95tLFgVNKGRYobwdFC7UuN (96 bytes) is not what it should be: [(72, 5264624678 | rows of direct and more changed: 0
+242d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+248d | compared: exit: DIFF op 3: logs ["Program FcnRjPAgnx6fxTbUDytfe4VPRSDgTTbVi31dFoj2GjpQ invoke [1]", "Program TokenkegQfe | alone: exit: op 3: 36WCmLxihV16tfPCV2uCsk95tLFgVNKGRYobwdFC7UuN (96 bytes) is not what it should be: [(72, 5264624678 | rows of direct and more changed: 0
+263d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+276d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+277d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+278d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+282d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+290d | compared: odd numbers: DIFF op 4: old InstructionError(0, ArithmeticOverflow) new ok | alone: nothing | rows of direct and more changed: 0
+300d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+324d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+327d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+330d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+333d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+441d | compared: histories: DIFF op 2: old ok new InstructionError(0, ProgramFailedToComplete) | alone: exit: STUCK, no bid: InstructionError(0, ProgramFailedToComplete) | rows of direct and more changed: 444
+451d | compared: histories: DIFF op 2: old ok new InstructionError(0, Custom(0)) | alone: exit: STUCK, no bid: InstructionError(0, Custom(0)) | rows of direct and more changed: 421
+466d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+470d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+474d | compared: nothing | alone: nothing | rows of direct and more changed: 2
+479d | compared: nothing | alone: nothing | rows of direct and more changed: 4
+485d | compared: nothing | alone: nothing | rows of direct and more changed: 6
+491d | compared: nothing | alone: nothing | rows of direct and more changed: 8
+497d | compared: nothing | alone: nothing | rows of direct and more changed: 10
+503d | compared: odd numbers: DIFF op 4: old InstructionError(0, Custom(109)) new InstructionError(0, Custom(413)) | alone: nothing | rows of direct and more changed: 12
+509d | compared: odd numbers: DIFF op 4: old InstructionError(0, Custom(109)) new InstructionError(0, InvalidAccountData) | alone: nothing | rows of direct and more changed: 14
+515d | compared: nothing | alone: nothing | rows of direct and more changed: 16
+531d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+533d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+541d | compared: odd numbers: DIFF op 4: old InstructionError(0, InvalidAccountData) new InstructionError(0, Custom(410)) | alone: nothing | rows of direct and more changed: 1
+543d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+551d | compared: odd numbers: DIFF op 4: old InstructionError(0, InvalidAccountData) new InstructionError(0, Custom(410)) | alone: nothing | rows of direct and more changed: 1
+557d | compared: nothing | alone: nothing | rows of direct and more changed: 6
+559d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+561d | compared: histories: DIFF op 4: old InstructionError(0, InvalidAccountData) new InstructionError(0, Custom(100)) | alone: nothing | rows of direct and more changed: 1
+563d | compared: nothing | alone: nothing | rows of direct and more changed: 1
+565d | compared: wrong size: DIFF op 4: old InstructionError(0, InvalidAccountData) new InstructionError(0, Custom(410)) | alone: nothing | rows of direct and more changed: 3
+571d | compared: odd numbers: DIFF op 4: old InstructionError(0, Custom(410)) new InstructionError(0, IllegalOwner) | alone: exit: STUCK, a claim is refused: InstructionError(0, IllegalOwner) | rows of direct and more changed: 59
+579d | compared: histories: DIFF op 4: old InstructionError(0, IllegalOwner) new InstructionError(0, InvalidAccountData) | alone: nothing | rows of direct and more changed: 6
+581d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+583d | compared: nothing | alone: nothing | rows of direct and more changed: 1
+585d | compared: odd numbers: DIFF op 4: old InstructionError(0, Custom(100)) new InstructionError(0, Custom(411)) | alone: nothing | rows of direct and more changed: 1
+587d | compared: wrong size: DIFF op 4: old InstructionError(0, InvalidAccountData) new InstructionError(0, Custom(410)) | alone: nothing | rows of direct and more changed: 3
+589d | compared: histories: DIFF op 4: old InstructionError(0, InvalidAccountData) new InstructionError(0, ReadonlyLamportChang | alone: nothing | rows of direct and more changed: 1
+591d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+593d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+601d | compared: histories: DIFF op 4: old InstructionError(0, InvalidAccountData) new InstructionError(0, ReadonlyLamportChang | alone: nothing | rows of direct and more changed: 1
+607d | compared: exit: DIFF op 4: old InstructionError(0, IllegalOwner) new InstructionError(0, AccountNotRentExempt) | alone: nothing | rows of direct and more changed: 9
+609d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+611d | compared: nothing | alone: nothing | rows of direct and more changed: 1
+613d | compared: odd numbers: DIFF op 4: old InstructionError(0, Custom(100)) new InstructionError(0, Custom(410)) | alone: nothing | rows of direct and more changed: 1
+615d | compared: wrong size: DIFF op 4: old InstructionError(0, InvalidAccountData) new ok | alone: wrong size: a record of 120 bytes +16 was accepted | rows of direct and more changed: 3
+618d | compared: nothing | alone: nothing | rows of direct and more changed: 1
+620d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+622d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+630d | compared: nothing | alone: nothing | rows of direct and more changed: 1
+633d | compared: odd numbers: DIFF op 4: old InstructionError(0, MissingRequiredSignature) new InstructionError(0, Custom(410)) | alone: nothing | rows of direct and more changed: 86
+636d | compared: nothing | alone: nothing | rows of direct and more changed: 1
+643d | compared: odd numbers: DIFF op 4: old InstructionError(0, Custom(410)) new InstructionError(0, IllegalOwner) | alone: exit: STUCK, a claim is refused: InstructionError(0, IllegalOwner) | rows of direct and more changed: 41
+651d | compared: odd numbers: DIFF op 4: old InstructionError(0, IllegalOwner) new InstructionError(0, Custom(410)) | alone: nothing | rows of direct and more changed: 6
+654d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+657d | compared: wrong size: DIFF op 4: old InstructionError(0, InvalidAccountData) new InstructionError(0, Custom(410)) | alone: nothing | rows of direct and more changed: 0
+666d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+672d | compared: odd numbers: DIFF op 4: old InstructionError(0, Custom(411)) new InstructionError(0, Custom(410)) | alone: nothing | rows of direct and more changed: 0
+674d | compared: odd numbers: DIFF op 4: old InstructionError(0, Custom(410)) new InstructionError(0, ArithmeticOverflow) | alone: histories: a claim that is not his or too early | rows of direct and more changed: 0
+680d | compared: odd numbers: DIFF op 4: old InstructionError(0, Custom(411)) new ok | alone: nothing | rows of direct and more changed: 0
+687d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+694d | compared: odd numbers: DIFF op 4: old InstructionError(0, Custom(102)) new ok | alone: nothing | rows of direct and more changed: 0
+697d | compared: odd numbers: DIFF op 4: old InstructionError(0, Custom(411)) new ok | alone: nothing | rows of direct and more changed: 0
+704d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+711d | compared: odd numbers: DIFF op 4: old InstructionError(0, Custom(403)) new ok | alone: nothing | rows of direct and more changed: 5
+722d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+725d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+728d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+731d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+746d | compared: odd numbers: DIFF op 4: old InstructionError(0, ArithmeticOverflow) new ok | alone: nothing | rows of direct and more changed: 0
+747d | compared: odd numbers: DIFF op 4: old ok new InstructionError(0, ArithmeticOverflow) | alone: nothing | rows of direct and more changed: 0
+754d | compared: odd numbers: DIFF op 4: old InstructionError(0, ArithmeticOverflow) new ok | alone: nothing | rows of direct and more changed: 0
+764d | compared: odd numbers: DIFF op 4: old InstructionError(0, ArithmeticOverflow) new InstructionError(0, Custom(1)) | alone: nothing | rows of direct and more changed: 0
+768d | compared: odd numbers: DIFF op 4: old ok new InstructionError(0, Custom(3)) | alone: nothing | rows of direct and more changed: 0
+774d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+813d | compared: exit: DIFF op 4: old ok new InstructionError(0, Custom(0)) | alone: exit: STUCK, a claim is refused: InstructionError(0, Custom(0)) | rows of direct and more changed: 9
+826d | compared: exit: DIFF op 4: old ok new InstructionError(0, ArithmeticOverflow) | alone: exit: STUCK, a claim is refused: InstructionError(0, ArithmeticOverflow) | rows of direct and more changed: 9
+1040d | compared: histories: DIFF op 0: old ok new InstructionError(0, UnsupportedSysvar) | alone: nothing | rows of direct and more changed: 822
+1112d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1116d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1120d | compared: nothing | alone: nothing | rows of direct and more changed: 2
+1126d | compared: nothing | alone: nothing | rows of direct and more changed: 4
+1132d | compared: nothing | alone: nothing | rows of direct and more changed: 6
+1138d | compared: nothing | alone: nothing | rows of direct and more changed: 8
+1144d | compared: histories: DIFF op 3: old InstructionError(0, Custom(109)) new InstructionError(0, InvalidSeeds) | alone: nothing | rows of direct and more changed: 10
+1155d | compared: nothing | alone: nothing | rows of direct and more changed: 2
+1157d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1197d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1205d | compared: odd numbers: DIFF op 3: old InstructionError(0, InvalidSeeds) new InstructionError(0, IllegalOwner) | alone: nothing | rows of direct and more changed: 1
+1215d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1220d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1224d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1226d | compared: histories: DIFF op 3: old InstructionError(0, InvalidAccountData) new InstructionError(0, ReadonlyDataModified | alone: nothing | rows of direct and more changed: 1
+1228d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1236d | compared: histories: DIFF op 3: old InstructionError(0, InvalidAccountData) new InstructionError(0, ReadonlyDataModified | alone: nothing | rows of direct and more changed: 1
+1241d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1243d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1245d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1247d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1249d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1251d | compared: odd numbers: DIFF op 3: old InstructionError(0, InvalidAccountData) new InstructionError(0, IllegalOwner) | alone: nothing | rows of direct and more changed: 1
+1252d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1254d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1262d | compared: odd numbers: DIFF op 3: old InstructionError(0, InvalidAccountData) new InstructionError(0, IllegalOwner) | alone: nothing | rows of direct and more changed: 1
+1268d | compared: nothing | alone: nothing | rows of direct and more changed: 6
+1270d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1272d | compared: nothing | alone: nothing | rows of direct and more changed: 1
+1277d | compared: odd numbers: DIFF op 3: old InstructionError(0, Custom(100)) new ok | alone: nothing | rows of direct and more changed: 1
+1279d | compared: wrong size: DIFF op 3: old InstructionError(0, InvalidAccountData) new InstructionError(0, Custom(403)) | alone: wrong size: a record of 96 bytes +16 was accepted | rows of direct and more changed: 3
+1282d | compared: histories: DIFF op 3: old InstructionError(0, InvalidAccountData) new InstructionError(0, Custom(403)) | alone: nothing | rows of direct and more changed: 1
+1291d | compared: odd numbers: DIFF op 3: old InstructionError(0, IllegalOwner) new InstructionError(0, Custom(411)) | alone: nothing | rows of direct and more changed: 6
+1294d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1297d | compared: wrong size: DIFF op 3: old InstructionError(0, InvalidAccountData) new ok | alone: nothing | rows of direct and more changed: 0
+1305d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1310d | compared: odd numbers: DIFF op 3: old InstructionError(0, Custom(409)) new InstructionError(0, Custom(410)) | alone: nothing | rows of direct and more changed: 0
+1316d | compared: odd numbers: DIFF op 3: old InstructionError(0, Custom(411)) new InstructionError(0, Custom(409)) | alone: nothing | rows of direct and more changed: 0
+1322d | compared: odd numbers: DIFF op 3: old InstructionError(0, Custom(411)) new InstructionError(0, Custom(410)) | alone: nothing | rows of direct and more changed: 0
+1324d | compared: odd numbers: DIFF op 3: old InstructionError(0, Custom(409)) new ok | alone: nothing | rows of direct and more changed: 0
+1333d | compared: odd numbers: DIFF op 3: old InstructionError(0, Custom(413)) new InstructionError(0, Custom(1)) | alone: nothing | rows of direct and more changed: 0
+1342d | compared: odd numbers: DIFF op 3: old InstructionError(0, Custom(403)) new ok | alone: nothing | rows of direct and more changed: 5
+1353d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1356d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1359d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1362d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1366d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1367d | compared: exit: DIFF op 3: old ok new InstructionError(0, AccountNotRentExempt) | alone: exit: STUCK, an epoch cannot be settled: InstructionError(0, AccountNotRentExempt) | rows of direct and more changed: 206
+1399d | compared: odd numbers: DIFF op 3: old InstructionError(0, Custom(410)) new ok | alone: histories: settled too early or twice | rows of direct and more changed: 6
+1403d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1404d | compared: histories: DIFF op 3: old ok new InstructionError(0, ArithmeticOverflow) | alone: exit: STUCK, an epoch cannot be settled: InstructionError(0, ArithmeticOverflow) | rows of direct and more changed: 0
+1411d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1421d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1429d | compared: odd numbers: DIFF op 3: old InstructionError(0, ArithmeticOverflow) new ok | alone: nothing | rows of direct and more changed: 0
+1435d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1437d | compared: exit: DIFF op 3: logs ["Program FcnRjPAgnx6fxTbUDytfe4VPRSDgTTbVi31dFoj2GjpQ invoke [1]", "Program TokenkegQfe | alone: exit: op 3: CFuYL9M5ip1yk7fkKS6UBkcK4Vph7LRVUuozESknGuDc (360 bytes) is not what it should be: [(312, 10719082 | rows of direct and more changed: 0
+1438d | compared: histories: DIFF op 3: logs ["Program Bhibrm8koeTvhTKxPveiA8QuJkRARv1doD1ACT6gwN1f invoke [1]", "Program log: 0 | alone: histories: op 3: 6muLjvbqxz5YKrQTuZStZqRGhPsuvpL9VUPB4b43gyNs (360 bytes) is not what it should be: [(312, 100 | rows of direct and more changed: 0
+1440d | compared: exit: DIFF op 3: logs ["Program FcnRjPAgnx6fxTbUDytfe4VPRSDgTTbVi31dFoj2GjpQ invoke [1]", "Program TokenkegQfe | alone: exit: op 3: 2zekeQk5BcGV7aexPB3BrmBUPLrNLM2ZYMRwKSXPH9zt (360 bytes) is not what it should be: [(312, 52779290 | rows of direct and more changed: 280
+1441d | compared: histories: DIFF op 3: logs ["Program Bhibrm8koeTvhTKxPveiA8QuJkRARv1doD1ACT6gwN1f invoke [1]", "Program log: 0 | alone: histories: op 3: 6muLjvbqxz5YKrQTuZStZqRGhPsuvpL9VUPB4b43gyNs (360 bytes) is not what it should be: [(312, 100 | rows of direct and more changed: 0
+1449d | compared: exit: DIFF op 3: logs ["Program FcnRjPAgnx6fxTbUDytfe4VPRSDgTTbVi31dFoj2GjpQ invoke [1]", "Program TokenkegQfe | alone: exit: op 3: CFuYL9M5ip1yk7fkKS6UBkcK4Vph7LRVUuozESknGuDc (360 bytes) is not what it should be: [(312, 62320247 | rows of direct and more changed: 0
+1452d | compared: exit: DIFF op 3: logs ["Program 5ASbpLRrxBtLWuwGofP1N25eAJ7UyqieQGeVHhzq2Ter invoke [1]", "Program log: 0x2b,  | alone: exit: op 3: CRpJKW4ZTAtBJ3r7E6S2UH7bkWGx1XPhRP9b524JgVTo (360 bytes) is not what it should be: [(312, 500, 100 | rows of direct and more changed: 0
+1457d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1460d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1470d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1474d | compared: exit: DIFF op 3: logs ["Program FcnRjPAgnx6fxTbUDytfe4VPRSDgTTbVi31dFoj2GjpQ invoke [1]", "Program TokenkegQfe | alone: exit: op 3: 2zekeQk5BcGV7aexPB3BrmBUPLrNLM2ZYMRwKSXPH9zt (360 bytes) is not what it should be: [(312, 10000000 | rows of direct and more changed: 0
+1477d | compared: exit: DIFF op 3: logs ["Program 5ASbpLRrxBtLWuwGofP1N25eAJ7UyqieQGeVHhzq2Ter invoke [1]", "Program TokenkegQfe | alone: exit: op 3: Dv4qG5h4gwUbxre4y4UuFcfpXndTwTYqUB75VVpoCTQq (360 bytes) is not what it should be: [(312, 18118962 | rows of direct and more changed: 0
+1493d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1497d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1502d | compared: exit: DIFF op 3: logs ["Program FcnRjPAgnx6fxTbUDytfe4VPRSDgTTbVi31dFoj2GjpQ invoke [1]", "Program TokenkegQfe | alone: exit: op 3: HwrdshaDQQYaKE6mx1iBrBXLmu64fQnjMtb436NAiK77 (360 bytes) is not what it should be: [(312, 250, 100 | rows of direct and more changed: 0
+1505d | compared: exit: DIFF op 3: logs ["Program FcnRjPAgnx6fxTbUDytfe4VPRSDgTTbVi31dFoj2GjpQ invoke [1]", "Program TokenkegQfe | alone: exit: op 3: CFuYL9M5ip1yk7fkKS6UBkcK4Vph7LRVUuozESknGuDc (360 bytes) is not what it should be: [(312, 37392371 | rows of direct and more changed: 280
+1526d | compared: histories: DIFF op 3: logs ["Program FcnRjPAgnx6fxTbUDytfe4VPRSDgTTbVi31dFoj2GjpQ invoke [1]", "Program log: 0 | alone: nothing | rows of direct and more changed: 0
+1529d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1534d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1612d | compared: exit: DIFF op 3: old ok new InstructionError(0, Custom(0)) | alone: exit: STUCK, an epoch cannot be settled: InstructionError(0, Custom(0)) | rows of direct and more changed: 196
+1821d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1822d | compared: histories: DIFF op 2: old InstructionError(0, InvalidArgument) new InstructionError(0, InvalidInstructionData) | alone: nothing | rows of direct and more changed: 0
+1826d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1830d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1834d | compared: odd numbers: DIFF op 2: old InstructionError(0, Custom(109)) new InstructionError(0, InvalidAccountData) | alone: nothing | rows of direct and more changed: 4
+1839d | compared: odd numbers: DIFF op 2: old InstructionError(0, Custom(109)) new InstructionError(0, InvalidAccountData) | alone: nothing | rows of direct and more changed: 8
+1845d | compared: histories: DIFF op 2: old InstructionError(0, Custom(109)) new InstructionError(0, IllegalOwner) | alone: nothing | rows of direct and more changed: 12
+1851d | compared: histories: DIFF op 2: old InstructionError(0, Custom(109)) new InstructionError(0, Custom(409)) | alone: nothing | rows of direct and more changed: 16
+1857d | compared: nothing | alone: nothing | rows of direct and more changed: 20
+1863d | compared: histories: DIFF op 2: old InstructionError(0, Custom(109)) new InstructionError(0, IllegalOwner) | alone: nothing | rows of direct and more changed: 24
+1869d | compared: nothing | alone: nothing | rows of direct and more changed: 28
+1885d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1889d | compared: odd numbers: DIFF op 2: old InstructionError(0, InvalidInstructionData) new InstructionError(0, Custom(409)) | alone: nothing | rows of direct and more changed: 0
+1901d | compared: histories: DIFF op 2: old ok new InstructionError(0, IllegalOwner) | alone: exit: STUCK, no bid: InstructionError(0, IllegalOwner) | rows of direct and more changed: 477
+1909d | compared: histories: DIFF op 2: old InstructionError(0, IllegalOwner) new InstructionError(0, Custom(411)) | alone: nothing | rows of direct and more changed: 12
+1911d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1913d | compared: nothing | alone: nothing | rows of direct and more changed: 2
+1918d | compared: odd numbers: DIFF op 2: old InstructionError(0, Custom(100)) new InstructionError(0, Custom(409)) | alone: nothing | rows of direct and more changed: 2
+1920d | compared: wrong size: DIFF op 2: old InstructionError(0, InvalidAccountData) new InstructionError(0, Custom(409)) | alone: nothing | rows of direct and more changed: 6
+1922d | compared: odd numbers: DIFF op 2: old InstructionError(0, InvalidAccountData) new InstructionError(0, IllegalOwner) | alone: nothing | rows of direct and more changed: 2
+1924d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1926d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1934d | compared: odd numbers: DIFF op 2: old InstructionError(0, InvalidAccountData) new InstructionError(0, IllegalOwner) | alone: nothing | rows of direct and more changed: 2
+1940d | compared: histories: DIFF op 2: old InstructionError(0, IllegalOwner) new InstructionError(0, Custom(100)) | alone: nothing | rows of direct and more changed: 12
+1942d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1944d | compared: nothing | alone: nothing | rows of direct and more changed: 2
+1946d | compared: odd numbers: DIFF op 2: old InstructionError(0, Custom(100)) new InstructionError(0, Custom(409)) | alone: nothing | rows of direct and more changed: 2
+1948d | compared: wrong size: DIFF op 2: old InstructionError(0, InvalidAccountData) new InstructionError(0, Custom(409)) | alone: wrong size: a record of 96 bytes +16 was accepted | rows of direct and more changed: 6
+1950d | compared: odd numbers: DIFF op 2: old InstructionError(0, InvalidAccountData) new InstructionError(0, Custom(403)) | alone: nothing | rows of direct and more changed: 2
+1952d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1954d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1962d | compared: odd numbers: DIFF op 2: old InstructionError(0, InvalidAccountData) new InstructionError(0, Custom(403)) | alone: nothing | rows of direct and more changed: 2
+1968d | compared: histories: DIFF op 2: old ok new InstructionError(0, IllegalOwner) | alone: exit: STUCK, no bid: InstructionError(0, IllegalOwner) | rows of direct and more changed: 461
+1976d | compared: histories: DIFF op 2: old InstructionError(0, IllegalOwner) new InstructionError(0, InvalidAccountData) | alone: nothing | rows of direct and more changed: 12
+1978d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1980d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1982d | compared: wrong size: DIFF op 2: old InstructionError(0, InvalidAccountData) new InstructionError(0, Custom(409)) | alone: wrong size: a record of 120 bytes +1 was accepted | rows of direct and more changed: 6
+1985d | compared: odd numbers: DIFF op 2: old InstructionError(0, MissingRequiredSignature) new InstructionError(0, Custom(409)) | alone: nothing | rows of direct and more changed: 2
+1988d | compared: nothing | alone: nothing | rows of direct and more changed: 2
+1997d | compared: histories: DIFF op 2: old ok new InstructionError(0, IllegalOwner) | alone: exit: STUCK, no bid: InstructionError(0, IllegalOwner) | rows of direct and more changed: 453
+2005d | compared: histories: DIFF op 2: old InstructionError(0, IllegalOwner) new InstructionError(0, IncorrectProgramId) | alone: nothing | rows of direct and more changed: 12
+2008d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+2011d | compared: wrong size: DIFF op 2: old InstructionError(0, InvalidAccountData) new InstructionError(0, Custom(409)) | alone: nothing | rows of direct and more changed: 0
+2020d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+2022d | compared: odd numbers: DIFF op 2: old InstructionError(0, Custom(409)) new InstructionError(0, Custom(411)) | alone: nothing | rows of direct and more changed: 0
+2028d | compared: odd numbers: DIFF op 2: old InstructionError(0, Custom(411)) new InstructionError(0, Custom(409)) | alone: nothing | rows of direct and more changed: 0
+2040d | compared: odd numbers: DIFF op 2: old InstructionError(0, Custom(411)) new ok | alone: nothing | rows of direct and more changed: 0
+2042d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+2049d | compared: odd numbers: DIFF op 2: old InstructionError(0, Custom(413)) new InstructionError(0, Custom(409)) | alone: nothing | rows of direct and more changed: 0
+2056d | compared: odd numbers: DIFF op 2: old InstructionError(0, Custom(403)) new InstructionError(0, Custom(409)) | alone: nothing | rows of direct and more changed: 10
+2062d | compared: odd numbers: DIFF op 2: old InstructionError(0, IncorrectProgramId) new ok | alone: nothing | rows of direct and more changed: 0
+2067d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+2073d | compared: histories: DIFF op 2: old ok new InstructionError(0, Custom(100)) | alone: exit: STUCK, no bid: InstructionError(0, Custom(100)) | rows of direct and more changed: 445
+2075d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+2081d | compared: odd numbers: DIFF op 2: old InstructionError(0, Custom(411)) new InstructionError(0, Custom(409)) | alone: nothing | rows of direct and more changed: 0
+2087d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+2094d | compared: odd numbers: DIFF op 2: old InstructionError(0, Custom(102)) new InstructionError(0, Custom(409)) | alone: nothing | rows of direct and more changed: 0
+2097d | compared: odd numbers: DIFF op 2: old ok new InstructionError(0, Custom(411)) | alone: nothing | rows of direct and more changed: 25
+2114d | compared: histories: DIFF op 2: old InstructionError(0, MissingRequiredSignature) new InstructionError(0, Custom(409)) | alone: histories: a bid into somebody else's receipt | rows of direct and more changed: 473
+2169d | compared: odd numbers: DIFF op 2: old InstructionError(0, Custom(409)) new ok | alone: histories: a bid that is late, empty or for another epoch | rows of direct and more changed: 1
+2173d | compared: odd numbers: DIFF op 2: old InstructionError(0, ArithmeticOverflow) new ok | alone: nothing | rows of direct and more changed: 0
+2177d | compared: histories: DIFF op 2: old InstructionError(0, ArithmeticOverflow) new InstructionError(0, Custom(1)) | alone: nothing | rows of direct and more changed: 0
+2179d | compared: odd numbers: DIFF op 2: logs ["Program FcnRjPAgnx6fxTbUDytfe4VPRSDgTTbVi31dFoj2GjpQ invoke [1]", "Program Toke | alone: nothing | rows of direct and more changed: 0
+2187d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+2190d | compared: histories: DIFF op 2: data of 9jRTRXas6JBToTaZJ4hcojjQtnTbMCtwBbTZH6pzM91A | alone: histories: op 2: 9jRTRXas6JBToTaZJ4hcojjQtnTbMCtwBbTZH6pzM91A (120 bytes) is not what it should be: [(0, 0, 13 | rows of direct and more changed: 557
+2227d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+2246d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+2559d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+2563d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+2568d | compared: nothing | alone: nothing | rows of direct and more changed: 2
+2574d | compared: nothing | alone: nothing | rows of direct and more changed: 4
+2580d | compared: histories: DIFF op 1: old InstructionError(0, Custom(109)) new InstructionError(0, Custom(401)) | alone: nothing | rows of direct and more changed: 6
+2586d | compared: nothing | alone: nothing | rows of direct and more changed: 8
+2592d | compared: wrong size: DIFF op 1: old InstructionError(0, Custom(109)) new InstructionError(0, Custom(405)) | alone: nothing | rows of direct and more changed: 10
+2598d | compared: odd numbers: DIFF op 1: old InstructionError(0, Custom(109)) new InstructionError(0, InvalidSeeds) | alone: nothing | rows of direct and more changed: 12
+2604d | compared: odd numbers: DIFF op 1: old InstructionError(0, Custom(109)) new InstructionError(0, InvalidAccountData) | alone: nothing | rows of direct and more changed: 14
+2610d | compared: odd numbers: DIFF op 1: old InstructionError(0, Custom(109)) new InstructionError(0, IllegalOwner) | alone: nothing | rows of direct and more changed: 16
+2616d | compared: histories: DIFF op 1: old InstructionError(0, Custom(109)) new InstructionError(0, InvalidSeeds) | alone: nothing | rows of direct and more changed: 18
+2627d | compared: odd numbers: DIFF op 1: old InstructionError(0, InvalidSeeds) new InstructionError(0, AccountDataTooSmall) | alone: nothing | rows of direct and more changed: 2
+2629d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+2669d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+2677d | compared: histories: DIFF op 1: old InstructionError(0, InvalidSeeds) new InstructionError(0, Custom(405)) | alone: nothing | rows of direct and more changed: 0
+2687d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+2692d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+2696d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+2698d | compared: nothing | alone: nothing | rows of direct and more changed: 1
+2700d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+2708d | compared: nothing | alone: nothing | rows of direct and more changed: 1
+2713d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+2715d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+2717d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+2719d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+2721d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+2724d | compared: histories: DIFF op 1: old InstructionError(0, InvalidAccountData) new InstructionError(0, IllegalOwner) | alone: nothing | rows of direct and more changed: 1
+2725d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+2727d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+2735d | compared: histories: DIFF op 1: old InstructionError(0, InvalidAccountData) new InstructionError(0, IllegalOwner) | alone: nothing | rows of direct and more changed: 1
+2741d | compared: odd numbers: DIFF op 1: old InstructionError(0, IllegalOwner) new InstructionError(0, AccountAlreadyInitialize | alone: nothing | rows of direct and more changed: 6
+2744d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+2747d | compared: nothing | alone: nothing | rows of direct and more changed: 1
+2752d | compared: odd numbers: DIFF op 1: old InstructionError(0, AccountAlreadyInitialized) new InstructionError(0, Custom(113) | alone: histories: an epoch in a used account | rows of direct and more changed: 2
+2755d | compared: wrong size: DIFF op 1: old InstructionError(0, InvalidAccountData) new InstructionError(0, Custom(408)) | alone: wrong size: a record of 96 bytes +48 was accepted | rows of direct and more changed: 664
+2758d | compared: odd numbers: DIFF op 1: old InstructionError(0, InvalidAccountData) new InstructionError(0, Custom(405)) | alone: nothing | rows of direct and more changed: 1
+2767d | compared: histories: DIFF op 1: old InstructionError(0, IllegalOwner) new InstructionError(0, Custom(413)) | alone: nothing | rows of direct and more changed: 6
+2770d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+2773d | compared: wrong size: DIFF op 1: old InstructionError(0, InvalidAccountData) new InstructionError(0, Custom(408)) | alone: nothing | rows of direct and more changed: 1
+2781d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+2786d | compared: odd numbers: DIFF op 1: old InstructionError(0, Custom(405)) new InstructionError(0, Custom(408)) | alone: histories: an epoch starts beside an open one | rows of direct and more changed: 0
+2797d | compared: histories: DIFF op 1: old InstructionError(0, Custom(400)) new InstructionError(0, Custom(408)) | alone: nothing | rows of direct and more changed: 0
+2806d | compared: histories: DIFF op 1: old InstructionError(0, Custom(401)) new InstructionError(0, Custom(402)) | alone: nothing | rows of direct and more changed: 5
+2815d | compared: histories: DIFF op 1: old InstructionError(0, Custom(402)) new InstructionError(0, Custom(408)) | alone: histories: an epoch in a used account | rows of direct and more changed: 5
+2824d | compared: histories: DIFF op 1: old InstructionError(0, Custom(403)) new InstructionError(0, Custom(112)) | alone: nothing | rows of direct and more changed: 5
+2833d | compared: odd numbers: DIFF op 1: old InstructionError(0, Custom(413)) new InstructionError(0, Custom(407)) | alone: nothing | rows of direct and more changed: 0
+2844d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+2847d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+2850d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+2853d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+2860d | compared: odd numbers: DIFF op 1: old InstructionError(0, Custom(407)) new ok | alone: nothing | rows of direct and more changed: 0
+2870d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+2878d | compared: odd numbers: DIFF op 1: old InstructionError(0, ArithmeticOverflow) new ok | alone: nothing | rows of direct and more changed: 591
+2882d | compared: odd numbers: DIFF op 1: old InstructionError(0, ArithmeticOverflow) new ok | alone: nothing | rows of direct and more changed: 591
+2905d | compared: odd numbers: DIFF op 1: old InstructionError(0, ArithmeticOverflow) new ok | alone: nothing | rows of direct and more changed: 591
+2910d | compared: odd numbers: DIFF op 1: old InstructionError(0, ArithmeticOverflow) new ok | alone: nothing | rows of direct and more changed: 591
+2916d | compared: odd numbers: DIFF op 1: old InstructionError(0, ArithmeticOverflow) new ok | alone: nothing | rows of direct and more changed: 591
+2920d | compared: odd numbers: DIFF op 1: old InstructionError(0, ArithmeticOverflow) new ok | alone: nothing | rows of direct and more changed: 591
+2930d | compared: exit: DIFF op 1: old ok new InstructionError(0, Custom(408)) | alone: exit: STUCK, quote is left | rows of direct and more changed: 0
+2972d | compared: odd numbers: DIFF op 1: old InstructionError(0, ArithmeticOverflow) new InstructionError(0, Custom(1)) | alone: nothing | rows of direct and more changed: 0
+2973d | compared: exit: DIFF op 1: old InstructionError(0, Custom(408)) new InstructionError(0, Custom(103)) | alone: exit: STUCK, quote cannot be sold: InstructionError(0, Custom(103)); reward 0, its market 3YodeFJAVqXXWGWiJMbU | rows of direct and more changed: 7
+2974d | compared: odd numbers: DIFF op 1: old ok new InstructionError(0, Custom(408)) | alone: nothing | rows of direct and more changed: 591
+2975d | compared: histories: DIFF op 1: old InstructionError(0, Custom(408)) new ok | alone: histories: an epoch with too small a pot | rows of direct and more changed: 0
+2977d | compared: exit: DIFF op 1: logs ["Program FcnRjPAgnx6fxTbUDytfe4VPRSDgTTbVi31dFoj2GjpQ invoke [1]", "Program log: 0x29,  | alone: exit: op 1: 5RJx1BVciPGdXBKdAi2Tfdf2PjRRXyczUQdErG1Hnjwt (96 bytes) is not what it should be: [(56, 0, 6062975 | rows of direct and more changed: 0
+2981d | compared: exit: DIFF op 1: logs ["Program FcnRjPAgnx6fxTbUDytfe4VPRSDgTTbVi31dFoj2GjpQ invoke [1]", "Program 85xiwYKokM4 | alone: exit: op 1: 7g7NeHhu5XVk81DkLqS4Xo5EJXF5gSupMkeHHGFgQ5zV (96 bytes) is not what it should be: [(56, 76002178,  | rows of direct and more changed: 0
+2984d | compared: exit: DIFF op 1: logs ["Program FcnRjPAgnx6fxTbUDytfe4VPRSDgTTbVi31dFoj2GjpQ invoke [1]", "Program 85xiwYKokM4 | alone: exit: op 1: 7g7NeHhu5XVk81DkLqS4Xo5EJXF5gSupMkeHHGFgQ5zV (96 bytes) is not what it should be: [(56, 76002178,  | rows of direct and more changed: 0
+2987d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+2990d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+2994d | compared: odd numbers: DIFF op 1: old ok new InstructionError(0, ArithmeticOverflow) | alone: nothing | rows of direct and more changed: 0
+3003d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+3021d | compared: odd numbers: DIFF op 1: logs ["Program FcnRjPAgnx6fxTbUDytfe4VPRSDgTTbVi31dFoj2GjpQ invoke [1]", "Program 85xi | alone: histories: op 1: HNzdpTKUxPqxr5Vu2MEx2kFVVTdpJZBZkeTBcfhueHHn (96 bytes) is not what it should be: [(48, 36999 | rows of direct and more changed: 740
+3026d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+3034d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+3042d | compared: odd numbers: DIFF op 1: old InstructionError(0, ArithmeticOverflow) new ok | alone: nothing | rows of direct and more changed: 0
+3048d | compared: odd numbers: DIFF op 1: old InstructionError(0, ArithmeticOverflow) new ok | alone: nothing | rows of direct and more changed: 0
+3054d | compared: exit: DIFF op 1: logs ["Program FcnRjPAgnx6fxTbUDytfe4VPRSDgTTbVi31dFoj2GjpQ invoke [1]", "Program 85xiwYKokM4 | alone: exit: op 1: 7g7NeHhu5XVk81DkLqS4Xo5EJXF5gSupMkeHHGFgQ5zV (96 bytes) is not what it should be: [(56, 76002178,  | rows of direct and more changed: 0
+3060d | compared: histories: DIFF op 1: logs ["Program J3vu8jYPZtoCAHBN5BNRmPuCVEgWhzo5jhYwhzpMEMoC invoke [1]", "Program 8u8vtp | alone: histories: op 1: 7SeVrF4ot1pq9eq1TCPWWBzdu9n85CXKa591xaGKBowp (96 bytes) is not what it should be: [(56, 10346 | rows of direct and more changed: 740
+3106d | compared: odd numbers: DIFF op 1: logs ["Program FcnRjPAgnx6fxTbUDytfe4VPRSDgTTbVi31dFoj2GjpQ invoke [1]", "Program 85xi | alone: histories: op 1: EiiKdSvoxjz2zdAZ4XzUAzpF5tzfzoLbiKAW4w8rFBG5 (424 bytes) is not what it should be: [(400, 185 | rows of direct and more changed: 740
+3108d | compared: exit: DIFF op 1: old ok new InstructionError(0, Custom(103)) | alone: exit: STUCK, quote cannot be sold: InstructionError(0, Custom(103)); reward 1, its market VQhL1hriCLrpq3w7CS1q | rows of direct and more changed: 0
+3113d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+3222d | compared: odd numbers: DIFF op 1: old ok new InstructionError(0, Custom(0)) | alone: exit: STUCK, quote cannot be sold: InstructionError(0, Custom(0)); reward 0, its market 3YodeFJAVqXXWGWiJMbUa6 | rows of direct and more changed: 559
+3452d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+3453d | compared: odd numbers: DIFF op 0: old InstructionError(0, InvalidArgument) new InstructionError(0, Custom(407)) | alone: nothing | rows of direct and more changed: 0
+3457d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+3461d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+3466d | compared: nothing | alone: nothing | rows of direct and more changed: 2
+3472d | compared: nothing | alone: nothing | rows of direct and more changed: 4
+3478d | compared: odd numbers: DIFF op 0: old InstructionError(0, Custom(109)) new InstructionError(0, Custom(100)) | alone: nothing | rows of direct and more changed: 6
+3484d | compared: nothing | alone: nothing | rows of direct and more changed: 8
+3490d | compared: histories: DIFF op 0: old InstructionError(0, Custom(109)) new InstructionError(0, Custom(100)) | alone: nothing | rows of direct and more changed: 10
+3495d | compared: odd numbers: DIFF op 0: old InstructionError(0, Custom(109)) new InstructionError(0, Custom(100)) | alone: nothing | rows of direct and more changed: 12
+3501d | compared: histories: DIFF op 0: old InstructionError(0, Custom(109)) new InstructionError(0, Custom(407)) | alone: nothing | rows of direct and more changed: 14
+3506d | compared: odd numbers: DIFF op 0: old InstructionError(0, Custom(109)) new InstructionError(0, Custom(100)) | alone: nothing | rows of direct and more changed: 16
+3512d | compared: odd numbers: DIFF op 0: old InstructionError(0, Custom(109)) new InstructionError(0, Custom(407)) | alone: nothing | rows of direct and more changed: 18
+3561d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+3569d | compared: odd numbers: DIFF op 0: old InstructionError(0, Custom(407)) new InstructionError(0, IllegalOwner) | alone: nothing | rows of direct and more changed: 871
+3576d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+3580d | compared: odd numbers: DIFF op 0: old InstructionError(0, InvalidInstructionData) new InstructionError(0, Custom(407)) | alone: nothing | rows of direct and more changed: 0
+3582d | compared: odd numbers: DIFF op 0: old InstructionError(0, InvalidAccountData) new InstructionError(0, Custom(100)) | alone: nothing | rows of direct and more changed: 1
+3584d | compared: histories: DIFF op 0: old InstructionError(0, MissingRequiredSignature) new InstructionError(0, Custom(100)) | alone: histories: op 0 on a config that is in use or did not sign | rows of direct and more changed: 873
+3590d | compared: nothing | alone: nothing | rows of direct and more changed: 1
+3592d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+3594d | compared: wrong size: DIFF op 0: old InstructionError(0, InvalidAccountData) new InstructionError(0, Custom(100)) | alone: nothing | rows of direct and more changed: 1
+3596d | compared: histories: DIFF op 0: old InstructionError(0, Custom(100)) new InstructionError(0, Custom(103)) | alone: histories: op 0 on a config that is in use or did not sign | rows of direct and more changed: 0
+3598d | compared: wrong size: DIFF op 0: old InstructionError(0, InvalidAccountData) new InstructionError(0, Custom(407)) | alone: nothing | rows of direct and more changed: 864
+3607d | compared: histories: DIFF op 0: old ok new InstructionError(0, IllegalOwner) | alone: nothing | rows of direct and more changed: 777
+3615d | compared: wrong size: DIFF op 0: old InstructionError(0, IllegalOwner) new InstructionError(0, InvalidAccountData) | alone: nothing | rows of direct and more changed: 6
+3618d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+3621d | compared: wrong size: DIFF op 0: old InstructionError(0, InvalidAccountData) new InstructionError(0, AccountDataTooSmall | alone: nothing | rows of direct and more changed: 1
+3624d | compared: odd numbers: DIFF op 0: old InstructionError(0, Custom(100)) new InstructionError(0, Custom(103)) | alone: nothing | rows of direct and more changed: 0
+3627d | compared: wrong size: DIFF op 0: old InstructionError(0, InvalidAccountData) new InstructionError(0, Custom(407)) | alone: nothing | rows of direct and more changed: 3
+3633d | compared: histories: DIFF op 0: old ok new InstructionError(0, IllegalOwner) | alone: nothing | rows of direct and more changed: 771
+3641d | compared: nothing | alone: nothing | rows of direct and more changed: 819
+3644d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+3647d | compared: nothing | alone: nothing | rows of direct and more changed: 1
+3650d | compared: odd numbers: DIFF op 0: old InstructionError(0, Custom(100)) new ok | alone: nothing | rows of direct and more changed: 0
+3653d | compared: nothing | alone: nothing | rows of direct and more changed: 3
+3662d | compared: histories: DIFF op 0: old ok new InstructionError(0, IllegalOwner) | alone: nothing | rows of direct and more changed: 765
+3670d | compared: histories: DIFF op 0: old InstructionError(0, IllegalOwner) new InstructionError(0, Custom(403)) | alone: nothing | rows of direct and more changed: 6
+3673d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+3676d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+3679d | compared: wrong size: DIFF op 0: old InstructionError(0, InvalidAccountData) new InstructionError(0, Custom(407)) | alone: nothing | rows of direct and more changed: 3
+3685d | compared: histories: DIFF op 0: old ok new InstructionError(0, IllegalOwner) | alone: nothing | rows of direct and more changed: 759
+3693d | compared: odd numbers: DIFF op 0: old InstructionError(0, IllegalOwner) new InstructionError(0, Custom(407)) | alone: nothing | rows of direct and more changed: 6
+3695d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+3697d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+3699d | compared: wrong size: DIFF op 0: old InstructionError(0, InvalidAccountData) new ok | alone: nothing | rows of direct and more changed: 3
+3705d | compared: histories: DIFF op 0: old ok new InstructionError(0, IllegalOwner) | alone: nothing | rows of direct and more changed: 753
+3713d | compared: nothing | alone: nothing | rows of direct and more changed: 6
+3716d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+3719d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+3722d | compared: wrong size: DIFF op 0: old InstructionError(0, InvalidAccountData) new InstructionError(0, Custom(407)) | alone: nothing | rows of direct and more changed: 3
+3728d | compared: odd numbers: DIFF op 0: old InstructionError(0, IllegalOwner) new InstructionError(0, Custom(413)) | alone: nothing | rows of direct and more changed: 6
+3730d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+3732d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+3734d | compared: wrong size: DIFF op 0: old InstructionError(0, InvalidAccountData) new InstructionError(0, Custom(407)) | alone: nothing | rows of direct and more changed: 3
+3741d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+3750d | compared: odd numbers: DIFF op 0: old InstructionError(0, Custom(403)) new ok | alone: nothing | rows of direct and more changed: 0
+3756d | compared: odd numbers: DIFF op 0: old InstructionError(0, Custom(407)) new ok | alone: histories: op 0 for a market that does not pay this reward | rows of direct and more changed: 0
+3758d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+3764d | compared: odd numbers: DIFF op 0: old InstructionError(0, Custom(413)) new ok | alone: nothing | rows of direct and more changed: 0
+3770d | compared: odd numbers: DIFF op 0: old InstructionError(0, Custom(413)) new InstructionError(0, Custom(103)) | alone: nothing | rows of direct and more changed: 0
+3772d | compared: odd numbers: DIFF op 0: old InstructionError(0, Custom(413)) new ok | alone: nothing | rows of direct and more changed: 21
+3774d | compared: nothing | alone: nothing | rows of direct and more changed: 23
+3776d | compared: odd numbers: DIFF op 0: old InstructionError(0, Custom(413)) new ok | alone: nothing | rows of direct and more changed: 1
+3778d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+3780d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+3782d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+3789d | compared: odd numbers: DIFF op 0: old InstructionError(0, Custom(413)) new InstructionError(0, Custom(103)) | alone: nothing | rows of direct and more changed: 0
+3795d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+3797d | compared: odd numbers: DIFF op 0: old InstructionError(0, Custom(413)) new ok | alone: nothing | rows of direct and more changed: 20
+3799d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+3801d | compared: nothing | alone: nothing | rows of direct and more changed: 1
+3803d | compared: nothing | alone: nothing | rows of direct and more changed: 22
+3805d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+3808d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+3811d | compared: nothing | alone: nothing | rows of direct and more changed: 1
+3814d | compared: odd numbers: DIFF op 0: old InstructionError(0, Custom(403)) new ok | alone: nothing | rows of direct and more changed: 1
+3923d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+3930d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+3937d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+3945d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+3948d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+3951d | compared: histories: DIFF op 0: old ok new InstructionError(0, Custom(403)) | alone: nothing | rows of direct and more changed: 741
+3972d | compared: histories: DIFF op 0: old ok new InstructionError(0, Custom(403)) | alone: nothing | rows of direct and more changed: 741
+3974d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+3979d | compared: odd numbers: DIFF op 0: old InstructionError(0, Custom(103)) new ok | alone: nothing | rows of direct and more changed: 0
+3981d | compared: odd numbers: DIFF op 0: old InstructionError(0, Custom(103)) new ok | alone: histories: op 0 with bad terms | rows of direct and more changed: 0
+3983d | compared: odd numbers: DIFF op 0: old InstructionError(0, Custom(103)) new ok | alone: nothing | rows of direct and more changed: 0
+3987d | compared: odd numbers: DIFF op 0: old InstructionError(0, Custom(103)) new ok | alone: nothing | rows of direct and more changed: 0
+3989d | compared: odd numbers: DIFF op 0: old InstructionError(0, Custom(103)) new ok | alone: histories: op 0 with bad terms | rows of direct and more changed: 0
+3993d | compared: histories: DIFF op 0: old ok new InstructionError(0, Custom(103)) | alone: nothing | rows of direct and more changed: 741
+4407d | compared: odd numbers: DIFF op -1: old InstructionError(0, InvalidInstructionData) new InstructionError(0, Custom(123)) | alone: nothing | rows of direct and more changed: 0
+4409d | compared: histories: DIFF op 0: old ok new InstructionError(0, Custom(123)) | alone: nothing | rows of direct and more changed: 918
+4410d | compared: histories: DIFF op 1: old InstructionError(0, Custom(109)) new InstructionError(0, Custom(123)) | alone: exit: STUCK, quote cannot be sold: InstructionError(0, Custom(123)); reward 0, its market 3YodeFJAVqXXWGWiJMbU | rows of direct and more changed: 740
+4411d | compared: histories: DIFF op 2: old ok new InstructionError(0, Custom(123)) | alone: exit: STUCK, no bid: InstructionError(0, Custom(123)) | rows of direct and more changed: 557
+4412d | compared: odd numbers: DIFF op 3: old InstructionError(0, InvalidAccountData) new InstructionError(0, Custom(123)) | alone: exit: STUCK, an epoch cannot be settled: InstructionError(0, Custom(123)) | rows of direct and more changed: 280
+4413d | compared: histories: DIFF op 132: old InstructionError(0, Custom(123)) new InstructionError(0, Custom(410)) | alone: histories: an operation that does not exist | rows of direct and more changed: 0
+4415d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+4416d | compared: histories: DIFF op 4: old InstructionError(0, InvalidArgument) new InstructionError(0, IllegalOwner) | alone: nothing | rows of direct and more changed: 0
+4422d | compared: odd numbers: DIFF op 4: old InstructionError(0, Custom(410)) new ok | alone: histories: a claim that is not his or too early | rows of direct and more changed: 162
+4444d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+4445d | compared: odd numbers: DIFF op 3: old InstructionError(0, InvalidArgument) new InstructionError(0, InvalidSeeds) | alone: nothing | rows of direct and more changed: 0
+4451d | compared: odd numbers: DIFF op 3: old InstructionError(0, InvalidAccountData) new ok | alone: panicked at src/rew26.rs:66:55: | rows of direct and more changed: 245
+4474d | compared: odd numbers: DIFF op 2: old InstructionError(0, Custom(409)) new ok | alone: histories: a bid that is late, empty or for another epoch | rows of direct and more changed: 521
+4483d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+4484d | compared: odd numbers: DIFF op 1: old InstructionError(0, InvalidArgument) new InstructionError(0, InvalidSeeds) | alone: nothing | rows of direct and more changed: 0
+4490d | compared: histories: DIFF op 1: old InstructionError(0, Custom(109)) new ok | alone: panicked at src/rew26.rs:66:55: | rows of direct and more changed: 706
+4513d | compared: wrong size: DIFF op 0: old InstructionError(0, InvalidAccountData) new ok | alone: histories: op 0 on a config that is in use or did not sign | rows of direct and more changed: 907
+
+again with 60 worlds, those not noticed:
+clean | compared: nothing | alone: nothing | rows of direct and more changed: 0
+6d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+37d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+99d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+100d | compared: odd numbers: DIFF op 4: old InstructionError(0, ArithmeticOverflow) new ok None | alone: nothing | rows of direct and more changed: 0
+167d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+173d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+181d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+190d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+196d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+200d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+205d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+213d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+218d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+225d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+242d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+263d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+276d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+277d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+278d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+282d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+300d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+324d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+327d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+330d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+333d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+466d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+470d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+531d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+533d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+543d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+559d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+581d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+591d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+593d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+609d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+620d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+622d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+654d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+666d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+687d | compared: odd numbers: DIFF op 4: old InstructionError(0, Custom(411)) new ok None | alone: nothing | rows of direct and more changed: 0
+704d | compared: odd numbers: DIFF op 4: old InstructionError(0, Custom(413)) new ok None | alone: nothing | rows of direct and more changed: 0
+722d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+725d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+728d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+731d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+774d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1112d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1116d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1157d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1197d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1215d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1220d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1224d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1228d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1241d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1243d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1245d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1247d | compared: odd numbers: DIFF op 3: old InstructionError(0, Custom(100)) new InstructionError(0, Custom(409)) None | alone: nothing | rows of direct and more changed: 0
+1249d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1252d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1254d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1270d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1294d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1305d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1353d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1356d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1359d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1362d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1366d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1403d | compared: odd numbers: DIFF op 3: old InstructionError(0, ArithmeticOverflow) new InstructionError(0, Custom(1)) None | alone: nothing | rows of direct and more changed: 0
+1411d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1421d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1435d | compared: odd numbers: DIFF op 3: old InstructionError(0, ArithmeticOverflow) new ok None | alone: nothing | rows of direct and more changed: 0
+1457d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1460d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1470d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1493d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1497d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1529d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1534d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1821d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1826d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1830d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1885d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1911d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1924d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1926d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1942d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1952d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1954d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1978d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+1980d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+2008d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+2020d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+2042d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+2067d | compared: histories: DIFF op 2: old InstructionError(0, Custom(103)) new InstructionError(0, Custom(409)) None | alone: nothing | rows of direct and more changed: 0
+2075d | compared: odd numbers: DIFF op 2: old InstructionError(0, Custom(100)) new ok None | alone: nothing | rows of direct and more changed: 0
+2087d | compared: odd numbers: DIFF op 2: old InstructionError(0, Custom(411)) new InstructionError(0, ExternalAccountDataModifi | alone: nothing | rows of direct and more changed: 0
+2187d | compared: odd numbers: DIFF op 2: old InstructionError(0, ArithmeticOverflow) new ok None | alone: nothing | rows of direct and more changed: 0
+2227d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+2246d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+2559d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+2563d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+2629d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+2669d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+2687d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+2692d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+2696d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+2700d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+2713d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+2715d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+2717d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+2719d | compared: odd numbers: DIFF op 1: old InstructionError(0, Custom(100)) new InstructionError(0, Custom(405)) None | alone: nothing | rows of direct and more changed: 0
+2721d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+2725d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+2727d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+2744d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+2770d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+2781d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+2844d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+2847d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+2850d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+2853d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+2870d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+2987d | compared: exit: DIFF op 1: logs ["Program 72zpQP6VKKb5nwwYuiQn7AxuMUihZRoW36XNbzaFHBoD invoke [1]", "Program log: 0x29,  | alone: exit: op 1: 5An9yt2wAwVpXgTgqffQ8U3F6zy4kHnytvEaeuD2fXVC (96 bytes) is not what it should be: [(56, 2, 0)] | rows of direct and more changed: 0
+2990d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+3003d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+3026d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+3034d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+3113d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+3452d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+3457d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+3461d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+3561d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+3576d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+3592d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+3618d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+3644d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+3673d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+3676d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+3695d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+3697d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+3716d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+3719d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+3730d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+3732d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+3741d | compared: odd numbers: DIFF op 0: old InstructionError(0, Custom(402)) new InstructionError(0, Custom(407)) None | alone: nothing | rows of direct and more changed: 0
+3758d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+3778d | compared: odd numbers: DIFF op 0: old InstructionError(0, Custom(413)) new ok None | alone: nothing | rows of direct and more changed: 0
+3780d | compared: odd numbers: DIFF op 0: old InstructionError(0, Custom(413)) new ok None | alone: nothing | rows of direct and more changed: 0
+3782d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+3795d | compared: odd numbers: DIFF op 0: old InstructionError(0, Custom(413)) new InstructionError(0, Custom(103)) None | alone: nothing | rows of direct and more changed: 0
+3799d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+3805d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+3808d | compared: odd numbers: DIFF op 0: old InstructionError(0, Custom(403)) new ok None | alone: nothing | rows of direct and more changed: 0
+3923d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+3930d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+3937d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+3945d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+3948d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+3974d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+4415d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+4444d | compared: nothing | alone: nothing | rows of direct and more changed: 0
+4483d | compared: nothing | alone: nothing | rows of direct and more changed: 0

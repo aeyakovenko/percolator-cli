@@ -1,0 +1,17 @@
+ROW 1 start | burn mode set to 1 in the old record and the same byte in the new one | old ok | new ok
+ROW 1 start | burn sink set to 1 in the old record | old ok | new ok
+ROW 1 start | totals of the config set to 1 in the old record | old ok | new ok
+ROW 1 start | totals of the epoch set to 1 in the old record | old ok | new ok
+ROW 2 first bid | burn mode set to 1 in the old record and the same byte in the new one | old ok | new ok
+ROW 2 first bid | burn sink set to 1 in the old record | old ok | new ok
+ROW 2 first bid | totals of the config set to 1 in the old record | old ok | new ok
+ROW 2 first bid | totals of the epoch set to 1 in the old record | old ok | new ok
+ROW 3 settle | burn mode set to 1 in the old record and the same byte in the new one | old InstructionError(0, Custom(406)) | new ok
+ROW 3 settle | burn sink set to 1 in the old record | old ok | new ok
+ROW 3 settle | totals of the config set to 1 in the old record | old ok | new ok
+ROW 3 settle | totals of the epoch set to 1 in the old record | old ok | new ok
+ROW 4 claim | burn mode set to 1 in the old record and the same byte in the new one | old ok | new ok
+ROW 4 claim | burn sink set to 1 in the old record | old ok | new ok
+ROW 4 claim | totals of the config set to 1 in the old record | old ok | new ok
+ROW 4 claim | totals of the epoch set to 1 in the old record | old ok | new ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 138 filtered out; finished in 0.02s
