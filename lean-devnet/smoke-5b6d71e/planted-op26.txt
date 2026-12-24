@@ -1,0 +1,2 @@
+469d | L1 BAD seed 79000014 step 296: a record with money in it was closed | 469d | panicked at src/land1.rs:230:78:
+470d | L1 BAD seed 79000048 step 203: a record with money in it was closed | 470d | panicked at src/land1.rs:230:78:

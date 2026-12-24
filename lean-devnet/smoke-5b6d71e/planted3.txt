@@ -1,0 +1,109 @@
+4487d | L1 BAD seed 79000011 step 243: more lent than allowed |  23 a bit of the data: was ok, now ok with another result FIELDS MKTP@360 -518346540, MKTP@368 -401939591, MKTP@376 -920286131, MKTP@384 +401939591, PFLO@104 +920286131, PFLO@place+64 -920286
+4299d | L1 BAD seed 79000034 step 300: op 23: a trader's worth went by 25014505 and not by 25004472 |  23 : was ok, now ok with another result FIELDS MKTP@360 -18291, PFLO@104 +18291
+2118d | L1 BAD seed 79000054 step 272: op 23 with an old price |  23 : was InstructionError(0, Custom(106)), now ok FIELDS MKTP@320 -14415119, MKTP@328 -14415119, MKTP@336 -14415119, MKTP@344 -14415119, PFLO@104 -54458712, PFLO@112 +52294858, PFLO@120 +522
+4579d | L1 BAD seed 79000079 step 238: op 23: the position went from 2474342 to 2484344 for 17266 |  23 : was ok, now ok with another result FIELDS PFLO@104 -662550, PFLO@112 +662550, PFLO@120 +662550, PFLO@128 +940777, PFLO@place+72 +662550, PFLO@place+80 +940777, PFLO@place+88 +662550, PF
+4600d | L1 BAD seed 79000079 step 238: op 23: the position went from 258277 to 241263 for -17266 |  23 : was ok, now ok with another result FIELDS PFLO@104 -7862039, PFLO@112 +7862039, PFLO@120 +7862039, PFLO@128 +11163608, PFLO@place+72 +7862039, PFLO@place+80 +11163608, PFLO@place+88 +78
+4585d | L1 BAD seed 79000079 step 238: op 23: the position went from 2474342 to 2484344 for 17266 |  23 : was ok, now ok with another result FIELDS PFLO@104 -662550, PFLO@112 +662550, PFLO@120 +662550, PFLO@128 +940777, PFLO@place+72 +662550, PFLO@place+80 +940777, PFLO@place+88 +662550, PF
+4368d | not noticed |  23 : was ok, now ok with another result FIELDS MKTP@360 +1, PFLO@104 -1
+4501d | not noticed |  23 : was ok, now ok with another result FIELDS PFLO@104 -43226, PFLO@place+64 +43226, MKTP@368 +43226, MKTP@376 +43226, MKTP@384 -43226
+4098d | not noticed |  23 : was ok, now ok with another result FIELDS PFLO@104 -1, MKTP@360 +1
+867d | not noticed |  25 : was InstructionError(0, Custom(103)), now ok FIELDS 
+1209d | not noticed |  24 : was InstructionError(0, Custom(103)), now ok FIELDS 
+4833d | not noticed |  23 : was ok, now ok with another result FIELDS MKTP@296 +1
+4997d | not noticed |  23 : was ok, now ok with another result FIELDS MKTP@296 -18446744073708
+4999d | not noticed |  23 : was ok, now ok with another result FIELDS MKTP@296 +18446744073709
+4992d | not noticed |  23 : was ok, now ok with another result FIELDS MKTP@296 -825
+5036d | not noticed |  23 : was ok, now ok with another result FIELDS MKTP@296 +18446744073708
+5044d | not noticed |  23 : was ok, now ok with another result FIELDS MKTP@296 -18446744073709
+5012d | not noticed |  23 : was ok, now ok with another result FIELDS MKTP@296 -18446744073709
+5055d | not noticed |  23 : was ok, now ok with another result FIELDS MKTP@296 -12000
+5046d | not noticed |  23 : was ok, now ok with another result FIELDS MKTP@296 -295
+5101d | not noticed |  23 : was ok, now ok with another result FIELDS MKTP@296 +18446744072059
+5110d | not noticed |  23 : was ok, now ok with another result FIELDS MKTP@296 +18446744068734
+5070d | not noticed |  23 : was ok, now ok with another result FIELDS MKTP@296 -18446744070174
+5089d | not noticed |  23 : was ok, now ok with another result FIELDS MKTP@296 -20
+5125d | not noticed |  23 : was ok, now ok with another result FIELDS MKTP@296 +11675
+6042d | L1 BAD seed 79000014 step 141: a position grew without its margin |  23 : was InstructionError(0, Custom(107)), now ok FIELDS PFLO@104 -909064, PFLO@112 +102067, PFLO@120 +102067, PFLO@128 +883330, PFLO@place+48 -17351, PFLO@place+72 -83907, PFLO@place+80 -96
+5254d | L1 BAD seed 79000121 step 360: op 23 left other margins than the market's rules: 152983782 180592126 and not (158371206201, 145809837) (158371206201, 172123529) |  23 : was ok, now ok with another result FIELDS PFLO@104 -3003147, PFLO@112 +3003147, PFLO@120 +3003147, PFLO@128 +4264267, PFLO@place+72 +3003147, PFLO@place+80 +4264267, PFLO@place+88 +3003
+5141d | not noticed |  23 : was ok, now ok with another result FIELDS MKTP@296 +41
+6137d | L1 BAD seed 79000022 step 43: a position grew without its margin |  23 : was InstructionError(0, Custom(107)), now ok FIELDS MRET@8 +1, MRET@16 -90529968390, MRET@24 +2762606, MRET@336 -1, MRET@368 -2813404, PFLO@104 -237983, PFLO@112 +261401, PFLO@120 +2614
+5369d | not noticed |  23 : was ok, now ok with another result FIELDS PFLO@128 +1000000, PFLO@place+80 +1000000
+5660d | not noticed |  23 writable or not: was InstructionError(0, Custom(107)), now ok FIELDS PFLO@104 +2618936, PFLO@112 -572892, PFLO@120 -572892, PFLO@128 -1084403, PFLO@place+48 -36, PFLO@place+72 -572892, PF
+5381d | not noticed |  23 : was ok, now ok with another result FIELDS PFLO@place+56 +4611686018426897904
+7090d | not noticed |  23 : was ok, now ok with another result FIELDS PFLO@104 -37813, PFLO@112 +37813, PFLO@place+88 +37813
+8085d | not noticed |  23 an account missing: was InstructionError(0, InvalidArgument), now ok FIELDS MRET@8 +1, MRET@16 +570, MRET@24 -1431474927
+6231d | not noticed |  23 : was ok, now ok with another result FIELDS PFLO@place+0 +512
+8366d | not noticed |  23 : was InstructionError(0, Custom(107)), now ok FIELDS PFLO@104 +565173, PFLO@112 -552792, PFLO@120 -552792, PFLO@128 -784928, PFLO@place+48 -57810, PFLO@place+72 -552792, PFLO@place+80 -7
+7229d | not noticed |  23 : was ok, now ok with another result FIELDS PFLO@place+0 -1, PFLO@place+8 -1, PFLO@place+16 -14019926387671247365, PFLO@place+24 -6431548822855740723, PFLO@place+32 -6044731948903469726, P
+8819d | not noticed |  22 an account too many: was InstructionError(0, InvalidArgument), now ok FIELDS PFLO@72 -8437064140091025139, PFLO@80 +6437794170804273760, PFLO@88 -6133096692702549980, PFLO@96 +4816398687373
+12327d | L1 BAD seed 79000043 step 343: a takeover of too small a piece |  15 : was ok, now ok with another result FIELDS PFLO@104 +2447907, PFLO@112 -2724195, PFLO@120 -2724195, PFLO@128 -2934174, PFLO@place+48 -5673256057, PFLO@place+72 -2724195, PFLO@place+80 -29
+8879d | not noticed |  22 data cut or longer: was InstructionError(0, InvalidInstructionData), now ok FIELDS 
+9135d | not noticed |  21 : was InstructionError(0, Custom(103)), now ok FIELDS 
+13758d | L1 BAD seed 79000000 step 274: op 15: a lock fell to 3587103 and not to 3719176 |  15 : was ok, now ok with another result FIELDS MKTP@336 +138, MKTP@352 +1, PFLO@104 +189401, PFLO@112 -189401, PFLO@120 -189401, PFLO@128 -396975, PFLO@place+72 -189401, PFLO@place+80 -39697
+14094d | L1 BAD seed 79000000 step 274: counters of a market: portfolios [12765, 12765, 3, 11518138], market [12765, 12765, 4, 11518138] |  15 : was ok, now ok with another result FIELDS MKTP@352 +1
+14236d | L1 BAD seed 79000002 step 296: a place that holds nothing is not free |  15 : was ok, now ok with another result FIELDS PFLO@104 -1599474, PFLO@112 +1599474, PFLO@120 +5000000, PFLO@place+0 +1, PFLO@place+8 +9, PFLO@place+16 +11583084518383453323, PFLO@place+24 +4
+11138d | not noticed |  15 : was InstructionError(0, Custom(107)), now ok FIELDS MKTP@352 +1, PFLO@104 -11303522, PFLO@112 +11303522, PFLO@120 +11303522, PFLO@128 +15274314, PFLO@place+0 +513, PFLO@place+8 +2, PFLO
+14238d | L1 BAD seed 79000018 step 112: op 15 left other margins than the market's rules: 970531 5000000 and not (78, 5000000) (78, 5000000) |  15 : was ok, now ok with another result FIELDS PFLO@104 +1521167, PFLO@112 -1521167, PFLO@120 -1521167, PFLO@place+72 -1521167, PFLO@place+88 -1521167
+14469d | L1 BAD seed 79000000 step 274: a place that holds nothing is not free |  15 : was ok, now ok with another result FIELDS PFLO@104 -672817, PFLO@112 +672817, PFLO@120 +1000000, PFLO@place+0 +1, PFLO@place+8 +8, PFLO@place+16 +8081260336570729243, PFLO@place+24 +353
+14471d | L1 BAD seed 79000002 step 296: op 15 left other margins than the market's rules: 2283710 6456603 and not (174, 5000000) (174, 6456603) |  15 : was ok, now ok with another result FIELDS PFLO@104 +2976487, PFLO@112 -2976487, PFLO@120 -2976487, PFLO@place+72 -2976487, PFLO@place+88 -2976487
+11943d | not noticed |  15 : was InstructionError(0, Custom(103)), now ok FIELDS MKTP@320 -74711, MKTP@328 -74711, MKTP@336 -74711, MKTP@344 -74711, PFLO@104 +12, PFLO@112 -8035, PFLO@120 -716516, PFLO@128 -1017404,
+11929d | not noticed |  15 : was InstructionError(0, Custom(103)), now ok FIELDS MKTP@320 -893, MKTP@328 -893, MKTP@336 -893, MKTP@344 -893, PFLO@104 +16859, PFLO@112 -16859, PFLO@120 -18854170, PFLO@128 -22226516,
+14280d | L1 BAD seed 79000018 step 112: op 15 left other margins than the market's rules: 5000000 2358729 and not (78, 5000000) (78, 5000000) |  15 : was ok, now ok with another result FIELDS PFLO@128 -936740, PFLO@place+80 -936740
+14513d | L1 BAD seed 79000029 step 116: op 15 left other margins than the market's rules: 5000000 1266862 and not (48030, 5000000) (48030, 5000000) |  15 : was ok, now ok with another result FIELDS PFLO@128 -2687413, PFLO@place+80 -2687413
+12668d | not noticed |  15 : was ok, now ok with another result FIELDS MKTP@360 +1, PFLO@104 -1
+12911d | not noticed |  15 : was ok, now ok with another result FIELDS MKTP@360 +1, PFLO@104 -1
+13134d | not noticed |  15 : was ok, now ok with another result FIELDS MKTP@360 +1, PFLO@104 -1
+13377d | not noticed |  15 : was ok, now ok with another result FIELDS MKTP@360 +1, PFLO@104 -1
+14535d | not noticed |  15 : was ok, now ok with another result FIELDS PFLO@place+56 +4611685012136807904
+14946d | not noticed |  15 : was ok, now ok with another result FIELDS PFLO@place+0 +512
+18684d | L1 BAD seed 79000006 step 230: the vault has 25912908489, the records say 18446744099622460105 |  12 : was ok, now ok with another result FIELDS MKTP@360 +18446744073705409530, MKTP@368 +4142086, MKTP@384 -4142086
+15884d | not noticed |  15 : was ok, now ok with another result FIELDS PFLO@place+0 -1, PFLO@place+8 -5, PFLO@place+16 -18067167955889171557, PFLO@place+24 -8304036189222030881, PFLO@place+32 -11875516462972205318,
+14511d | not noticed |  15 : was ok, now ok with another result FIELDS PFLO@128 +5000000, PFLO@place+80 +5000000
+17933d | not noticed |  12 : was ok, now ok with another result FIELDS MKTP@360 -2384316
+18813d | L1 BAD seed 79000023 step 199: STUCK, a market does not end: 10: InstructionError(0, Custom(107)); 12: InstructionError(0, ArithmeticOverflow) |  12 : was ok, now ok with another result FIELDS MKTP@0 -4294967296, MKTP@320 -6547431
+19694d | L1 BAD seed 79000024 step 154: op 11 with an old price |  11 : was InstructionError(0, Custom(106)), now ok FIELDS PFLO@104 +92059630, PFLO@112 -92059630, PFLO@120 -92059630, PFLO@128 -92920000, PFLO@place+0 -513, PFLO@place+8 -1, PFLO@place+16 -154
+18579d | not noticed |  12 : was ok, now ok with another result FIELDS PFLO@128 +1, PFLO@place+80 +1
+18594d | not noticed |  12 : was ok, now ok with another result FIELDS PFLO@128 -3678197, PFLO@place+80 -3678197
+19223d | L1 BAD seed 79000064 step 187: op 12: worth of a closed portfolio went from -80541932 to -100994517, allowed 4; before [Leg { place: 0, side: 2, mkt: 2bWqyXnE2FurVJd1zaWUPKYMgRCe2YWWV57WwL2rwENu, raw: 583984, entry: 4611684637 |  12 : was InstructionError(0, Custom(106)), now ok FIELDS MKTP@368 +61165, MKTP@384 -61165, PFLO@104 -1547284, PFLO@112 -61165, PFLO@place+56 -10595150000, PFLO@place+88 -61165
+19391d | L1 BAD seed 79000064 step 187: op 12: worth of a closed portfolio went from -80541932 to -100994517, allowed 4; before [Leg { place: 0, side: 2, mkt: 2bWqyXnE2FurVJd1zaWUPKYMgRCe2YWWV57WwL2rwENu, raw: 583984, entry: 4611684637 |  12 : was InstructionError(0, Custom(106)), now ok FIELDS MKTP@368 +61165, MKTP@384 -61165, PFLO@104 -1547284, PFLO@112 -61165, PFLO@place+56 -10595150000, PFLO@place+88 -61165
+20342d | L1 BAD seed 79000060 step 177: a position grew without its margin |  11 : was InstructionError(0, Custom(107)), now ok FIELDS PFLO@104 -5926388, PFLO@112 +5926388, PFLO@120 +5926388, PFLO@128 +8788119, PFLO@place+0 +513, PFLO@place+8 +4, PFLO@place+16 +1296576
+18619d | not noticed |  12 : was ok, now ok with another result FIELDS MKTP@360 +9, MKTP@368 +2384307, MKTP@376 +2384316, MKTP@384 -2384307, PFLO@place+64 +2384316
+21411d | not noticed |  11 : was ok, now ok with another result FIELDS MKTP@360 +1, PFLO@104 -1
+21854d | L1 BAD seed 79000147 step 219: op 11: the position went from 10545 to 11775 for 1660 |  11 : was ok, now ok with another result FIELDS PFLO@104 -109617, PFLO@112 +109617, PFLO@120 +109617, PFLO@128 +155649, PFLO@place+72 +109617, PFLO@place+80 +155649, PFLO@place+88 +109617, MK
+21862d | L1 BAD seed 79000147 step 219: op 11: the position went from 10545 to 11775 for 1660 |  11 : was ok, now ok with another result FIELDS PFLO@104 -109617, PFLO@112 +109617, PFLO@120 +109617, PFLO@128 +155649, PFLO@place+72 +109617, PFLO@place+80 +155649, PFLO@place+88 +109617, MK
+21655d | not noticed |  11 : was ok, now ok with another result FIELDS MKTP@360 +1, PFLO@104 -1
+22264d | not noticed |  11 : was ok, now ok with another result FIELDS MKTP@296 -1043
+22269d | not noticed |  11 : was ok, now ok with another result FIELDS MKTP@296 -18446744073709
+22271d | not noticed |  11 : was ok, now ok with another result FIELDS MKTP@296 +18446744073708
+22308d | not noticed |  11 : was ok, now ok with another result FIELDS MKTP@296 +18446744073708
+22316d | not noticed |  11 : was ok, now ok with another result FIELDS MKTP@296 -18446744073709
+22327d | not noticed |  11 : was ok, now ok with another result FIELDS MKTP@296 -11250
+22342d | not noticed |  11 : was ok, now ok with another result FIELDS MKTP@296 -18446744073421
+22373d | not noticed |  11 : was ok, now ok with another result FIELDS MKTP@296 +18446744071210
+22633d | L1 BAD seed 79000056 step 299: the sums of a portfolio |  11 : was ok, now ok with another result FIELDS PFLO@128 +1, PFLO@place+80 +1
+22361d | not noticed |  11 : was ok, now ok with another result FIELDS MKTP@296 -49
+22318d | not noticed |  11 : was ok, now ok with another result FIELDS MKTP@296 -77
+22397d | not noticed |  11 : was ok, now ok with another result FIELDS MKTP@296 +11250
+22413d | not noticed |  11 : was ok, now ok with another result FIELDS MKTP@296 +3885
+22691d | L1 BAD seed 79000147 step 219: op 11 left other margins than the market's rules: 430328231 490101557 and not (8293, 168058019) (8293, 191401565) |  11 : was ok, now ok with another result FIELDS PFLO@104 -1989624, PFLO@112 +1989624, PFLO@120 +1989624, PFLO@128 +2825133, PFLO@place+72 +1989624, PFLO@place+80 +2825133, PFLO@place+88 +1989
+25003d | L1 BAD seed 79000070 step 208: op 11: a position grew beside a lock that is not full |  11 : was InstructionError(0, Custom(107)), now ok FIELDS PFLO@112 +2268, PFLO@120 +5000000, PFLO@128 +5000000, PFLO@place+0 +513, PFLO@place+8 +9, PFLO@place+16 +16880696020149890821, PFLO@p
+22974d | L1 BAD seed 79000130 step 216: a position grew without its margin |  11 : was InstructionError(0, Custom(107)), now ok FIELDS PFLO@104 +4560831, PFLO@112 -4630719, PFLO@120 -4630719, PFLO@128 -5330987, PFLO@place+48 -2295, PFLO@place+72 -4630719, PFLO@place+8
+22645d | not noticed |  11 : was ok, now ok with another result FIELDS PFLO@place+56 +4611683252946827904
+22866d | not noticed |  11 : was InstructionError(0, Custom(107)), now ok FIELDS MKTP@320 -69563, MKTP@328 -69563, MKTP@336 -69814, MKTP@344 -69563, PFLO@104 +1164488, PFLO@112 -746513, PFLO@120 -746513, PFLO@128 -
+28320d | L1 BAD seed 79000017 step 143: op 7 with an old price |  07 : was InstructionError(0, Custom(122)), now ok FIELDS [J��@64 +891889637, [J��@64 -891889637, PFLO@104 -891889637
+24772d | not noticed |  11 : was InstructionError(0, Custom(107)), now ok FIELDS PFLO@104 -139879293, PFLO@112 +87215564, PFLO@120 +87215564, PFLO@128 +98377966, PFLO@place+0 +256, PFLO@place+48 +16674532, PFLO@pla
+23965d | not noticed |  11 : was ok, now ok with another result FIELDS PFLO@104 -426416, PFLO@112 +426416, PFLO@place+88 +426416
+26111d | not noticed |  10 : was ok, now ok with another result FIELDS PFLO@place+56 -1846412540000
+27202d | not noticed |  09 : was InstructionError(0, Custom(103)), now ok FIELDS 
+28331d | not noticed |  07 another account: was InstructionError(0, Custom(122)), now ok FIELDS ��@64 +3344178653, ��@64 -3344178653, PFLO@104 -3344178653
+27544d | not noticed |  08 : was InstructionError(0, Custom(103)), now ok FIELDS 
+28908d | not noticed |  06 : was InstructionError(0, Custom(103)), now ok FIELDS 
+29714d | not noticed |  04 : was ok, now ok with another result FIELDS MKTP@296 -825
+29474d | not noticed |  04 : was ok, now ok with another result FIELDS MKTP@296 -25
+29719d | not noticed |  04 : was ok, now ok with another result FIELDS MKTP@296 +368934881474136302
+29725d | not noticed |  04 : was ok, now ok with another result FIELDS MKTP@296 -368934881474191032
+29835d | not noticed |  04 : was ok, now ok with another result FIELDS MKTP@296 -825
+29840d | not noticed |  04 : was ok, now ok with another result FIELDS MKTP@296 +368934881474177783
+29846d | not noticed |  04 : was ok, now ok with another result FIELDS MKTP@296 -368934881474191032
+29832d | not noticed |  04 : was ok, now ok with another result FIELDS MKTP@296 -25
+30191d | not noticed |  02 an extreme number: was InstructionError(0, Custom(103)), now ok FIELDS @0 +1347701581, @8 +3, @16 +2924479903000646585, @24 +14501987408760891569, @32 +4240054108030010

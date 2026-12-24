@@ -1,0 +1,49 @@
+ROW odd | 05 owner is the portfolio itself | InstructionError(0, Custom(109))
+ROW odd | 02 rent goes to the market itself | ok
+ROW odd | 14 its market ends | ok
+ROW odd | 16 its market ends | ok
+ROW odd | 26 it closes | InstructionError(0, Custom(1))
+ROW odd | 02 rent goes to its DEX | ok
+ROW odd | 14 its market ends | ok
+ROW odd | 16 its market ends | ok
+ROW odd | 26 it closes | ok
+ROW odd | 00 a mint that somebody can freeze, flag 0 | InstructionError(0, InvalidAccountData)
+ROW odd | 00 a mint that somebody can freeze, flag 1 | ok
+ROW odd | 00 a mint that somebody can freeze, flag 2 | InstructionError(0, InvalidInstructionData)
+ROW odd | 00 a mint that nobody can freeze, flag 0 | ok
+ROW odd | 00 a mint that nobody can freeze, flag 1 | ok
+ROW odd | 00 a mint that nobody can freeze, flag 2 | InstructionError(0, InvalidInstructionData)
+ROW odd | 23 matcher is Core, a market, 1 markets | InstructionError(0, IncorrectProgramId)
+ROW odd | 23 matcher is Core, a market, 2 markets | InstructionError(0, InvalidArgument)
+ROW odd | 23 matcher is Core, a market, 3 markets | InstructionError(0, InvalidArgument)
+ROW odd | 23 matcher is Core, a market, 4 markets | InstructionError(0, InvalidArgument)
+ROW odd | 23 matcher is Core, the traded market, 1 markets | InstructionError(0, InvalidArgument)
+ROW odd | 23 matcher is Core, the traded market, 2 markets | InstructionError(0, InvalidArgument)
+ROW odd | 23 matcher is Core, the traded market, 3 markets | InstructionError(0, InvalidArgument)
+ROW odd | 23 matcher is Core, the traded market, 4 markets | InstructionError(0, InvalidArgument)
+ROW odd | 23 matcher is Core, the DEX, 1 markets | InstructionError(0, InvalidArgument)
+ROW odd | 23 matcher is Core, the DEX, 2 markets | InstructionError(0, InvalidArgument)
+ROW odd | 23 matcher is Core, the DEX, 3 markets | InstructionError(0, InvalidArgument)
+ROW odd | 23 matcher is Core, the DEX, 4 markets | InstructionError(0, InvalidArgument)
+ROW odd | 22 matcher is Core, the maker | InstructionError(0, Custom(1))
+ROW odd | 23 matcher is Core, the taker, 1 markets | InstructionError(0, InvalidArgument)
+ROW odd | 23 matcher is Core, the taker, 2 markets | InstructionError(0, InvalidArgument)
+ROW odd | 23 matcher is Core, the taker, 3 markets | InstructionError(0, InvalidArgument)
+ROW odd | 23 matcher is Core, the taker, 4 markets | InstructionError(0, InvalidArgument)
+ROW odd | 23 matcher is Core, somebody's portfolio, 1 markets | InstructionError(0, IncorrectProgramId)
+ROW odd | 23 matcher is Core, somebody's portfolio, 2 markets | InstructionError(0, IncorrectProgramId)
+ROW odd | 23 matcher is Core, somebody's portfolio, 3 markets | InstructionError(0, IncorrectProgramId)
+ROW odd | 23 matcher is Core, somebody's portfolio, 4 markets | InstructionError(0, IncorrectProgramId)
+ROW odd | 23 matcher is the vault, 1 markets | InstructionError(0, InvalidArgument)
+ROW odd | 23 matcher is the vault, 2 markets | InstructionError(0, InvalidArgument)
+ROW odd | 23 matcher is the vault, 3 markets | InstructionError(0, InvalidArgument)
+ROW odd | 23 matcher is the vault, 4 markets | InstructionError(0, InvalidArgument)
+ROW odd | 23 matcher is the maker's tokens, 1 markets | InstructionError(0, InvalidArgument)
+ROW odd | 23 matcher is the maker's tokens, 2 markets | InstructionError(0, InvalidArgument)
+ROW odd | 23 matcher is the maker's tokens, 3 markets | InstructionError(0, InvalidArgument)
+ROW odd | 23 matcher is the maker's tokens, 4 markets | InstructionError(0, InvalidArgument)
+ROW odd | 22 matcher is a user, the System program | InstructionError(0, Custom(1))
+ROW odd | 07 pays the vault itself | InstructionError(0, Custom(109))
+ROW odd | 06 pays from the vault itself | InstructionError(0, Custom(109))
+ROW odd | 06 the vault pays without a signature | InstructionError(0, Custom(109))
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 138 filtered out; finished in 0.01s

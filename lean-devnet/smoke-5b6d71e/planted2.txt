@@ -1,0 +1,2177 @@
+58d | no difference
+45d | no difference
+123d | no difference
+110d | no difference
+84d | no difference
+71d | no difference
+136d | no difference
+149d | no difference
+97d | no difference
+201d | no difference
+175d | no difference
+188d | no difference
+214d | no difference
+162d | no difference
+240d | no difference
+227d | no difference
+326d | L1 BAD seed 78000014 step 46: DIFF 00 an account too many: was InstructionError(0, InvalidArgument), now InstructionError(0, InvalidSeeds) FIELDS 
+292d | no difference
+279d | no difference
+305d | no difference
+266d | no difference
+318d | no difference
+401d | L1 BAD seed 78000000 step 335: DIFF 26 an account too many: was InstructionError(0, InvalidArgument), now InstructionError(0, Custom(101)) FIELDS 
+253d | no difference
+325d | no difference
+430d | L1 BAD seed 78000000 step 335: DIFF 26 writable or not: was InstructionError(0, InvalidAccountData), now InstructionError(0, Custom(119)) FIELDS 
+334d | no difference
+374d | no difference
+400d | no difference
+407d | no difference
+403d | no difference
+443d | no difference
+449d | L1 BAD seed 78000002 step 95: DIFF 26 writable or not: was InstructionError(0, InvalidAccountData), now InstructionError(0, Custom(101)) FIELDS 
+372d | no difference
+459d | L1 BAD seed 78000000 step 335: DIFF 26 of another DEX: was InstructionError(0, Custom(111)), now InstructionError(0, Custom(119)) FIELDS 
+425d | no difference
+469d | panicked at src/land1.rs:230:78:
+450d | L1 BAD seed 78000008 step 111: DIFF 26 data cut or longer: was InstructionError(0, InvalidInstructionData), now InstructionError(0, Custom(101)) FIELDS 
+470d | panicked at src/land1.rs:230:78:
+441d | no difference
+428d | no difference
+468d | no difference
+466d | no difference
+467d | no difference
+581d | no difference
+584d | no difference
+447d | no difference
+590d | no difference
+722d | L1 BAD seed 78000015 step 67: DIFF 25 an account too many: was InstructionError(0, InvalidArgument), now InstructionError(0, Custom(108)) FIELDS 
+783d | L1 BAD seed 78000006 step 79: DIFF 25 no signature: was InstructionError(0, MissingRequiredSignature), now InstructionError(0, Custom(103)) FIELDS 
+780d | L1 BAD seed 78000018 step 298: DIFF 25 data cut or longer: was InstructionError(0, InvalidInstructionData), now InstructionError(0, Custom(102)) FIELDS 
+587d | no difference
+721d | no difference
+726d | no difference
+730d | no difference
+778d | no difference
+797d | no difference
+799d | no difference
+815d | L1 BAD seed 78000020 step 288: DIFF 25 another account: was InstructionError(0, InvalidAccountData), now InstructionError(0, Custom(100)) FIELDS 
+835d | L1 BAD seed 78000014 step 332: DIFF 25 somebody else signs: was InstructionError(0, Custom(102)), now InstructionError(0, Custom(108)) FIELDS 
+867d | L1 BAD seed 78000001 step 291: DIFF 25 : was InstructionError(0, Custom(103)), now ok FIELDS 
+803d | no difference
+813d | no difference
+805d | no difference
+1075d | L1 BAD seed 78000000 step 273: DIFF 24 an account too many: was InstructionError(0, InvalidArgument), now InstructionError(0, Custom(101)) FIELDS 
+819d | no difference
+1133d | L1 BAD seed 78000004 step 27: DIFF 24 data cut or longer: was InstructionError(0, InvalidInstructionData), now InstructionError(0, Custom(1)) FIELDS 
+882d | no difference
+860d | no difference
+1074d | no difference
+862d | no difference
+1158d | L1 BAD seed 78000000 step 309: DIFF 24 two accounts swapped: was InstructionError(0, InvalidAccountData), now InstructionError(0, IllegalOwner) FIELDS 
+918d | no difference
+1079d | no difference
+1131d | no difference
+1083d | no difference
+1182d | L1 BAD seed 78000000 step 245: DIFF 24 : was ok, now InstructionError(0, Custom(101)) FIELDS MKTP@392 -325722013, -���@64 +325722013, -���@64 -325722013
+1179d | L1 BAD seed 78000006 step 159: DIFF 24 another account: was InstructionError(0, Custom(127)), now InstructionError(0, Custom(1)) FIELDS 
+1199d | L1 BAD seed 78000004 step 27: DIFF 24 two accounts swapped: was InstructionError(0, Custom(113)), now InstructionError(0, IncorrectProgramId) FIELDS 
+1215d | L1 BAD seed 78000000 step 309: DIFF 24 two accounts swapped: was InstructionError(0, ArithmeticOverflow), now InstructionError(0, IncorrectProgramId) FIELDS 
+1150d | no difference
+1209d | L1 BAD seed 78000001 step 56: DIFF 24 : was InstructionError(0, Custom(103)), now ok FIELDS 
+1152d | no difference
+1166d | no difference
+1168d | no difference
+1156d | no difference
+1466d | L1 BAD seed 78000013 step 41: DIFF 11 an extreme number: was InstructionError(0, ArithmeticOverflow), now InstructionError(0, Custom(114)) FIELDS 
+1172d | no difference
+1204d | no difference
+1202d | no difference
+1240d | no difference
+1409d | no difference
+1465d | no difference
+1507d | no difference
+1539d | no difference
+1533d | no difference
+1503d | no difference
+1547d | no difference
+1469d | no difference
+1556d | no difference
+1566d | no difference
+1562d | no difference
+1571d | no difference
+1591d | no difference
+1579d | no difference
+1584d | no difference
+1598d | no difference
+1604d | no difference
+1614d | no difference
+1656d | L1 BAD seed 78000013 step 41: DIFF 11 an extreme number: was InstructionError(0, ArithmeticOverflow), now InstructionError(0, Custom(114)) FIELDS 
+1643d | no difference
+1608d | no difference
+1698d | L1 BAD seed 78000013 step 41: DIFF 11 an extreme number: was InstructionError(0, ArithmeticOverflow), now InstructionError(0, Custom(114)) FIELDS 
+1629d | no difference
+1644d | no difference
+1666d | no difference
+1813d | L1 BAD seed 78000000 step 122: DIFF 23 : was ok, now InstructionError(0, InvalidAccountData) FIELDS PFLO@104 +290859774, PFLO@112 -292391152, PFLO@120 -292391152, PFLO@128 -343437093, PFLO@place+0 -513, PFLO@place+8 -5, PFLO@p
+1818d | L1 BAD seed 78000000 step 262: DIFF 23 : was InstructionError(0, Custom(114)), now InstructionError(0, InvalidAccountData) FIELDS 
+1648d | no difference
+1838d | L1 BAD seed 78000000 step 28: DIFF 23 : was ok, now InstructionError(0, InvalidAccountData) FIELDS MRET@8 -1, MRET@16 +12717, MRET@24 +12090231978, MRET@336 +1, MRET@368 +942903378, MKTP@320 +942903378, MKTP@328 +942903378, MK
+1867d | L1 BAD seed 78000000 step 28: DIFF 23 : was ok, now InstructionError(0, InvalidAccountData) FIELDS MRET@8 -1, MRET@16 +12717, MRET@24 +12090231978, MRET@336 +1, MRET@368 +942903378, MKTP@320 +942903378, MKTP@328 +942903378, MK
+1843d | L1 BAD seed 78000000 step 24: DIFF 23 : was ok, now InstructionError(0, InvalidAccountData) FIELDS MRET@8 -1, MRET@16 -1757600, MRET@24 -13033135356, MRET@416 +1, MRET@448 +13033135356, MKTP@320 -13009352263, MKTP@328 -1300935
+1688d | no difference
+1873d | L1 BAD seed 78000000 step 24: DIFF 23 : was ok, now InstructionError(0, InvalidAccountData) FIELDS MRET@8 -1, MRET@16 -1757600, MRET@24 -13033135356, MRET@416 +1, MRET@448 +13033135356, MKTP@320 -13009352263, MKTP@328 -1300935
+1689d | no difference
+1884d | L1 BAD seed 78000000 step 142: DIFF 23 : was ok, now InstructionError(0, ArithmeticOverflow) FIELDS PFLO@104 +157108642, PFLO@112 -160370643, PFLO@120 -160370643, PFLO@128 -205979073, PFLO@place+0 +256, PFLO@place+48 -7953584,
+1690d | no difference
+1897d | L1 BAD seed 78000005 step 209: DIFF 23 writable or not: was InstructionError(0, Custom(108)), now InstructionError(0, ArithmeticOverflow) FIELDS 
+1703d | no difference
+1724d | no difference
+1729d | no difference
+1871d | no difference
+1980d | L1 BAD seed 78000005 step 209: DIFF 23 writable or not: was InstructionError(0, Custom(108)), now InstructionError(0, InvalidAccountData) FIELDS 
+1880d | no difference
+1984d | L1 BAD seed 78000000 step 24: DIFF 23 : was ok, now InstructionError(0, InvalidAccountData) FIELDS MRET@8 -1, MRET@16 -1757600, MRET@24 -13033135356, MRET@416 +1, MRET@448 +13033135356, MKTP@320 -13009352263, MKTP@328 -1300935
+1978d | L1 BAD seed 78000000 step 24: DIFF 23 : was ok, now InstructionError(0, InvalidAccountData) FIELDS MRET@8 -1, MRET@16 -1757600, MRET@24 -13033135356, MRET@416 +1, MRET@448 +13033135356, MKTP@320 -13009352263, MKTP@328 -1300935
+1898d | no difference
+1911d | no difference
+1903d | no difference
+2024d | L1 BAD seed 78000005 step 209: DIFF 23 writable or not: was InstructionError(0, Custom(108)), now InstructionError(0, InvalidAccountData) FIELDS 
+1996d | L1 BAD seed 78000001 step 330: DIFF 23 : was InstructionError(0, Custom(107)), now InstructionError(0, InvalidAccountData) FIELDS 
+2028d | L1 BAD seed 78000000 step 24: DIFF 23 : was ok, now InstructionError(0, InvalidAccountData) FIELDS MRET@8 -1, MRET@16 -1757600, MRET@24 -13033135356, MRET@416 +1, MRET@448 +13033135356, MKTP@320 -13009352263, MKTP@328 -1300935
+1966d | no difference
+1943d | no difference
+2022d | L1 BAD seed 78000000 step 24: DIFF 23 : was ok, now InstructionError(0, InvalidAccountData) FIELDS MRET@8 -1, MRET@16 -1757600, MRET@24 -13033135356, MRET@416 +1, MRET@448 +13033135356, MKTP@320 -13009352263, MKTP@328 -1300935
+1927d | no difference
+2048d | L1 BAD seed 78000000 step 28: DIFF 23 : was ok, now InstructionError(0, InvalidAccountData) FIELDS MRET@8 -1, MRET@16 +12717, MRET@24 +12090231978, MRET@336 +1, MRET@368 +942903378, MKTP@320 +942903378, MKTP@328 +942903378, MK
+2040d | L1 BAD seed 78000002 step 59: DIFF 23 : was InstructionError(0, Custom(107)), now InstructionError(0, InvalidAccountData) FIELDS 
+2056d | L1 BAD seed 78000000 step 24: DIFF 23 : was ok, now InstructionError(0, InvalidAccountData) FIELDS MRET@8 -1, MRET@16 -1757600, MRET@24 -13033135356, MRET@416 +1, MRET@448 +13033135356, MKTP@320 -13009352263, MKTP@328 -1300935
+1951d | no difference
+1974d | no difference
+2046d | L1 BAD seed 78000030 step 182: DIFF 23 : was InstructionError(0, InvalidArgument), now InstructionError(0, InvalidAccountData) FIELDS 
+1992d | no difference
+2071d | L1 BAD seed 78000001 step 90: DIFF 23 : was ok, now InstructionError(0, InvalidAccountData) FIELDS MRET@8 -1, MRET@16 +39777641, MRET@24 +2951245, PFLO@104 +882110, PFLO@112 -842574, PFLO@120 -842574, PFLO@128 -969990, PFLO@pl
+2018d | no difference
+2106d | L1 BAD seed 78000000 step 0: DIFF 23 : was ok, now InstructionError(0, Custom(106)) FIELDS PFLO@104 +1104000, PFLO@112 -1104000, PFLO@120 -1104000, PFLO@128 -1304000, PFLO@place+0 -257, PFLO@place+8 -2, PFLO@place+16 -34184735
+2010d | no difference
+2036d | no difference
+2049d | no difference
+2118d | L1 BAD seed 78000021 step 212: DIFF 23 : was InstructionError(0, Custom(106)), now ok FIELDS MKTP@320 -14415119, MKTP@328 -14415119, MKTP@336 -14415119, MKTP@344 -14415119, PFLO@104 -54458712, PFLO@112 +52294858, PFLO@120 +522
+2152d | L1 BAD seed 78000000 step 262: DIFF 23 : was InstructionError(0, Custom(114)), now InstructionError(0, InvalidAccountData) FIELDS 
+2064d | no difference
+2166d | L1 BAD seed 78000000 step 62: DIFF 23 : was InstructionError(0, Custom(201)), now InstructionError(0, ArithmeticOverflow) FIELDS 
+2066d | no difference
+2069d | no difference
+2179d | L1 BAD seed 78000007 step 395: DIFF 23 : was InstructionError(0, InvalidAccountData), now InstructionError(0, ArithmeticOverflow) FIELDS 
+2096d | no difference
+2120d | no difference
+2150d | no difference
+2134d | no difference
+2161d | no difference
+2262d | L1 BAD seed 78000000 step 122: DIFF 23 : was ok, now InstructionError(0, InvalidAccountData) FIELDS PFLO@104 +290859774, PFLO@112 -292391152, PFLO@120 -292391152, PFLO@128 -343437093, PFLO@place+0 -513, PFLO@place+8 -5, PFLO@p
+2181d | no difference
+2187d | no difference
+2278d | L1 BAD seed 78000001 step 363: DIFF 23 : was InstructionError(0, Custom(130)), now InstructionError(0, InvalidAccountData) FIELDS 
+2264d | L1 BAD seed 78000013 step 387: DIFF 23 a bit of the data: was ok, now InstructionError(0, InvalidAccountData) FIELDS PFLO@104 -919997, PFLO@112 +828000, PFLO@120 +828000, PFLO@128 +920000, PFLO@place+48 +4603991, PFLO@place+72
+2304d | L1 BAD seed 78000000 step 122: DIFF 23 : was ok, now InstructionError(0, InvalidAccountData) FIELDS PFLO@104 +290859774, PFLO@112 -292391152, PFLO@120 -292391152, PFLO@128 -343437093, PFLO@place+0 -513, PFLO@place+8 -5, PFLO@p
+2195d | no difference
+2211d | no difference
+2227d | no difference
+2320d | L1 BAD seed 78000002 step 59: DIFF 23 : was InstructionError(0, Custom(107)), now InstructionError(0, InvalidAccountData) FIELDS 
+2306d | L1 BAD seed 78000013 step 387: DIFF 23 a bit of the data: was ok, now InstructionError(0, InvalidAccountData) FIELDS PFLO@104 -919997, PFLO@112 +828000, PFLO@120 +828000, PFLO@128 +920000, PFLO@place+48 +4603991, PFLO@place+72
+2326d | L1 BAD seed 78000003 step 266: DIFF 23 : was InstructionError(0, Custom(107)), now InstructionError(0, InvalidAccountData) FIELDS 
+2250d | no difference
+2337d | L1 BAD seed 78000000 step 122: DIFF 23 : was ok, now InstructionError(0, InvalidAccountData) FIELDS PFLO@104 +290859774, PFLO@112 -292391152, PFLO@120 -292391152, PFLO@128 -343437093, PFLO@place+0 -513, PFLO@place+8 -5, PFLO@p
+2235d | no difference
+2258d | no difference
+2274d | no difference
+2352d | L1 BAD seed 78000001 step 361: DIFF 23 : was InstructionError(0, Custom(108)), now InstructionError(0, InvalidAccountData) FIELDS 
+2328d | L1 BAD seed 78000000 step 122: DIFF 23 : was ok, now InstructionError(0, InvalidAccountData) FIELDS PFLO@104 +290859774, PFLO@112 -292391152, PFLO@120 -292391152, PFLO@128 -343437093, PFLO@place+0 -513, PFLO@place+8 -5, PFLO@p
+2300d | no difference
+2292d | no difference
+2355d | L1 BAD seed 78000000 step 62: DIFF 23 : was InstructionError(0, Custom(201)), now InstructionError(0, InvalidAccountData) FIELDS 
+2316d | no difference
+2347d | no difference
+2330d | no difference
+2345d | no difference
+2350d | no difference
+2384d | no difference
+2381d | no difference
+2391d | no difference
+2409d | L1 BAD seed 78000010 step 206: DIFF 23 : was ok, now InstructionError(0, Custom(107)) FIELDS PFLO@104 +21976417, PFLO@112 -24109099, PFLO@120 -24109099, PFLO@128 -27215463, PFLO@place+0 -257, PFLO@place+8 -3, PFLO@place+16 -14
+2393d | no difference
+2365d | no difference
+2405d | no difference
+2414d | no difference
+2451d | no difference
+2477d | no difference
+2501d | no difference
+2513d | no difference
+2485d | no difference
+2511d | no difference
+2525d | no difference
+2529d | L1 BAD seed 78000034 step 375: DIFF 23 : was ok, now InstructionError(0, Custom(107)) FIELDS MRET@8 -1, MRET@16 -7304, MRET@24 +9999661192637, MRET@496 +1, MRET@528 +338807363, PFLO@104 +376570, PFLO@112 -385489, PFLO@120 -385
+2461d | no difference
+2504d | no difference
+2571d | no difference
+2653d | L1 BAD seed 78000008 step 123: DIFF 23 : was InstructionError(0, Custom(107)), now InstructionError(0, Custom(106)) FIELDS 
+2534d | no difference
+2597d | no difference
+2622d | no difference
+2699d | L1 BAD seed 78000004 step 358: DIFF 23 an extreme number: was InstructionError(0, InvalidInstructionData), now InstructionError(0, InvalidAccountData) FIELDS 
+2695d | L1 BAD seed 78000010 step 238: DIFF 23 an extreme number: was InstructionError(0, Custom(107)), now InstructionError(0, InvalidInstructionData) FIELDS 
+2618d | no difference
+2704d | L1 BAD seed 78000005 step 209: DIFF 23 writable or not: was InstructionError(0, Custom(108)), now InstructionError(0, ArithmeticOverflow) FIELDS 
+2605d | no difference
+2718d | L1 BAD seed 78000000 step 142: DIFF 23 : was ok, now InstructionError(0, ArithmeticOverflow) FIELDS PFLO@104 +157108642, PFLO@112 -160370643, PFLO@120 -160370643, PFLO@128 -205979073, PFLO@place+0 +256, PFLO@place+48 -7953584,
+2728d | L1 BAD seed 78000005 step 209: DIFF 23 writable or not: was InstructionError(0, Custom(108)), now InstructionError(0, ArithmeticOverflow) FIELDS 
+2581d | no difference
+2630d | no difference
+2692d | no difference
+2707d | no difference
+2669d | no difference
+2714d | no difference
+2795d | L1 BAD seed 78000000 step 24: DIFF 23 : was ok, now InstructionError(0, Custom(301)) FIELDS MRET@8 -1, MRET@16 -1757600, MRET@24 -13033135356, MRET@416 +1, MRET@448 +13033135356, MKTP@320 -13009352263, MKTP@328 -13009352263, M
+2709d | no difference
+2802d | L1 BAD seed 78000002 step 334: DIFF 23 : was InstructionError(0, Custom(106)), now InstructionError(0, Custom(101)) FIELDS 
+2773d | no difference
+2807d | L1 BAD seed 78000008 step 317: DIFF 23 : was InstructionError(0, Custom(106)), now InstructionError(0, InvalidArgument) FIELDS 
+2781d | no difference
+2757d | no difference
+2814d | L1 BAD seed 78000008 step 317: DIFF 23 : was InstructionError(0, Custom(106)), now InstructionError(0, InvalidArgument) FIELDS 
+2729d | no difference
+2733d | no difference
+3012d | L1 BAD seed 78000002 step 322: DIFF 23 writable or not: was InstructionError(0, InvalidAccountData), now InstructionError(0, Custom(201)) FIELDS 
+2741d | no difference
+2789d | no difference
+2804d | no difference
+2834d | no difference
+3033d | L1 BAD seed 78000000 step 315: DIFF 23 the last accounts in another order: was InstructionError(0, InvalidArgument), now InstructionError(0, Custom(201)) FIELDS 
+2835d | no difference
+3010d | no difference
+3019d | no difference
+3249d | L1 BAD seed 78000000 step 62: DIFF 23 : was InstructionError(0, Custom(201)), now InstructionError(0, Custom(103)) FIELDS 
+3020d | no difference
+2827d | no difference
+3022d | no difference
+3100d | no difference
+3074d | no difference
+3630d | L1 BAD seed 78000000 step 68: DIFF 23 : was InstructionError(0, InvalidAccountData), now InstructionError(0, InvalidArgument) FIELDS 
+3054d | no difference
+3647d | L1 BAD seed 78000000 step 0: DIFF 23 : was ok, now InstructionError(0, ArithmeticOverflow) FIELDS PFLO@104 +1104000, PFLO@112 -1104000, PFLO@120 -1104000, PFLO@128 -1304000, PFLO@place+0 -257, PFLO@place+8 -2, PFLO@place+16 -3
+3222d | no difference
+3339d | no difference
+3608d | no difference
+3692d | L1 BAD seed 78000002 step 66: DIFF 23 : was InstructionError(0, InvalidAccountData), now InstructionError(0, Custom(103)) FIELDS 
+3462d | no difference
+3701d | L1 BAD seed 78000001 step 203: DIFF 23 : was InstructionError(0, InvalidAccountData), now InstructionError(0, Custom(130)) FIELDS 
+3712d | L1 BAD seed 78000000 step 0: DIFF 23 : was ok, now InstructionError(0, InvalidArgument) FIELDS PFLO@104 +1104000, PFLO@112 -1104000, PFLO@120 -1104000, PFLO@128 -1304000, PFLO@place+0 -257, PFLO@place+8 -2, PFLO@place+16 -3418
+3614d | no difference
+3722d | L1 BAD seed 78000000 step 0: DIFF 23 : was ok, now InstructionError(0, ArithmeticOverflow) FIELDS PFLO@104 +1104000, PFLO@112 -1104000, PFLO@120 -1104000, PFLO@128 -1304000, PFLO@place+0 -257, PFLO@place+8 -2, PFLO@place+16 -3
+3714d | L1 BAD seed 78000002 step 78: DIFF 23 : was ok, now InstructionError(0, InvalidArgument) FIELDS MKTP@352 -1, MRET@8 -1, MRET@16 -4704, MRET@24 -8051247376, PFLO@104 +3562925, PFLO@112 -4303640, PFLO@120 -4303640, PFLO@128 -505
+3710d | L1 BAD seed 78000004 step 356: DIFF 23 an extreme number: was InstructionError(0, InvalidArgument), now InstructionError(0, Custom(106)) FIELDS 
+3673d | no difference
+3617d | no difference
+3771d | L1 BAD seed 78000000 step 0: DIFF 23 : was ok, now InstructionError(0, ArithmeticOverflow) FIELDS PFLO@104 +1104000, PFLO@112 -1104000, PFLO@120 -1104000, PFLO@128 -1304000, PFLO@place+0 -257, PFLO@place+8 -2, PFLO@place+16 -3
+3649d | no difference
+3657d | no difference
+3724d | L1 BAD seed 78000037 step 303: DIFF 23 : was InstructionError(0, Custom(101)), now InstructionError(0, ArithmeticOverflow) FIELDS 
+3681d | no difference
+3732d | no difference
+3844d | L1 BAD seed 78000000 step 28: DIFF 23 : was ok, now InstructionError(0, Custom(114)) FIELDS MRET@8 -1, MRET@16 +12717, MRET@24 +12090231978, MRET@336 +1, MRET@368 +942903378, MKTP@320 +942903378, MKTP@328 +942903378, MKTP@336 
+3858d | L1 BAD seed 78000000 step 28: DIFF 23 : was ok, now InstructionError(0, ArithmeticOverflow) FIELDS MRET@8 -1, MRET@16 +12717, MRET@24 +12090231978, MRET@336 +1, MRET@368 +942903378, MKTP@320 +942903378, MKTP@328 +942903378, MK
+3748d | no difference
+3884d | L1 BAD seed 78000002 step 198: DIFF 23 : was ok, now InstructionError(0, Custom(130)) FIELDS MRET@8 -1, MRET@16 -4428, MRET@24 -594649918, MKTP@320 +907370418, MKTP@328 +907370418, MKTP@336 +907370418, MKTP@344 +907370418, PFL
+3903d | L1 BAD seed 78000000 step 0: DIFF 23 : was ok, now InstructionError(0, Custom(130)) FIELDS PFLO@104 +1104000, PFLO@112 -1104000, PFLO@120 -1104000, PFLO@128 -1304000, PFLO@place+0 -257, PFLO@place+8 -2, PFLO@place+16 -34184735
+3908d | L1 BAD seed 78000008 step 377: DIFF 23 : was InstructionError(0, Custom(107)), now InstructionError(0, Custom(101)) FIELDS 
+3756d | no difference
+3797d | no difference
+3781d | no difference
+4098d | L1 BAD seed 78000000 step 0: DIFF 23 : was ok, now ok with another result FIELDS PFLO@104 -1, MKTP@360 +1
+3805d | no difference
+3819d | no difference
+3829d | no difference
+4129d | L1 BAD seed 78000000 step 142: DIFF 23 : was ok, now InstructionError(0, Custom(107)) FIELDS PFLO@104 +157108642, PFLO@112 -160370643, PFLO@120 -160370643, PFLO@128 -205979073, PFLO@place+0 +256, PFLO@place+48 -7953584, PFLO@p
+3870d | no difference
+4151d | L1 BAD seed 78000004 step 175: DIFF 23 : was ok, now InstructionError(0, ArithmeticOverflow) FIELDS PFLO@104 +1107269, PFLO@112 -1690043, PFLO@120 -1690043, PFLO@128 -59996524, PFLO@place+48 -97158, PFLO@place+72 -1690043, PFL
+4146d | L1 BAD seed 78000000 step 24: DIFF 23 : was ok, now InstructionError(0, ArithmeticOverflow) FIELDS MRET@8 -1, MRET@16 -1757600, MRET@24 -13033135356, MRET@416 +1, MRET@448 +13033135356, MKTP@320 -13009352263, MKTP@328 -1300935
+4010d | no difference
+4018d | no difference
+4073d | no difference
+4090d | no difference
+4111d | no difference
+4185d | L1 BAD seed 78000004 step 175: DIFF 23 : was ok, now InstructionError(0, ArithmeticOverflow) FIELDS PFLO@104 +1107269, PFLO@112 -1690043, PFLO@120 -1690043, PFLO@128 -59996524, PFLO@place+48 -97158, PFLO@place+72 -1690043, PFL
+4082d | no difference
+4299d | L1 BAD seed 78000012 step 166: DIFF 23 : was ok, now ok with another result FIELDS MKTP@360 -18291, PFLO@104 +18291
+4133d | no difference
+4160d | no difference
+4368d | L1 BAD seed 78000000 step 0: DIFF 23 : was ok, now ok with another result FIELDS MKTP@360 +1, PFLO@104 -1
+4202d | no difference
+4194d | no difference
+4170d | no difference
+4399d | L1 BAD seed 78000002 step 228: DIFF 23 : was InstructionError(0, Custom(107)), now InstructionError(0, ArithmeticOverflow) FIELDS 
+4416d | L1 BAD seed 78000000 step 28: DIFF 23 : was ok, now InstructionError(0, ArithmeticOverflow) FIELDS MRET@8 -1, MRET@16 +12717, MRET@24 +12090231978, MRET@336 +1, MRET@368 +942903378, MKTP@320 +942903378, MKTP@328 +942903378, MK
+4421d | L1 BAD seed 78000004 step 175: DIFF 23 : was ok, now InstructionError(0, ArithmeticOverflow) FIELDS PFLO@104 +1107269, PFLO@112 -1690043, PFLO@120 -1690043, PFLO@128 -59996524, PFLO@place+48 -97158, PFLO@place+72 -1690043, PFL
+4288d | no difference
+4280d | no difference
+4455d | L1 BAD seed 78000004 step 175: DIFF 23 : was ok, now InstructionError(0, ArithmeticOverflow) FIELDS PFLO@104 +1107269, PFLO@112 -1690043, PFLO@120 -1690043, PFLO@128 -59996524, PFLO@place+48 -97158, PFLO@place+72 -1690043, PFL
+4343d | no difference
+4352d | no difference
+4487d | L1 BAD seed 78000005 step 121: DIFF 23 a bit of the data: was ok, now ok with another result FIELDS MKTP@360 -518346540, MKTP@368 -401939591, MKTP@376 -920286131, MKTP@384 +401939591, PFLO@104 +920286131, PFLO@place+64 -920286
+4360d | no difference
+4403d | no difference
+4381d | no difference
+4501d | L1 BAD seed 78000004 step 179: DIFF 23 : was ok, now ok with another result FIELDS PFLO@104 -43226, PFLO@place+64 +43226, MKTP@368 +43226, MKTP@376 +43226, MKTP@384 -43226
+4440d | no difference
+4430d | no difference
+4579d | L1 BAD seed 78000005 step 259: DIFF 23 : was ok, now ok with another result FIELDS PFLO@104 -662550, PFLO@112 +662550, PFLO@120 +662550, PFLO@128 +940777, PFLO@place+72 +662550, PFLO@place+80 +940777, PFLO@place+88 +662550, PF
+4464d | no difference
+4472d | no difference
+4479d | no difference
+4598d | L1 BAD seed 78000000 step 0: DIFF 23 : was ok, now InstructionError(0, ArithmeticOverflow) FIELDS PFLO@104 +1104000, PFLO@112 -1104000, PFLO@120 -1104000, PFLO@128 -1304000, PFLO@place+0 -257, PFLO@place+8 -2, PFLO@place+16 -3
+4498d | no difference
+4524d | L1 BAD seed 78000000 step 142: DIFF 23 : was ok, now InstructionError(0, ArithmeticOverflow) FIELDS PFLO@104 +157108642, PFLO@112 -160370643, PFLO@120 -160370643, PFLO@128 -205979073, PFLO@place+0 +256, PFLO@place+48 -7953584,
+4600d | L1 BAD seed 78000005 step 259: DIFF 23 : was ok, now ok with another result FIELDS PFLO@104 -7862039, PFLO@112 +7862039, PFLO@120 +7862039, PFLO@128 +11163608, PFLO@place+72 +7862039, PFLO@place+80 +11163608, PFLO@place+88 +78
+4533d | no difference
+4585d | L1 BAD seed 78000005 step 259: DIFF 23 : was ok, now ok with another result FIELDS PFLO@104 -662550, PFLO@112 +662550, PFLO@120 +662550, PFLO@128 +940777, PFLO@place+72 +662550, PFLO@place+80 +940777, PFLO@place+88 +662550, PF
+4643d | L1 BAD seed 78000000 step 0: DIFF 23 : was ok, now InstructionError(0, ArithmeticOverflow) FIELDS PFLO@104 +1104000, PFLO@112 -1104000, PFLO@120 -1104000, PFLO@128 -1304000, PFLO@place+0 -257, PFLO@place+8 -2, PFLO@place+16 -3
+4507d | no difference
+4513d | no difference
+4556d | no difference
+4570d | no difference
+4612d | L1 BAD seed 78000007 step 365: DIFF 23 : was InstructionError(0, ArithmeticOverflow), now InstructionError(0, Custom(108)) FIELDS 
+4531d | no difference
+4595d | no difference
+4733d | L1 BAD seed 78000000 step 0: DIFF 23 : was ok, now InstructionError(0, ArithmeticOverflow) FIELDS PFLO@104 +1104000, PFLO@112 -1104000, PFLO@120 -1104000, PFLO@128 -1304000, PFLO@place+0 -257, PFLO@place+8 -2, PFLO@place+16 -3
+4636d | no difference
+4645d | no difference
+4771d | L1 BAD seed 78000000 step 0: DIFF 23 : was ok, now InstructionError(0, ArithmeticOverflow) FIELDS PFLO@104 +1104000, PFLO@112 -1104000, PFLO@120 -1104000, PFLO@128 -1304000, PFLO@place+0 -257, PFLO@place+8 -2, PFLO@place+16 -3
+4657d | no difference
+4703d | no difference
+4694d | no difference
+4764d | L1 BAD seed 78000008 step 377: DIFF 23 : was InstructionError(0, Custom(107)), now InstructionError(0, ArithmeticOverflow) FIELDS 
+4720d | no difference
+4730d | no difference
+4713d | no difference
+4833d | L1 BAD seed 78000034 step 274: DIFF 23 : was ok, now ok with another result FIELDS MKTP@296 +1
+4747d | no difference
+4785d | no difference
+4773d | no difference
+4826d | no difference
+4817d | no difference
+4830d | no difference
+4846d | no difference
+4849d | no difference
+4856d | no difference
+4871d | no difference
+4864d | no difference
+4902d | no difference
+4942d | no difference
+4926d | no difference
+4997d | L1 BAD seed 78000002 step 133: DIFF 23 : was ok, now ok with another result FIELDS MKTP@296 -18446744073708
+4918d | no difference
+4992d | L1 BAD seed 78000000 step 17: DIFF 23 : was ok, now ok with another result FIELDS MKTP@296 -825
+4999d | L1 BAD seed 78000002 step 8: DIFF 23 : was ok, now ok with another result FIELDS MKTP@296 +18446744073709
+4950d | no difference
+5012d | L1 BAD seed 78000002 step 290: DIFF 23 : was ok, now ok with another result FIELDS MKTP@296 -18446744073709
+5044d | L1 BAD seed 78000000 step 17: DIFF 23 : was ok, now ok with another result FIELDS MKTP@296 -18446744073709
+4974d | no difference
+4964d | no difference
+5036d | L1 BAD seed 78000004 step 266: DIFF 23 : was ok, now ok with another result FIELDS MKTP@296 +18446744073708
+5055d | L1 BAD seed 78000000 step 142: DIFF 23 : was ok, now ok with another result FIELDS MKTP@296 -12000
+5046d | L1 BAD seed 78000004 step 266: DIFF 23 : was ok, now ok with another result FIELDS MKTP@296 -295
+4988d | no difference
+4984d | no difference
+4990d | no difference
+5070d | L1 BAD seed 78000004 step 266: DIFF 23 : was ok, now ok with another result FIELDS MKTP@296 -18446744070174
+4978d | no difference
+5101d | L1 BAD seed 78000000 step 17: DIFF 23 : was ok, now ok with another result FIELDS MKTP@296 +18446744072059
+5110d | L1 BAD seed 78000002 step 290: DIFF 23 : was ok, now ok with another result FIELDS MKTP@296 +18446744068734
+5089d | L1 BAD seed 78000002 step 8: DIFF 23 : was ok, now ok with another result FIELDS MKTP@296 -20
+5006d | no difference
+5049d | no difference
+5125d | L1 BAD seed 78000000 step 17: DIFF 23 : was ok, now ok with another result FIELDS MKTP@296 +11675
+5141d | L1 BAD seed 78000002 step 76: DIFF 23 : was ok, now ok with another result FIELDS MKTP@296 +41
+5022d | no difference
+5254d | L1 BAD seed 78000005 step 259: DIFF 23 : was ok, now ok with another result FIELDS PFLO@104 -3003147, PFLO@112 +3003147, PFLO@120 +3003147, PFLO@128 +4264267, PFLO@place+72 +3003147, PFLO@place+80 +4264267, PFLO@place+88 +3003
+5064d | no difference
+5030d | no difference
+5104d | no difference
+5084d | no difference
+5136d | no difference
+5252d | L1 BAD seed 78000023 step 78: DIFF 23 : was ok, now InstructionError(0, ArithmeticOverflow) FIELDS PFLO@104 -5000000, PFLO@112 +5000000, PFLO@120 +5000000, PFLO@128 +5000000, PFLO@place+0 +257, PFLO@place+8 +2, PFLO@place+16 +
+5119d | no difference
+5236d | no difference
+5226d | no difference
+5175d | no difference
+5262d | no difference
+5286d | no difference
+5278d | no difference
+5315d | no difference
+5325d | no difference
+5369d | L1 BAD seed 78000019 step 42: DIFF 23 : was ok, now ok with another result FIELDS PFLO@128 +1000000, PFLO@place+80 +1000000
+5381d | L1 BAD seed 78000019 step 42: DIFF 23 : was ok, now ok with another result FIELDS PFLO@place+56 +4611686018426897904
+5301d | no difference
+5309d | no difference
+5343d | no difference
+5390d | L1 BAD seed 78000015 step 280: DIFF 23 : was InstructionError(0, Custom(108)), now InstructionError(0, Custom(107)) FIELDS 
+5351d | no difference
+5357d | no difference
+5367d | no difference
+5428d | L1 BAD seed 78000023 step 78: DIFF 23 : was ok, now InstructionError(0, ArithmeticOverflow) FIELDS PFLO@104 -5000000, PFLO@112 +5000000, PFLO@120 +5000000, PFLO@128 +5000000, PFLO@place+0 +257, PFLO@place+8 +2, PFLO@place+16 +
+5395d | no difference
+5438d | no difference
+5485d | no difference
+5501d | no difference
+5477d | no difference
+5462d | no difference
+5454d | no difference
+5519d | no difference
+5566d | L1 BAD seed 78000015 step 160: DIFF 23 : was InstructionError(0, Custom(108)), now InstructionError(0, Custom(106)) FIELDS 
+5533d | no difference
+5491d | no difference
+5545d | no difference
+5527d | no difference
+5571d | no difference
+5640d | L1 BAD seed 78000001 step 90: DIFF 23 : was ok, now InstructionError(0, Custom(107)) FIELDS MRET@8 -1, MRET@16 +39777641, MRET@24 +2951245, PFLO@104 +882110, PFLO@112 -842574, PFLO@120 -842574, PFLO@128 -969990, PFLO@place+0 -
+5557d | no difference
+5591d | L1 BAD seed 78000004 step 113: DIFF 23 : was ok, now InstructionError(0, Custom(107)) FIELDS MKTP@352 -1, MKTP@400 -45, PFLO@112 -179, PFLO@120 +25060, PFLO@128 +29542, PFLO@place+48 +1, PFLO@place+72 +25060, PFLO@place+80 +29
+5543d | no difference
+5621d | L1 BAD seed 78000021 step 311: DIFF 23 : was ok, now InstructionError(0, Custom(107)) FIELDS PFLO@104 -536850, PFLO@112 +538868, PFLO@120 +538868, PFLO@128 +619669, PFLO@place+48 +1317, PFLO@place+72 +538868, PFLO@place+80 +61
+5608d | no difference
+5670d | L1 BAD seed 78000002 step 198: DIFF 23 : was ok, now InstructionError(0, Custom(107)) FIELDS MRET@8 -1, MRET@16 -4428, MRET@24 -594649918, MKTP@320 +907370418, MKTP@328 +907370418, MKTP@336 +907370418, MKTP@344 +907370418, PFL
+5667d | L1 BAD seed 78000030 step 60: DIFF 23 : was ok, now InstructionError(0, Custom(107)) FIELDS PFLO@104 -261623, PFLO@112 +266106, PFLO@120 +266106, PFLO@128 +309838, PFLO@place+48 +2210, PFLO@place+72 +266106, PFLO@place+80 +309
+5594d | no difference
+5871d | L1 BAD seed 78000004 step 113: DIFF 23 : was ok, now InstructionError(0, Custom(107)) FIELDS MKTP@352 -1, MKTP@400 -45, PFLO@112 -179, PFLO@120 +25060, PFLO@128 +29542, PFLO@place+48 +1, PFLO@place+72 +25060, PFLO@place+80 +29
+5613d | no difference
+5731d | L1 BAD seed 78000012 step 177: DIFF 23 : was ok, now InstructionError(0, Custom(107)) FIELDS PFLO@104 -446459, PFLO@112 +446459, PFLO@120 +446459, PFLO@128 +510000, PFLO@place+48 +167213108400, PFLO@place+72 +446459, PFLO@plac
+5660d | L1 BAD seed 78000036 step 234: DIFF 23 writable or not: was InstructionError(0, Custom(107)), now ok FIELDS PFLO@104 +2618936, PFLO@112 -572892, PFLO@120 -572892, PFLO@128 -1084403, PFLO@place+48 -36, PFLO@place+72 -572892, PF
+5624d | no difference
+5643d | no difference
+5655d | no difference
+5728d | no difference
+6036d | L1 BAD seed 78000010 step 134: DIFF 23 : was ok, now InstructionError(0, Custom(107)) FIELDS PFLO@104 +394409, PFLO@112 -377034, PFLO@120 -377034, PFLO@128 -702812, PFLO@place+48 -96, PFLO@place+72 -377034, PFLO@place+80 -7028
+5868d | no difference
+6006d | no difference
+6022d | no difference
+6019d | no difference
+6034d | no difference
+6028d | no difference
+6131d | L1 BAD seed 78000004 step 148: DIFF 23 : was ok, now InstructionError(0, Custom(107)) FIELDS MRET@8 -1, MRET@16 +337, MRET@24 -42710263902, MRET@816 +1, MRET@848 +220135193958, MKTP@320 -220135193958, MKTP@328 -220135193958, M
+6042d | L1 BAD seed 78000045 step 164: DIFF 23 : was InstructionError(0, Custom(107)), now ok FIELDS PFLO@104 -909064, PFLO@112 +102067, PFLO@120 +102067, PFLO@128 +883330, PFLO@place+48 -17351, PFLO@place+72 -83907, PFLO@place+80 -96
+6096d | no difference
+6137d | L1 BAD seed 78000017 step 137: DIFF 23 : was InstructionError(0, Custom(107)), now ok FIELDS MRET@8 +1, MRET@16 -90529968390, MRET@24 +2762606, MRET@336 -1, MRET@368 -2813404, PFLO@104 -237983, PFLO@112 +261401, PFLO@120 +2614
+6117d | L1 BAD seed 78000044 step 300: DIFF 23 : was ok, now InstructionError(0, Custom(107)) FIELDS MRET@8 -1, MRET@16 -116323627, MRET@24 +620872, MRET@816 +1, MRET@848 +918, PFLO@104 +185862, PFLO@112 -157367, PFLO@120 -157367, PFL
+6114d | no difference
+6089d | no difference
+6231d | L1 BAD seed 78000019 step 42: DIFF 23 : was ok, now ok with another result FIELDS PFLO@place+0 +512
+6123d | no difference
+6619d | L1 BAD seed 78000000 step 0: DIFF 23 : was ok, now InstructionError(0, InvalidRealloc) FIELDS PFLO@104 +1104000, PFLO@112 -1104000, PFLO@120 -1104000, PFLO@128 -1304000, PFLO@place+0 -257, PFLO@place+8 -2, PFLO@place+16 -34184
+6601d | L1 BAD seed 78000000 step 122: DIFF 23 : was ok, now InstructionError(0, InvalidAccountData) FIELDS PFLO@104 +290859774, PFLO@112 -292391152, PFLO@120 -292391152, PFLO@128 -343437093, PFLO@place+0 -513, PFLO@place+8 -5, PFLO@p
+6191d | no difference
+6129d | no difference
+6671d | L1 BAD seed 78000000 step 0: DIFF 23 : was ok, now InstructionError(0, InvalidRealloc) FIELDS PFLO@104 +1104000, PFLO@112 -1104000, PFLO@120 -1104000, PFLO@128 -1304000, PFLO@place+0 -257, PFLO@place+8 -2, PFLO@place+16 -34184
+6227d | no difference
+6254d | no difference
+6184d | no difference
+6258d | no difference
+6589d | no difference
+6605d | no difference
+6628d | no difference
+6681d | no difference
+6902d | no difference
+6691d | no difference
+6897d | no difference
+6892d | no difference
+6638d | no difference
+6907d | no difference
+6912d | no difference
+6917d | no difference
+7090d | L1 BAD seed 78000004 step 307: DIFF 23 : was ok, now ok with another result FIELDS PFLO@104 -37813, PFLO@112 +37813, PFLO@place+88 +37813
+6927d | no difference
+6932d | no difference
+6922d | no difference
+6937d | no difference
+7229d | L1 BAD seed 78000019 step 42: DIFF 23 : was ok, now ok with another result FIELDS PFLO@place+0 -1, PFLO@place+8 -1, PFLO@place+16 -14019926387671247365, PFLO@place+24 -6431548822855740723, PFLO@place+32 -6044731948903469726, P
+7081d | no difference
+7042d | no difference
+7101d | no difference
+7225d | no difference
+7111d | no difference
+7112d | no difference
+7241d | no difference
+7252d | no difference
+7251d | no difference
+7361d | no difference
+7713d | L1 BAD seed 78000000 step 378: DIFF 23 an account twice: was InstructionError(0, InvalidArgument), now InstructionError(0, InvalidAccountData) FIELDS 
+7365d | no difference
+7418d | no difference
+7778d | L1 BAD seed 78000000 step 94: DIFF 23 two accounts swapped: was InstructionError(0, InvalidAccountData), now InstructionError(0, IllegalOwner) FIELDS 
+7446d | no difference
+7676d | no difference
+7406d | no difference
+7681d | no difference
+7743d | no difference
+7790d | L1 BAD seed 78000000 step 94: DIFF 23 two accounts swapped: was InstructionError(0, InvalidAccountData), now InstructionError(0, IllegalOwner) FIELDS 
+7739d | no difference
+7770d | no difference
+7776d | no difference
+7767d | no difference
+7806d | L1 BAD seed 78000000 step 79: DIFF 23 an account missing: was InstructionError(0, InvalidAccountData), now InstructionError(0, IllegalOwner) FIELDS 
+7773d | no difference
+7780d | no difference
+7818d | L1 BAD seed 78000000 step 79: DIFF 23 an account missing: was InstructionError(0, InvalidAccountData), now InstructionError(0, IllegalOwner) FIELDS 
+7782d | no difference
+7802d | no difference
+7800d | no difference
+7804d | no difference
+7808d | no difference
+7842d | L1 BAD seed 78000000 step 94: DIFF 23 an account missing: was InstructionError(0, InvalidAccountData), now InstructionError(0, InvalidArgument) FIELDS 
+7844d | L1 BAD seed 78000002 step 61: DIFF 23 an account too many: was InstructionError(0, InvalidAccountData), now InstructionError(0, InvalidArgument) FIELDS 
+7798d | no difference
+7810d | no difference
+7834d | no difference
+7836d | no difference
+7840d | no difference
+7838d | no difference
+7913d | L1 BAD seed 78000000 step 28: DIFF 23 another account: was InstructionError(0, IllegalOwner), now InstructionError(0, UnsupportedProgramId) FIELDS 
+7851d | no difference
+7887d | no difference
+7898d | no difference
+7915d | no difference
+8085d | L1 BAD seed 78000004 step 355: DIFF 23 an account missing: was InstructionError(0, InvalidArgument), now ok FIELDS MRET@8 +1, MRET@16 +570, MRET@24 -1431474927
+7957d | no difference
+8012d | L1 BAD seed 78000000 step 183: DIFF 23 an account too many: was InstructionError(0, InvalidInstructionData), now InstructionError(0, IllegalOwner) FIELDS 
+7973d | no difference
+7987d | no difference
+7993d | no difference
+8142d | L1 BAD seed 78000000 step 10: DIFF 23 : was InstructionError(0, InvalidAccountData), now InstructionError(0, Custom(114)) FIELDS 
+7984d | no difference
+7990d | no difference
+8139d | L1 BAD seed 78000005 step 292: DIFF 23 : was InstructionError(0, InvalidAccountData), now InstructionError(0, Custom(107)) FIELDS 
+8089d | no difference
+8007d | no difference
+8124d | no difference
+8137d | no difference
+8126d | no difference
+8122d | no difference
+8131d | no difference
+8177d | no difference
+8185d | no difference
+8189d | no difference
+8192d | no difference
+8206d | no difference
+8200d | no difference
+8243d | no difference
+8268d | no difference
+8348d | L1 BAD seed 78000007 step 43: DIFF 23 : was ok, now InstructionError(0, Custom(107)) FIELDS MRET@8 -1, MRET@16 -96142149427, MRET@24 -13, MRET@336 +1, MRET@368 +13, PFLO@104 -140984, PFLO@112 +132046, PFLO@120 +132046, PFLO@12
+8366d | L1 BAD seed 78000005 step 169: DIFF 23 : was InstructionError(0, Custom(107)), now ok FIELDS PFLO@104 +565173, PFLO@112 -552792, PFLO@120 -552792, PFLO@128 -784928, PFLO@place+48 -57810, PFLO@place+72 -552792, PFLO@place+80 -7
+8255d | no difference
+8388d | L1 BAD seed 78000001 step 90: DIFF 23 : was ok, now InstructionError(0, Custom(107)) FIELDS MRET@8 -1, MRET@16 +39777641, MRET@24 +2951245, PFLO@104 +882110, PFLO@112 -842574, PFLO@120 -842574, PFLO@128 -969990, PFLO@place+0 -
+8354d | L1 BAD seed 78000012 step 177: DIFF 23 : was ok, now InstructionError(0, Custom(107)) FIELDS PFLO@104 -446459, PFLO@112 +446459, PFLO@120 +446459, PFLO@128 +510000, PFLO@place+48 +167213108400, PFLO@place+72 +446459, PFLO@plac
+8309d | no difference
+8398d | L1 BAD seed 78000001 step 90: DIFF 23 : was ok, now InstructionError(0, Custom(107)) FIELDS MRET@8 -1, MRET@16 +39777641, MRET@24 +2951245, PFLO@104 +882110, PFLO@112 -842574, PFLO@120 -842574, PFLO@128 -969990, PFLO@place+0 -
+8323d | no difference
+8368d | L1 BAD seed 78000021 step 311: DIFF 23 : was ok, now InstructionError(0, Custom(107)) FIELDS PFLO@104 -536850, PFLO@112 +538868, PFLO@120 +538868, PFLO@128 +619669, PFLO@place+48 +1317, PFLO@place+72 +538868, PFLO@place+80 +61
+8282d | no difference
+8343d | no difference
+8295d | no difference
+8390d | no difference
+8408d | L1 BAD seed 78000030 step 60: DIFF 23 : was ok, now InstructionError(0, Custom(107)) FIELDS PFLO@104 -261623, PFLO@112 +266106, PFLO@120 +266106, PFLO@128 +309838, PFLO@place+48 +2210, PFLO@place+72 +266106, PFLO@place+80 +309
+8395d | no difference
+8406d | no difference
+8819d | L1 BAD seed 78000014 step 0: DIFF 22 an account too many: was InstructionError(0, InvalidArgument), now ok FIELDS PFLO@72 -8437064140091025139, PFLO@80 +6437794170804273760, PFLO@88 -6133096692702549980, PFLO@96 +4816398687373
+8380d | no difference
+8857d | L1 BAD seed 78000014 step 0: DIFF 22 two accounts swapped: was InstructionError(0, InvalidAccountData), now InstructionError(0, IllegalOwner) FIELDS 
+8818d | no difference
+8986d | L1 BAD seed 78000000 step 319: DIFF 21 an account too many: was InstructionError(0, InvalidArgument), now InstructionError(0, MissingRequiredSignature) FIELDS 
+8823d | no difference
+8879d | L1 BAD seed 78000000 step 236: DIFF 22 data cut or longer: was InstructionError(0, InvalidInstructionData), now ok FIELDS 
+8851d | no difference
+8827d | no difference
+8855d | no difference
+9044d | L1 BAD seed 78000003 step 31: DIFF 21 data cut or longer: was InstructionError(0, InvalidInstructionData), now InstructionError(0, Custom(108)) FIELDS 
+9047d | L1 BAD seed 78000001 step 213: DIFF 21 no signature: was InstructionError(0, MissingRequiredSignature), now InstructionError(0, Custom(108)) FIELDS 
+8875d | no difference
+8869d | no difference
+8985d | no difference
+8990d | no difference
+8994d | no difference
+9069d | L1 BAD seed 78000021 step 380: DIFF 21 two accounts swapped: was InstructionError(0, InvalidAccountData), now InstructionError(0, IllegalOwner) FIELDS 
+9042d | no difference
+9107d | L1 BAD seed 78000000 step 319: DIFF 21 writable or not: was InstructionError(0, Custom(102)), now InstructionError(0, Custom(108)) FIELDS 
+9061d | no difference
+9063d | no difference
+9130d | L1 BAD seed 78000001 step 141: DIFF 21 : was ok, now InstructionError(0, Custom(103)) FIELDS U	5@64 -73430, U	5@64 +73430, MKTP@400 +73430
+9135d | L1 BAD seed 78000000 step 390: DIFF 21 : was InstructionError(0, Custom(103)), now ok FIELDS 
+9067d | no difference
+9079d | no difference
+9149d | L1 BAD seed 78000017 step 191: DIFF 21 another account: was InstructionError(0, IncorrectProgramId), now InstructionError(0, UnsupportedProgramId) FIELDS 
+9340d | L1 BAD seed 78000003 step 378: DIFF 19 an account too many: was InstructionError(0, InvalidArgument), now InstructionError(0, MissingRequiredSignature) FIELDS 
+9077d | no difference
+9083d | no difference
+9126d | no difference
+9124d | no difference
+9369d | L1 BAD seed 78000017 step 171: DIFF 19 writable or not: was InstructionError(0, InvalidAccountData), now InstructionError(0, ReadonlyLamportChange) FIELDS 
+9185d | no difference
+9388d | L1 BAD seed 78000005 step 148: DIFF 19 writable or not: was InstructionError(0, InvalidAccountData), now InstructionError(0, Custom(119)) FIELDS 
+9391d | L1 BAD seed 78000001 step 224: DIFF 19 data cut or longer: was InstructionError(0, InvalidInstructionData), now InstructionError(0, Custom(119)) FIELDS 
+9339d | no difference
+9342d | no difference
+9346d | no difference
+9364d | no difference
+9367d | no difference
+9380d | no difference
+9386d | no difference
+9404d | no difference
+9405d | no difference
+9417d | no difference
+9406d | no difference
+9418d | no difference
+9420d | no difference
+9419d | no difference
+9560d | L1 BAD seed 78000009 step 29: DIFF 17 an account too many: was InstructionError(0, InvalidArgument), now InstructionError(0, Custom(101)) FIELDS 
+9422d | no difference
+9559d | no difference
+9421d | no difference
+9426d | no difference
+9596d | L1 BAD seed 78000007 step 247: DIFF 17 writable or not: was InstructionError(0, InvalidAccountData), now InstructionError(0, Custom(101)) FIELDS 
+9424d | no difference
+9566d | no difference
+9562d | no difference
+9618d | L1 BAD seed 78000009 step 265: DIFF 17 another account: was InstructionError(0, InvalidAccountData), now InstructionError(0, IllegalOwner) FIELDS 
+9594d | no difference
+9590d | no difference
+9653d | L1 BAD seed 78000012 step 91: DIFF 17 data cut or longer: was InstructionError(0, InvalidInstructionData), now InstructionError(0, Custom(101)) FIELDS 
+9658d | L1 BAD seed 78000002 step 136: DIFF 17 a bit of the data: was InstructionError(0, InvalidArgument), now InstructionError(0, Custom(101)) FIELDS 
+9612d | no difference
+9610d | no difference
+9626d | no difference
+9616d | no difference
+9635d | no difference
+9646d | no difference
+9651d | no difference
+9679d | no difference
+9682d | no difference
+9712d | no difference
+9714d | no difference
+9787d | no difference
+9783d | no difference
+9713d | no difference
+9800d | no difference
+9797d | no difference
+10150d | L1 BAD seed 78000003 step 398: DIFF 16 an account too many: was InstructionError(0, InvalidArgument), now InstructionError(0, Custom(101)) FIELDS 
+9809d | no difference
+9803d | no difference
+9853d | no difference
+9870d | no difference
+9898d | no difference
+10178d | L1 BAD seed 78000000 step 233: DIFF 16 writable or not: was InstructionError(0, InvalidAccountData), now InstructionError(0, Custom(101)) FIELDS 
+9902d | no difference
+9906d | no difference
+10196d | L1 BAD seed 78000031 step 287: DIFF 16 another account: was InstructionError(0, InvalidAccountData), now InstructionError(0, Custom(100)) FIELDS 
+10152d | no difference
+10156d | no difference
+10149d | no difference
+10201d | L1 BAD seed 78000003 step 120: DIFF 16 data cut or longer: was InstructionError(0, InvalidInstructionData), now InstructionError(0, Custom(101)) FIELDS 
+10173d | no difference
+10176d | no difference
+10191d | no difference
+10194d | no difference
+10200d | no difference
+10210d | no difference
+10209d | no difference
+10211d | no difference
+10549d | L1 BAD seed 78000000 step 353: DIFF 15 : was InstructionError(0, Custom(116)), now InstructionError(0, InvalidAccountData) FIELDS 
+10544d | L1 BAD seed 78000000 step 23: DIFF 15 : was InstructionError(0, Custom(106)), now InstructionError(0, InvalidAccountData) FIELDS 
+10569d | L1 BAD seed 78000000 step 23: DIFF 15 : was InstructionError(0, Custom(106)), now InstructionError(0, InvalidAccountData) FIELDS 
+10574d | L1 BAD seed 78000000 step 136: DIFF 15 : was InstructionError(0, Custom(116)), now InstructionError(0, InvalidAccountData) FIELDS 
+10597d | L1 BAD seed 78000000 step 23: DIFF 15 : was InstructionError(0, Custom(106)), now InstructionError(0, InvalidAccountData) FIELDS 
+10212d | no difference
+10213d | no difference
+10602d | L1 BAD seed 78000000 step 353: DIFF 15 : was InstructionError(0, Custom(116)), now InstructionError(0, InvalidAccountData) FIELDS 
+10626d | L1 BAD seed 78000000 step 23: DIFF 15 : was InstructionError(0, Custom(106)), now InstructionError(0, ArithmeticOverflow) FIELDS 
+10615d | L1 BAD seed 78000000 step 23: DIFF 15 : was InstructionError(0, Custom(106)), now InstructionError(0, ArithmeticOverflow) FIELDS 
+10628d | L1 BAD seed 78000005 step 245: DIFF 15 : was InstructionError(0, Custom(103)), now InstructionError(0, ArithmeticOverflow) FIELDS 
+10317d | no difference
+10331d | no difference
+10363d | no difference
+10357d | no difference
+10359d | no difference
+10610d | no difference
+10600d | no difference
+10630d | no difference
+10710d | L1 BAD seed 78000000 step 23: DIFF 15 : was InstructionError(0, Custom(106)), now InstructionError(0, InvalidAccountData) FIELDS 
+10636d | no difference
+10715d | L1 BAD seed 78000000 step 23: DIFF 15 : was InstructionError(0, Custom(106)), now InstructionError(0, InvalidAccountData) FIELDS 
+10712d | L1 BAD seed 78000005 step 245: DIFF 15 : was InstructionError(0, Custom(103)), now InstructionError(0, InvalidAccountData) FIELDS 
+10726d | L1 BAD seed 78000001 step 374: DIFF 15 : was InstructionError(0, Custom(107)), now InstructionError(0, InvalidAccountData) FIELDS 
+10644d | no difference
+10724d | L1 BAD seed 78000000 step 23: DIFF 15 : was InstructionError(0, Custom(106)), now InstructionError(0, InvalidAccountData) FIELDS 
+10684d | no difference
+10752d | L1 BAD seed 78000000 step 23: DIFF 15 : was InstructionError(0, Custom(106)), now InstructionError(0, InvalidAccountData) FIELDS 
+10698d | no difference
+10757d | L1 BAD seed 78000000 step 23: DIFF 15 : was InstructionError(0, Custom(106)), now InstructionError(0, InvalidAccountData) FIELDS 
+10754d | L1 BAD seed 78000005 step 245: DIFF 15 : was InstructionError(0, Custom(103)), now InstructionError(0, InvalidAccountData) FIELDS 
+10660d | no difference
+10766d | L1 BAD seed 78000000 step 23: DIFF 15 : was InstructionError(0, Custom(106)), now InstructionError(0, InvalidAccountData) FIELDS 
+10768d | L1 BAD seed 78000002 step 38: DIFF 15 : was InstructionError(0, Custom(116)), now InstructionError(0, InvalidAccountData) FIELDS 
+10775d | L1 BAD seed 78000000 step 23: DIFF 15 : was InstructionError(0, Custom(106)), now InstructionError(0, InvalidAccountData) FIELDS 
+10706d | no difference
+10676d | no difference
+10784d | L1 BAD seed 78000000 step 23: DIFF 15 : was InstructionError(0, Custom(106)), now InstructionError(0, InvalidAccountData) FIELDS 
+10723d | no difference
+10740d | no difference
+10748d | no difference
+10813d | L1 BAD seed 78000000 step 23: DIFF 15 : was InstructionError(0, Custom(106)), now InstructionError(0, InvalidAccountData) FIELDS 
+10799d | L1 BAD seed 78000004 step 360: DIFF 15 : was InstructionError(0, Custom(106)), now InstructionError(0, InvalidAccountData) FIELDS 
+10773d | L1 BAD seed 78000050 step 294: DIFF 15 : was InstructionError(0, Custom(116)), now InstructionError(0, InvalidAccountData) FIELDS 
+10818d | L1 BAD seed 78000000 step 136: DIFF 15 : was InstructionError(0, Custom(116)), now InstructionError(0, InvalidAccountData) FIELDS 
+10844d | L1 BAD seed 78000005 step 302: DIFF 15 : was InstructionError(0, Custom(116)), now InstructionError(0, ArithmeticOverflow) FIELDS 
+10765d | no difference
+10777d | no difference
+10792d | no difference
+10794d | no difference
+10797d | no difference
+10826d | no difference
+10816d | no difference
+10846d | no difference
+10860d | no difference
+10928d | L1 BAD seed 78000005 step 302: DIFF 15 : was InstructionError(0, Custom(116)), now InstructionError(0, InvalidAccountData) FIELDS 
+10852d | no difference
+10942d | L1 BAD seed 78000002 step 38: DIFF 15 : was InstructionError(0, Custom(116)), now InstructionError(0, InvalidAccountData) FIELDS 
+10876d | no difference
+10970d | L1 BAD seed 78000005 step 302: DIFF 15 : was InstructionError(0, Custom(116)), now InstructionError(0, InvalidAccountData) FIELDS 
+10892d | no difference
+10984d | L1 BAD seed 78000002 step 38: DIFF 15 : was InstructionError(0, Custom(116)), now InstructionError(0, InvalidAccountData) FIELDS 
+10900d | no difference
+10991d | L1 BAD seed 78000000 step 23: DIFF 15 : was InstructionError(0, Custom(106)), now InstructionError(0, InvalidAccountData) FIELDS 
+10914d | no difference
+10922d | no difference
+10939d | no difference
+10989d | L1 BAD seed 78000043 step 224: DIFF 15 : was InstructionError(0, Custom(116)), now InstructionError(0, InvalidAccountData) FIELDS 
+10956d | no difference
+11027d | L1 BAD seed 78000005 step 60: DIFF 15 : was InstructionError(0, Custom(103)), now InstructionError(0, InvalidAccountData) FIELDS 
+10964d | no difference
+10981d | no difference
+10993d | no difference
+11008d | no difference
+11010d | no difference
+11069d | L1 BAD seed 78000000 step 163: DIFF 15 : was InstructionError(0, InvalidAccountData), now InstructionError(0, Custom(116)) FIELDS 
+11065d | L1 BAD seed 78000000 step 136: DIFF 15 : was InstructionError(0, Custom(116)), now InstructionError(0, InvalidAccountData) FIELDS 
+11064d | L1 BAD seed 78000023 step 299: DIFF 15 : was InstructionError(0, Custom(106)), now InstructionError(0, InvalidAccountData) FIELDS 
+11013d | no difference
+11042d | no difference
+11051d | no difference
+11050d | no difference
+11060d | no difference
+11044d | no difference
+11077d | no difference
+11079d | no difference
+11085d | no difference
+11086d | no difference
+11138d | L1 BAD seed 78000020 step 186: DIFF 15 : was InstructionError(0, Custom(107)), now ok FIELDS MKTP@352 +1, PFLO@104 -11303522, PFLO@112 +11303522, PFLO@120 +11303522, PFLO@128 +15274314, PFLO@place+0 +513, PFLO@place+8 +2, PFLO
+11095d | no difference
+11099d | no difference
+11184d | L1 BAD seed 78000003 step 355: DIFF 15 : was InstructionError(0, Custom(106)), now InstructionError(0, Custom(116)) FIELDS 
+11186d | L1 BAD seed 78000005 step 280: DIFF 15 : was InstructionError(0, Custom(107)), now InstructionError(0, Custom(116)) FIELDS 
+11103d | no difference
+11194d | L1 BAD seed 78000005 step 280: DIFF 15 : was InstructionError(0, Custom(107)), now InstructionError(0, Custom(116)) FIELDS 
+11217d | L1 BAD seed 78000003 step 239: DIFF 15 : was InstructionError(0, Custom(107)), now InstructionError(0, Custom(116)) FIELDS 
+11239d | L1 BAD seed 78000003 step 355: DIFF 15 : was InstructionError(0, Custom(106)), now InstructionError(0, Custom(116)) FIELDS 
+11137d | no difference
+11246d | L1 BAD seed 78000003 step 355: DIFF 15 : was InstructionError(0, Custom(106)), now InstructionError(0, Custom(116)) FIELDS 
+11253d | L1 BAD seed 78000003 step 355: DIFF 15 : was InstructionError(0, Custom(106)), now InstructionError(0, Custom(116)) FIELDS 
+11146d | no difference
+11170d | no difference
+11162d | no difference
+11261d | L1 BAD seed 78000003 step 190: DIFF 15 : was InstructionError(0, Custom(116)), now InstructionError(0, Custom(106)) FIELDS 
+11191d | no difference
+11404d | L1 BAD seed 78000009 step 186: DIFF 15 writable or not: was InstructionError(0, InvalidAccountData), now InstructionError(0, Custom(116)) FIELDS 
+11205d | no difference
+11226d | no difference
+11425d | L1 BAD seed 78000002 step 326: DIFF 15 the last accounts in another order: was InstructionError(0, InvalidArgument), now InstructionError(0, InvalidAccountData) FIELDS 
+11436d | L1 BAD seed 78000000 step 23: DIFF 15 : was InstructionError(0, Custom(106)), now InstructionError(0, InvalidRealloc) FIELDS 
+11243d | no difference
+11255d | no difference
+11530d | L1 BAD seed 78000002 step 168: DIFF 15 : was InstructionError(0, InvalidAccountData), now InstructionError(0, Custom(116)) FIELDS 
+11601d | L1 BAD seed 78000000 step 163: DIFF 15 : was InstructionError(0, InvalidAccountData), now InstructionError(0, Custom(116)) FIELDS 
+11402d | no difference
+11411d | no difference
+11816d | L1 BAD seed 78000004 step 37: DIFF 15 : was ok, now InstructionError(0, Custom(103)) FIELDS MKTP@352 -1, PFLO@104 +3346489, PFLO@112 -3724196, PFLO@120 -3724196, PFLO@128 -4011254, PFLO@place+0 -257, PFLO@place+8 -9, PFLO@plac
+11412d | no difference
+11821d | L1 BAD seed 78000001 step 374: DIFF 15 : was InstructionError(0, Custom(107)), now InstructionError(0, Custom(103)) FIELDS 
+11862d | L1 BAD seed 78000002 step 373: DIFF 15 : was InstructionError(0, InvalidAccountData), now InstructionError(0, Custom(106)) FIELDS 
+11414d | no difference
+11865d | L1 BAD seed 78000003 step 355: DIFF 15 : was InstructionError(0, Custom(106)), now InstructionError(0, Custom(116)) FIELDS 
+11466d | no difference
+11446d | no difference
+11872d | L1 BAD seed 78000000 step 23: DIFF 15 : was InstructionError(0, Custom(106)), now InstructionError(0, Custom(116)) FIELDS 
+11878d | L1 BAD seed 78000000 step 23: DIFF 15 : was InstructionError(0, Custom(106)), now InstructionError(0, Custom(116)) FIELDS 
+11490d | no difference
+11702d | no difference
+11909d | L1 BAD seed 78000003 step 239: DIFF 15 : was InstructionError(0, Custom(107)), now InstructionError(0, Custom(116)) FIELDS 
+11915d | L1 BAD seed 78000003 step 239: DIFF 15 : was InstructionError(0, Custom(107)), now InstructionError(0, Custom(116)) FIELDS 
+11612d | no difference
+11859d | no difference
+11927d | L1 BAD seed 78000007 step 293: DIFF 15 : was ok, now InstructionError(0, Custom(103)) FIELDS PFLO@104 +131386, PFLO@112 -131386, PFLO@120 -131386, PFLO@128 -406932, PFLO@place+48 -10, PFLO@place+72 -131386, PFLO@place+80 -4069
+11929d | L1 BAD seed 78000004 step 391: DIFF 15 : was InstructionError(0, Custom(103)), now ok FIELDS MKTP@320 -893, MKTP@328 -893, MKTP@336 -893, MKTP@344 -893, PFLO@104 +16859, PFLO@112 -16859, PFLO@120 -18854170, PFLO@128 -22226516,
+11868d | no difference
+11871d | no difference
+11885d | no difference
+11943d | L1 BAD seed 78000005 step 60: DIFF 15 : was InstructionError(0, Custom(103)), now ok FIELDS MKTP@320 -74711, MKTP@328 -74711, MKTP@336 -74711, MKTP@344 -74711, PFLO@104 +12, PFLO@112 -8035, PFLO@120 -716516, PFLO@128 -1017404,
+11892d | no difference
+11936d | L1 BAD seed 78000010 step 298: DIFF 15 : was ok, now InstructionError(0, Custom(103)) FIELDS PFLO@104 -12, PFLO@112 +220568, PFLO@120 +25584588, PFLO@128 +36612429, PFLO@place+48 +2232066, PFLO@place+72 +25584588, PFLO@place+8
+11900d | no difference
+11920d | no difference
+11940d | no difference
+11958d | no difference
+11987d | no difference
+12017d | no difference
+11977d | no difference
+12000d | no difference
+12025d | no difference
+12033d | no difference
+12062d | no difference
+12039d | no difference
+12070d | no difference
+12078d | no difference
+12125d | no difference
+12083d | no difference
+12133d | no difference
+12141d | no difference
+12147d | no difference
+12178d | no difference
+12186d | no difference
+12170d | no difference
+12191d | no difference
+12200d | no difference
+12202d | no difference
+12227d | no difference
+12275d | no difference
+12253d | no difference
+12269d | no difference
+12298d | no difference
+12261d | no difference
+12346d | L1 BAD seed 78000001 step 374: DIFF 15 : was InstructionError(0, Custom(107)), now InstructionError(0, Custom(103)) FIELDS 
+12327d | L1 BAD seed 78000004 step 37: DIFF 15 : was ok, now ok with another result FIELDS PFLO@104 +2447907, PFLO@112 -2724195, PFLO@120 -2724195, PFLO@128 -2934174, PFLO@place+48 -5673256057, PFLO@place+72 -2724195, PFLO@place+80 -29
+12342d | L1 BAD seed 78000003 step 278: DIFF 15 : was InstructionError(0, Custom(103)), now InstructionError(0, Custom(107)) FIELDS 
+12306d | no difference
+12348d | L1 BAD seed 78000003 step 278: DIFF 15 : was InstructionError(0, Custom(103)), now InstructionError(0, Custom(107)) FIELDS 
+12353d | L1 BAD seed 78000003 step 278: DIFF 15 : was InstructionError(0, Custom(103)), now InstructionError(0, Custom(107)) FIELDS 
+12314d | no difference
+12365d | L1 BAD seed 78000015 step 282: DIFF 15 : was InstructionError(0, Custom(107)), now InstructionError(0, Custom(103)) FIELDS 
+12319d | no difference
+12373d | L1 BAD seed 78000025 step 229: DIFF 15 : was ok, now InstructionError(0, Custom(107)) FIELDS PFLO@104 +3151724, PFLO@112 -3171299, PFLO@120 -3171299, PFLO@128 -3758577, PFLO@place+0 -257, PFLO@place+8 -8, PFLO@place+16 -435872
+12355d | no difference
+12393d | no difference
+12385d | no difference
+12398d | no difference
+12426d | no difference
+12406d | no difference
+12436d | no difference
+12446d | no difference
+12438d | no difference
+12470d | no difference
+12477d | no difference
+12462d | no difference
+12485d | no difference
+12580d | L1 BAD seed 78000006 step 314: DIFF 15 : was ok, now InstructionError(0, ArithmeticOverflow) FIELDS PFLO@104 +1168644, PFLO@112 -1189401, PFLO@120 -1189401, PFLO@128 -1396975, PFLO@place+0 -257, PFLO@place+8 -8, PFLO@place+16 
+12487d | no difference
+12495d | no difference
+12519d | no difference
+12511d | no difference
+12533d | no difference
+12543d | no difference
+12558d | no difference
+12585d | no difference
+12599d | no difference
+12668d | L1 BAD seed 78000010 step 298: DIFF 15 : was ok, now ok with another result FIELDS MKTP@360 +1, PFLO@104 -1
+12605d | no difference
+12610d | no difference
+12628d | no difference
+12676d | no difference
+12725d | no difference
+12683d | no difference
+12745d | no difference
+12736d | no difference
+12759d | no difference
+12773d | no difference
+12781d | no difference
+12790d | no difference
+12797d | no difference
+12852d | no difference
+12841d | no difference
+12875d | L1 BAD seed 78000010 step 298: DIFF 15 : was ok, now InstructionError(0, Custom(107)) FIELDS PFLO@104 -12, PFLO@112 +220568, PFLO@120 +25584588, PFLO@128 +36612429, PFLO@place+48 +2232066, PFLO@place+72 +25584588, PFLO@place+8
+12911d | L1 BAD seed 78000004 step 37: DIFF 15 : was ok, now ok with another result FIELDS MKTP@360 +1, PFLO@104 -1
+12861d | no difference
+12842d | no difference
+12870d | no difference
+12889d | no difference
+12897d | no difference
+12903d | no difference
+12979d | L1 BAD seed 78000003 step 239: DIFF 15 : was InstructionError(0, Custom(107)), now InstructionError(0, ArithmeticOverflow) FIELDS 
+12992d | L1 BAD seed 78000001 step 374: DIFF 15 : was InstructionError(0, Custom(107)), now InstructionError(0, ArithmeticOverflow) FIELDS 
+12918d | no difference
+12923d | no difference
+12962d | no difference
+12934d | no difference
+12937d | no difference
+12975d | no difference
+13059d | L1 BAD seed 78000001 step 374: DIFF 15 : was InstructionError(0, Custom(107)), now InstructionError(0, ArithmeticOverflow) FIELDS 
+12985d | no difference
+12995d | no difference
+13001d | no difference
+13006d | no difference
+13028d | no difference
+13030d | no difference
+13134d | L1 BAD seed 78000004 step 37: DIFF 15 : was ok, now ok with another result FIELDS MKTP@360 +1, PFLO@104 -1
+13044d | no difference
+13100d | no difference
+13091d | no difference
+13107d | no difference
+13142d | no difference
+13192d | no difference
+13149d | no difference
+13191d | no difference
+13202d | no difference
+13211d | no difference
+13247d | no difference
+13336d | L1 BAD seed 78000004 step 37: DIFF 15 : was ok, now InstructionError(0, ArithmeticOverflow) FIELDS MKTP@352 -1, PFLO@104 +3346489, PFLO@112 -3724196, PFLO@120 -3724196, PFLO@128 -4011254, PFLO@place+0 -257, PFLO@place+8 -9, PF
+13239d | no difference
+13263d | no difference
+13256d | no difference
+13307d | no difference
+13308d | no difference
+13377d | L1 BAD seed 78000004 step 37: DIFF 15 : was ok, now ok with another result FIELDS MKTP@360 +1, PFLO@104 -1
+13341d | L1 BAD seed 78000004 step 37: DIFF 15 : was ok, now InstructionError(0, Custom(107)) FIELDS MKTP@352 -1, PFLO@104 +3346489, PFLO@112 -3724196, PFLO@120 -3724196, PFLO@128 -4011254, PFLO@place+0 -257, PFLO@place+8 -9, PFLO@plac
+13318d | no difference
+13327d | no difference
+13355d | no difference
+13369d | no difference
+13363d | no difference
+13445d | L1 BAD seed 78000015 step 282: DIFF 15 : was InstructionError(0, Custom(107)), now InstructionError(0, ArithmeticOverflow) FIELDS 
+13384d | no difference
+13389d | no difference
+13403d | no difference
+13458d | L1 BAD seed 78000004 step 37: DIFF 15 : was ok, now InstructionError(0, Custom(107)) FIELDS MKTP@352 -1, PFLO@104 +3346489, PFLO@112 -3724196, PFLO@120 -3724196, PFLO@128 -4011254, PFLO@place+0 -257, PFLO@place+8 -9, PFLO@plac
+13400d | no difference
+13441d | no difference
+13428d | no difference
+13451d | no difference
+13525d | L1 BAD seed 78000004 step 37: DIFF 15 : was ok, now InstructionError(0, Custom(107)) FIELDS MKTP@352 -1, PFLO@104 +3346489, PFLO@112 -3724196, PFLO@120 -3724196, PFLO@128 -4011254, PFLO@place+0 -257, PFLO@place+8 -9, PFLO@plac
+13467d | no difference
+13461d | no difference
+13472d | no difference
+13494d | no difference
+13496d | no difference
+13510d | no difference
+13566d | no difference
+13557d | no difference
+13573d | no difference
+13588d | no difference
+13605d | no difference
+13580d | no difference
+13602d | no difference
+13611d | no difference
+13619d | no difference
+13617d | no difference
+13631d | no difference
+13633d | no difference
+13647d | no difference
+13656d | no difference
+13663d | no difference
+13672d | no difference
+13678d | no difference
+13688d | no difference
+13758d | L1 BAD seed 78000006 step 314: DIFF 15 : was ok, now ok with another result FIELDS MKTP@336 +138, MKTP@352 +1, PFLO@104 +189401, PFLO@112 -189401, PFLO@120 -189401, PFLO@128 -396975, PFLO@place+72 -189401, PFLO@place+80 -39697
+13691d | no difference
+13693d | no difference
+13705d | no difference
+13729d | no difference
+13736d | no difference
+13750d | no difference
+13738d | no difference
+13786d | no difference
+13799d | no difference
+13795d | no difference
+13815d | no difference
+13809d | no difference
+13818d | no difference
+13820d | no difference
+13832d | no difference
+13849d | no difference
+13856d | no difference
+13870d | no difference
+13858d | no difference
+13906d | no difference
+13878d | no difference
+13915d | no difference
+13919d | no difference
+13922d | no difference
+13938d | no difference
+13941d | no difference
+13935d | no difference
+13948d | no difference
+13945d | no difference
+13959d | no difference
+13963d | no difference
+13975d | no difference
+13983d | no difference
+13987d | no difference
+13999d | no difference
+14007d | no difference
+14009d | no difference
+14094d | L1 BAD seed 78000006 step 314: DIFF 15 : was ok, now ok with another result FIELDS MKTP@352 +1
+14020d | no difference
+14030d | no difference
+14034d | no difference
+14040d | no difference
+14060d | no difference
+14118d | no difference
+14109d | no difference
+14134d | no difference
+14151d | no difference
+14135d | no difference
+14159d | no difference
+14175d | no difference
+14236d | L1 BAD seed 78000009 step 92: DIFF 15 : was ok, now ok with another result FIELDS PFLO@104 -1599474, PFLO@112 +1599474, PFLO@120 +5000000, PFLO@place+0 +1, PFLO@place+8 +9, PFLO@place+16 +11583084518383453323, PFLO@place+24 +4
+14183d | no difference
+14210d | no difference
+14218d | no difference
+14238d | L1 BAD seed 78000015 step 287: DIFF 15 : was ok, now ok with another result FIELDS PFLO@104 +1521167, PFLO@112 -1521167, PFLO@120 -1521167, PFLO@place+72 -1521167, PFLO@place+88 -1521167
+14234d | no difference
+14280d | L1 BAD seed 78000015 step 287: DIFF 15 : was ok, now ok with another result FIELDS PFLO@128 -936740, PFLO@place+80 -936740
+14224d | no difference
+14260d | no difference
+14326d | L1 BAD seed 78000004 step 37: DIFF 15 : was ok, now InstructionError(0, ArithmeticOverflow) FIELDS MKTP@352 -1, PFLO@104 +3346489, PFLO@112 -3724196, PFLO@120 -3724196, PFLO@128 -4011254, PFLO@place+0 -257, PFLO@place+8 -9, PF
+14266d | no difference
+14252d | no difference
+14278d | no difference
+14335d | L1 BAD seed 78000006 step 314: DIFF 15 : was ok, now InstructionError(0, ArithmeticOverflow) FIELDS PFLO@104 +1168644, PFLO@112 -1189401, PFLO@120 -1189401, PFLO@128 -1396975, PFLO@place+0 -257, PFLO@place+8 -8, PFLO@place+16 
+14276d | no difference
+14306d | no difference
+14314d | no difference
+14321d | no difference
+14355d | no difference
+14331d | no difference
+14367d | no difference
+14368d | no difference
+14392d | no difference
+14384d | no difference
+14469d | L1 BAD seed 78000006 step 314: DIFF 15 : was ok, now ok with another result FIELDS PFLO@104 -672817, PFLO@112 +672817, PFLO@120 +1000000, PFLO@place+0 +1, PFLO@place+8 +8, PFLO@place+16 +8081260336570729243, PFLO@place+24 +353
+14471d | L1 BAD seed 78000012 step 180: DIFF 15 : was ok, now ok with another result FIELDS PFLO@104 +2976487, PFLO@112 -2976487, PFLO@120 -2976487, PFLO@place+72 -2976487, PFLO@place+88 -2976487
+14408d | no difference
+14416d | no difference
+14451d | no difference
+14443d | no difference
+14457d | no difference
+14513d | L1 BAD seed 78000012 step 180: DIFF 15 : was ok, now ok with another result FIELDS PFLO@128 -2687413, PFLO@place+80 -2687413
+14467d | no difference
+14485d | no difference
+14493d | no difference
+14499d | no difference
+14509d | no difference
+14511d | L1 BAD seed 78000052 step 247: DIFF 15 : was ok, now ok with another result FIELDS PFLO@128 +5000000, PFLO@place+80 +5000000
+14535d | L1 BAD seed 78000052 step 247: DIFF 15 : was ok, now ok with another result FIELDS PFLO@place+56 +4611685012136807904
+14550d | no difference
+14561d | no difference
+14564d | no difference
+14652d | no difference
+14661d | no difference
+14670d | no difference
+14681d | no difference
+14679d | no difference
+14689d | no difference
+14693d | no difference
+14695d | no difference
+14704d | no difference
+14724d | no difference
+14713d | no difference
+14730d | no difference
+14733d | no difference
+14722d | no difference
+14735d | no difference
+14748d | no difference
+14759d | no difference
+14762d | no difference
+14774d | no difference
+14768d | no difference
+14825d | no difference
+14778d | no difference
+14832d | no difference
+14863d | no difference
+15345d | L1 BAD seed 78000001 step 374: DIFF 15 : was InstructionError(0, Custom(107)), now InstructionError(0, Custom(116)) FIELDS 
+15362d | L1 BAD seed 78000000 step 23: DIFF 15 : was InstructionError(0, Custom(106)), now InstructionError(0, InvalidRealloc) FIELDS 
+14866d | no difference
+14918d | no difference
+15415d | L1 BAD seed 78000010 step 357: DIFF 15 an extreme number: was InstructionError(0, InvalidAccountData), now InstructionError(0, InvalidRealloc) FIELDS 
+14920d | no difference
+14946d | L1 BAD seed 78000052 step 247: DIFF 15 : was ok, now ok with another result FIELDS PFLO@place+0 +512
+14944d | no difference
+15700d | L1 BAD seed 78000000 step 23: DIFF 15 : was InstructionError(0, Custom(106)), now InstructionError(0, InvalidArgument) FIELDS 
+15336d | no difference
+15349d | no difference
+15371d | no difference
+15425d | no difference
+15381d | no difference
+15435d | no difference
+15688d | no difference
+15727d | no difference
+15733d | no difference
+15754d | no difference
+15744d | no difference
+15755d | no difference
+15805d | no difference
+15807d | no difference
+15809d | no difference
+15821d | no difference
+15832d | no difference
+15831d | no difference
+15880d | no difference
+15882d | no difference
+15884d | L1 BAD seed 78000052 step 247: DIFF 15 : was ok, now ok with another result FIELDS PFLO@place+0 -1, PFLO@place+8 -5, PFLO@place+16 -18067167955889171557, PFLO@place+24 -8304036189222030881, PFLO@place+32 -11875516462972205318,
+15925d | no difference
+15937d | no difference
+16122d | no difference
+16193d | L1 BAD seed 78000007 step 50: DIFF 15 writable or not: was InstructionError(0, InvalidAccountData), now InstructionError(0, Custom(116)) FIELDS 
+16118d | no difference
+16155d | no difference
+16159d | no difference
+16182d | no difference
+16209d | L1 BAD seed 78000000 step 336: DIFF 15 an account missing: was InstructionError(0, InvalidAccountData), now InstructionError(0, IllegalOwner) FIELDS 
+16184d | no difference
+16189d | no difference
+16191d | no difference
+16201d | no difference
+16205d | no difference
+16203d | no difference
+16241d | L1 BAD seed 78000000 step 145: DIFF 15 an account too many: was InstructionError(0, MissingRequiredSignature), now InstructionError(0, IllegalOwner) FIELDS 
+16286d | L1 BAD seed 78000000 step 353: DIFF 15 an account too many: was InstructionError(0, InvalidInstructionData), now InstructionError(0, InvalidAccountData) FIELDS 
+16207d | no difference
+16388d | L1 BAD seed 78000000 step 23: DIFF 15 : was InstructionError(0, Custom(106)), now InstructionError(0, InvalidArgument) FIELDS 
+16225d | no difference
+16227d | no difference
+16229d | no difference
+16367d | L1 BAD seed 78000028 step 358: DIFF 15 an account missing: was InstructionError(0, InvalidArgument), now InstructionError(0, InvalidAccountData) FIELDS 
+16238d | no difference
+16231d | no difference
+16281d | no difference
+16436d | no difference
+16753d | L1 BAD seed 78000012 step 49: DIFF 14 an account too many: was InstructionError(0, InvalidArgument), now InstructionError(0, IllegalOwner) FIELDS 
+16447d | no difference
+16459d | no difference
+16472d | no difference
+16485d | no difference
+16776d | L1 BAD seed 78000000 step 38: DIFF 14 writable or not: was InstructionError(0, InvalidAccountData), now InstructionError(0, ReadonlyDataModified) FIELDS 
+16498d | no difference
+16511d | no difference
+16752d | no difference
+16791d | L1 BAD seed 78000010 step 56: DIFF 14 another account: was InstructionError(0, Custom(100)), now InstructionError(0, InvalidAccountData) FIELDS 
+16794d | L1 BAD seed 78000000 step 132: DIFF 14 data cut or longer: was InstructionError(0, InvalidInstructionData), now InstructionError(0, Custom(101)) FIELDS 
+16755d | no difference
+16759d | no difference
+16772d | no difference
+16898d | L1 BAD seed 78000003 step 222: DIFF 13 an account too many: was InstructionError(0, InvalidArgument), now InstructionError(0, IllegalOwner) FIELDS 
+16774d | no difference
+16787d | no difference
+16789d | no difference
+16929d | L1 BAD seed 78000003 step 98: DIFF 13 writable or not: was InstructionError(0, InvalidAccountData), now InstructionError(0, Custom(118)) FIELDS 
+16793d | no difference
+16801d | no difference
+16945d | L1 BAD seed 78000012 step 324: DIFF 13 another account: was InstructionError(0, InvalidAccountData), now InstructionError(0, Custom(100)) FIELDS 
+16897d | no difference
+16900d | no difference
+16904d | no difference
+16923d | no difference
+16927d | no difference
+16951d | L1 BAD seed 78000021 step 312: DIFF 13 writable or not: was InstructionError(0, InvalidAccountData), now InstructionError(0, Custom(122)) FIELDS 
+16943d | no difference
+16986d | L1 BAD seed 78000018 step 127: DIFF 13 data cut or longer: was InstructionError(0, InvalidInstructionData), now InstructionError(0, Custom(122)) FIELDS 
+16949d | no difference
+16959d | no difference
+16968d | no difference
+16979d | no difference
+16984d | no difference
+16998d | no difference
+17004d | no difference
+17010d | no difference
+17030d | L1 BAD seed 78000028 step 299: DIFF 13 : was ok, now InstructionError(0, Custom(110)) FIELDS PFLO@104 -5213784, PFLO@112 +5213784, PFLO@120 +5213784, PFLO@128 +25473335, PFLO@place+0 +513, PFLO@place+8 +8, PFLO@place+16 +77972
+17053d | L1 BAD seed 78000006 step 236: DIFF 13 of another DEX: was InstructionError(0, Custom(110)), now InstructionError(0, Custom(122)) FIELDS 
+17059d | L1 BAD seed 78000003 step 390: DIFF 13 : was InstructionError(0, Custom(121)), now InstructionError(0, Custom(122)) FIELDS 
+17150d | L1 BAD seed 78000000 step 119: DIFF 13 the last accounts in another order: was InstructionError(0, Custom(122)), now InstructionError(0, Custom(118)) FIELDS 
+17016d | no difference
+17022d | no difference
+17028d | no difference
+17036d | no difference
+17034d | no difference
+17040d | no difference
+17042d | no difference
+17171d | no difference
+17163d | no difference
+17186d | no difference
+17181d | no difference
+17189d | no difference
+17191d | no difference
+17478d | L1 BAD seed 78000009 step 307: DIFF 12 another account: was InstructionError(0, InvalidAccountData), now InstructionError(0, IllegalOwner) FIELDS 
+17201d | no difference
+17198d | no difference
+17500d | L1 BAD seed 78000012 step 302: DIFF 12 an account twice: was InstructionError(0, Custom(110)), now InstructionError(0, InvalidAccountData) FIELDS 
+17204d | no difference
+17207d | no difference
+17473d | no difference
+17485d | no difference
+17476d | no difference
+17520d | no difference
+17564d | no difference
+17580d | no difference
+17587d | no difference
+17790d | L1 BAD seed 78000001 step 75: DIFF 12 : was InstructionError(0, Custom(116)), now InstructionError(0, ArithmeticOverflow) FIELDS 
+17596d | no difference
+17674d | no difference
+17666d | no difference
+17726d | no difference
+17735d | no difference
+17743d | no difference
+17759d | no difference
+17779d | no difference
+17801d | no difference
+17828d | L1 BAD seed 78000050 step 368: DIFF 12 : was InstructionError(0, Custom(116)), now InstructionError(0, ArithmeticOverflow) FIELDS 
+17812d | no difference
+17836d | no difference
+17852d | no difference
+17860d | no difference
+17865d | no difference
+17876d | no difference
+17875d | no difference
+17933d | L1 BAD seed 78000011 step 236: DIFF 12 : was ok, now ok with another result FIELDS MKTP@360 -2384316
+17891d | no difference
+17899d | no difference
+17903d | no difference
+17904d | no difference
+17914d | no difference
+17919d | no difference
+17930d | no difference
+17945d | no difference
+17939d | no difference
+17964d | no difference
+17966d | no difference
+17976d | no difference
+17978d | no difference
+18156d | no difference
+18168d | no difference
+18180d | no difference
+18343d | no difference
+18256d | no difference
+18276d | no difference
+18473d | L1 BAD seed 78000002 step 264: DIFF 12 : was InstructionError(0, Custom(106)), now InstructionError(0, ArithmeticOverflow) FIELDS 
+18405d | no difference
+18351d | no difference
+18414d | no difference
+18422d | no difference
+18459d | no difference
+18439d | no difference
+18482d | no difference
+18504d | no difference
+18490d | no difference
+18528d | no difference
+18579d | L1 BAD seed 78000006 step 245: DIFF 12 : was ok, now ok with another result FIELDS PFLO@128 +1, PFLO@place+80 +1
+18512d | no difference
+18536d | no difference
+18551d | no difference
+18541d | no difference
+18552d | no difference
+18594d | L1 BAD seed 78000002 step 199: DIFF 12 : was ok, now ok with another result FIELDS PFLO@128 -3678197, PFLO@place+80 -3678197
+18568d | no difference
+18576d | no difference
+18619d | L1 BAD seed 78000011 step 236: DIFF 12 : was ok, now ok with another result FIELDS MKTP@360 +9, MKTP@368 +2384307, MKTP@376 +2384316, MKTP@384 -2384307, PFLO@place+64 +2384316
+18581d | no difference
+18591d | no difference
+18684d | L1 BAD seed 78000002 step 298: DIFF 12 : was ok, now ok with another result FIELDS MKTP@360 +18446744073705409530, MKTP@368 +4142086, MKTP@384 -4142086
+18592d | no difference
+18605d | no difference
+18616d | no difference
+18625d | no difference
+18631d | no difference
+18649d | no difference
+18677d | no difference
+18651d | no difference
+18692d | no difference
+18700d | no difference
+18713d | no difference
+18731d | no difference
+18738d | no difference
+18740d | no difference
+18779d | no difference
+18771d | no difference
+18813d | L1 BAD seed 78000015 step 199: DIFF 12 : was ok, now ok with another result FIELDS MKTP@0 -4294967296, MKTP@320 -6547431
+18784d | no difference
+18762d | no difference
+18800d | no difference
+18792d | no difference
+18802d | no difference
+18804d | no difference
+18822d | no difference
+18828d | no difference
+18827d | no difference
+18853d | no difference
+18841d | no difference
+19223d | L1 BAD seed 78000002 step 264: DIFF 12 : was InstructionError(0, Custom(106)), now ok FIELDS MKTP@368 +61165, MKTP@384 -61165, PFLO@104 -1547284, PFLO@112 -61165, PFLO@place+56 -10595150000, PFLO@place+88 -61165
+18925d | no difference
+18928d | no difference
+19254d | L1 BAD seed 78000000 step 193: DIFF 12 an account missing: was InstructionError(0, NotEnoughAccountKeys), now InstructionError(0, InvalidAccountData) FIELDS 
+18953d | no difference
+19262d | L1 BAD seed 78000023 step 321: DIFF 12 an account twice: was InstructionError(0, InvalidAccountData), now InstructionError(0, Custom(100)) FIELDS 
+18955d | no difference
+18981d | no difference
+18984d | no difference
+19009d | no difference
+19305d | L1 BAD seed 78000003 step 149: DIFF 12 writable or not: was InstructionError(0, InvalidAccountData), now InstructionError(0, Custom(116)) FIELDS 
+19258d | no difference
+19283d | no difference
+19330d | L1 BAD seed 78000003 step 71: DIFF 12 data cut or longer: was InstructionError(0, InvalidInstructionData), now InstructionError(0, Custom(116)) FIELDS 
+19279d | no difference
+19391d | L1 BAD seed 78000002 step 264: DIFF 12 : was InstructionError(0, Custom(106)), now ok FIELDS MKTP@368 +61165, MKTP@384 -61165, PFLO@104 -1547284, PFLO@112 -61165, PFLO@place+56 -10595150000, PFLO@place+88 -61165
+19297d | no difference
+19303d | no difference
+19299d | no difference
+19319d | no difference
+19600d | L1 BAD seed 78000000 step 144: DIFF 11 a bit of the data: was InstructionError(0, Custom(114)), now InstructionError(0, InvalidAccountData) FIELDS 
+19605d | L1 BAD seed 78000000 step 209: DIFF 11 : was InstructionError(0, InvalidArgument), now InstructionError(0, InvalidAccountData) FIELDS 
+19625d | L1 BAD seed 78000000 step 88: DIFF 11 : was InstructionError(0, InvalidArgument), now InstructionError(0, InvalidAccountData) FIELDS 
+19630d | L1 BAD seed 78000000 step 167: DIFF 11 : was ok, now InstructionError(0, InvalidAccountData) FIELDS PFLO@104 +98342281, PFLO@112 -98342281, PFLO@120 -98342281, PFLO@128 -114342651, PFLO@place+0 -257, PFLO@place+8 -9, PFLO@plac
+19313d | no difference
+19649d | L1 BAD seed 78000000 step 88: DIFF 11 : was InstructionError(0, InvalidArgument), now InstructionError(0, InvalidAccountData) FIELDS 
+19670d | L1 BAD seed 78000000 step 9: DIFF 11 : was ok, now InstructionError(0, Custom(106)) FIELDS MKTP@320 -23783093, MKTP@328 -23783093, MKTP@336 -23783093, MKTP@344 -23783093, MKTP@352 -2, PFLO@104 +12015406, PFLO@112 -12015406, PF
+19373d | no difference
+19333d | no difference
+19694d | L1 BAD seed 78000019 step 73: DIFF 11 : was InstructionError(0, Custom(106)), now ok FIELDS PFLO@104 +92059630, PFLO@112 -92059630, PFLO@120 -92059630, PFLO@128 -92920000, PFLO@place+0 -513, PFLO@place+8 -1, PFLO@place+16 -154
+19713d | L1 BAD seed 78000000 step 209: DIFF 11 : was InstructionError(0, InvalidArgument), now InstructionError(0, InvalidAccountData) FIELDS 
+19426d | no difference
+19727d | L1 BAD seed 78000000 step 88: DIFF 11 : was InstructionError(0, InvalidArgument), now InstructionError(0, ArithmeticOverflow) FIELDS 
+19738d | L1 BAD seed 78000000 step 88: DIFF 11 : was InstructionError(0, InvalidArgument), now InstructionError(0, ArithmeticOverflow) FIELDS 
+19414d | no difference
+19402d | no difference
+19695d | no difference
+19660d | no difference
+19740d | L1 BAD seed 78000021 step 361: DIFF 11 : was InstructionError(0, InvalidAccountData), now InstructionError(0, ArithmeticOverflow) FIELDS 
+19711d | no difference
+19682d | no difference
+19722d | no difference
+19742d | no difference
+19748d | no difference
+19823d | L1 BAD seed 78000000 step 144: DIFF 11 a bit of the data: was InstructionError(0, Custom(114)), now InstructionError(0, InvalidAccountData) FIELDS 
+19756d | no difference
+19837d | L1 BAD seed 78000000 step 88: DIFF 11 : was InstructionError(0, InvalidArgument), now InstructionError(0, InvalidAccountData) FIELDS 
+19839d | L1 BAD seed 78000001 step 275: DIFF 11 an extreme number: was InstructionError(0, Custom(114)), now InstructionError(0, InvalidAccountData) FIELDS 
+19772d | no difference
+19788d | no difference
+19865d | L1 BAD seed 78000000 step 144: DIFF 11 a bit of the data: was InstructionError(0, Custom(114)), now InstructionError(0, InvalidAccountData) FIELDS 
+19879d | L1 BAD seed 78000000 step 88: DIFF 11 : was InstructionError(0, InvalidArgument), now InstructionError(0, InvalidAccountData) FIELDS 
+19796d | no difference
+19811d | no difference
+19819d | no difference
+19881d | L1 BAD seed 78000002 step 101: DIFF 11 : was InstructionError(0, Custom(107)), now InstructionError(0, InvalidAccountData) FIELDS 
+19889d | L1 BAD seed 78000000 step 144: DIFF 11 a bit of the data: was InstructionError(0, Custom(114)), now InstructionError(0, InvalidAccountData) FIELDS 
+19887d | L1 BAD seed 78000003 step 325: DIFF 11 an account missing: was InstructionError(0, InvalidArgument), now InstructionError(0, InvalidAccountData) FIELDS 
+19898d | L1 BAD seed 78000000 step 144: DIFF 11 a bit of the data: was InstructionError(0, Custom(114)), now InstructionError(0, InvalidAccountData) FIELDS 
+19825d | L1 BAD seed 78000051 step 217: DIFF 11 : was ok, now InstructionError(0, InvalidAccountData) FIELDS PFLO@104 +88830871, PFLO@112 -87280051, PFLO@120 -87280051, PFLO@128 -102819249, PFLO@place+0 -513, PFLO@place+8 -3, PFLO@plac
+19835d | no difference
+19861d | no difference
+19913d | L1 BAD seed 78000002 step 101: DIFF 11 : was InstructionError(0, Custom(107)), now InstructionError(0, InvalidAccountData) FIELDS 
+19853d | no difference
+19916d | L1 BAD seed 78000000 step 88: DIFF 11 : was InstructionError(0, InvalidArgument), now InstructionError(0, InvalidAccountData) FIELDS 
+19930d | L1 BAD seed 78000000 step 167: DIFF 11 : was ok, now InstructionError(0, InvalidAccountData) FIELDS PFLO@104 +98342281, PFLO@112 -98342281, PFLO@120 -98342281, PFLO@128 -114342651, PFLO@place+0 -257, PFLO@place+8 -9, PFLO@plac
+19867d | L1 BAD seed 78000051 step 217: DIFF 11 : was ok, now InstructionError(0, InvalidAccountData) FIELDS PFLO@104 +88830871, PFLO@112 -87280051, PFLO@120 -87280051, PFLO@128 -102819249, PFLO@place+0 -513, PFLO@place+8 -3, PFLO@plac
+19948d | L1 BAD seed 78000000 step 144: DIFF 11 a bit of the data: was InstructionError(0, Custom(114)), now InstructionError(0, ArithmeticOverflow) FIELDS 
+19877d | no difference
+19959d | L1 BAD seed 78000000 step 144: DIFF 11 a bit of the data: was InstructionError(0, Custom(114)), now InstructionError(0, ArithmeticOverflow) FIELDS 
+19891d | no difference
+19931d | L1 BAD seed 78000023 step 222: DIFF 11 an extreme number: was InstructionError(0, InvalidArgument), now InstructionError(0, InvalidAccountData) FIELDS 
+19906d | no difference
+19961d | L1 BAD seed 78000021 step 371: DIFF 11 : was InstructionError(0, InvalidAccountData), now InstructionError(0, ArithmeticOverflow) FIELDS 
+19911d | no difference
+19908d | no difference
+19928d | no difference
+19943d | no difference
+19977d | no difference
+20044d | L1 BAD seed 78000000 step 88: DIFF 11 : was InstructionError(0, InvalidArgument), now InstructionError(0, InvalidAccountData) FIELDS 
+19969d | no difference
+19963d | no difference
+19993d | no difference
+20058d | L1 BAD seed 78000000 step 144: DIFF 11 a bit of the data: was InstructionError(0, Custom(114)), now InstructionError(0, InvalidAccountData) FIELDS 
+20009d | no difference
+20060d | L1 BAD seed 78000001 step 289: DIFF 11 : was InstructionError(0, Custom(114)), now InstructionError(0, InvalidAccountData) FIELDS 
+20017d | no difference
+20100d | L1 BAD seed 78000000 step 144: DIFF 11 a bit of the data: was InstructionError(0, Custom(114)), now InstructionError(0, InvalidAccountData) FIELDS 
+20110d | L1 BAD seed 78000000 step 88: DIFF 11 : was InstructionError(0, InvalidArgument), now InstructionError(0, InvalidAccountData) FIELDS 
+20102d | L1 BAD seed 78000002 step 81: DIFF 11 : was ok, now InstructionError(0, InvalidAccountData) FIELDS PFLO@104 +40919195, PFLO@112 -42847361, PFLO@120 -42847361, PFLO@128 -49096976, PFLO@place+48 -1319422, PFLO@place+64 +2553128,
+20086d | L1 BAD seed 78000000 step 88: DIFF 11 : was InstructionError(0, InvalidArgument), now InstructionError(0, InvalidAccountData) FIELDS 
+20032d | no difference
+20108d | L1 BAD seed 78000003 step 250: DIFF 11 : was InstructionError(0, Custom(114)), now InstructionError(0, InvalidAccountData) FIELDS 
+20040d | no difference
+20119d | L1 BAD seed 78000000 step 88: DIFF 11 : was InstructionError(0, InvalidArgument), now InstructionError(0, InvalidAccountData) FIELDS 
+20046d | L1 BAD seed 78000051 step 243: DIFF 11 : was ok, now InstructionError(0, InvalidAccountData) FIELDS PFLO@104 +332794400, PFLO@112 -332794400, PFLO@120 -332794400, PFLO@128 -472545688, PFLO@place+0 -257, PFLO@place+8 -1, PFLO@p
+20074d | no difference
+20056d | no difference
+20134d | L1 BAD seed 78000003 step 219: DIFF 11 : was InstructionError(0, Custom(114)), now InstructionError(0, InvalidAccountData) FIELDS 
+20137d | L1 BAD seed 78000000 step 88: DIFF 11 : was InstructionError(0, InvalidArgument), now InstructionError(0, InvalidAccountData) FIELDS 
+20098d | no difference
+20082d | no difference
+20088d | L1 BAD seed 78000051 step 243: DIFF 11 : was ok, now InstructionError(0, InvalidAccountData) FIELDS PFLO@104 +332794400, PFLO@112 -332794400, PFLO@120 -332794400, PFLO@128 -472545688, PFLO@place+0 -257, PFLO@place+8 -1, PFLO@p
+20127d | no difference
+20112d | no difference
+20132d | no difference
+20186d | L1 BAD seed 78000010 step 255: DIFF 11 : was ok, now InstructionError(0, Custom(107)) FIELDS PFLO@104 +180453, PFLO@112 -180453, PFLO@120 -180453, PFLO@128 -277968, PFLO@place+0 -257, PFLO@place+8 -8, PFLO@place+16 -9622888594
+20129d | no difference
+20146d | no difference
+20162d | no difference
+20164d | no difference
+20170d | no difference
+20171d | no difference
+20182d | no difference
+20191d | no difference
+20228d | no difference
+20238d | no difference
+20254d | no difference
+20278d | no difference
+20262d | no difference
+20280d | no difference
+20300d | L1 BAD seed 78000022 step 366: DIFF 11 : was ok, now InstructionError(0, Custom(107)) FIELDS PFLO@104 +1102722, PFLO@112 -959267, PFLO@120 -959267, PFLO@128 -1176578, PFLO@place+0 -513, PFLO@place+8 -4, PFLO@place+16 -34957466
+20286d | no difference
+20342d | L1 BAD seed 78000035 step 43: DIFF 11 : was InstructionError(0, Custom(107)), now ok FIELDS PFLO@104 -5926388, PFLO@112 +5926388, PFLO@120 +5926388, PFLO@128 +8788119, PFLO@place+0 +513, PFLO@place+8 +4, PFLO@place+16 +1296576
+20296d | no difference
+20287d | no difference
+20350d | no difference
+20429d | L1 BAD seed 78000003 step 353: DIFF 11 : was InstructionError(0, Custom(107)), now InstructionError(0, Custom(106)) FIELDS 
+20341d | no difference
+20417d | L1 BAD seed 78000006 step 126: DIFF 11 : was InstructionError(0, Custom(107)), now InstructionError(0, Custom(106)) FIELDS 
+20581d | L1 BAD seed 78000001 step 205: DIFF 11 writable or not: was InstructionError(0, InvalidAccountData), now InstructionError(0, ReadonlyDataModified) FIELDS 
+20366d | no difference
+20374d | no difference
+20304d | no difference
+20387d | no difference
+20613d | L1 BAD seed 78000000 step 4: DIFF 11 the last accounts in another order: was InstructionError(0, InvalidArgument), now InstructionError(0, InvalidRealloc) FIELDS 
+20633d | L1 BAD seed 78000000 step 4: DIFF 11 the last accounts in another order: was InstructionError(0, InvalidArgument), now InstructionError(0, InvalidRealloc) FIELDS 
+20399d | no difference
+20391d | no difference
+20579d | no difference
+20588d | no difference
+20589d | no difference
+20591d | no difference
+20792d | L1 BAD seed 78000043 step 389: DIFF 11 a bit of the data: was InstructionError(0, Custom(114)), now InstructionError(0, InvalidArgument) FIELDS 
+20667d | no difference
+21038d | L1 BAD seed 78000000 step 42: DIFF 11 : was InstructionError(0, InvalidAccountData), now InstructionError(0, Custom(101)) FIELDS 
+21053d | L1 BAD seed 78000000 step 4: DIFF 11 : was InstructionError(0, Custom(114)), now InstructionError(0, ArithmeticOverflow) FIELDS 
+21060d | L1 BAD seed 78000000 step 4: DIFF 11 : was InstructionError(0, Custom(114)), now InstructionError(0, ArithmeticOverflow) FIELDS 
+20623d | no difference
+21050d | L1 BAD seed 78000003 step 359: DIFF 11 a bit of the data: was InstructionError(0, InvalidInstructionData), now InstructionError(0, Custom(130)) FIELDS 
+21080d | L1 BAD seed 78000000 step 4: DIFF 11 : was InstructionError(0, Custom(114)), now InstructionError(0, ArithmeticOverflow) FIELDS 
+21087d | L1 BAD seed 78000000 step 4: DIFF 11 : was InstructionError(0, Custom(114)), now InstructionError(0, ArithmeticOverflow) FIELDS 
+21104d | L1 BAD seed 78000000 step 4: DIFF 11 : was InstructionError(0, Custom(114)), now InstructionError(0, InvalidArgument) FIELDS 
+21114d | L1 BAD seed 78000000 step 4: DIFF 11 : was InstructionError(0, Custom(114)), now InstructionError(0, InvalidArgument) FIELDS 
+21107d | L1 BAD seed 78000003 step 354: DIFF 11 : was ok, now InstructionError(0, InvalidArgument) FIELDS MKTP@320 +254416, MKTP@328 +254416, MKTP@336 +254416, MKTP@344 +254416, MKTP@352 +1, PFLO@104 -34074500, PFLO@112 +34074500, PFLO
+21123d | L1 BAD seed 78000000 step 4: DIFF 11 : was InstructionError(0, Custom(114)), now InstructionError(0, ArithmeticOverflow) FIELDS 
+20643d | no difference
+21116d | L1 BAD seed 78000001 step 145: DIFF 11 : was ok, now InstructionError(0, InvalidArgument) FIELDS PFLO@104 -503777, PFLO@112 +503777, PFLO@120 +503777, PFLO@128 +579960, PFLO@place+48 +15325, PFLO@place+72 +503777, PFLO@place+8
+21142d | L1 BAD seed 78000000 step 4: DIFF 11 : was InstructionError(0, Custom(114)), now InstructionError(0, ArithmeticOverflow) FIELDS 
+20882d | no difference
+21035d | L1 BAD seed 78000052 step 270: DIFF 11 writable or not: was InstructionError(0, InvalidAccountData), now InstructionError(0, Custom(106)) FIELDS 
+21032d | no difference
+21186d | L1 BAD seed 78000001 step 140: DIFF 11 : was ok, now InstructionError(0, ArithmeticOverflow) FIELDS PFLO@104 -703580, PFLO@112 +703580, PFLO@120 +703580, PFLO@128 +809977, PFLO@place+48 +21403, PFLO@place+72 +703580, PFLO@plac
+21200d | L1 BAD seed 78000000 step 222: DIFF 11 : was ok, now InstructionError(0, ArithmeticOverflow) FIELDS PFLO@104 -298465270, PFLO@112 +303866378, PFLO@120 +303866378, PFLO@128 +390284118, PFLO@place+48 +14222910, PFLO@place+72 +30
+21026d | no difference
+21068d | no difference
+21245d | L1 BAD seed 78000000 step 4: DIFF 11 : was InstructionError(0, Custom(114)), now InstructionError(0, Custom(130)) FIELDS 
+21252d | L1 BAD seed 78000002 step 352: DIFF 11 : was InstructionError(0, Custom(101)), now InstructionError(0, Custom(107)) FIELDS 
+21226d | L1 BAD seed 78000005 step 230: DIFF 11 : was ok, now InstructionError(0, Custom(130)) FIELDS PFLO@104 -2017718, PFLO@112 +3447733, PFLO@120 +3447733, PFLO@128 +4023310, PFLO@place+0 +513, PFLO@place+8 +2, PFLO@place+16 +182351
+21095d | no difference
+21131d | no difference
+21150d | no difference
+21250d | L1 BAD seed 78000021 step 332: DIFF 11 : was InstructionError(0, Custom(106)), now InstructionError(0, Custom(101)) FIELDS 
+21411d | L1 BAD seed 78000000 step 9: DIFF 11 : was ok, now ok with another result FIELDS MKTP@360 +1, PFLO@104 -1
+21161d | no difference
+21171d | no difference
+21436d | L1 BAD seed 78000001 step 67: DIFF 11 : was InstructionError(0, Custom(107)), now InstructionError(0, ArithmeticOverflow) FIELDS 
+21449d | L1 BAD seed 78000000 step 144: DIFF 11 an extreme number: was InstructionError(0, Custom(114)), now InstructionError(0, ArithmeticOverflow) FIELDS 
+21212d | no difference
+21454d | L1 BAD seed 78000001 step 53: DIFF 11 writable or not: was InstructionError(0, Custom(114)), now InstructionError(0, ArithmeticOverflow) FIELDS 
+21332d | no difference
+21324d | no difference
+21486d | L1 BAD seed 78000001 step 53: DIFF 11 writable or not: was InstructionError(0, Custom(114)), now InstructionError(0, ArithmeticOverflow) FIELDS 
+21386d | no difference
+21395d | no difference
+21403d | no difference
+21420d | no difference
+21440d | no difference
+21471d | no difference
+21463d | no difference
+21655d | L1 BAD seed 78000000 step 9: DIFF 11 : was ok, now ok with another result FIELDS MKTP@360 +1, PFLO@104 -1
+21495d | no difference
+21680d | L1 BAD seed 78000000 step 222: DIFF 11 : was ok, now InstructionError(0, Custom(107)) FIELDS PFLO@104 -298465270, PFLO@112 +303866378, PFLO@120 +303866378, PFLO@128 +390284118, PFLO@place+48 +14222910, PFLO@place+72 +303866378
+21503d | no difference
+21693d | L1 BAD seed 78000000 step 222: DIFF 11 : was ok, now InstructionError(0, ArithmeticOverflow) FIELDS PFLO@104 -298465270, PFLO@112 +303866378, PFLO@120 +303866378, PFLO@128 +390284118, PFLO@place+48 +14222910, PFLO@place+72 +30
+21698d | L1 BAD seed 78000001 step 53: DIFF 11 writable or not: was InstructionError(0, Custom(114)), now InstructionError(0, ArithmeticOverflow) FIELDS 
+21568d | no difference
+21730d | L1 BAD seed 78000001 step 53: DIFF 11 writable or not: was InstructionError(0, Custom(114)), now InstructionError(0, ArithmeticOverflow) FIELDS 
+21576d | no difference
+21630d | no difference
+21639d | no difference
+21647d | no difference
+21664d | no difference
+21707d | no difference
+21684d | no difference
+21799d | L1 BAD seed 78000000 step 144: DIFF 11 a bit of the data: was InstructionError(0, Custom(114)), now InstructionError(0, ArithmeticOverflow) FIELDS 
+21715d | no difference
+21739d | no difference
+21747d | no difference
+21754d | no difference
+21854d | L1 BAD seed 78000005 step 228: DIFF 11 : was ok, now ok with another result FIELDS PFLO@104 -109617, PFLO@112 +109617, PFLO@120 +109617, PFLO@128 +155649, PFLO@place+72 +109617, PFLO@place+80 +155649, PFLO@place+88 +109617, MK
+21788d | no difference
+21806d | no difference
+21773d | no difference
+21782d | no difference
+21862d | L1 BAD seed 78000005 step 228: DIFF 11 : was ok, now ok with another result FIELDS PFLO@104 -109617, PFLO@112 +109617, PFLO@120 +109617, PFLO@128 +155649, PFLO@place+72 +109617, PFLO@place+80 +155649, PFLO@place+88 +109617, MK
+21920d | L1 BAD seed 78000000 step 4: DIFF 11 : was InstructionError(0, Custom(114)), now InstructionError(0, ArithmeticOverflow) FIELDS 
+21875d | L1 BAD seed 78000000 step 4: DIFF 11 : was InstructionError(0, Custom(114)), now InstructionError(0, ArithmeticOverflow) FIELDS 
+21808d | no difference
+21845d | no difference
+21831d | no difference
+21966d | no difference
+21975d | no difference
+22005d | L1 BAD seed 78000000 step 4: DIFF 11 : was InstructionError(0, Custom(114)), now InstructionError(0, ArithmeticOverflow) FIELDS 
+21872d | no difference
+21934d | no difference
+22043d | L1 BAD seed 78000000 step 4: DIFF 11 : was InstructionError(0, Custom(114)), now InstructionError(0, ArithmeticOverflow) FIELDS 
+21922d | no difference
+21985d | no difference
+21992d | no difference
+22002d | no difference
+22036d | L1 BAD seed 78000021 step 335: DIFF 11 : was InstructionError(0, InvalidAccountData), now InstructionError(0, ArithmeticOverflow) FIELDS 
+22118d | L1 BAD seed 78000013 step 41: DIFF 11 an extreme number: was InstructionError(0, ArithmeticOverflow), now InstructionError(0, Custom(114)) FIELDS 
+22045d | no difference
+22019d | no difference
+22057d | no difference
+22089d | no difference
+22102d | no difference
+22098d | no difference
+22105d | no difference
+22121d | no difference
+22128d | no difference
+22136d | no difference
+22174d | no difference
+22190d | no difference
+22198d | no difference
+22264d | L1 BAD seed 78000000 step 83: DIFF 11 : was ok, now ok with another result FIELDS MKTP@296 -1043
+22214d | no difference
+22269d | L1 BAD seed 78000000 step 83: DIFF 11 : was ok, now ok with another result FIELDS MKTP@296 -18446744073709
+22222d | no difference
+22271d | L1 BAD seed 78000002 step 67: DIFF 11 : was ok, now ok with another result FIELDS MKTP@296 +18446744073708
+22236d | no difference
+22250d | no difference
+22246d | no difference
+22256d | no difference
+22308d | L1 BAD seed 78000003 step 138: DIFF 11 : was ok, now ok with another result FIELDS MKTP@296 +18446744073708
+22316d | L1 BAD seed 78000000 step 83: DIFF 11 : was ok, now ok with another result FIELDS MKTP@296 -18446744073709
+22260d | no difference
+22327d | L1 BAD seed 78000000 step 222: DIFF 11 : was ok, now ok with another result FIELDS MKTP@296 -11250
+22262d | no difference
+22342d | L1 BAD seed 78000003 step 138: DIFF 11 : was ok, now ok with another result FIELDS MKTP@296 -18446744073421
+22278d | no difference
+22284d | no difference
+22373d | L1 BAD seed 78000000 step 83: DIFF 11 : was ok, now ok with another result FIELDS MKTP@296 +18446744071210
+22361d | L1 BAD seed 78000003 step 138: DIFF 11 : was ok, now ok with another result FIELDS MKTP@296 -49
+22318d | L1 BAD seed 78000021 step 307: DIFF 11 : was ok, now ok with another result FIELDS MKTP@296 -77
+22294d | no difference
+22397d | L1 BAD seed 78000000 step 83: DIFF 11 : was ok, now ok with another result FIELDS MKTP@296 +11250
+22302d | no difference
+22413d | L1 BAD seed 78000003 step 394: DIFF 11 : was ok, now ok with another result FIELDS MKTP@296 +3885
+22321d | no difference
+22336d | no difference
+22356d | no difference
+22516d | L1 BAD seed 78000002 step 318: DIFF 11 : was ok, now InstructionError(0, ArithmeticOverflow) FIELDS MKTP@320 +10000000000000, MKTP@328 +10000000000000, MKTP@336 +10000000000000, MKTP@344 +10000000000000, MKTP@352 +2, PFLO@104 
+22382d | no difference
+22391d | no difference
+22376d | no difference
+22408d | no difference
+22439d | no difference
+22490d | no difference
+22500d | no difference
+22526d | no difference
+22542d | no difference
+22550d | no difference
+22565d | no difference
+22633d | L1 BAD seed 78000003 step 354: DIFF 11 : was ok, now ok with another result FIELDS PFLO@128 +1, PFLO@place+80 +1
+22645d | L1 BAD seed 78000003 step 354: DIFF 11 : was ok, now ok with another result FIELDS PFLO@place+56 +4611683252946827904
+22573d | no difference
+22689d | L1 BAD seed 78000002 step 318: DIFF 11 : was ok, now InstructionError(0, ArithmeticOverflow) FIELDS MKTP@320 +10000000000000, MKTP@328 +10000000000000, MKTP@336 +10000000000000, MKTP@344 +10000000000000, MKTP@352 +2, PFLO@104 
+22691d | L1 BAD seed 78000005 step 228: DIFF 11 : was ok, now ok with another result FIELDS PFLO@104 -1989624, PFLO@112 +1989624, PFLO@120 +1989624, PFLO@128 +2825133, PFLO@place+72 +1989624, PFLO@place+80 +2825133, PFLO@place+88 +1989
+22589d | no difference
+22579d | no difference
+22607d | no difference
+22615d | no difference
+22621d | no difference
+22631d | no difference
+22655d | no difference
+22699d | no difference
+22715d | no difference
+22723d | no difference
+22738d | no difference
+22746d | no difference
+22752d | no difference
+22762d | no difference
+22849d | L1 BAD seed 78000001 step 145: DIFF 11 : was ok, now InstructionError(0, Custom(106)) FIELDS PFLO@104 -503777, PFLO@112 +503777, PFLO@120 +503777, PFLO@128 +579960, PFLO@place+48 +15325, PFLO@place+72 +503777, PFLO@place+80 +5
+22780d | no difference
+22866d | L1 BAD seed 78000005 step 301: DIFF 11 : was InstructionError(0, Custom(107)), now ok FIELDS MKTP@320 -69563, MKTP@328 -69563, MKTP@336 -69814, MKTP@344 -69563, PFLO@104 +1164488, PFLO@112 -746513, PFLO@120 -746513, PFLO@128 -
+22788d | no difference
+22794d | no difference
+22804d | no difference
+22879d | L1 BAD seed 78000009 step 385: DIFF 11 : was ok, now InstructionError(0, Custom(107)) FIELDS MKTP@352 -1, PFLO@104 -129642, PFLO@112 +227857, PFLO@120 +227857, PFLO@128 +659999, PFLO@place+48 +1587092, PFLO@place+72 +227857, P
+22898d | L1 BAD seed 78000001 step 140: DIFF 11 : was ok, now InstructionError(0, Custom(107)) FIELDS PFLO@104 -703580, PFLO@112 +703580, PFLO@120 +703580, PFLO@128 +809977, PFLO@place+48 +21403, PFLO@place+72 +703580, PFLO@place+80 +8
+22806d | no difference
+22818d | no difference
+22828d | no difference
+22852d | no difference
+22871d | no difference
+22882d | L1 BAD seed 78000058 step 308: DIFF 11 : was ok, now InstructionError(0, Custom(107)) FIELDS PFLO@112 -61404, PFLO@120 +634908, PFLO@128 +637364, PFLO@place+48 +4080, PFLO@place+72 +634908, PFLO@place+80 +637364, PFLO@place+88
+22901d | no difference
+22913d | no difference
+22918d | no difference
+22925d | no difference
+22928d | L1 BAD seed 78000059 step 316: DIFF 11 a bit of the data: was ok, now InstructionError(0, Custom(107)) FIELDS PFLO@112 -370648, PFLO@120 +434400, PFLO@128 +489996, PFLO@place+48 +81646, PFLO@place+72 +434400, PFLO@place+80 +48
+22939d | no difference
+22974d | L1 BAD seed 78000008 step 164: DIFF 11 : was InstructionError(0, Custom(107)), now ok FIELDS PFLO@104 +4560831, PFLO@112 -4630719, PFLO@120 -4630719, PFLO@128 -5330987, PFLO@place+48 -2295, PFLO@place+72 -4630719, PFLO@place+8
+22951d | no difference
+22968d | L1 BAD seed 78000046 step 326: DIFF 11 : was ok, now InstructionError(0, Custom(107)) FIELDS MKTP@296 +62, MKTP@320 -1636086, MKTP@328 -1636086, MKTP@336 -1636086, MKTP@344 -1636086, MKTP@400 -43758, PFLO@104 +21879, PFLO@128 
+22954d | no difference
+22960d | no difference
+23054d | L1 BAD seed 78000005 step 352: DIFF 11 : was ok, now InstructionError(0, Custom(107)) FIELDS PFLO@104 +733887200, PFLO@112 +71598730, PFLO@120 +71598730, PFLO@128 +101665386, PFLO@place+48 -33933, PFLO@place+56 +105105156302, 
+22966d | no difference
+23019d | no difference
+23012d | no difference
+23037d | no difference
+23040d | no difference
+23046d | no difference
+23490d | L1 BAD seed 78000000 step 88: DIFF 11 : was InstructionError(0, InvalidArgument), now InstructionError(0, Custom(103)) FIELDS 
+23507d | L1 BAD seed 78000000 step 4: DIFF 11 : was InstructionError(0, Custom(114)), now InstructionError(0, InvalidRealloc) FIELDS 
+23052d | no difference
+23095d | no difference
+23102d | no difference
+23559d | L1 BAD seed 78000000 step 4: DIFF 11 : was InstructionError(0, Custom(114)), now InstructionError(0, InvalidRealloc) FIELDS 
+23138d | no difference
+23168d | no difference
+23164d | no difference
+23478d | no difference
+23494d | no difference
+23526d | no difference
+23516d | no difference
+23569d | no difference
+23579d | no difference
+23777d | no difference
+23767d | no difference
+23782d | no difference
+23787d | no difference
+23772d | no difference
+23965d | L1 BAD seed 78000005 step 332: DIFF 11 : was ok, now ok with another result FIELDS PFLO@104 -426416, PFLO@112 +426416, PFLO@place+88 +426416
+23792d | no difference
+23797d | no difference
+23802d | no difference
+23812d | no difference
+23807d | no difference
+23917d | no difference
+23956d | no difference
+23987d | no difference
+23986d | no difference
+23976d | no difference
+24100d | no difference
+24116d | no difference
+24126d | no difference
+24127d | no difference
+24281d | no difference
+24240d | no difference
+24293d | no difference
+24478d | no difference
+24236d | no difference
+24564d | L1 BAD seed 78000000 step 210: DIFF 11 two accounts swapped: was InstructionError(0, InvalidAccountData), now InstructionError(0, IllegalOwner) FIELDS 
+24482d | no difference
+24526d | no difference
+24553d | no difference
+24530d | no difference
+24580d | L1 BAD seed 78000000 step 9: DIFF 11 the last accounts in another order: was InstructionError(0, InvalidAccountData), now InstructionError(0, IllegalOwner) FIELDS 
+24555d | no difference
+24560d | no difference
+24572d | no difference
+24576d | no difference
+24562d | no difference
+24636d | L1 BAD seed 78000003 step 88: DIFF 11 of another DEX: was InstructionError(0, InvalidAccountData), now InstructionError(0, InvalidArgument) FIELDS 
+24574d | no difference
+24578d | no difference
+24665d | L1 BAD seed 78000002 step 139: DIFF 11 data cut or longer: was InstructionError(0, InvalidInstructionData), now InstructionError(0, InvalidAccountData) FIELDS 
+24726d | L1 BAD seed 78000003 step 359: DIFF 11 an account missing: was InstructionError(0, InvalidArgument), now InstructionError(0, Custom(108)) FIELDS 
+24736d | L1 BAD seed 78000003 step 325: DIFF 11 an account missing: was InstructionError(0, InvalidArgument), now InstructionError(0, Custom(130)) FIELDS 
+24596d | no difference
+24600d | no difference
+24598d | no difference
+24602d | no difference
+24609d | no difference
+24627d | no difference
+24660d | no difference
+24772d | L1 BAD seed 78000059 step 311: DIFF 11 : was InstructionError(0, Custom(107)), now ok FIELDS PFLO@104 -139879293, PFLO@112 +87215564, PFLO@120 +87215564, PFLO@128 +98377966, PFLO@place+0 +256, PFLO@place+48 +16674532, PFLO@pla
+24780d | no difference
+24797d | no difference
+24803d | no difference
+24784d | no difference
+24788d | no difference
+24853d | no difference
+24953d | L1 BAD seed 78000001 step 145: DIFF 11 : was ok, now InstructionError(0, Custom(106)) FIELDS PFLO@104 -503777, PFLO@112 +503777, PFLO@120 +503777, PFLO@128 +579960, PFLO@place+48 +15325, PFLO@place+72 +503777, PFLO@place+80 +5
+24947d | L1 BAD seed 78000001 step 145: DIFF 11 : was ok, now InstructionError(0, Custom(106)) FIELDS PFLO@104 -503777, PFLO@112 +503777, PFLO@120 +503777, PFLO@128 +579960, PFLO@place+48 +15325, PFLO@place+72 +503777, PFLO@place+80 +5
+24967d | L1 BAD seed 78000009 step 385: DIFF 11 : was ok, now InstructionError(0, Custom(107)) FIELDS MKTP@352 -1, PFLO@104 -129642, PFLO@112 +227857, PFLO@120 +227857, PFLO@128 +659999, PFLO@place+48 +1587092, PFLO@place+72 +227857, P
+24866d | no difference
+24841d | no difference
+24989d | L1 BAD seed 78000001 step 140: DIFF 11 : was ok, now InstructionError(0, Custom(107)) FIELDS PFLO@104 -703580, PFLO@112 +703580, PFLO@120 +703580, PFLO@128 +809977, PFLO@place+48 +21403, PFLO@place+72 +703580, PFLO@place+80 +8
+24995d | L1 BAD seed 78000001 step 140: DIFF 11 : was ok, now InstructionError(0, Custom(107)) FIELDS PFLO@104 -703580, PFLO@112 +703580, PFLO@120 +703580, PFLO@128 +809977, PFLO@place+48 +21403, PFLO@place+72 +703580, PFLO@place+80 +8
+24880d | no difference
+25015d | L1 BAD seed 78000000 step 9: DIFF 11 : was ok, now InstructionError(0, Custom(107)) FIELDS MKTP@320 -23783093, MKTP@328 -23783093, MKTP@336 -23783093, MKTP@344 -23783093, MKTP@352 -2, PFLO@104 +12015406, PFLO@112 -12015406, PF
+24894d | no difference
+24922d | no difference
+24908d | no difference
+25003d | L1 BAD seed 78000018 step 190: DIFF 11 : was InstructionError(0, Custom(107)), now ok FIELDS PFLO@112 +2268, PFLO@120 +5000000, PFLO@128 +5000000, PFLO@place+0 +513, PFLO@place+8 +9, PFLO@place+16 +16880696020149890821, PFLO@p
+24942d | no difference
+24981d | no difference
+25005d | no difference
+25316d | no difference
+25319d | no difference
+25321d | no difference
+25329d | no difference
+25343d | no difference
+25328d | no difference
+25363d | no difference
+25423d | no difference
+25430d | no difference
+25439d | no difference
+25517d | no difference
+25509d | no difference
+25578d | no difference
+25569d | no difference
+25586d | no difference
+25602d | no difference
+25644d | no difference
+25622d | no difference
+25655d | no difference
+25695d | no difference
+25679d | no difference
+25703d | no difference
+25718d | no difference
+25719d | no difference
+25734d | no difference
+25746d | no difference
+25742d | no difference
+25747d | no difference
+25757d | no difference
+25773d | no difference
+25782d | no difference
+25788d | no difference
+25807d | no difference
+26111d | L1 BAD seed 78000003 step 246: DIFF 10 : was ok, now ok with another result FIELDS PFLO@place+56 -1846412540000
+25809d | no difference
+25821d | no difference
+25819d | no difference
+26011d | no difference
+25999d | no difference
+26021d | no difference
+26101d | no difference
+26093d | no difference
+26240d | no difference
+26186d | no difference
+26178d | no difference
+26249d | no difference
+26274d | no difference
+26257d | no difference
+26323d | no difference
+26294d | no difference
+26370d | no difference
+26315d | no difference
+26362d | no difference
+26346d | no difference
+26386d | no difference
+26403d | no difference
+26411d | no difference
+26427d | no difference
+26450d | no difference
+26464d | no difference
+26458d | no difference
+26481d | no difference
+26483d | no difference
+26506d | no difference
+26509d | no difference
+26522d | no difference
+26530d | no difference
+26551d | no difference
+26558d | no difference
+26566d | no difference
+26726d | no difference
+26564d | no difference
+26757d | no difference
+26761d | no difference
+26765d | no difference
+26786d | no difference
+26782d | no difference
+26800d | no difference
+26802d | no difference
+26806d | no difference
+26808d | no difference
+26816d | no difference
+26822d | no difference
+26833d | no difference
+26836d | no difference
+27057d | L1 BAD seed 78000001 step 175: DIFF 09 an account too many: was InstructionError(0, InvalidArgument), now InstructionError(0, Custom(109)) FIELDS 
+26847d | no difference
+26876d | no difference
+26892d | no difference
+27115d | L1 BAD seed 78000007 step 39: DIFF 09 data cut or longer: was InstructionError(0, InvalidInstructionData), now InstructionError(0, Custom(102)) FIELDS 
+26915d | no difference
+27118d | L1 BAD seed 78000001 step 354: DIFF 09 no signature: was InstructionError(0, MissingRequiredSignature), now InstructionError(0, Custom(108)) FIELDS 
+26903d | no difference
+26927d | no difference
+27056d | no difference
+27065d | no difference
+27061d | no difference
+27113d | no difference
+27140d | L1 BAD seed 78000015 step 252: DIFF 09 two accounts swapped: was InstructionError(0, InvalidAccountData), now InstructionError(0, IllegalOwner) FIELDS 
+27170d | L1 BAD seed 78000012 step 271: DIFF 09 somebody else signs: was InstructionError(0, Custom(102)), now InstructionError(0, Custom(108)) FIELDS 
+27134d | no difference
+27132d | no difference
+27202d | L1 BAD seed 78000002 step 236: DIFF 09 : was InstructionError(0, Custom(103)), now ok FIELDS 
+27150d | no difference
+27148d | no difference
+27410d | L1 BAD seed 78000000 step 239: DIFF 08 an account too many: was InstructionError(0, InvalidArgument), now InstructionError(0, MissingRequiredSignature) FIELDS 
+27138d | no difference
+27195d | no difference
+27154d | no difference
+27468d | L1 BAD seed 78000005 step 335: DIFF 08 data cut or longer: was InstructionError(0, InvalidInstructionData), now InstructionError(0, Custom(1)) FIELDS 
+27197d | no difference
+27217d | no difference
+27253d | no difference
+27409d | no difference
+27414d | no difference
+27466d | no difference
+27418d | no difference
+27516d | L1 BAD seed 78000000 step 29: DIFF 08 writable or not: was ok, now InstructionError(0, Custom(101)) FIELDS MKTP@368 -500000001, 7�g@64 -500000001, 7�g@64 +500000001
+27517d | L1 BAD seed 78000000 step 370: DIFF 08 : was InstructionError(0, Custom(1)), now InstructionError(0, Custom(101)) FIELDS 
+27534d | L1 BAD seed 78000006 step 396: DIFF 08 another account: was InstructionError(0, Custom(113)), now InstructionError(0, Custom(103)) FIELDS 
+27485d | no difference
+27487d | no difference
+27493d | no difference
+27544d | L1 BAD seed 78000004 step 313: DIFF 08 : was InstructionError(0, Custom(103)), now ok FIELDS 
+27550d | L1 BAD seed 78000002 step 150: DIFF 08 : was InstructionError(0, ArithmeticOverflow), now InstructionError(0, Custom(1)) FIELDS 
+27737d | L1 BAD seed 78000000 step 133: DIFF 07 : was ok, now InstructionError(0, Custom(122)) FIELDS -���@64 -990245986, -���@64 +990245986, PFLO@104 +990245986
+27491d | no difference
+27501d | no difference
+27503d | no difference
+27507d | no difference
+27825d | L1 BAD seed 78000002 step 344: DIFF 07 : was InstructionError(0, Custom(107)), now InstructionError(0, Custom(122)) FIELDS 
+27537d | no difference
+27539d | no difference
+27776d | L1 BAD seed 78000040 step 370: DIFF 07 : was ok, now InstructionError(0, Custom(122)) FIELDS PFLO@104 +10828885, ���@64 -10828885, ���@64 +10828885
+27809d | L1 BAD seed 78000000 step 133: DIFF 07 : was ok, now InstructionError(0, Custom(122)) FIELDS -���@64 -990245986, -���@64 +990245986, PFLO@104 +990245986
+27575d | no difference
+27775d | no difference
+27836d | L1 BAD seed 78000009 step 183: DIFF 07 : was ok, now InstructionError(0, Custom(122)) FIELDS �4S!@64 +9987568553, PFLO@104 +9987568553, �4S!@64 -9987568553
+27843d | L1 BAD seed 78000002 step 328: DIFF 07 : was InstructionError(0, Custom(107)), now InstructionError(0, Custom(122)) FIELDS 
+27796d | no difference
+27798d | no difference
+27806d | no difference
+27800d | no difference
+27826d | no difference
+27804d | no difference
+27906d | L1 BAD seed 78000005 step 354: DIFF 07 a bit of the data: was InstructionError(0, Custom(108)), now InstructionError(0, Custom(122)) FIELDS 
+27863d | no difference
+27865d | no difference
+27861d | no difference
+27875d | no difference
+27867d | no difference
+27890d | no difference
+27903d | no difference
+27881d | no difference
+27951d | L1 BAD seed 78000000 step 143: DIFF 07 : was ok, now InstructionError(0, Custom(122)) FIELDS PFLO@104 +98696000, -���@64 +98696000, -���@64 -98696000
+27887d | no difference
+27967d | L1 BAD seed 78000014 step 42: DIFF 07 : was ok, now InstructionError(0, Custom(122)) FIELDS 9�$@64 +50576124, PFLO@104 +50576124, 9�$@64 -50576124
+27908d | no difference
+27932d | L1 BAD seed 78000051 step 112: DIFF 07 : was ok, now InstructionError(0, Custom(122)) FIELDS h�=@64 +11901210, PFLO@104 +11901210, h�=@64 -11901210
+27911d | no difference
+27933d | no difference
+27946d | no difference
+27954d | no difference
+27941d | no difference
+28024d | L1 BAD seed 78000000 step 143: DIFF 07 : was ok, now InstructionError(0, Custom(122)) FIELDS PFLO@104 +98696000, -���@64 +98696000, -���@64 -98696000
+27970d | no difference
+28045d | L1 BAD seed 78000000 step 133: DIFF 07 : was ok, now InstructionError(0, Custom(122)) FIELDS -���@64 -990245986, -���@64 +990245986, PFLO@104 +990245986
+27986d | no difference
+28057d | L1 BAD seed 78000001 step 232: DIFF 07 : was ok, now InstructionError(0, Custom(122)) FIELDS PFLO@104 +476560, U	5@64 +476560, U	5@64 -476560
+27988d | no difference
+27996d | no difference
+28008d | no difference
+28002d | no difference
+28011d | no difference
+28027d | no difference
+28093d | L1 BAD seed 78000000 step 143: DIFF 07 : was ok, now InstructionError(0, Custom(122)) FIELDS PFLO@104 +98696000, -���@64 +98696000, -���@64 -98696000
+28043d | no difference
+28069d | L1 BAD seed 78000051 step 112: DIFF 07 : was ok, now InstructionError(0, Custom(122)) FIELDS h�=@64 +11901210, PFLO@104 +11901210, h�=@64 -11901210
+28074d | L1 BAD seed 78000051 step 112: DIFF 07 : was ok, now InstructionError(0, Custom(122)) FIELDS h�=@64 +11901210, PFLO@104 +11901210, h�=@64 -11901210
+28055d | no difference
+28075d | no difference
+28083d | no difference
+28109d | L1 BAD seed 78000031 step 18: DIFF 07 : was ok, now InstructionError(0, Custom(122)) FIELDS ˃B�@64 +75106131, ˃B�@64 -75106131, PFLO@104 +75106131
+28088d | no difference
+28096d | no difference
+28127d | no difference
+28164d | L1 BAD seed 78000000 step 143: DIFF 07 : was ok, now InstructionError(0, Custom(122)) FIELDS PFLO@104 +98696000, -���@64 +98696000, -���@64 -98696000
+28112d | no difference
+28185d | L1 BAD seed 78000000 step 133: DIFF 07 : was ok, now InstructionError(0, Custom(122)) FIELDS -���@64 -990245986, -���@64 +990245986, PFLO@104 +990245986
+28129d | no difference
+28197d | L1 BAD seed 78000002 step 26: DIFF 07 : was InstructionError(0, Custom(108)), now InstructionError(0, Custom(122)) FIELDS 
+28137d | no difference
+28143d | no difference
+28149d | no difference
+28230d | L1 BAD seed 78000000 step 133: DIFF 07 : was ok, now InstructionError(0, Custom(107)) FIELDS -���@64 -990245986, -���@64 +990245986, PFLO@104 +990245986
+28320d | L1 BAD seed 78000003 step 99: DIFF 07 : was InstructionError(0, Custom(122)), now ok FIELDS [J��@64 +891889637, [J��@64 -891889637, PFLO@104 -891889637
+28152d | no difference
+28167d | no difference
+28195d | no difference
+28207d | L1 BAD seed 78000051 step 112: DIFF 07 : was ok, now InstructionError(0, Custom(122)) FIELDS h�=@64 +11901210, PFLO@104 +11901210, h�=@64 -11901210
+28183d | no difference
+28419d | L1 BAD seed 78000000 step 213: DIFF 07 an account missing: was InstructionError(0, NotEnoughAccountKeys), now InstructionError(0, Custom(109)) FIELDS 
+28227d | no difference
+28331d | L1 BAD seed 78000043 step 194: DIFF 07 another account: was InstructionError(0, Custom(122)), now ok FIELDS ��@64 +3344178653, ��@64 -3344178653, PFLO@104 -3344178653
+28478d | L1 BAD seed 78000000 step 198: DIFF 07 data cut or longer: was InstructionError(0, InvalidInstructionData), now InstructionError(0, Custom(108)) FIELDS 
+28228d | no difference
+28353d | no difference
+28500d | L1 BAD seed 78000001 step 357: DIFF 07 writable or not: was InstructionError(0, InvalidAccountData), now InstructionError(0, Custom(103)) FIELDS 
+28342d | no difference
+28474d | no difference
+28364d | no difference
+28375d | no difference
+28423d | no difference
+28557d | L1 BAD seed 78000000 step 21: DIFF 07 : was InstructionError(0, Custom(103)), now InstructionError(0, Custom(122)) FIELDS 
+28526d | L1 BAD seed 78000007 step 352: DIFF 07 of another DEX: was InstructionError(0, Custom(127)), now InstructionError(0, Custom(112)) FIELDS 
+28494d | no difference
+28492d | no difference
+28508d | no difference
+28498d | no difference
+28780d | L1 BAD seed 78000004 step 72: DIFF 06 an account too many: was InstructionError(0, InvalidArgument), now InstructionError(0, MissingRequiredSignature) FIELDS 
+28514d | no difference
+28550d | no difference
+28552d | no difference
+28838d | L1 BAD seed 78000000 step 379: DIFF 06 data cut or longer: was InstructionError(0, InvalidInstructionData), now InstructionError(0, Custom(1)) FIELDS 
+28580d | no difference
+28624d | no difference
+28779d | no difference
+28863d | L1 BAD seed 78000011 step 321: DIFF 06 writable or not: was InstructionError(0, InvalidAccountData), now InstructionError(0, ReadonlyDataModified) FIELDS 
+28788d | no difference
+28784d | no difference
+28898d | L1 BAD seed 78000000 step 91: DIFF 06 a forged copy: was InstructionError(0, Custom(113)), now InstructionError(0, ExternalAccountDataModified) FIELDS 
+28884d | L1 BAD seed 78000005 step 80: DIFF 06 of another DEX: was InstructionError(0, Custom(127)), now InstructionError(0, Custom(113)) FIELDS 
+28857d | no difference
+28855d | no difference
+28908d | L1 BAD seed 78000000 step 279: DIFF 06 : was InstructionError(0, Custom(103)), now ok FIELDS 
+28914d | L1 BAD seed 78000000 step 199: DIFF 06 : was InstructionError(0, ArithmeticOverflow), now InstructionError(0, Custom(1)) FIELDS 
+28836d | no difference
+29099d | L1 BAD seed 78000001 step 184: DIFF 05 an account too many: was InstructionError(0, InvalidArgument), now InstructionError(0, Custom(100)) FIELDS 
+28861d | no difference
+28871d | no difference
+28877d | no difference
+28901d | no difference
+28903d | no difference
+29147d | L1 BAD seed 78000016 step 378: DIFF 05 the last accounts in another order: was InstructionError(0, IllegalOwner), now InstructionError(0, InvalidAccountData) FIELDS 
+29098d | no difference
+28939d | no difference
+29107d | no difference
+29103d | no difference
+29131d | no difference
+29157d | L1 BAD seed 78000003 step 73: DIFF 05 writable or not: was InstructionError(0, InvalidAccountData), now InstructionError(0, ReadonlyDataModified) FIELDS 
+29153d | L1 BAD seed 78000009 step 187: DIFF 05 the last accounts in another order: was InstructionError(0, Custom(100)), now InstructionError(0, InvalidAccountData) FIELDS 
+29135d | no difference
+29169d | L1 BAD seed 78000017 step 308: DIFF 05 another account: was InstructionError(0, InvalidAccountData), now InstructionError(0, AccountAlreadyInitialized) FIELDS 
+29149d | no difference
+29151d | no difference
+29155d | no difference
+29167d | no difference
+29175d | no difference
+29334d | no difference
+29337d | no difference
+29335d | no difference
+29341d | no difference
+29363d | no difference
+29366d | no difference
+29370d | no difference
+29386d | no difference
+29384d | no difference
+29390d | no difference
+29372d | no difference
+29395d | no difference
+29398d | no difference
+29400d | no difference
+29402d | no difference
+29409d | no difference
+29440d | no difference
+29441d | no difference
+29444d | no difference
+29503d | L1 BAD seed 78000000 step 36: DIFF 04 : was ok, now InstructionError(0, Custom(104)) FIELDS MKTP@280 -82131, MKTP@288 -2, MKTP@304 -821310000, MKTP@312 +821310000
+29457d | no difference
+29474d | L1 BAD seed 78000035 step 153: DIFF 04 : was ok, now ok with another result FIELDS MKTP@296 -25
+29448d | no difference
+29466d | no difference
+29489d | no difference
+29486d | no difference
+29500d | no difference
+29523d | no difference
+29515d | no difference
+29534d | no difference
+29513d | no difference
+29537d | no difference
+29541d | no difference
+29545d | no difference
+29634d | L1 BAD seed 78000000 step 1: DIFF 04 : was ok, now InstructionError(0, ArithmeticOverflow) FIELDS MKTP@288 -12
+29607d | L1 BAD seed 78000001 step 84: DIFF 04 : was ok, now InstructionError(0, ArithmeticOverflow) FIELDS MKTP@280 -880146, MKTP@288 -2, MKTP@304 -8801530000, MKTP@312 +8801530000
+29560d | no difference
+29580d | no difference
+29664d | L1 BAD seed 78000000 step 1: DIFF 04 : was ok, now InstructionError(0, ArithmeticOverflow) FIELDS MKTP@280 +5000000, MKTP@288 -9, MKTP@304 +50000000000, MKTP@312 -50000000000
+29562d | no difference
+29582d | no difference
+29587d | no difference
+29597d | no difference
+29637d | no difference
+29601d | no difference
+29685d | no difference
+29714d | L1 BAD seed 78000000 step 36: DIFF 04 : was ok, now ok with another result FIELDS MKTP@296 -825
+29641d | no difference
+29688d | no difference
+29696d | no difference
+29672d | no difference
+29681d | no difference
+29719d | L1 BAD seed 78000003 step 36: DIFF 04 : was ok, now ok with another result FIELDS MKTP@296 +368934881474136302
+29725d | L1 BAD seed 78000003 step 3: DIFF 04 : was ok, now ok with another result FIELDS MKTP@296 -368934881474191032
+29709d | no difference
+29711d | no difference
+29718d | no difference
+29721d | no difference
+29751d | no difference
+29783d | no difference
+29835d | L1 BAD seed 78000000 step 44: DIFF 04 : was ok, now ok with another result FIELDS MKTP@296 -825
+29786d | no difference
+29733d | no difference
+29840d | L1 BAD seed 78000002 step 18: DIFF 04 : was ok, now ok with another result FIELDS MKTP@296 +368934881474177783
+29846d | L1 BAD seed 78000003 step 4: DIFF 04 : was ok, now ok with another result FIELDS MKTP@296 -368934881474191032
+29794d | no difference
+29807d | no difference
+29832d | L1 BAD seed 78000035 step 153: DIFF 04 : was ok, now ok with another result FIELDS MKTP@296 -25
+30012d | L1 BAD seed 78000002 step 23: DIFF 02 an account too many: was InstructionError(0, InvalidArgument), now InstructionError(0, IllegalOwner) FIELDS 
+29817d | no difference
+29826d | no difference
+29839d | no difference
+29854d | no difference
+29842d | no difference
+30011d | no difference
+30016d | no difference
+30056d | L1 BAD seed 78000017 step 7: DIFF 02 the last accounts in another order: was InstructionError(0, InvalidAccountData), now InstructionError(0, IllegalOwner) FIELDS 
+30054d | L1 BAD seed 78000026 step 398: DIFF 02 data cut or longer: was InstructionError(0, InvalidInstructionData), now InstructionError(0, AccountAlreadyInitialized) FIELDS 
+29872d | no difference
+30078d | L1 BAD seed 78000011 step 72: DIFF 02 two accounts swapped: was InstructionError(0, InvalidAccountData), now InstructionError(0, MissingRequiredSignature) FIELDS 
+30020d | no difference
+30050d | no difference
+30072d | no difference
+30070d | no difference
+30076d | no difference
+30088d | no difference
+30090d | no difference
+30105d | no difference
+30094d | no difference
+30110d | no difference
+30169d | no difference
+30191d | L1 BAD seed 78000040 step 49: DIFF 02 an extreme number: was InstructionError(0, Custom(103)), now ok FIELDS @0 +1347701581, @8 +3, @16 +2924479903000646585, @24 +14501987408760891569, @32 +4240054108030010
+30112d | no difference
+30190d | no difference
+30194d | no difference
+30193d | no difference
+30192d | no difference
+30216d | no difference
+30213d | no difference
+30218d | no difference
+30220d | no difference
+30222d | no difference
+30228d | no difference
+30232d | no difference
+30234d | no difference
+30242d | no difference
+30226d | no difference
+30236d | no difference
+30256d | no difference
+30258d | no difference
+30251d | no difference
+30261d | no difference
+30266d | no difference
+30268d | no difference
+30263d | no difference
+30270d | no difference
+30275d | no difference
+30277d | no difference
+30280d | no difference
+30282d | no difference
+30285d | no difference
+30292d | no difference
+30294d | no difference
+30287d | no difference
+30297d | no difference
+30299d | no difference
+30600d | no difference
+30302d | no difference
+30606d | no difference
+30603d | no difference
+30609d | no difference
+30624d | no difference
+30631d | no difference
+30639d | no difference
+30695d | no difference
+30686d | no difference
+30691d | no difference
+30696d | no difference
+30712d | no difference
+30703d | no difference
+30713d | no difference
+30799d | no difference
+30805d | no difference
+31015d | no difference
+31011d | no difference
+31126d | L1 BAD seed 78000000 step 369: DIFF 00 no signature: was InstructionError(0, MissingRequiredSignature), now InstructionError(0, AccountAlreadyInitialized) FIELDS 
+31108d | no difference
+31020d | no difference
+31138d | L1 BAD seed 78000001 step 306: DIFF 00 another token program: was InstructionError(0, AccountAlreadyInitialized), now InstructionError(0, IllegalOwner) FIELDS 
+31112d | no difference
+31093d | no difference
+31116d | no difference
+31124d | L1 BAD seed 78000048 step 27: DIFF 00 writable or not: was InstructionError(0, InvalidAccountData), now InstructionError(0, AccountAlreadyInitialized) FIELDS 
+31114d | L1 BAD seed 78000048 step 27: DIFF 00 writable or not: was InstructionError(0, InvalidAccountData), now InstructionError(0, AccountAlreadyInitialized) FIELDS 
+31132d | no difference
+31136d | no difference
+31140d | no difference
+31143d | no difference
+31146d | no difference
+31154d | no difference
+31134d | no difference
+31144d | no difference
+31160d | no difference
+31162d | no difference
+31173d | no difference
+31175d | no difference
+31177d | no difference
+31201d | no difference
+31199d | no difference
+31230d | no difference
+31236d | no difference
+31242d | no difference
+31275d | no difference
+31294d | no difference
+31312d | no difference
+31321d | no difference
+31303d | no difference

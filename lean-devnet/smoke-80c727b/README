@@ -1,0 +1,32 @@
+percolator-lean Core, two files of the same source: old 5ffbf727 (252,416 bytes, 17bdfc1), new 0a338223 (252,384 bytes, 80c727b).
+LiteSVM only, nothing sent to a network.
+
+RESULT
+  The two files do the same. No difference in result code, account bytes, logs and events, inner calls or return data. The new one needs up to 8 compute units less, never more.
+  The stretch belongs to op 23, TradeWithMatcher. It is not the liquidation: the function has one caller (instruction 6829), and 76,624 calls of op 12 and 157,795 of op 15 (takeover) never entered the stretch.
+
+WHERE THEY DIFFER (outside.py)
+  Only in one function, instructions 3485 to 6582 of the old file: the second pass of op 23, which fills the matcher's quotes. The first difference in what is done is at 3928, the last at 6302. Everything else is the same instruction by instruction, once the call distances are moved by the 4 instructions that are gone. Section names and sizes are the same, only .text differs.
+  Inside: the same 311 conditional jumps, 41 calls and 79 exits. Values lie in other stack slots and registers, some loads and stores are in another order.
+
+1. THE SAME ON EVERY PATH (same.py)
+  A small checker walks both versions of the function in step, through every path, also those that no run reaches. It asks for the same branch on the same values, the same stores outside the frame in the same order, the same calls with the same arguments, the same result. Answer: SAME (613 pairs of places).
+  It assumes: pointers that do not come from the frame register do not point into this function's frame, and a called function touches of the frame only what lies at or above a frame pointer it was given. It is my own tool, not a certified one.
+  Would it notice? Each of the function's 3,093 instructions of the new file left out, one at a time: 3,022 noticed. The other 71 change nothing: values loaded twice, jumps to the next instruction, moves of a register to itself, four loads that are overwritten before use (planted-same.txt; sorted by kind).
+
+2. IDENTICAL INPUTS (pair-11 to -13.txt)
+  The harness of ../smoke-5b6d71e with a second world that runs the new file: 3,600 worlds of 600 steps, 40% of the steps op 23, all 23 operations. Every call goes to both. Beside each op 23 call there are often six more with numbers in the market, the portfolios, the matcher's answer or the data that no history leaves there; afterwards everything is put back.
+  22,672,044 transactions compared. 2,983,024 of them ran inside the stretch, read from the register trace of the VM, not guessed. All were op 23.
+    645,408 accepted, 2,337,616 refused inside or after the stretch: 60,905 ArithmeticOverflow, 632,657 InvalidAccountData, 302,015 InvalidArgument, 101, 106, 107, 108, 114 and 130.
+    A market of the call had a side without open contracts: 1,161,904, of these 133,181 accepted.
+    How far: 1,914,729 reached the first instruction that really differs (between 3617 and 3928 only jump distances do), 1,405,773 reached the end, where the market's fields are written.
+  Helpers (multiply and divide): 38 calls in the stretch can fail; 13 of them did fail in these runs, 30,427 times. The other 25 never failed, also with odd numbers.
+  Compute units, new less old: 0 or -2 mostly, -4, -6, twice -8. Calls that do not enter the stretch: always 0.
+  Reached: 2,545 of 2,661 instructions and 545 of 608 ways of the conditional jumps, in both files the same ones (ways.txt has the rest). For the rest there is only the checker of point 1.
+  Would it notice? 304 jumps of the new file's stretch left out, one at a time, 10 worlds each: 181 noticed, 123 not. The unbroken copy: no difference. These runs were short; the counted ones are 360 times as long. (Runs without a difference end in planted.txt with "panicked at land1.rs:1099": that is the check at the very end that every operation was accepted at least once, which 10 worlds do not reach.)
+
+NOT COVERED
+  Whether the source is right: this compares two files, nothing else. The rules for money were judged on the old file only, here and in ../smoke-5b6d71e. They carry over to the new one through points 1 and 2. Other .so files of 80c727b. Devnet.
+  LiteSVM here is a copy with the register trace switched on. One module of it, a text filter for traces, is replaced by a stub, because a crate for it is not on this machine.
+
+RUN AGAIN   KIT with ../smoke-5b6d71e in place, add the files of this folder; ./buildpair.sh; ./runpair.sh 300 600 11 <file for the jumps>; ./same.py <old> <new> 3485 3485 6582 6578; ./outside.py <old> <new>; ./plantpair.sh <nd>; ./plantsame.sh <nd>. ways.py wants listings made with dis.py.

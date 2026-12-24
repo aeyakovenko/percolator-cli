@@ -1,0 +1,15 @@
+## 101-4
+L1 WIND seed 101050172 step 483: 10: InstructionError(0, Custom(107)); 12: InstructionError(0, Custom(106)); age of the holders' other markets: ["201 of 4"]; after winding these down, same slot, no signature: Ok(10)
+L1 a market driven through its end false: 1
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 138 filtered out; finished in 211.86s
+## 103-0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 138 filtered out; finished in 131.94s
+## 103-4
+L1 WIND seed 103070524 step 358: 10: InstructionError(0, Custom(107)); 12: InstructionError(0, Custom(106)); age of the holders' other markets: ["100 of 4"]; after winding these down, same slot, no signature: Ok(12)
+L1 WIND seed 103070703 step 341: 10: InstructionError(0, Custom(107)); 12: InstructionError(0, Custom(106)); age of the holders' other markets: ["22 of 4", "22 of 4"]; after winding these down, same slot, no signature: Ok(7)
+L1 a market driven through its end false: 2
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 138 filtered out; finished in 120.97s
+## 105-4
+L1 WIND seed 105070019 step 3593: 10: InstructionError(0, Custom(107)); 12: InstructionError(0, Custom(106)); age of the holders' other markets: ["26 of 4"]; after winding these down, same slot, no signature: Ok(4)
+L1 a market driven through its end false: 1
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 138 filtered out; finished in 34.27s

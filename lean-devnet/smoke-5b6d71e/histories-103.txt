@@ -1,0 +1,261 @@
+L1 CU 02: 782
+L1 CU 04: 1258
+L1 CU 05: 1177
+L1 CU 06: 1926
+L1 CU 07: 7018
+L1 CU 08: 1931
+L1 CU 09: 2046
+L1 CU 10: 16784
+L1 CU 11: 32310
+L1 CU 12: 16101
+L1 CU 13: 977
+L1 CU 14: 388
+L1 CU 15: 17069
+L1 CU 16: 541
+L1 CU 17: 982
+L1 CU 19: 471
+L1 CU 21: 2058
+L1 CU 22: 472
+L1 CU 23: 26506
+L1 CU 24: 1945
+L1 CU 25: 2060
+L1 CU 26: 461
+L1 a market driven through its end false: 2
+L1 a market driven through its end true: 38183
+L1 batches false: 38475
+L1 batches true: 4574
+L1 books checked: 22601301
+L1 buffer paid: 8068
+L1 class a bit of the data no: 98904
+L1 class a bit of the data yes: 17343
+L1 class a forged copy no: 106120
+L1 class a forged copy yes: 2
+L1 class an account missing no: 146164
+L1 class an account missing yes: 2325
+L1 class an account too many no: 146872
+L1 class an account too many yes: 1333
+L1 class an account twice no: 116277
+L1 class an account twice yes: 4
+L1 class an extreme number no: 104874
+L1 class an extreme number yes: 17207
+L1 class another account no: 145922
+L1 class another account yes: 2015
+L1 class another token program no: 41151
+L1 class data cut or longer no: 140402
+L1 class data cut or longer yes: 7150
+L1 class no signature no: 127902
+L1 class of another DEX no: 105944
+L1 class of another DEX yes: 2727
+L1 class somebody else signs no: 112060
+L1 class somebody else signs yes: 543
+L1 class the last accounts in another order no: 145235
+L1 class the last accounts in another order yes: 2583
+L1 class the same program elsewhere no: 105868
+L1 class two accounts swapped no: 116342
+L1 class two accounts swapped yes: 64
+L1 class writable or not no: 129049
+L1 class writable or not yes: 19382
+L1 crash 06 a forged copy InstructionError(0, ExternalAccountDataModified): 1088
+L1 crash 07 a forged copy InstructionError(0, ExternalAccountDataModified): 924
+L1 crash 08 a forged copy InstructionError(0, ExternalAccountDataModified): 354
+L1 crash 09 a forged copy InstructionError(0, ExternalAccountDataModified): 48
+L1 crash 21 a forged copy InstructionError(0, ExternalAccountDataModified): 102
+L1 crash 24 a forged copy InstructionError(0, ExternalAccountDataModified): 444
+L1 crash 25 a forged copy InstructionError(0, ExternalAccountDataModified): 33
+L1 exit one: ended: 47991
+L1 exit: calls for one market: 25
+L1 exit: markets closed: 788447
+L1 exit: markets ended: 740456
+L1 exit: owned by a program, skipped: 142
+L1 exit: withdrawals: 741499
+L1 exit: worlds left empty: 48000
+L1 fills held against the data, op 11: 246094
+L1 fills held against the data, op 23: 194100
+L1 free money out: 64816
+L1 insurance lent: 87601
+L1 op 00 no: 19111
+L1 op 00 yes: 24000
+L1 op 02 no: 2166
+L1 op 02 yes: 131422
+L1 op 04 no: 46484
+L1 op 04 yes: 13253667
+L1 op 05 no: 2969
+L1 op 05 yes: 174383
+L1 op 06 no: 39755
+L1 op 06 yes: 312271
+L1 op 07 no: 159652
+L1 op 07 yes: 151812
+L1 op 08 no: 24769
+L1 op 08 yes: 47206
+L1 op 09 no: 42442
+L1 op 09 yes: 5384
+L1 op 10 no: 17808
+L1 op 10 yes: 3932016
+L1 op 11 no: 621337
+L1 op 11 yes: 110645
+L1 op 12 no: 155442
+L1 op 12 yes: 17310
+L1 op 13 no: 58225
+L1 op 13 yes: 56119
+L1 op 14 no: 22888
+L1 op 14 yes: 30545
+L1 op 15 no: 262241
+L1 op 15 yes: 9673
+L1 op 16 no: 71441
+L1 op 16 yes: 31456
+L1 op 17 no: 45350
+L1 op 17 yes: 20594
+L1 op 19 no: 30970
+L1 op 19 yes: 7734
+L1 op 21 no: 55706
+L1 op 21 paid into another vault: 4
+L1 op 21 yes: 15830
+L1 op 22 no: 1
+L1 op 22 yes: 100837
+L1 op 23 no: 488217
+L1 op 23 yes: 88922
+L1 op 24 no: 33413
+L1 op 24 yes: 62602
+L1 op 25 no: 34372
+L1 op 25 paid into another vault: 1
+L1 op 25 yes: 4216
+L1 op 26 no: 44941
+L1 op 26 yes: 2984
+L1 op 7 paid into another vault: 21
+L1 op 9 paid into another vault: 2
+L1 orders left in a book false: 57
+L1 orders left in a book true: 192480
+L1 seen: a portfolio with eight positions: 14847
+L1 seen: a side that was cut: 882020
+L1 seen: a side worth nothing: 325122
+L1 seen: resolved with a shortfall: 76314
+L1 spoiled 00 no: 11579
+L1 spoiled 02 no: 12235
+L1 spoiled 02 yes: 2166
+L1 spoiled 04 no: 31075
+L1 spoiled 04 yes: 193
+L1 spoiled 05 no: 13601
+L1 spoiled 05 yes: 2969
+L1 spoiled 06 no: 115567
+L1 spoiled 06 yes: 16416
+L1 spoiled 07 no: 188599
+L1 spoiled 07 yes: 12611
+L1 spoiled 08 no: 44805
+L1 spoiled 08 yes: 4934
+L1 spoiled 09 no: 32480
+L1 spoiled 09 yes: 467
+L1 spoiled 11 no: 495143
+L1 spoiled 11 yes: 12402
+L1 spoiled 12 no: 73124
+L1 spoiled 12 yes: 8
+L1 spoiled 13 no: 30443
+L1 spoiled 13 yes: 196
+L1 spoiled 14 no: 10328
+L1 spoiled 14 yes: 130
+L1 spoiled 15 no: 192330
+L1 spoiled 15 yes: 697
+L1 spoiled 16 no: 32125
+L1 spoiled 16 yes: 33
+L1 spoiled 17 no: 23792
+L1 spoiled 19 no: 20885
+L1 spoiled 19 yes: 387
+L1 spoiled 21 no: 48536
+L1 spoiled 21 yes: 1363
+L1 spoiled 22 no: 13508
+L1 spoiled 22 yes: 2417
+L1 spoiled 23 no: 391230
+L1 spoiled 23 yes: 8128
+L1 spoiled 24 no: 59671
+L1 spoiled 24 yes: 6681
+L1 spoiled 25 no: 26173
+L1 spoiled 25 yes: 360
+L1 spoiled 26 no: 21857
+L1 spoiled 26 yes: 120
+L1 why 00 InstructionError(0, AccountAlreadyInitialized): 19111
+L1 why 02 InstructionError(0, AccountAlreadyInitialized): 2166
+L1 why 04 InstructionError(0, Custom(101)): 11094
+L1 why 04 InstructionError(0, Custom(103)): 7204
+L1 why 04 InstructionError(0, Custom(104)): 16933
+L1 why 04 InstructionError(0, Custom(126)): 11253
+L1 why 05 InstructionError(0, AccountAlreadyInitialized): 2969
+L1 why 06 InstructionError(0, ArithmeticOverflow): 14629
+L1 why 06 InstructionError(0, Custom(1)): 4645
+L1 why 06 InstructionError(0, Custom(103)): 20346
+L1 why 06 InstructionError(0, Custom(109)): 17
+L1 why 06 InstructionError(0, Custom(4)): 118
+L1 why 07 InstructionError(0, Custom(103)): 74826
+L1 why 07 InstructionError(0, Custom(107)): 11814
+L1 why 07 InstructionError(0, Custom(108)): 42868
+L1 why 07 InstructionError(0, Custom(109)): 21
+L1 why 07 InstructionError(0, Custom(122)): 30123
+L1 why 08 InstructionError(0, ArithmeticOverflow): 1404
+L1 why 08 InstructionError(0, Custom(1)): 4420
+L1 why 08 InstructionError(0, Custom(101)): 13125
+L1 why 08 InstructionError(0, Custom(103)): 5820
+L1 why 09 InstructionError(0, Custom(102)): 19055
+L1 why 09 InstructionError(0, Custom(103)): 7088
+L1 why 09 InstructionError(0, Custom(108)): 16299
+L1 why 10 InstructionError(0, Custom(107)): 17769
+L1 why 10 InstructionError(0, Custom(122)): 39
+L1 why 11 InstructionError(0, ArithmeticOverflow): 3471
+L1 why 11 InstructionError(0, Custom(101)): 6648
+L1 why 11 InstructionError(0, Custom(106)): 12870
+L1 why 11 InstructionError(0, Custom(107)): 89425
+L1 why 11 InstructionError(0, Custom(108)): 68613
+L1 why 11 InstructionError(0, Custom(114)): 144780
+L1 why 11 InstructionError(0, Custom(130)): 50144
+L1 why 11 InstructionError(0, InvalidAccountData): 104353
+L1 why 11 InstructionError(0, InvalidArgument): 140877
+L1 why 11 InstructionError(0, InvalidInstructionData): 156
+L1 why 12 InstructionError(0, Custom(106)): 959
+L1 why 12 InstructionError(0, Custom(116)): 154426
+L1 why 12 InstructionError(0, Custom(122)): 57
+L1 why 13 InstructionError(0, Custom(101)): 14
+L1 why 13 InstructionError(0, Custom(118)): 47177
+L1 why 13 InstructionError(0, Custom(121)): 568
+L1 why 13 InstructionError(0, Custom(122)): 10171
+L1 why 13 InstructionError(0, Custom(125)): 295
+L1 why 14 InstructionError(0, Custom(101)): 5607
+L1 why 14 InstructionError(0, Custom(105)): 17281
+L1 why 15 InstructionError(0, Custom(103)): 9735
+L1 why 15 InstructionError(0, Custom(106)): 16366
+L1 why 15 InstructionError(0, Custom(107)): 7904
+L1 why 15 InstructionError(0, Custom(116)): 173155
+L1 why 15 InstructionError(0, InvalidAccountData): 53199
+L1 why 15 InstructionError(0, InvalidArgument): 1882
+L1 why 16 InstructionError(0, Custom(101)): 68285
+L1 why 16 InstructionError(0, Custom(119)): 3156
+L1 why 17 InstructionError(0, Custom(101)): 45350
+L1 why 19 InstructionError(0, Custom(119)): 30674
+L1 why 19 InstructionError(0, IllegalOwner): 294
+L1 why 19 InstructionError(0, InvalidAccountData): 2
+L1 why 21 InstructionError(0, Custom(102)): 6352
+L1 why 21 InstructionError(0, Custom(103)): 27261
+L1 why 21 InstructionError(0, Custom(108)): 22093
+L1 why 22 InstructionError(0, Custom(1)): 1
+L1 why 23 InstructionError(0, ArithmeticOverflow): 1751
+L1 why 23 InstructionError(0, Custom(101)): 1970
+L1 why 23 InstructionError(0, Custom(103)): 152
+L1 why 23 InstructionError(0, Custom(106)): 28969
+L1 why 23 InstructionError(0, Custom(107)): 51638
+L1 why 23 InstructionError(0, Custom(108)): 51388
+L1 why 23 InstructionError(0, Custom(114)): 63912
+L1 why 23 InstructionError(0, Custom(130)): 17353
+L1 why 23 InstructionError(0, Custom(201)): 30932
+L1 why 23 InstructionError(0, Custom(301)): 16908
+L1 why 23 InstructionError(0, InvalidAccountData): 171021
+L1 why 23 InstructionError(0, InvalidArgument): 52223
+L1 why 24 InstructionError(0, ArithmeticOverflow): 2193
+L1 why 24 InstructionError(0, Custom(1)): 5702
+L1 why 24 InstructionError(0, Custom(101)): 17655
+L1 why 24 InstructionError(0, Custom(103)): 7863
+L1 why 25 InstructionError(0, Custom(102)): 15447
+L1 why 25 InstructionError(0, Custom(103)): 5765
+L1 why 25 InstructionError(0, Custom(108)): 13160
+L1 why 26 InstructionError(0, Custom(101)): 39296
+L1 why 26 InstructionError(0, Custom(119)): 5531
+L1 why 26 InstructionError(0, IllegalOwner): 114
+L1 wind-downs by op 12: 11907
+L1 wind-downs by op 14: 664542
+L1 worlds: 8000
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 138 filtered out; finished in 209.73s

@@ -1,0 +1,85 @@
+## op7-101-0.txt
+L1 accepted, a forged copy: op 07 places ["7"] of 9: 1
+L1 accepted, a forged copy: op 07 places ["8"] of 9: 1
+L1 accepted, an account twice: op 07 places ["0", "7"] of 8: 1
+L1 accepted, an account twice: op 07 places ["3", "7"] of 8: 1
+L1 accepted, an account twice: op 07 places ["5", "8"] of 9: 1
+L1 op 07 yes: 75467
+L1 op 7 accepted, a bit of the data: market missing for 0 closed positions, for 0 open ones: 995
+L1 op 7 accepted, a forged copy: market missing for 1 closed positions, for 0 open ones: 2
+L1 op 7 accepted, an account missing: market missing for 1 closed positions, for 0 open ones: 1
+L1 op 7 accepted, an account too many: market missing for 0 closed positions, for 0 open ones: 624
+L1 op 7 accepted, an account twice: market missing for 1 closed positions, for 0 open ones: 3
+L1 op 7 accepted, an extreme number: market missing for 0 closed positions, for 0 open ones: 1185
+L1 op 7 accepted, another account: market missing for 0 closed positions, for 0 open ones: 110
+L1 op 7 accepted, another account: market missing for 1 closed positions, for 0 open ones: 2
+L1 op 7 accepted, data cut or longer: market missing for 0 closed positions, for 0 open ones: 849
+L1 op 7 accepted, of another DEX: market missing for 0 closed positions, for 0 open ones: 68
+L1 op 7 accepted, of another DEX: market missing for 1 closed positions, for 0 open ones: 4
+L1 op 7 accepted, the last accounts in another order: market missing for 0 closed positions, for 0 open ones: 292
+L1 op 7 accepted, two accounts swapped: market missing for 0 closed positions, for 0 open ones: 37
+L1 op 7 accepted, writable or not: market missing for 0 closed positions, for 0 open ones: 2072
+L1 worlds: 4000
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 138 filtered out; finished in 135.02s
+## op7-101-4.txt
+L1 accepted, an account twice: op 07 places ["0", "7"] of 8: 1
+L1 accepted, an account twice: op 07 places ["5", "7"] of 8: 1
+L1 op 07 yes: 75840
+L1 op 7 accepted, a bit of the data: market missing for 0 closed positions, for 0 open ones: 948
+L1 op 7 accepted, an account missing: market missing for 1 closed positions, for 0 open ones: 2
+L1 op 7 accepted, an account too many: market missing for 0 closed positions, for 0 open ones: 680
+L1 op 7 accepted, an account twice: market missing for 1 closed positions, for 0 open ones: 2
+L1 op 7 accepted, an extreme number: market missing for 0 closed positions, for 0 open ones: 1223
+L1 op 7 accepted, another account: market missing for 0 closed positions, for 0 open ones: 102
+L1 op 7 accepted, another account: market missing for 1 closed positions, for 0 open ones: 4
+L1 op 7 accepted, data cut or longer: market missing for 0 closed positions, for 0 open ones: 844
+L1 op 7 accepted, of another DEX: market missing for 0 closed positions, for 0 open ones: 75
+L1 op 7 accepted, the last accounts in another order: market missing for 0 closed positions, for 0 open ones: 295
+L1 op 7 accepted, two accounts swapped: market missing for 0 closed positions, for 0 open ones: 38
+L1 op 7 accepted, writable or not: market missing for 0 closed positions, for 0 open ones: 2248
+L1 worlds: 4000
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 138 filtered out; finished in 125.82s
+## op7-106-0.txt
+L1 accepted, a forged copy: op 07 places ["8"] of 10: 1
+L1 accepted, an account twice: op 07 places ["0", "7"] of 8: 1
+L1 accepted, an account twice: op 07 places ["5", "7"] of 8: 1
+L1 op 07 yes: 75647
+L1 op 7 accepted, a bit of the data: market missing for 0 closed positions, for 0 open ones: 913
+L1 op 7 accepted, a forged copy: market missing for 1 closed positions, for 0 open ones: 1
+L1 op 7 accepted, an account missing: market missing for 1 closed positions, for 0 open ones: 1
+L1 op 7 accepted, an account too many: market missing for 0 closed positions, for 0 open ones: 667
+L1 op 7 accepted, an account twice: market missing for 1 closed positions, for 0 open ones: 2
+L1 op 7 accepted, an extreme number: market missing for 0 closed positions, for 0 open ones: 1208
+L1 op 7 accepted, another account: market missing for 0 closed positions, for 0 open ones: 108
+L1 op 7 accepted, another account: market missing for 1 closed positions, for 0 open ones: 4
+L1 op 7 accepted, data cut or longer: market missing for 0 closed positions, for 0 open ones: 830
+L1 op 7 accepted, of another DEX: market missing for 0 closed positions, for 0 open ones: 68
+L1 op 7 accepted, of another DEX: market missing for 1 closed positions, for 0 open ones: 1
+L1 op 7 accepted, the last accounts in another order: market missing for 0 closed positions, for 0 open ones: 293
+L1 op 7 accepted, two accounts swapped: market missing for 0 closed positions, for 0 open ones: 37
+L1 op 7 accepted, writable or not: market missing for 0 closed positions, for 0 open ones: 2158
+L1 worlds: 4000
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 138 filtered out; finished in 124.29s
+## op7-106-4.txt
+L1 accepted, a forged copy: op 07 places ["7"] of 10: 1
+L1 accepted, a forged copy: op 07 places ["7"] of 8: 1
+L1 accepted, a forged copy: op 07 places ["7"] of 9: 1
+L1 accepted, an account twice: op 07 places ["6", "7"] of 8: 1
+L1 accepted, an account twice: op 07 places ["7", "8"] of 9: 1
+L1 op 07 yes: 75482
+L1 op 7 accepted, a bit of the data: market missing for 0 closed positions, for 0 open ones: 937
+L1 op 7 accepted, a forged copy: market missing for 1 closed positions, for 0 open ones: 3
+L1 op 7 accepted, an account missing: market missing for 1 closed positions, for 0 open ones: 7
+L1 op 7 accepted, an account too many: market missing for 0 closed positions, for 0 open ones: 670
+L1 op 7 accepted, an account twice: market missing for 1 closed positions, for 0 open ones: 2
+L1 op 7 accepted, an extreme number: market missing for 0 closed positions, for 0 open ones: 1168
+L1 op 7 accepted, another account: market missing for 0 closed positions, for 0 open ones: 100
+L1 op 7 accepted, another account: market missing for 1 closed positions, for 0 open ones: 2
+L1 op 7 accepted, data cut or longer: market missing for 0 closed positions, for 0 open ones: 893
+L1 op 7 accepted, of another DEX: market missing for 0 closed positions, for 0 open ones: 65
+L1 op 7 accepted, of another DEX: market missing for 1 closed positions, for 0 open ones: 4
+L1 op 7 accepted, the last accounts in another order: market missing for 0 closed positions, for 0 open ones: 286
+L1 op 7 accepted, two accounts swapped: market missing for 0 closed positions, for 0 open ones: 26
+L1 op 7 accepted, writable or not: market missing for 0 closed positions, for 0 open ones: 2242
+L1 worlds: 4000
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 138 filtered out; finished in 155.16s

@@ -1,0 +1,43 @@
+percolator-lean 5b6d71e6 (the port to declared handlers), step 1: money rules of the new Core, file 5ffbf727 (252,416 bytes), over long random histories.
+LiteSVM only, nothing sent to a network. Real SPL Token, real PropAmm and LimitBook of the same build. The rules were written from Audit/Headline, Never and Exit, not from the handlers.
+
+RESULT
+  No way found to take, strand or invent money. No finding.
+  Known and written down upstream (Exit.lean, WARNING), seen here: a market can only end after a broke holder's OTHER market has a young price or is wound down too. See "Four wind-downs".
+
+WHAT WAS TESTED
+  32,000 worlds of 600 steps and 200 worlds of 8,000 steps (histories-101 to -105.txt), 96.4 million checks of the books. A world: three DEXes (two on one mint), up to 9 markets in one of them, 5 to 8 portfolios each, eight people, three matchers (PropAmm, LimitBook, one that answers anything). All 23 operations were accepted often: 455,000 trades, 365,000 with a matcher, 39,500 takeovers, 70,000 closings, 17 million refreshes, 648,000 withdrawals.
+  Many calls had something wrong: an account of another DEX, twice, swapped, missing, too many, somebody else's signature, a copy with better numbers owned by another program, extreme numbers, one bit of the data.
+  Checked after every accepted call:
+    The vault holds exactly the records plus gifts. It pays only in 7, 9, 21 and 25, only with the key of that record, exactly what the record gives up. A person's tokens leave only with their signature.
+    Every counter of a market equals the sum over the portfolios (units of both sides, positions, unpaid gains). Rules and keys of a market never change, its state only goes forward.
+    A price moves only by op 4 with the oracle's key, within the step limit; the counters move exactly as they should.
+    A position grows only with the owner's signature or by its own matcher. Whoever does not sign keeps the worth of the portfolio. A covered portfolio is not touched. A takeover needs its condition, takes about what is needed and not more. Buffer and locks fall no further than Headline 4a and 4c say.
+    1.8 million fills against the order and the matcher's answer: quantity, price, limit, only-reduce, band, fee, margins.
+  Getting out, on copies every 100 steps:
+    208,000 times all prices were old: wind-down, settling, resolving and claims without any signature, then each owner alone, then the pots by their keys. Every time the vault was empty at the end; 3.5 million markets closed, 3.3 million last withdrawals. In 513,000 markets the losers could not pay in full.
+    207,980 times one market was old and the others young: ended in at most 2 + 3 x holders calls (20 times the DEX had no market).
+  Accounts, one test each (direct.txt, 754 rows, all 23 operations; odd.txt, 48 rows): every account replaced, unsigned, doubled, or as a copy owned by another program. All wrong ones are refused; what is accepted is legitimate (another donor, another account of the same owner, ...). For copies of token accounts the refusal comes from Solana, not from Core.
+  In the histories a few calls with a copy of another program's or a doubled account were accepted (2 to 9 of each kind per run). Looked at in 16,000 worlds (op7.txt): all are op 7, and the wrong account stood where the market of a CLOSED position with an unpaid gain was named. Op 7 needs only the markets of open positions and does not read that one. New rule: every accepted withdrawal had the real market of every open position; held for all 302,436 of them.
+  Largest number of units seen: trade 32,310, with a matcher 30,469 (matcher included), takeover 18,252, closing 17,317, refresh 17,002. These are not worst cases; that is step 5.
+
+FOUR WIND-DOWNS THAT DID NOT END AT ONCE (wind.txt)
+  In the histories the harness also drives markets to their end in the running world. Four of these stopped: refresh refused (107), closing refused (106). In all four the holder was broke, and another market of the holder had a price older than its own limit (22 to 201 slots, limit 4).
+  This is the WARNING in Exit.lean. In all four, on a copy: op 14 on that other market, in the same slot and without a signature, then everything ended. The same limit decides "too old for a closing" and "old enough for op 14", so there is no gap between the two in which nobody can do anything. No money is stuck, but a keeper must know it: wind down the other old market first.
+
+ODD BUT HARMLESS
+  A market whose rentTo is the market itself can be created and then never be closed (op 26). It costs its creator the rent, nobody else anything.
+
+WOULD THE TESTS NOTICE?
+  The unbroken file: nothing noticed. Every one of the 3,078 conditional jumps of the file was left out, one at a time.
+    901 noticed at once (673 by the rules, 228 by the tables of direct tests). 2,177 not noticed in 25 worlds.
+    1,633 of these give no different answer in 60 worlds either (planted2.txt): the check never decides there, or repeats another one. They were NOT read one by one, so they are not covered: a fault there would not have been seen.
+    433: the first answer that differs is a refusal (another code, or refused where it was accepted). They were not run further. 2 (the check of op 26 that a market is empty) were noticed in 300 worlds (planted-op26.txt). 109 let something through or change a result; these ran again in 150 and then 800 worlds (planted3.txt, planted4.txt): 44 noticed, 65 not.
+    The 65: 35 only change the average of the premium, which the rules do not check. 30 others: amounts of 0 and extreme numbers that are accepted then, rounding by one unit, a lock filled earlier or later, the place of a position, a trade or takeover that is refused although no rule here forbids it. None of them made or moved money against a rule, but the rules would not notice a mistake there.
+  planted.txt and part of planted3.txt were made before the check of op 4 became stricter (price range, funding limit).
+
+NOT COVERED
+  Calls from another program, a matcher that calls back into Core, frozen token accounts, Token-2022 and wrapped SOL beyond their refusal. The value of the premium average. The exact size of a takeover (checked with a margin of 2 contracts). Portfolios whose owner is a program's address are skipped at the closing (827).
+  test_matcher is my own assembly of the source, not a file of the build. Devnet. The other programs, short accounts, #380/#381/#384/#342 and worst-case units: steps 2 to 5.
+
+RUN AGAIN   KIT as in the earlier folders, add the files of this one; the .so files in n24/build; testmatcher.py; ./build24.sh; ./many24.sh; ./run24.sh direct; ./run24.sh odd_keys; ./all24.sh; ./left24.sh. Same seed, same run.

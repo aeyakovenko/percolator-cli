@@ -1,0 +1,3078 @@
+12d | histories: panicked at src/land1.rs:186:29: 
+14d | histories: panicked at src/land1.rs:636:28: 
+7d | histories: panicked at src/land1.rs:186:29: 
+13d | histories: L1 BAD seed 77000000 step 0: a sound market was refused: InstructionError(0, InvalidInstructionData) 
+17d | histories: L1 BAD seed 77000000 step 16: somebody without a position cannot take money out: InstructionError(0, InvalidInstructionData) 
+16d | histories: L1 BAD seed 77000000 step 0: a deposit was refused: InstructionError(0, InvalidInstructionData) 
+15d | histories: panicked at src/land1.rs:646:150: 
+20d | histories: L1 BAD seed 77000000 step 4: neither a refresh nor a closing works: InstructionError(0, InvalidInstructionData), InstructionError(0, Custom(116)) 
+19d | histories: L1 BAD seed 77000000 step 99: STUCK, pot of op 9: InstructionError(0, InvalidInstructionData) 
+24d | histories: L1 BAD seed 77000000 step 99: STUCK, no wind-down: InstructionError(0, InvalidInstructionData) 
+23d | histories: L1 BAD seed 77000000 step 99: STUCK, one market does not end: 13: InstructionError(0, InvalidInstructionData) 
+27d | histories: L1 BAD seed 77000000 step 99: STUCK, one market does not end: 17: InstructionError(0, InvalidInstructionData) 
+28d | histories: L1 BAD seed 77000000 step 99: STUCK, a portfolio does not close: InstructionError(0, InvalidInstructionData) CS7NujT4kCFn9tZKuvgGRBEnAwQzkBDsvWygs 
+22d | histories: L1 BAD seed 77000001 step 187: neither a refresh nor a closing works: InstructionError(0, Custom(107)), InstructionError(0, InvalidInstructionData 
+29d | histories: L1 BAD seed 77000000 step 99: STUCK, pot of op 21: InstructionError(0, InvalidInstructionData) 
+26d | histories: L1 BAD seed 77000000 step 99: STUCK, one market does not end: 16: InstructionError(0, InvalidInstructionData) 
+30d | histories: panicked at src/land1.rs:709:33: 
+34d | histories: L1 BAD seed 77000000 step 99: STUCK, a market does not close: InstructionError(0, InvalidInstructionData) 
+43d | histories: L1 BAD seed 77000000 step 99: STUCK, a market does not close: InstructionError(0, Custom(0)) 
+33d | histories: L1 BAD seed 77000000 step 299: STUCK, pot of op 25: InstructionError(0, InvalidInstructionData) 
+56d | histories: L1 BAD seed 77000000 step 299: STUCK, pot of op 25: InstructionError(0, Custom(0)) 
+21d | histories: panicked at src/land1.rs:1029:99: 
+31d | histories: panicked at src/land1.rs:1029:99: 
+32d | histories: panicked at src/land1.rs:1029:99: 
+25d | histories: panicked at src/land1.rs:1029:99: 
+69d | histories: panicked at src/land1.rs:1029:99: 
+95d | histories: panicked at src/land1.rs:709:33: 
+45d | NOT NOTICED
+108d | histories: L1 BAD seed 77000000 step 99: STUCK, pot of op 21: InstructionError(0, Custom(0)) 
+18d | histories: panicked at src/land1.rs:1029:99: 
+121d | histories: L1 BAD seed 77000000 step 99: STUCK, a portfolio does not close: InstructionError(0, Custom(0)) CS7NujT4kCFn9tZKuvgGRBEnAwQzkBDsvWygsw4LdcG5 owner 
+134d | histories: L1 BAD seed 77000000 step 99: STUCK, one market does not end: 17: InstructionError(0, Custom(0)) 
+58d | NOT NOTICED
+147d | histories: L1 BAD seed 77000000 step 99: STUCK, one market does not end: 16: InstructionError(0, Custom(0)) 
+71d | NOT NOTICED
+82d | histories: panicked at src/land1.rs:1029:99: 
+84d | NOT NOTICED
+110d | NOT NOTICED
+173d | histories: L1 BAD seed 77000000 step 99: STUCK, no wind-down: InstructionError(0, Custom(0)) 
+136d | NOT NOTICED
+186d | histories: L1 BAD seed 77000000 step 99: STUCK, one market does not end: 13: InstructionError(0, Custom(0)) 
+123d | NOT NOTICED
+199d | histories: L1 BAD seed 77000001 step 187: neither a refresh nor a closing works: InstructionError(0, Custom(107)), InstructionError(0, Custom(0)) 
+149d | NOT NOTICED
+97d | NOT NOTICED
+225d | histories: L1 BAD seed 77000000 step 4: neither a refresh nor a closing works: InstructionError(0, Custom(0)), InstructionError(0, Custom(116)) 
+160d | histories: panicked at src/land1.rs:1029:99: 
+238d | histories: L1 BAD seed 77000000 step 99: STUCK, pot of op 9: InstructionError(0, Custom(0)) 
+162d | NOT NOTICED
+201d | NOT NOTICED
+212d | histories: panicked at src/land1.rs:1029:99: 
+264d | histories: L1 BAD seed 77000000 step 16: somebody without a position cannot take money out: InstructionError(0, Custom(0)) 
+188d | NOT NOTICED
+277d | histories: L1 BAD seed 77000000 step 0: a deposit was refused: InstructionError(0, Custom(0)) 
+175d | NOT NOTICED
+290d | histories: panicked at src/land1.rs:646:150: 
+214d | NOT NOTICED
+303d | histories: panicked at src/land1.rs:636:28: 
+251d | histories: panicked at src/land1.rs:1029:99: 
+227d | NOT NOTICED
+316d | histories: L1 BAD seed 77000000 step 0: a sound market was refused: InstructionError(0, Custom(0)) 
+240d | NOT NOTICED
+292d | NOT NOTICED
+332d | histories: panicked at src/land1.rs:186:29: 
+279d | NOT NOTICED
+266d | NOT NOTICED
+253d | NOT NOTICED
+350d | histories: panicked at src/land1.rs:186:29: 
+362d | histories: panicked at src/land1.rs:186:29: 
+379d | histories: panicked at src/land1.rs:186:29: 
+384d | histories: panicked at src/land1.rs:186:29: 
+390d | histories: panicked at src/land1.rs:186:29: 
+305d | NOT NOTICED
+318d | NOT NOTICED
+326d | NOT NOTICED
+325d | NOT NOTICED
+334d | NOT NOTICED
+374d | NOT NOTICED
+403d | NOT NOTICED
+372d | NOT NOTICED
+400d | NOT NOTICED
+401d | NOT NOTICED
+407d | NOT NOTICED
+430d | NOT NOTICED
+425d | NOT NOTICED
+439d | table: < ROW 26 a market closed | account 0: a copy that another program owns | ExternalAccountLamportSpend) 
+411d | table: < ROW 26 a market closed | account 1 is account 0 | InvalidAccountData) 
+452d | histories: L1 BAD seed 77000000 step 64: a record with money in it was closed 
+443d | NOT NOTICED
+441d | NOT NOTICED
+428d | NOT NOTICED
+445d | table: < ROW 26 a market closed | account 0: an empty record of Core | Custom(101) 
+450d | NOT NOTICED
+449d | NOT NOTICED
+447d | NOT NOTICED
+475d | histories: L1 BAD seed 77000000 step 99: STUCK, a market does not close: InstructionError(0, ArithmeticOverflow) 
+459d | NOT NOTICED
+466d | NOT NOTICED
+468d | NOT NOTICED
+467d | NOT NOTICED
+698d | histories: L1 BAD seed 77000000 step 0: a deposit was refused: InstructionError(0, ProgramFailedToComplete) 
+708d | histories: L1 BAD seed 77000000 step 0: a deposit was refused: InstructionError(0, Custom(0)) 
+471d | histories: L1 BAD seed 77000007 step 242: a record with money in it was closed 
+469d | NOT NOTICED
+470d | NOT NOTICED
+581d | NOT NOTICED
+584d | NOT NOTICED
+590d | NOT NOTICED
+587d | NOT NOTICED
+721d | NOT NOTICED
+726d | NOT NOTICED
+722d | NOT NOTICED
+730d | NOT NOTICED
+740d | table: < ROW 25 buffer out | account 2 is account 0 | MissingRequiredSignature) 
+746d | table: < ROW 25 buffer out | account 3 is account 0 | MissingAccount) 
+757d | table: < ROW 25 buffer out | account 3: the vault itself | Custom(113) 
+778d | NOT NOTICED
+734d | table: < ROW 25 buffer out | account 0: a record of another kind | Custom(100) 
+780d | NOT NOTICED
+783d | NOT NOTICED
+795d | table: < ROW 25 buffer out | account 0: a copy that another program owns | Custom(127) 
+763d | table: < ROW 25 buffer out | account 6 is account 0 | IncorrectProgramId) 
+752d | table: < ROW 25 buffer out | account 4 is account 0 | Custom(112) 
+797d | NOT NOTICED
+799d | NOT NOTICED
+801d | table: < ROW 25 buffer out | account 0: an empty record of Core | Custom(127) 
+803d | NOT NOTICED
+811d | table: < ROW 25 buffer out | account 1: a copy that another program owns | ExternalAccountDataModified) 
+813d | NOT NOTICED
+805d | NOT NOTICED
+815d | NOT NOTICED
+843d | histories: L1 BAD seed 77000005 step 196: the vault paid without the right signature 
+817d | table: < ROW 25 buffer out | account 1: an empty record of Core | Custom(127) 
+819d | NOT NOTICED
+873d | histories: L1 BAD seed 77000001 step 64: the vault has 13199999999, the records say 18446744086909551615 
+828d | table: < ROW 25 buffer out | account 0: the same kind in another DEX | Custom(113) 
+835d | NOT NOTICED
+850d | table: < ROW 25 buffer out | account 4: another mint | Custom(3) 
+857d | table: < ROW 25 buffer out | account 5: a copy of the token account | PrivilegeEscalation) 
+860d | NOT NOTICED
+862d | NOT NOTICED
+867d | NOT NOTICED
+882d | NOT NOTICED
+1074d | NOT NOTICED
+918d | NOT NOTICED
+1087d | table: < ROW 24 into a pot | account 0: a record of another kind | Custom(100) 
+1079d | NOT NOTICED
+1075d | NOT NOTICED
+1083d | NOT NOTICED
+1093d | table: < ROW 24 into a pot | account 2 is account 0 | MissingRequiredSignature) 
+1099d | table: < ROW 24 into a pot | account 3 is account 0 | MissingAccount) 
+1105d | table: < ROW 24 into a pot | account 4 is account 0 | Custom(112) 
+1110d | table: < ROW 24 into a pot | account 3: the vault itself | Custom(113) 
+1116d | table: < ROW 24 into a pot | account 6 is account 0 | IncorrectProgramId) 
+1133d | NOT NOTICED
+1131d | NOT NOTICED
+1136d | table: < ROW 24 into a pot | account 2: no signature | PrivilegeEscalation) 
+1148d | table: < ROW 24 into a pot | account 0: a copy that another program owns | Custom(127) 
+1150d | NOT NOTICED
+1152d | NOT NOTICED
+1154d | table: < ROW 24 into a pot | account 0: an empty record of Core | Custom(127) 
+1164d | table: < ROW 24 into a pot | account 1: a copy that another program owns | ExternalAccountDataModified) 
+1158d | NOT NOTICED
+1166d | NOT NOTICED
+1168d | NOT NOTICED
+1170d | table: < ROW 24 into a pot | account 1: an empty record of Core | Custom(127) 
+1156d | NOT NOTICED
+1172d | NOT NOTICED
+1179d | NOT NOTICED
+1182d | NOT NOTICED
+1199d | NOT NOTICED
+1181d | histories: panicked at src/land1.rs:1029:99: 
+1192d | table: < ROW 24 into a pot | account 4: another mint | Custom(3) 
+1222d | histories: L1 BAD seed 77000001 step 155: the vault has 23254613820, the records say 23754613821 
+1204d | NOT NOTICED
+1215d | NOT NOTICED
+1202d | NOT NOTICED
+1209d | NOT NOTICED
+1396d | histories: panicked at src/land1.rs:1029:99: 
+1414d | histories: panicked at src/land1.rs:1029:99: 
+1240d | NOT NOTICED
+1479d | histories: L1 BAD seed 77000001 step 173: op 10: worth of a portfolio went from 19295401704 to 19295430899, allowed 6; before [Leg { place: 0, side: 1, mkt:  
+1485d | histories: L1 BAD seed 77000001 step 199: a claim paid something else 
+1491d | histories: L1 BAD seed 77000001 step 199: a claim paid something else 
+1422d | histories: panicked at src/land1.rs:1029:99: 
+1409d | NOT NOTICED
+1497d | histories: L1 BAD seed 77000002 step 236: op 11: the position went from -42238409382 to -33796088819 for 8442320560 
+1465d | NOT NOTICED
+1466d | NOT NOTICED
+1507d | NOT NOTICED
+1387d | histories: panicked at src/land1.rs:1029:99: 
+1539d | NOT NOTICED
+1533d | NOT NOTICED
+1503d | NOT NOTICED
+1469d | NOT NOTICED
+1547d | NOT NOTICED
+1556d | NOT NOTICED
+1566d | NOT NOTICED
+1562d | NOT NOTICED
+1571d | NOT NOTICED
+1591d | NOT NOTICED
+1579d | NOT NOTICED
+1642d | histories: L1 BAD seed 77000001 step 367: op 11: the position went from 0 to 0 for 5564071 
+1584d | NOT NOTICED
+1598d | NOT NOTICED
+1604d | NOT NOTICED
+1614d | NOT NOTICED
+1643d | NOT NOTICED
+1608d | NOT NOTICED
+1629d | NOT NOTICED
+1644d | NOT NOTICED
+1648d | NOT NOTICED
+1708d | histories: L1 BAD seed 77000000 step 32: a price moved counter 0 by -31161930001 and not by -31161930000 
+1711d | histories: L1 BAD seed 77000001 step 348: neither a refresh nor a closing works: InstructionError(0, ArithmeticOverflow), InstructionError(0, ArithmeticOverf 
+1656d | NOT NOTICED
+1727d | histories: L1 BAD seed 77000000 step 22: op 23 left other margins than the market's rules: 136376983 160159991 and not (6917682, 136376984) (6917682, 1601599 
+1666d | NOT NOTICED
+1732d | histories: L1 BAD seed 77000005 step 23: neither a refresh nor a closing works: InstructionError(0, ArithmeticOverflow), InstructionError(0, ArithmeticOverfl 
+1688d | NOT NOTICED
+1689d | NOT NOTICED
+1690d | NOT NOTICED
+1698d | NOT NOTICED
+1703d | NOT NOTICED
+1724d | NOT NOTICED
+1729d | NOT NOTICED
+1813d | NOT NOTICED
+1818d | NOT NOTICED
+1838d | NOT NOTICED
+1871d | NOT NOTICED
+1867d | NOT NOTICED
+1843d | NOT NOTICED
+1880d | NOT NOTICED
+1873d | NOT NOTICED
+1884d | NOT NOTICED
+1898d | NOT NOTICED
+1911d | NOT NOTICED
+1895d | table: < ROW odd | 23 matcher is Core, a market, 1 markets | InstructionError(0, ArithmeticOverflow) 
+1897d | NOT NOTICED
+1903d | NOT NOTICED
+1943d | NOT NOTICED
+1966d | NOT NOTICED
+1927d | NOT NOTICED
+1980d | NOT NOTICED
+1984d | NOT NOTICED
+1978d | NOT NOTICED
+1951d | NOT NOTICED
+1974d | NOT NOTICED
+1992d | NOT NOTICED
+1994d | table: < ROW odd | 23 matcher is Core, a market, 1 markets | InstructionError(0, InvalidAccountData) 
+2018d | NOT NOTICED
+2024d | NOT NOTICED
+1996d | NOT NOTICED
+2028d | NOT NOTICED
+2010d | NOT NOTICED
+2036d | NOT NOTICED
+2022d | NOT NOTICED
+2038d | table: < ROW odd | 23 matcher is Core, a market, 1 markets | InstructionError(0, InvalidAccountData) 
+2046d | NOT NOTICED
+2048d | NOT NOTICED
+2040d | NOT NOTICED
+2056d | NOT NOTICED
+2082d | histories: L1 BAD seed 77000001 step 254: op 23 with an old price 
+2049d | NOT NOTICED
+2064d | NOT NOTICED
+2092d | histories: L1 BAD seed 77000005 step 205: op 23 with an old price 
+2066d | NOT NOTICED
+2099d | histories: L1 BAD seed 77000005 step 205: op 23 with an old price 
+2088d | histories: L1 BAD seed 77000011 step 317: op 23 left other margins than the market's rules: 179052439 210300684 and not (108731, 115837346) (108731, 13605328 
+2069d | NOT NOTICED
+2107d | histories: L1 BAD seed 77000005 step 205: op 23 with an old price 
+2074d | table: < ROW odd | 23 matcher is Core, a market, 1 markets | InstructionError(0, InvalidAccountData) 
+2132d | histories: L1 BAD seed 77000005 step 205: op 23 with an old price 
+2071d | NOT NOTICED
+2096d | NOT NOTICED
+2106d | NOT NOTICED
+2120d | NOT NOTICED
+2118d | NOT NOTICED
+2150d | NOT NOTICED
+2134d | NOT NOTICED
+2152d | NOT NOTICED
+2161d | NOT NOTICED
+2177d | table: < ROW 23 a trade with a matcher | account 8: another one of this DEX | ArithmeticOverflow) 
+2166d | NOT NOTICED
+2179d | NOT NOTICED
+2187d | NOT NOTICED
+2181d | NOT NOTICED
+2211d | NOT NOTICED
+2195d | NOT NOTICED
+2227d | NOT NOTICED
+2250d | NOT NOTICED
+2235d | NOT NOTICED
+2262d | NOT NOTICED
+2264d | NOT NOTICED
+2258d | NOT NOTICED
+2276d | table: < ROW 23 a trade with a matcher | account 8: another one of this DEX | InvalidAccountData) 
+2278d | NOT NOTICED
+2274d | NOT NOTICED
+2304d | NOT NOTICED
+2292d | NOT NOTICED
+2300d | NOT NOTICED
+2306d | NOT NOTICED
+2318d | table: < ROW 23 a trade with a matcher | account 8: another one of this DEX | InvalidAccountData) 
+2320d | NOT NOTICED
+2316d | NOT NOTICED
+2326d | NOT NOTICED
+2330d | NOT NOTICED
+2337d | NOT NOTICED
+2347d | NOT NOTICED
+2345d | NOT NOTICED
+2350d | NOT NOTICED
+2352d | NOT NOTICED
+2328d | NOT NOTICED
+2384d | NOT NOTICED
+2381d | NOT NOTICED
+2355d | NOT NOTICED
+2391d | NOT NOTICED
+2412d | histories: L1 BAD seed 77000006 step 241: a position grew without its margin 
+2453d | histories: L1 BAD seed 77000003 step 302: a position grew without its margin 
+2365d | NOT NOTICED
+2393d | NOT NOTICED
+2405d | NOT NOTICED
+2414d | NOT NOTICED
+2451d | NOT NOTICED
+2409d | NOT NOTICED
+2477d | NOT NOTICED
+2501d | NOT NOTICED
+2485d | NOT NOTICED
+2532d | histories: L1 BAD seed 77000004 step 193: a position grew without its margin 
+2511d | NOT NOTICED
+2513d | NOT NOTICED
+2525d | NOT NOTICED
+2461d | NOT NOTICED
+2504d | NOT NOTICED
+2529d | NOT NOTICED
+2573d | histories: L1 BAD seed 77000014 step 307: a position grew without its margin 
+2626d | histories: L1 BAD seed 77000001 step 254: op 23 with an old price 
+2571d | NOT NOTICED
+2534d | NOT NOTICED
+2633d | histories: L1 BAD seed 77000001 step 254: op 23 with an old price 
+2640d | histories: L1 BAD seed 77000001 step 254: op 23 with an old price 
+2644d | histories: L1 BAD seed 77000001 step 254: op 23 with an old price 
+2597d | NOT NOTICED
+2622d | NOT NOTICED
+2618d | NOT NOTICED
+2605d | NOT NOTICED
+2581d | NOT NOTICED
+2630d | NOT NOTICED
+2671d | histories: L1 BAD seed 77000015 step 183: op 23 with an old price 
+2653d | NOT NOTICED
+2655d | histories: L1 BAD seed 77000018 step 213: op 23 with an old price 
+2669d | NOT NOTICED
+2699d | NOT NOTICED
+2692d | NOT NOTICED
+2695d | NOT NOTICED
+2707d | NOT NOTICED
+2704d | NOT NOTICED
+2714d | NOT NOTICED
+2718d | NOT NOTICED
+2726d | table: < ROW odd | 23 matcher is Core, a market, 1 markets | InstructionError(0, ArithmeticOverflow) 
+2709d | NOT NOTICED
+2728d | NOT NOTICED
+2757d | NOT NOTICED
+2773d | NOT NOTICED
+2781d | NOT NOTICED
+2729d | NOT NOTICED
+2733d | NOT NOTICED
+2795d | NOT NOTICED
+2741d | NOT NOTICED
+2789d | NOT NOTICED
+2802d | NOT NOTICED
+2807d | NOT NOTICED
+2804d | NOT NOTICED
+2834d | NOT NOTICED
+2814d | NOT NOTICED
+2835d | NOT NOTICED
+3010d | NOT NOTICED
+3007d | table: < ROW 23 a trade with a matcher | account 7: a record of another kind | InvalidAccountData) 
+3012d | NOT NOTICED
+3017d | table: < ROW 23 a trade with a matcher | account 7: a copy that another program owns | InvalidArgument) 
+3019d | NOT NOTICED
+3020d | NOT NOTICED
+2827d | NOT NOTICED
+3044d | table: < ROW 23 a trade with a matcher | account 7: another one of this DEX | InvalidRealloc) 
+3022d | NOT NOTICED
+3162d | histories: L1 BAD seed 77000000 step 80: op 23 left a position unsettled 
+3215d | histories: L1 BAD seed 77000000 step 80: op 23 left a position unsettled 
+3033d | NOT NOTICED
+3028d | table: < ROW 23 a trade with a matcher | account 7: the same kind in another DEX | InvalidArgument) 
+3140d | histories: L1 BAD seed 77000011 step 317: op 23 left other margins than the market's rules: 179052439 210300684 and not (108731, 115837346) (108731, 13605328 
+3064d | table: < ROW odd | 23 matcher is Core, a market, 1 markets | InstructionError(0, InvalidRealloc) 
+3074d | NOT NOTICED
+3351d | histories: L1 BAD seed 77000000 step 80: op 23 left a position unsettled 
+3371d | histories: L1 BAD seed 77000000 step 4: neither a refresh nor a closing works: InstructionError(0, InvalidRealloc), InstructionError(0, InvalidRealloc) 
+3385d | histories: L1 BAD seed 77000000 step 4: neither a refresh nor a closing works: InstructionError(0, Custom(122)), InstructionError(0, Custom(122)) 
+3100d | NOT NOTICED
+3054d | NOT NOTICED
+3222d | NOT NOTICED
+3251d | histories: panicked at src/land1.rs:1029:99: 
+3545d | histories: L1 BAD seed 77000000 step 358: op 23: the position went from 37938007 to -3913559 for -3913559 
+3249d | NOT NOTICED
+3341d | histories: panicked at src/land1.rs:1029:99: 
+3572d | histories: L1 BAD seed 77000001 step 110: op 23: the position went from 138719 to -56639 for -56639 
+3550d | histories: L1 BAD seed 77000001 step 110: op 23: the position went from -138719 to 56639 for 56639 
+3339d | NOT NOTICED
+3602d | histories: L1 BAD seed 77000001 step 114: op 23: a trader's worth went by 15515967 and not by -4 
+3577d | histories: L1 BAD seed 77000000 step 397: op 23: the position went from -2339466 to 3103165 for 3103165 
+3624d | histories: L1 BAD seed 77000000 step 224: a position grew without its margin 
+3471d | histories: panicked at src/land1.rs:1029:99: 
+3455d | histories: panicked at src/land1.rs:1029:99: 
+3462d | NOT NOTICED
+3631d | histories: L1 BAD seed 77000005 step 50: op 23: the position went from -733 to -728 for -5 
+3479d | histories: panicked at src/land1.rs:1029:99: 
+3608d | NOT NOTICED
+3614d | NOT NOTICED
+3630d | NOT NOTICED
+3687d | histories: L1 BAD seed 77000007 step 101: a trade that may only reduce opened 
+3617d | NOT NOTICED
+3695d | histories: L1 BAD seed 77000004 step 279: filled more than asked 
+3673d | NOT NOTICED
+3647d | NOT NOTICED
+3649d | NOT NOTICED
+3697d | histories: L1 BAD seed 77000009 step 3: a price beyond the taker's limit 
+3657d | NOT NOTICED
+3681d | NOT NOTICED
+3703d | histories: L1 BAD seed 77000007 step 309: a price beyond the taker's limit 
+3692d | NOT NOTICED
+3706d | histories: L1 BAD seed 77000016 step 53: a price beyond the taker's limit 
+3701d | NOT NOTICED
+3712d | NOT NOTICED
+3722d | NOT NOTICED
+3714d | NOT NOTICED
+3763d | histories: L1 BAD seed 77000001 step 110: op 23: the position went from -138719 to 56639 for 56639 
+3710d | NOT NOTICED
+3724d | NOT NOTICED
+3732d | NOT NOTICED
+3748d | NOT NOTICED
+3812d | histories: L1 BAD seed 77000001 step 110: op 23: the position went from 138719 to -56639 for -56639 
+3773d | histories: L1 BAD seed 77000013 step 364: op 23: the position went from 198214 to -3375 for -3375 
+3835d | histories: L1 BAD seed 77000000 step 358: op 23: the position went from 37938007 to 41851566 for -3913559 
+3839d | histories: L1 BAD seed 77000001 step 226: op 23: the position went from 5102146 to 5039965 for 62181 
+3771d | NOT NOTICED
+3756d | NOT NOTICED
+3797d | NOT NOTICED
+3852d | histories: L1 BAD seed 77000000 step 358: op 23: the position went from 37938007 to 41851566 for -3913559 
+3781d | NOT NOTICED
+3865d | histories: L1 BAD seed 77000003 step 116: op 23: a position grew beside a lock that is not full 
+3877d | histories: L1 BAD seed 77000000 step 358: op 23: the position went from 37938007 to 37938007 for -3913559 
+3890d | histories: L1 BAD seed 77000000 step 63: op 23: opened 89871393 far from the mark or in a closed market: price 1968228, mark 984114, im 4408 mm 2108, status  
+3895d | histories: L1 BAD seed 77000005 step 56: op 23: opened 8 far from the mark or in a closed market: price 1, mark 62982829174, im 5816 mm 5016, status 0, cut f 
+3805d | NOT NOTICED
+3819d | NOT NOTICED
+3829d | NOT NOTICED
+3918d | histories: L1 BAD seed 77000001 step 110: op 23: the position went from -138719 to 82080 for 56639 
+3924d | histories: L1 BAD seed 77000001 step 110: op 23: the position went from -138719 to 82080 for 56639 
+3844d | NOT NOTICED
+3947d | histories: L1 BAD seed 77000000 step 297: op 23: a trader's worth went by 564889408 and not by 2041111 
+3948d | histories: L1 BAD seed 77000001 step 269: op 23: a trader's worth went by 1065758 and not by 1846334 
+3959d | histories: L1 BAD seed 77000001 step 338: op 23: a trader's worth went by -14880036 and not by -9044 
+3858d | NOT NOTICED
+3870d | NOT NOTICED
+3884d | NOT NOTICED
+3903d | NOT NOTICED
+3910d | histories: L1 BAD seed 77000020 step 347: more contracts than allowed 
+3908d | NOT NOTICED
+4106d | histories: L1 BAD seed 77000001 step 110: op 23: a trader's worth went by -618392 and not by -88254 
+4029d | histories: L1 BAD seed 77000019 step 111: op 23: a trader's worth went by 49667981 and not by 973441 
+4120d | histories: L1 BAD seed 77000000 step 22: op 23: a trader's worth went by 18446744073699279883 and not by -10271730 
+4018d | NOT NOTICED
+4010d | NOT NOTICED
+4141d | histories: L1 BAD seed 77000001 step 139: op 23: a trader's worth went by -22599764 and not by -436100 
+4073d | NOT NOTICED
+4098d | NOT NOTICED
+4090d | NOT NOTICED
+4111d | NOT NOTICED
+4082d | NOT NOTICED
+4129d | NOT NOTICED
+4133d | NOT NOTICED
+4207d | histories: L1 BAD seed 77000001 step 338: op 23: a trader's worth went by 14880036 and not by 9044 
+4221d | histories: L1 BAD seed 77000001 step 141: op 23: a trader's worth went by 548131737 and not by -3637167 
+4151d | NOT NOTICED
+4229d | histories: L1 BAD seed 77000005 step 102: op 23: a trader's worth went by -12006248 and not by -2458127 
+4146d | NOT NOTICED
+4160d | NOT NOTICED
+4170d | NOT NOTICED
+4202d | NOT NOTICED
+4194d | NOT NOTICED
+4185d | NOT NOTICED
+4288d | NOT NOTICED
+4376d | histories: L1 BAD seed 77000003 step 305: op 23: a trader's worth went by 77373550 and not by -82591 
+4390d | histories: L1 BAD seed 77000000 step 22: op 23: a trader's worth went by 18446744073704020683 and not by -5530932 
+4280d | NOT NOTICED
+4299d | NOT NOTICED
+4343d | NOT NOTICED
+4411d | histories: L1 BAD seed 77000001 step 139: op 23: a trader's worth went by 18411642 and not by -3752020 
+4352d | NOT NOTICED
+4368d | NOT NOTICED
+4360d | NOT NOTICED
+4399d | NOT NOTICED
+4381d | NOT NOTICED
+4416d | NOT NOTICED
+4403d | NOT NOTICED
+4421d | NOT NOTICED
+4430d | NOT NOTICED
+4440d | NOT NOTICED
+4455d | NOT NOTICED
+4464d | NOT NOTICED
+4472d | NOT NOTICED
+4519d | histories: L1 BAD seed 77000001 step 110: op 23: a gain was not paid although the market can 
+4487d | NOT NOTICED
+4479d | NOT NOTICED
+4498d | NOT NOTICED
+4515d | histories: L1 BAD seed 77000001 step 110: op 23: a gain was not paid although the market can 
+4547d | histories: L1 BAD seed 77000005 step 102: op 23: a gain was not paid although the market can 
+4563d | histories: L1 BAD seed 77000000 step 297: op 23: the position went from 0 to 4371517030600 for -10000000000000 
+4501d | NOT NOTICED
+4507d | NOT NOTICED
+4533d | NOT NOTICED
+4513d | NOT NOTICED
+4579d | NOT NOTICED
+4556d | NOT NOTICED
+4570d | NOT NOTICED
+4531d | NOT NOTICED
+4621d | histories: L1 BAD seed 77000000 step 358: op 23: the position went from 0 to 0 for 3913559 
+4629d | histories: L1 BAD seed 77000000 step 358: op 23: the position went from 37938007 to 37938007 for -3913559 
+4598d | NOT NOTICED
+4595d | NOT NOTICED
+4524d | NOT NOTICED
+4600d | NOT NOTICED
+4673d | histories: L1 BAD seed 77000000 step 297: op 23: the position went from -5628482969400 to 1911016114882 for 10000000000000 
+4666d | histories: L1 BAD seed 77000003 step 116: op 23: the position went from 0 to 5000000000000 for 10000000000000 
+4684d | histories: L1 BAD seed 77000000 step 358: op 23: the position went from 37938007 to 30514776 for -3913559 
+4585d | NOT NOTICED
+4708d | histories: L1 BAD seed 77000000 step 297: op 23: the position went from 0 to -4371517030600 for -10000000000000 
+4636d | NOT NOTICED
+4716d | histories: L1 BAD seed 77000000 step 358: op 23: the position went from 37938007 to 37938007 for -3913559 
+4643d | NOT NOTICED
+4612d | NOT NOTICED
+4645d | NOT NOTICED
+4657d | NOT NOTICED
+4703d | NOT NOTICED
+4694d | NOT NOTICED
+4756d | histories: L1 BAD seed 77000000 step 297: op 23: the position went from 0 to -4371517030600 for -10000000000000 
+4735d | histories: L1 BAD seed 77000014 step 325: op 23: the position went from 0 to -187474 for -867439 
+4720d | NOT NOTICED
+4730d | NOT NOTICED
+4796d | histories: L1 BAD seed 77000000 step 358: not as many longs as shorts 
+4733d | NOT NOTICED
+4807d | histories: L1 BAD seed 77000000 step 297: op 23: the position went from 0 to -4371517030600 for -10000000000000 
+4713d | NOT NOTICED
+4747d | NOT NOTICED
+4771d | NOT NOTICED
+4764d | NOT NOTICED
+4785d | NOT NOTICED
+4852d | histories: L1 BAD seed 77000000 step 20: more contracts than allowed 
+4773d | NOT NOTICED
+4860d | histories: L1 BAD seed 77000000 step 22: op 23: a trader's worth went by -7901332 and not by -5530932 
+4826d | NOT NOTICED
+4817d | NOT NOTICED
+4830d | NOT NOTICED
+4872d | histories: L1 BAD seed 77000000 step 22: op 23: a trader's worth went by -7901332 and not by -5530932 
+4880d | histories: L1 BAD seed 77000000 step 22: op 23: a trader's worth went by -7901332 and not by -5530932 
+4886d | histories: L1 BAD seed 77000000 step 297: op 23: a trader's worth went by 0 and not by -2041111 
+4833d | NOT NOTICED
+4846d | NOT NOTICED
+4906d | histories: L1 BAD seed 77000000 step 358: op 23: a trader's worth went by -2298731 and not by -2490291 
+4930d | histories: L1 BAD seed 77000001 step 139: op 23: a trader's worth went by -2422468 and not by -3752020 
+4849d | NOT NOTICED
+4856d | NOT NOTICED
+4953d | histories: L1 BAD seed 77000000 step 22: op 23: a trader's worth went by -5530932 and not by -10271730 
+4871d | NOT NOTICED
+4864d | NOT NOTICED
+4902d | NOT NOTICED
+4942d | NOT NOTICED
+4926d | NOT NOTICED
+4918d | NOT NOTICED
+4950d | NOT NOTICED
+4974d | NOT NOTICED
+4964d | NOT NOTICED
+4990d | NOT NOTICED
+4984d | NOT NOTICED
+4988d | NOT NOTICED
+4997d | NOT NOTICED
+4978d | NOT NOTICED
+4992d | NOT NOTICED
+4999d | NOT NOTICED
+5006d | NOT NOTICED
+5012d | NOT NOTICED
+5044d | NOT NOTICED
+5049d | NOT NOTICED
+5036d | NOT NOTICED
+5022d | NOT NOTICED
+5055d | NOT NOTICED
+5046d | NOT NOTICED
+5064d | NOT NOTICED
+5030d | NOT NOTICED
+5070d | NOT NOTICED
+5101d | NOT NOTICED
+5110d | NOT NOTICED
+5156d | histories: L1 BAD seed 77000000 step 245: counters of a market: portfolios [197544438, 197544438, 4, 0], market [197544438, 197544438, 3, 0] 
+5104d | NOT NOTICED
+5161d | histories: L1 BAD seed 77000001 step 139: op 23: the position went from 0 to -4755583 for -3209057 
+5089d | NOT NOTICED
+5169d | histories: L1 BAD seed 77000000 step 245: counters of a market: portfolios [197544438, 197544438, 4, 0], market [197544438, 197544438, 3, 0] 
+5192d | histories: L1 BAD seed 77000003 step 369: counters of a market: portfolios [0, 0, 0, 0], market [0, 0, 1, 0] 
+5209d | histories: L1 BAD seed 77000003 step 116: counters of a market: portfolios [10000000000000, 10000000000000, 2, 0], market [10000000000000, 10000000000000, 3, 
+5219d | histories: L1 BAD seed 77000000 step 22: op 23 left a position unsettled 
+5084d | NOT NOTICED
+5136d | NOT NOTICED
+5228d | histories: L1 BAD seed 77000001 step 110: op 23 left a position unsettled 
+5119d | NOT NOTICED
+5125d | NOT NOTICED
+5141d | NOT NOTICED
+5236d | NOT NOTICED
+5254d | NOT NOTICED
+5175d | NOT NOTICED
+5226d | NOT NOTICED
+5313d | histories: L1 BAD seed 77000000 step 22: op 23 left other margins than the market's rules: 136376988 160159993 and not (6917682, 136376984) (6917682, 1601599 
+5252d | NOT NOTICED
+5327d | histories: L1 BAD seed 77000003 step 369: a place that holds nothing is not free 
+5262d | NOT NOTICED
+5286d | NOT NOTICED
+5278d | NOT NOTICED
+5355d | histories: L1 BAD seed 77000000 step 22: op 23 left other margins than the market's rules: 136376984 160159997 and not (6917682, 136376984) (6917682, 1601599 
+5329d | histories: L1 BAD seed 77000006 step 151: op 23 left other margins than the market's rules: 3439 1000000 and not (1, 1000000) (1, 1000000) 
+5315d | NOT NOTICED
+5325d | NOT NOTICED
+5301d | NOT NOTICED
+5379d | histories: L1 BAD seed 77000000 step 22: op 23 left a position unsettled 
+5309d | NOT NOTICED
+5371d | histories: L1 BAD seed 77000004 step 61: op 23 left other margins than the market's rules: 5000000 157167 and not (1894, 5000000) (1894, 5000000) 
+5343d | NOT NOTICED
+5351d | NOT NOTICED
+5409d | histories: L1 BAD seed 77000000 step 22: op 23 left a position unsettled 
+5357d | NOT NOTICED
+5399d | histories: L1 BAD seed 77000001 step 294: op 23: a trader's worth went by 18446744073709550572 and not by -1043 
+5367d | NOT NOTICED
+5369d | NOT NOTICED
+5381d | NOT NOTICED
+5416d | histories: L1 BAD seed 77000013 step 364: op 23 left other margins than the market's rules: 55749208 132213208 and not (194840, 8977615) (194840, 21291049) 
+5395d | NOT NOTICED
+5390d | NOT NOTICED
+5489d | histories: L1 BAD seed 77000000 step 22: op 23 left other margins than the market's rules: 136376988 160159993 and not (6917682, 136376984) (6917682, 1601599 
+5430d | histories: L1 BAD seed 77000013 step 364: op 23 left other margins than the market's rules: 55749209 132213209 and not (194840, 8977615) (194840, 21291049) 
+5438d | NOT NOTICED
+5428d | NOT NOTICED
+5503d | histories: L1 BAD seed 77000003 step 116: a place that holds nothing is not free 
+5505d | histories: L1 BAD seed 77000004 step 230: op 23 left other margins than the market's rules: 865180 1009859 and not (150707141565, 1000000) (150707141565, 100 
+5485d | NOT NOTICED
+5531d | histories: L1 BAD seed 77000000 step 22: op 23 left other margins than the market's rules: 136376984 160159997 and not (6917682, 136376984) (6917682, 1601599 
+5477d | NOT NOTICED
+5501d | NOT NOTICED
+5462d | NOT NOTICED
+5454d | NOT NOTICED
+5547d | histories: L1 BAD seed 77000006 step 151: op 23 left other margins than the market's rules: 1000000 22115 and not (1, 1000000) (1, 1000000) 
+5519d | NOT NOTICED
+5555d | histories: L1 BAD seed 77000000 step 358: op 23 left a position unsettled 
+5533d | NOT NOTICED
+5575d | histories: L1 BAD seed 77000000 step 71: op 23: a trader's worth went by 18446744073709539775 and not by -11839 
+5491d | NOT NOTICED
+5585d | histories: L1 BAD seed 77000003 step 325: op 23: a position grew beside a lock that is not full 
+5545d | NOT NOTICED
+5527d | NOT NOTICED
+5571d | NOT NOTICED
+5557d | NOT NOTICED
+5566d | NOT NOTICED
+5543d | NOT NOTICED
+5634d | histories: L1 BAD seed 77000004 step 280: a position grew without its margin 
+5608d | NOT NOTICED
+5594d | NOT NOTICED
+5613d | NOT NOTICED
+5591d | NOT NOTICED
+5624d | NOT NOTICED
+5678d | histories: L1 BAD seed 77000000 step 25: op 23: the position went from 0 to -149754118 for 149754118 
+5682d | histories: L1 BAD seed 77000000 step 22: op 23: the position went from 0 to -6917682 for 6917682 
+5640d | NOT NOTICED
+5686d | histories: L1 BAD seed 77000000 step 25: op 23: the position went from 0 to -149754118 for 149754118 
+5621d | NOT NOTICED
+5707d | histories: L1 BAD seed 77000002 step 100: a position grew without its margin 
+5643d | NOT NOTICED
+5737d | histories: L1 BAD seed 77000001 step 110: op 23: the position went from 138719 to -82080 for -56639 
+5824d | histories: L1 BAD seed 77000001 step 302: op 23: a position grew beside a lock that is not full 
+5667d | NOT NOTICED
+5655d | NOT NOTICED
+5660d | NOT NOTICED
+5670d | NOT NOTICED
+5728d | NOT NOTICED
+5871d | NOT NOTICED
+5731d | NOT NOTICED
+5868d | NOT NOTICED
+6006d | NOT NOTICED
+6040d | histories: L1 BAD seed 77000002 step 100: a position grew without its margin 
+6022d | NOT NOTICED
+6028d | NOT NOTICED
+6019d | NOT NOTICED
+6034d | NOT NOTICED
+6036d | NOT NOTICED
+6042d | NOT NOTICED
+6135d | histories: L1 BAD seed 77000002 step 21: a position grew without its margin 
+6096d | NOT NOTICED
+6114d | NOT NOTICED
+6089d | NOT NOTICED
+6117d | NOT NOTICED
+6224d | histories: L1 BAD seed 77000000 step 22: op 23 left a position unsettled 
+6123d | NOT NOTICED
+6251d | histories: L1 BAD seed 77000000 step 25: op 23 left a position unsettled 
+6131d | NOT NOTICED
+6129d | NOT NOTICED
+6286d | histories: L1 BAD seed 77000002 step 100: a position grew without its margin 
+6291d | histories: L1 BAD seed 77000001 step 107: a position grew without its margin 
+6191d | NOT NOTICED
+6137d | NOT NOTICED
+6227d | NOT NOTICED
+6254d | NOT NOTICED
+6184d | NOT NOTICED
+6630d | histories: L1 BAD seed 77000000 step 397: op 23: a trader's worth went by -2281992 and not by -1876464 
+6231d | NOT NOTICED
+6258d | NOT NOTICED
+6619d | NOT NOTICED
+6605d | NOT NOTICED
+6683d | histories: L1 BAD seed 77000001 step 278: neither a refresh nor a closing works: InstructionError(0, Custom(122)), InstructionError(0, Custom(122)) 
+6831d | histories: L1 BAD seed 77000000 step 20: op 23: the position went from 0 to 0 for 10000000000000 
+6601d | NOT NOTICED
+6589d | NOT NOTICED
+6628d | NOT NOTICED
+6671d | NOT NOTICED
+6681d | NOT NOTICED
+6691d | NOT NOTICED
+6902d | NOT NOTICED
+6897d | NOT NOTICED
+6892d | NOT NOTICED
+6638d | NOT NOTICED
+6907d | NOT NOTICED
+6912d | NOT NOTICED
+6917d | NOT NOTICED
+7054d | histories: L1 BAD seed 77000000 step 20: op 23: the position went from 0 to 0 for 10000000000000 
+6927d | NOT NOTICED
+6942d | histories: panicked at src/land1.rs:1029:99: 
+7044d | histories: panicked at src/land1.rs:1029:99: 
+6932d | NOT NOTICED
+6922d | NOT NOTICED
+6937d | NOT NOTICED
+7042d | NOT NOTICED
+7184d | histories: L1 BAD seed 77000009 step 293: op 23 left free money beside a lock that is not full 
+7227d | histories: L1 BAD seed 77000003 step 296: op 23: the position went from 0 to 0 for -10000000000000 
+7081d | NOT NOTICED
+7090d | NOT NOTICED
+7101d | NOT NOTICED
+7322d | histories: L1 BAD seed 77000005 step 28: op 23 left free money beside a lock that is not full 
+7225d | NOT NOTICED
+7111d | NOT NOTICED
+7363d | histories: L1 BAD seed 77000003 step 374: op 23: the position went from 0 to 0 for -8723235400000 
+7112d | NOT NOTICED
+7229d | NOT NOTICED
+7241d | NOT NOTICED
+7440d | histories: L1 BAD seed 77000000 step 4: neither a refresh nor a closing works: InstructionError(0, InvalidRealloc), InstructionError(0, Custom(116)) 
+7252d | NOT NOTICED
+7251d | NOT NOTICED
+7361d | NOT NOTICED
+7365d | NOT NOTICED
+7408d | histories: panicked at src/land1.rs:1029:99: 
+7418d | NOT NOTICED
+7446d | NOT NOTICED
+7676d | NOT NOTICED
+7406d | NOT NOTICED
+7681d | NOT NOTICED
+7733d | histories: L1 BAD seed 77000001 step 107: a position grew without its margin 
+7685d | table: < ROW 23 a trade with a matcher | account 1 is account 0 | InvalidAccountData) 
+7691d | table: < ROW 23 a trade with a matcher | account 2 is account 0 | MissingRequiredSignature) 
+7696d | table: < ROW 23 a trade with a matcher | account 3 is account 0 | InvalidAccountData) 
+7702d | table: < ROW 23 a trade with a matcher | account 4 is account 0 | IllegalOwner) 
+7707d | table: < ROW 23 a trade with a matcher | account 5 is account 0 | InvalidAccountData) 
+7743d | NOT NOTICED
+7713d | NOT NOTICED
+7756d | histories: panicked at src/land1.rs:1029:99: 
+7739d | NOT NOTICED
+7770d | NOT NOTICED
+7764d | table: < ROW 23 a trade with a matcher | account 0: a copy that another program owns | InvalidAccountData) 
+7778d | NOT NOTICED
+7776d | NOT NOTICED
+7767d | NOT NOTICED
+7773d | NOT NOTICED
+7780d | NOT NOTICED
+7782d | NOT NOTICED
+7790d | NOT NOTICED
+7796d | table: < ROW 23 a trade with a matcher | account 1: a copy that another program owns | ExternalAccountDataModified) 
+7802d | NOT NOTICED
+7800d | NOT NOTICED
+7804d | NOT NOTICED
+7808d | NOT NOTICED
+7806d | NOT NOTICED
+7798d | NOT NOTICED
+7810d | NOT NOTICED
+7824d | histories: panicked at src/land1.rs:1029:99: 
+7818d | NOT NOTICED
+7832d | table: < ROW 23 a trade with a matcher | account 3: a copy that another program owns | ExternalAccountDataModified) 
+7834d | NOT NOTICED
+7854d | histories: L1 BAD seed 77000007 step 260: a position grew without consent 
+7836d | NOT NOTICED
+7840d | NOT NOTICED
+7838d | NOT NOTICED
+7842d | NOT NOTICED
+7881d | histories: L1 BAD seed 77000005 step 102: a position grew without consent 
+7866d | histories: L1 BAD seed 77000018 step 118: a position in a market that is gone 
+7851d | NOT NOTICED
+7904d | histories: L1 BAD seed 77000015 step 117: a position grew without consent 
+7872d | table: < ROW 23 a trade with a matcher | account 3: the same kind in another DEX | InvalidArgument) 
+7844d | NOT NOTICED
+7887d | NOT NOTICED
+7898d | NOT NOTICED
+7915d | NOT NOTICED
+7957d | NOT NOTICED
+7987d | NOT NOTICED
+7973d | NOT NOTICED
+7913d | NOT NOTICED
+7993d | NOT NOTICED
+8065d | histories: L1 BAD seed 77000011 step 317: op 23 left other margins than the market's rules: 179052439 210300684 and not (108731, 115837346) (108731, 13605328 
+7984d | NOT NOTICED
+7990d | NOT NOTICED
+8089d | NOT NOTICED
+8075d | table: < ROW 23 a trade with a matcher | account 8: another one of this DEX | ok 
+8085d | NOT NOTICED
+8106d | table: < ROW odd | 23 matcher is Core, a market, 1 markets | InstructionError(0, NotEnoughAccountKeys) 
+8007d | NOT NOTICED
+8012d | NOT NOTICED
+8154d | histories: L1 BAD seed 77000000 step 20: op 23: the position went from 0 to 0 for 10000000000000 
+8124d | NOT NOTICED
+8126d | NOT NOTICED
+8137d | NOT NOTICED
+8142d | NOT NOTICED
+8190d | histories: L1 BAD seed 77000000 step 153: op 23: a trader's worth went by 18446744073709545998 and not by -5617 
+8131d | NOT NOTICED
+8122d | NOT NOTICED
+8209d | histories: L1 BAD seed 77000000 step 283: op 23: a trader's worth went by 18446744073709541595 and not by -10021 
+8139d | NOT NOTICED
+8177d | NOT NOTICED
+8185d | NOT NOTICED
+8189d | NOT NOTICED
+8192d | NOT NOTICED
+8206d | NOT NOTICED
+8200d | NOT NOTICED
+8243d | NOT NOTICED
+8268d | NOT NOTICED
+8255d | NOT NOTICED
+8309d | NOT NOTICED
+8323d | NOT NOTICED
+8282d | NOT NOTICED
+8295d | NOT NOTICED
+8343d | NOT NOTICED
+8364d | histories: L1 BAD seed 77000018 step 213: op 23 with an old price 
+8369d | histories: L1 BAD seed 77000002 step 100: a position grew without its margin 
+8348d | NOT NOTICED
+8354d | NOT NOTICED
+8376d | histories: L1 BAD seed 77000002 step 100: a position grew without its margin 
+8403d | histories: L1 BAD seed 77000005 step 205: op 23 with an old price 
+8366d | NOT NOTICED
+8390d | NOT NOTICED
+8388d | NOT NOTICED
+8417d | histories: L1 BAD seed 77000001 step 107: a position grew without its margin 
+8395d | NOT NOTICED
+8425d | histories: L1 BAD seed 77000001 step 107: a position grew without its margin 
+8398d | NOT NOTICED
+8406d | NOT NOTICED
+8368d | NOT NOTICED
+8380d | NOT NOTICED
+8408d | NOT NOTICED
+8818d | NOT NOTICED
+8823d | NOT NOTICED
+8836d | table: < ROW 22 a matcher is chosen | account 2 is account 0 | ok 
+8831d | table: < ROW 22 a matcher is chosen | account 1 is account 0 | MissingRequiredSignature) 
+8851d | NOT NOTICED
+8855d | NOT NOTICED
+8819d | NOT NOTICED
+8827d | NOT NOTICED
+8877d | histories: L1 BAD seed 77000003 step 360: a matcher changed without the owner 
+8886d | histories: panicked at src/land1.rs:709:33: 
+8857d | NOT NOTICED
+8867d | table: < ROW 22 a matcher is chosen | account 0: a copy that another program owns | ExternalAccountDataModified) 
+8869d | NOT NOTICED
+8871d | table: < ROW 22 a matcher is chosen | account 0: a record of another kind | Custom(100) 
+8875d | NOT NOTICED
+8873d | table: < ROW 22 a matcher is chosen | account 0: an empty record of Core | Custom(111) 
+8985d | NOT NOTICED
+8986d | NOT NOTICED
+8990d | NOT NOTICED
+8879d | NOT NOTICED
+8998d | table: < ROW 21 rewards out | account 0: a record of another kind | Custom(100) 
+9004d | table: < ROW 21 rewards out | account 2 is account 0 | MissingRequiredSignature) 
+8994d | NOT NOTICED
+9010d | table: < ROW 21 rewards out | account 3 is account 0 | Custom(112) 
+9015d | table: < ROW 21 rewards out | account 4 is account 0 | Custom(113) 
+9021d | table: < ROW 21 rewards out | account 5: the vault itself | MissingAccount) 
+9042d | NOT NOTICED
+9027d | table: < ROW 21 rewards out | account 6 is account 0 | IncorrectProgramId) 
+9044d | NOT NOTICED
+9059d | table: < ROW 21 rewards out | account 0: a copy that another program owns | Custom(127) 
+9061d | NOT NOTICED
+9047d | NOT NOTICED
+9063d | NOT NOTICED
+9065d | table: < ROW 21 rewards out | account 0: an empty record of Core | Custom(127) 
+9067d | NOT NOTICED
+9099d | histories: L1 BAD seed 77000000 step 231: rewards fell 
+9069d | NOT NOTICED
+9075d | table: < ROW 21 rewards out | account 1: a copy that another program owns | ExternalAccountDataModified) 
+9079d | NOT NOTICED
+9077d | NOT NOTICED
+9081d | table: < ROW 21 rewards out | account 1: an empty record of Core | Custom(127) 
+9083d | NOT NOTICED
+9092d | table: < ROW 21 rewards out | account 0: the same kind in another DEX | Custom(113) 
+9140d | histories: L1 BAD seed 77000000 step 49: the vault has 4019999998, the records say 18446744077729551614 
+9114d | table: < ROW 21 rewards out | account 3: another mint | Custom(3) 
+9107d | NOT NOTICED
+9121d | table: < ROW 21 rewards out | account 4: a copy of the token account | PrivilegeEscalation) 
+9126d | NOT NOTICED
+9124d | NOT NOTICED
+9130d | NOT NOTICED
+9135d | NOT NOTICED
+9149d | NOT NOTICED
+9185d | NOT NOTICED
+9339d | NOT NOTICED
+9340d | NOT NOTICED
+9342d | NOT NOTICED
+9346d | NOT NOTICED
+9350d | table: < ROW 19 a portfolio closed | account 1 is account 0 | InvalidAccountData) 
+9364d | NOT NOTICED
+9367d | NOT NOTICED
+9390d | histories: L1 BAD seed 77000001 step 392: a portfolio closed without its owner 
+9369d | NOT NOTICED
+9378d | table: < ROW 19 a portfolio closed | account 0: a copy that another program owns | ExternalAccountLamportSpend) 
+9403d | histories: L1 BAD seed 77000000 step 13: a record with money in it was closed 
+9380d | NOT NOTICED
+9384d | table: < ROW 19 a portfolio closed | account 0: an empty record of Core | Custom(111) 
+9382d | table: < ROW 19 a portfolio closed | account 0: a record of another kind | Custom(100) 
+9386d | NOT NOTICED
+9398d | histories: L1 BAD seed 77000022 step 372: a portfolio closed without its owner 
+9388d | NOT NOTICED
+9391d | NOT NOTICED
+9404d | NOT NOTICED
+9405d | NOT NOTICED
+9417d | NOT NOTICED
+9406d | NOT NOTICED
+9430d | histories: L1 BAD seed 77000000 step 99: STUCK, a portfolio does not close: InstructionError(0, ArithmeticOverflow) CS7NujT4kCFn9tZKuvgGRBEnAwQzkBDsvWygsw4Ld 
+9418d | NOT NOTICED
+9420d | NOT NOTICED
+9419d | NOT NOTICED
+9422d | NOT NOTICED
+9421d | NOT NOTICED
+9559d | NOT NOTICED
+9587d | histories: L1 BAD seed 77000000 step 99: the vault has 2305876075, the records say 2305876079 
+9426d | NOT NOTICED
+9424d | NOT NOTICED
+9566d | NOT NOTICED
+9562d | NOT NOTICED
+9560d | NOT NOTICED
+9570d | table: < ROW 17 a claim | account 1 is account 0 | InvalidAccountData) 
+9594d | NOT NOTICED
+9590d | NOT NOTICED
+9596d | NOT NOTICED
+9608d | table: < ROW 17 a claim | account 0: a copy that another program owns | Custom(110) 
+9612d | NOT NOTICED
+9610d | NOT NOTICED
+9614d | table: < ROW 17 a claim | account 0: an empty record of Core | Custom(101) 
+9616d | NOT NOTICED
+9626d | NOT NOTICED
+9618d | NOT NOTICED
+9624d | table: < ROW 17 a claim | account 1: a copy that another program owns | ExternalAccountDataModified) 
+9628d | table: < ROW 17 a claim | account 1: a record of another kind | Custom(100) 
+9635d | NOT NOTICED
+9646d | NOT NOTICED
+9651d | NOT NOTICED
+9633d | table: < ROW 17 a claim | account 1: an empty record of Core | Custom(127) 
+9653d | NOT NOTICED
+9660d | table: < ROW 17 a claim | account 0: the same kind in another DEX | Custom(127) 
+9658d | NOT NOTICED
+9667d | table: < ROW 17 a claim | account 1: the same kind in another DEX | Custom(119) 
+9679d | NOT NOTICED
+9682d | NOT NOTICED
+9692d | table: < ROW 17 a claim | account 1: another one of this DEX | Custom(119) 
+9712d | NOT NOTICED
+9787d | NOT NOTICED
+9714d | NOT NOTICED
+9815d | histories: L1 BAD seed 77000000 step 99: nobody's money: the vault has 2305876075, the records say 2305876071 
+9783d | NOT NOTICED
+9814d | histories: L1 BAD seed 77000001 step 99: STUCK, 3 in a pot without a key (op 9) 
+9821d | histories: L1 BAD seed 77000000 step 99: STUCK, 500000000 in a pot without a key (op 21) 
+9827d | histories: L1 BAD seed 77000000 step 99: STUCK, 500000000 in a pot without a key (op 21) 
+9834d | histories: L1 BAD seed 77000000 step 99: STUCK, 500000000 in a pot without a key (op 21) 
+9713d | NOT NOTICED
+9858d | histories: L1 BAD seed 77000000 step 399: op 17: insurance fell from 430948746+0 to 18+0 
+9854d | histories: L1 BAD seed 77000001 step 399: STUCK, 500000000 in a pot without a key (op 9) 
+9872d | histories: L1 BAD seed 77000000 step 99: the vault has 2305876075, the records say 2305876079 
+9880d | histories: L1 BAD seed 77000000 step 99: the vault has 13155690656, the records say 18446744086865242272 
+9873d | histories: L1 BAD seed 77000001 step 99: nobody's money: the vault has 14145338581, the records say 14145338578 
+9800d | NOT NOTICED
+9886d | histories: L1 BAD seed 77000000 step 99: the vault has 13155690656, the records say 18446744086865242272 
+9797d | NOT NOTICED
+9911d | histories: L1 BAD seed 77000000 step 99: the vault has 2305876075, the records say 2305876079 
+9803d | NOT NOTICED
+9809d | NOT NOTICED
+9853d | NOT NOTICED
+9870d | NOT NOTICED
+10171d | histories: L1 BAD seed 77000000 step 199: op 16: insurance fell from 234114984+0 to 0+0 
+9898d | NOT NOTICED
+9902d | NOT NOTICED
+9906d | NOT NOTICED
+10150d | NOT NOTICED
+10152d | NOT NOTICED
+10149d | NOT NOTICED
+10156d | NOT NOTICED
+10176d | NOT NOTICED
+10173d | NOT NOTICED
+10178d | NOT NOTICED
+10203d | histories: L1 BAD seed 77000000 step 129: the state of a market went back 
+10187d | table: < ROW 16 a market resolved | account 0: a copy that another program owns | ExternalAccountDataModified) 
+10191d | NOT NOTICED
+10196d | NOT NOTICED
+10194d | NOT NOTICED
+10200d | NOT NOTICED
+10201d | NOT NOTICED
+10198d | table: < ROW 16 a market resolved | account 0: an empty record of Core | Custom(101) 
+10276d | histories: L1 BAD seed 77000000 step 299: STUCK, 99867282 in a pot without a key (op 9) 
+10289d | histories: L1 BAD seed 77000000 step 299: op 16: the money of market CpwgYdoKKi3udMEQwRS3NwUsEXKLYCmDQNwnQzgiXfH4 fell 
+10294d | histories: L1 BAD seed 77000000 step 299: STUCK, 1943034304 in a pot without a key (op 21) 
+10298d | histories: L1 BAD seed 77000000 step 299: STUCK, 1943034304 in a pot without a key (op 21) 
+10303d | histories: L1 BAD seed 77000000 step 299: STUCK, 1943034304 in a pot without a key (op 21) 
+10318d | histories: L1 BAD seed 77000000 step 299: STUCK, 99867282 in a pot without a key (op 9) 
+10322d | histories: L1 BAD seed 77000000 step 199: op 16: insurance fell from 234114984+0 to 0+0 
+10333d | histories: L1 BAD seed 77000000 step 299: the vault has 8133359874, the records say 8133359877 
+10210d | NOT NOTICED
+10209d | NOT NOTICED
+10334d | histories: L1 BAD seed 77000001 step 199: op 16: the money of market 7Y91TQa4mEaxLyRLUx7RtLame865qcMqFqSb8S26Rw4P fell 
+10340d | histories: L1 BAD seed 77000000 step 299: the vault has 8133359874, the records say 18446744081842911490 
+10346d | histories: L1 BAD seed 77000000 step 299: the vault has 8133359874, the records say 18446744081842911490 
+10211d | NOT NOTICED
+10364d | histories: L1 BAD seed 77000000 step 299: the vault has 8133359874, the records say 8133359877 
+10383d | histories: L1 BAD seed 77000001 step 199: STUCK, a market does not end: 17: InstructionError(0, Custom(108)) 
+10212d | NOT NOTICED
+10213d | NOT NOTICED
+10317d | NOT NOTICED
+10331d | NOT NOTICED
+10363d | NOT NOTICED
+10357d | NOT NOTICED
+10359d | NOT NOTICED
+10549d | NOT NOTICED
+10544d | NOT NOTICED
+10569d | NOT NOTICED
+10574d | NOT NOTICED
+10597d | NOT NOTICED
+10600d | NOT NOTICED
+10602d | NOT NOTICED
+10610d | NOT NOTICED
+10626d | NOT NOTICED
+10615d | NOT NOTICED
+10628d | NOT NOTICED
+10630d | NOT NOTICED
+10636d | NOT NOTICED
+10644d | NOT NOTICED
+10684d | NOT NOTICED
+10698d | NOT NOTICED
+10660d | NOT NOTICED
+10676d | NOT NOTICED
+10706d | NOT NOTICED
+10710d | NOT NOTICED
+10712d | NOT NOTICED
+10715d | NOT NOTICED
+10723d | NOT NOTICED
+10726d | NOT NOTICED
+10740d | NOT NOTICED
+10724d | NOT NOTICED
+10748d | NOT NOTICED
+10752d | NOT NOTICED
+10754d | NOT NOTICED
+10757d | NOT NOTICED
+10765d | NOT NOTICED
+10773d | NOT NOTICED
+10766d | NOT NOTICED
+10768d | NOT NOTICED
+10775d | NOT NOTICED
+10777d | NOT NOTICED
+10784d | NOT NOTICED
+10792d | NOT NOTICED
+10794d | NOT NOTICED
+10797d | NOT NOTICED
+10799d | NOT NOTICED
+10802d | histories: panicked at src/land1.rs:1029:99: 
+10813d | NOT NOTICED
+10816d | NOT NOTICED
+10826d | NOT NOTICED
+10818d | NOT NOTICED
+10844d | NOT NOTICED
+10831d | table: < ROW 15 a takeover | account 1: another one of this DEX | ArithmeticOverflow) 
+10846d | NOT NOTICED
+10842d | table: < ROW 15 a takeover | account 1: another one of this DEX | ArithmeticOverflow) 
+10860d | NOT NOTICED
+10852d | NOT NOTICED
+10876d | NOT NOTICED
+10892d | NOT NOTICED
+10900d | NOT NOTICED
+10926d | histories: panicked at src/land1.rs:1029:99: 
+10914d | NOT NOTICED
+10922d | NOT NOTICED
+10928d | NOT NOTICED
+10939d | NOT NOTICED
+10940d | table: < ROW 15 a takeover | account 1: another one of this DEX | InvalidAccountData) 
+10931d | histories: panicked at src/land1.rs:1029:99: 
+10942d | NOT NOTICED
+10956d | NOT NOTICED
+10968d | histories: panicked at src/land1.rs:1029:99: 
+10970d | NOT NOTICED
+10964d | NOT NOTICED
+10973d | histories: panicked at src/land1.rs:1029:99: 
+10981d | NOT NOTICED
+10982d | table: < ROW 15 a takeover | account 1: another one of this DEX | InvalidAccountData) 
+10984d | NOT NOTICED
+10989d | NOT NOTICED
+10991d | NOT NOTICED
+10993d | NOT NOTICED
+11000d | histories: panicked at src/land1.rs:1029:99: 
+11008d | NOT NOTICED
+11010d | NOT NOTICED
+11013d | NOT NOTICED
+11018d | table: < ROW 15 a takeover | account 1: another one of this DEX | InvalidAccountData) 
+11015d | histories: panicked at src/land1.rs:1029:99: 
+11027d | NOT NOTICED
+11042d | NOT NOTICED
+11050d | NOT NOTICED
+11051d | NOT NOTICED
+11060d | NOT NOTICED
+11044d | NOT NOTICED
+11064d | NOT NOTICED
+11069d | NOT NOTICED
+11065d | NOT NOTICED
+11102d | histories: L1 BAD seed 77000004 step 248: a position grew without its margin 
+11077d | NOT NOTICED
+11079d | NOT NOTICED
+11085d | NOT NOTICED
+11086d | NOT NOTICED
+11095d | NOT NOTICED
+11099d | NOT NOTICED
+11103d | NOT NOTICED
+11137d | NOT NOTICED
+11138d | NOT NOTICED
+11202d | histories: L1 BAD seed 77000003 step 237: taken over: money 9196575, gains 10191700, needs 11942712, lock 8135575 of 10881712 
+11146d | NOT NOTICED
+11162d | NOT NOTICED
+11170d | NOT NOTICED
+11219d | histories: L1 BAD seed 77000003 step 237: taken over: money 9196575, gains 10191700, needs 11942712, lock 8135575 of 10881712 
+11184d | NOT NOTICED
+11232d | histories: L1 BAD seed 77000004 step 248: a position grew without its margin 
+11186d | NOT NOTICED
+11191d | NOT NOTICED
+11194d | NOT NOTICED
+11205d | NOT NOTICED
+11217d | NOT NOTICED
+11226d | NOT NOTICED
+11239d | NOT NOTICED
+11243d | NOT NOTICED
+11246d | NOT NOTICED
+11253d | NOT NOTICED
+11255d | NOT NOTICED
+11261d | NOT NOTICED
+11399d | table: < ROW 15 a takeover | account 4 is account 0 | InvalidAccountData) 
+11402d | NOT NOTICED
+11404d | NOT NOTICED
+11411d | NOT NOTICED
+11409d | table: < ROW 15 a takeover | account 4: a copy that another program owns | InvalidArgument) 
+11412d | NOT NOTICED
+11414d | NOT NOTICED
+11420d | table: < ROW 15 a takeover | account 4: the same kind in another DEX | InvalidArgument) 
+11425d | NOT NOTICED
+11552d | histories: L1 BAD seed 77000003 step 237: taken over: money 9196575, gains 10191700, needs 11942712, lock 8135575 of 10881712 
+11436d | NOT NOTICED
+11446d | NOT NOTICED
+11466d | NOT NOTICED
+11456d | table: < ROW 15 a takeover | account 1: another one of this DEX | InvalidRealloc) 
+11490d | NOT NOTICED
+11791d | histories: L1 BAD seed 77000002 step 112: counters of a market: portfolios [126371232, 22597025626, 3, 105646], market [22597025626, 22597025626, 4, 105646] 
+11530d | NOT NOTICED
+11796d | histories: L1 BAD seed 77000001 step 354: counters of a market: portfolios [6734199, 156186, 4, 47557084], market [6734199, 6734199, 5, 47557084] 
+11601d | NOT NOTICED
+11614d | histories: panicked at src/land1.rs:1029:99: 
+11702d | NOT NOTICED
+11612d | NOT NOTICED
+11704d | histories: panicked at src/land1.rs:1029:99: 
+11714d | table: < ROW 15 a takeover | account 4: a copy that another program owns | InvalidArgument) 
+11816d | NOT NOTICED
+11821d | NOT NOTICED
+11859d | NOT NOTICED
+11862d | NOT NOTICED
+11865d | NOT NOTICED
+11868d | NOT NOTICED
+11871d | NOT NOTICED
+11872d | NOT NOTICED
+11904d | histories: L1 BAD seed 77000011 step 254: taken over: money 42463106, gains 0, needs 54730131, lock 5947661 of 5947661 
+11878d | NOT NOTICED
+11885d | NOT NOTICED
+11925d | histories: L1 BAD seed 77000003 step 237: taken over: money 9196575, gains 10191700, needs 11942712, lock 8135575 of 10881712 
+11933d | histories: L1 BAD seed 77000004 step 171: a position grew without consent 
+11892d | NOT NOTICED
+11900d | NOT NOTICED
+11909d | NOT NOTICED
+11915d | NOT NOTICED
+11951d | histories: L1 BAD seed 77000005 step 127: a position grew without consent 
+11920d | NOT NOTICED
+11970d | histories: L1 BAD seed 77000004 step 171: a takeover of 435452 of 706777 contracts where 435440 were enough 
+11927d | NOT NOTICED
+11929d | NOT NOTICED
+11936d | NOT NOTICED
+11940d | NOT NOTICED
+11943d | NOT NOTICED
+11958d | NOT NOTICED
+11977d | NOT NOTICED
+11987d | NOT NOTICED
+12000d | NOT NOTICED
+12017d | NOT NOTICED
+12025d | NOT NOTICED
+12033d | NOT NOTICED
+12039d | NOT NOTICED
+12062d | NOT NOTICED
+12102d | histories: L1 BAD seed 77000004 step 171: a takeover of 706777 of 706777 contracts where 435440 were enough 
+12070d | NOT NOTICED
+12078d | NOT NOTICED
+12092d | histories: L1 BAD seed 77000023 step 352: a takeover of 19 of 5659 contracts where 1 were enough 
+12083d | NOT NOTICED
+12125d | NOT NOTICED
+12133d | NOT NOTICED
+12141d | NOT NOTICED
+12147d | NOT NOTICED
+12170d | NOT NOTICED
+12216d | histories: L1 BAD seed 77000004 step 171: a takeover of 435452 of 706777 contracts where 435440 were enough 
+12178d | NOT NOTICED
+12186d | NOT NOTICED
+12191d | NOT NOTICED
+12230d | histories: L1 BAD seed 77000004 step 171: a takeover of 706777 of 706777 contracts where 435440 were enough 
+12200d | NOT NOTICED
+12206d | histories: L1 BAD seed 77000022 step 186: a takeover of too small a piece 
+12202d | NOT NOTICED
+12227d | NOT NOTICED
+12253d | NOT NOTICED
+12269d | NOT NOTICED
+12261d | NOT NOTICED
+12275d | NOT NOTICED
+12332d | histories: L1 BAD seed 77000004 step 171: a takeover of 706777 of 706777 contracts where 435440 were enough 
+12298d | NOT NOTICED
+12306d | NOT NOTICED
+12314d | NOT NOTICED
+12319d | NOT NOTICED
+12327d | NOT NOTICED
+12338d | histories: L1 BAD seed 77000022 step 319: a position grew without consent 
+12342d | NOT NOTICED
+12346d | NOT NOTICED
+12348d | NOT NOTICED
+12353d | NOT NOTICED
+12355d | NOT NOTICED
+12365d | NOT NOTICED
+12429d | histories: L1 BAD seed 77000004 step 171: op 15: worth of a loser went from 3952964 to 1517573, allowed 4; before [Leg { place: 0, side: 1, mkt: ANG2DSqiA1Qc 
+12373d | NOT NOTICED
+12385d | NOT NOTICED
+12393d | NOT NOTICED
+12398d | NOT NOTICED
+12426d | NOT NOTICED
+12406d | NOT NOTICED
+12436d | NOT NOTICED
+12446d | NOT NOTICED
+12438d | NOT NOTICED
+12462d | NOT NOTICED
+12470d | NOT NOTICED
+12526d | histories: L1 BAD seed 77000004 step 171: a position grew without consent 
+12477d | NOT NOTICED
+12485d | NOT NOTICED
+12549d | histories: L1 BAD seed 77000004 step 171: a position grew without consent 
+12487d | NOT NOTICED
+12553d | histories: L1 BAD seed 77000004 step 350: counters of a market: portfolios [85588, 88168, 4, 0], market [86878, 86878, 4, 0] 
+12566d | histories: L1 BAD seed 77000004 step 171: a position grew without consent 
+12495d | NOT NOTICED
+12519d | NOT NOTICED
+12511d | NOT NOTICED
+12533d | NOT NOTICED
+12543d | NOT NOTICED
+12592d | histories: L1 BAD seed 77000004 step 171: a takeover of nothing 
+12558d | NOT NOTICED
+12572d | histories: panicked at src/land1.rs:1029:99: 
+12625d | histories: L1 BAD seed 77000005 step 290: counters of a market: portfolios [30602598, 3991486, 3, 0], market [17297042, 17297042, 3, 0] 
+12580d | NOT NOTICED
+12585d | NOT NOTICED
+12634d | histories: L1 BAD seed 77000004 step 350: a position grew without consent 
+12599d | NOT NOTICED
+12638d | histories: L1 BAD seed 77000004 step 171: counters of a market: portfolios [847172, 847172, 5, 0], market [847172, 847172, 4, 0] 
+12605d | NOT NOTICED
+12661d | histories: L1 BAD seed 77000005 step 127: op 15: worth of a loser went from 24628684 to 1184247596, allowed 4; before [Leg { place: 0, side: 2, mkt: GK79iePM 
+12618d | histories: panicked at src/land1.rs:1029:99: 
+12610d | NOT NOTICED
+12726d | histories: L1 BAD seed 77000004 step 171: op 15: the two sides together went by 325943296870857, with fees 0 
+12755d | histories: L1 BAD seed 77000004 step 248: op 15: the two sides together went by 744862858194731, with fees 0 
+12628d | NOT NOTICED
+12668d | NOT NOTICED
+12676d | NOT NOTICED
+12725d | NOT NOTICED
+12745d | NOT NOTICED
+12683d | NOT NOTICED
+12736d | NOT NOTICED
+12759d | NOT NOTICED
+12773d | NOT NOTICED
+12781d | NOT NOTICED
+12790d | NOT NOTICED
+12797d | NOT NOTICED
+12841d | NOT NOTICED
+12852d | NOT NOTICED
+12842d | NOT NOTICED
+12861d | NOT NOTICED
+12870d | NOT NOTICED
+12932d | histories: L1 BAD seed 77000004 step 171: op 15: the two sides together went by 18446744073709551615, with fees 0 
+12889d | NOT NOTICED
+12875d | NOT NOTICED
+12897d | NOT NOTICED
+12903d | NOT NOTICED
+12911d | NOT NOTICED
+12918d | NOT NOTICED
+12923d | NOT NOTICED
+12961d | histories: L1 BAD seed 77000013 step 385: the vault has 5383497877, the records say 18446744079093049493 
+12934d | NOT NOTICED
+12962d | NOT NOTICED
+12937d | NOT NOTICED
+12975d | NOT NOTICED
+12979d | NOT NOTICED
+13005d | histories: L1 BAD seed 77000005 step 127: more lent than allowed 
+12985d | NOT NOTICED
+13029d | histories: L1 BAD seed 77000005 step 127: the vault has 4592290561, the records say 4616849374 
+12992d | NOT NOTICED
+13048d | histories: L1 BAD seed 77000001 step 97: op 15: the two sides together went by 302160880, with fees 0 
+12995d | NOT NOTICED
+13001d | NOT NOTICED
+13006d | NOT NOTICED
+13072d | histories: L1 BAD seed 77000014 step 218: op 15: the two sides together went by 46805, with fees 0 
+13028d | NOT NOTICED
+13030d | NOT NOTICED
+13044d | NOT NOTICED
+13111d | histories: L1 BAD seed 77000004 step 171: op 15: worth of a loser went from 3952964 to 1303773319503890, allowed 4; before [Leg { place: 0, side: 1, mkt: ANG 
+13127d | histories: L1 BAD seed 77000005 step 218: op 15: the two sides together went by 225370047, with fees 0 
+13059d | NOT NOTICED
+13091d | NOT NOTICED
+13100d | NOT NOTICED
+13107d | NOT NOTICED
+13221d | histories: L1 BAD seed 77000004 step 171: op 15: worth of a loser went from 3952964 to 1303773319503890, allowed 4; before [Leg { place: 0, side: 1, mkt: ANG 
+13134d | NOT NOTICED
+13142d | NOT NOTICED
+13149d | NOT NOTICED
+13225d | histories: L1 BAD seed 77000004 step 171: op 15: worth of a loser went from 3952964 to 325943428891316, allowed 4; before [Leg { place: 0, side: 1, mkt: ANG2 
+13191d | NOT NOTICED
+13192d | NOT NOTICED
+13202d | NOT NOTICED
+13211d | NOT NOTICED
+13247d | NOT NOTICED
+13239d | NOT NOTICED
+13263d | NOT NOTICED
+13307d | NOT NOTICED
+13256d | NOT NOTICED
+13308d | NOT NOTICED
+13318d | NOT NOTICED
+13327d | NOT NOTICED
+13336d | NOT NOTICED
+13398d | histories: L1 BAD seed 77000004 step 171: op 15: worth of a loser went from 3952964 to 18446744073713504579, allowed 4; before [Leg { place: 0, side: 1, mkt: 
+13355d | NOT NOTICED
+13369d | NOT NOTICED
+13363d | NOT NOTICED
+13377d | NOT NOTICED
+13341d | NOT NOTICED
+13384d | NOT NOTICED
+13389d | NOT NOTICED
+13427d | histories: L1 BAD seed 77000013 step 385: the vault has 5383497877, the records say 18446744079093049493 
+13403d | NOT NOTICED
+13400d | NOT NOTICED
+13441d | NOT NOTICED
+13445d | NOT NOTICED
+13428d | NOT NOTICED
+13451d | NOT NOTICED
+13471d | histories: L1 BAD seed 77000004 step 171: more lent than allowed 
+13495d | histories: L1 BAD seed 77000004 step 171: the vault has 11163014766, the records say 11166967730 
+13514d | histories: L1 BAD seed 77000004 step 171: op 15: a lock fell to 0 and not to 1517572 
+13458d | NOT NOTICED
+13461d | NOT NOTICED
+13467d | NOT NOTICED
+13472d | NOT NOTICED
+13494d | NOT NOTICED
+13538d | histories: L1 BAD seed 77000014 step 218: op 15: worth of a loser went from 200224 to 148399, allowed 4; before [Leg { place: 1, side: 1, mkt: DtpVj2mLaPkwYF 
+13496d | NOT NOTICED
+13510d | NOT NOTICED
+13525d | NOT NOTICED
+13557d | NOT NOTICED
+13566d | NOT NOTICED
+13573d | NOT NOTICED
+13580d | NOT NOTICED
+13588d | NOT NOTICED
+13602d | NOT NOTICED
+13605d | NOT NOTICED
+13611d | NOT NOTICED
+13617d | NOT NOTICED
+13619d | NOT NOTICED
+13624d | histories: panicked at src/land1.rs:1029:99: 
+13631d | NOT NOTICED
+13633d | NOT NOTICED
+13647d | NOT NOTICED
+13656d | NOT NOTICED
+13714d | histories: L1 BAD seed 77000001 step 99: STUCK, one market does not end: 16: InstructionError(0, Custom(119)) 
+13663d | NOT NOTICED
+13722d | histories: L1 BAD seed 77000004 step 171: a takeover of nothing 
+13672d | NOT NOTICED
+13678d | NOT NOTICED
+13688d | NOT NOTICED
+13691d | NOT NOTICED
+13693d | NOT NOTICED
+13705d | NOT NOTICED
+13765d | histories: L1 BAD seed 77000005 step 127: not as many longs as shorts 
+13776d | histories: L1 BAD seed 77000004 step 171: a takeover of 574906 of 706777 contracts where 435440 were enough 
+13729d | NOT NOTICED
+13736d | NOT NOTICED
+13802d | histories: L1 BAD seed 77000004 step 171: a takeover of nothing 
+13738d | NOT NOTICED
+13750d | NOT NOTICED
+13758d | NOT NOTICED
+13786d | NOT NOTICED
+13841d | histories: L1 BAD seed 77000001 step 199: STUCK, a market does not end: 16: InstructionError(0, Custom(119)) 
+13795d | NOT NOTICED
+13799d | NOT NOTICED
+13809d | NOT NOTICED
+13815d | NOT NOTICED
+13818d | NOT NOTICED
+13820d | NOT NOTICED
+13885d | histories: L1 BAD seed 77000004 step 171: not as many longs as shorts 
+13832d | NOT NOTICED
+13896d | histories: L1 BAD seed 77000005 step 127: a takeover of 271997 of 5711904 contracts where 137657 were enough 
+13849d | NOT NOTICED
+13856d | NOT NOTICED
+13858d | NOT NOTICED
+13870d | NOT NOTICED
+13878d | NOT NOTICED
+13906d | NOT NOTICED
+13915d | NOT NOTICED
+13919d | NOT NOTICED
+13922d | NOT NOTICED
+13938d | NOT NOTICED
+13935d | NOT NOTICED
+13941d | NOT NOTICED
+13945d | NOT NOTICED
+13948d | NOT NOTICED
+13959d | NOT NOTICED
+13963d | NOT NOTICED
+13975d | NOT NOTICED
+13983d | NOT NOTICED
+13987d | NOT NOTICED
+14042d | histories: L1 BAD seed 77000004 step 171: counters of a market: portfolios [847172, 847172, 5, 0], market [847172, 847172, 4, 0] 
+13999d | NOT NOTICED
+14046d | histories: L1 BAD seed 77000004 step 171: counters of a market: portfolios [847172, 847172, 5, 0], market [847172, 847172, 6, 0] 
+14007d | NOT NOTICED
+14009d | NOT NOTICED
+14054d | histories: L1 BAD seed 77000005 step 127: counters of a market: portfolios [5711904, 5711904, 3, 6437018], market [5711904, 5711904, 2, 6437018] 
+14020d | NOT NOTICED
+14030d | NOT NOTICED
+14105d | histories: L1 BAD seed 77000004 step 171: op 15 left a position unsettled 
+14110d | histories: L1 BAD seed 77000005 step 127: op 15: worth of a loser went from 24628684 to -1107181448, allowed 4; before [Leg { place: 0, side: 2, mkt: GK79ieP 
+14034d | NOT NOTICED
+14040d | NOT NOTICED
+14077d | histories: L1 BAD seed 77000022 step 319: counters of a market: portfolios [88076375861, 88076375861, 4, 0], market [88076375861, 88076375861, 5, 0] 
+14060d | NOT NOTICED
+14109d | NOT NOTICED
+14094d | NOT NOTICED
+14118d | NOT NOTICED
+14189d | histories: L1 BAD seed 77000004 step 171: op 15 left other margins than the market's rules: 16640291 22849355 and not (435440, 6343671) (435440, 8710712) 
+14134d | NOT NOTICED
+14151d | NOT NOTICED
+14135d | NOT NOTICED
+14222d | histories: L1 BAD seed 77000004 step 171: op 15 left other margins than the market's rules: 6343672 8710712 and not (435440, 6343671) (435440, 8710712) 
+14159d | NOT NOTICED
+14175d | NOT NOTICED
+14183d | NOT NOTICED
+14210d | NOT NOTICED
+14218d | NOT NOTICED
+14264d | histories: L1 BAD seed 77000004 step 171: op 15 left other margins than the market's rules: 6343671 8710713 and not (435440, 6343671) (435440, 8710712) 
+14234d | NOT NOTICED
+14224d | NOT NOTICED
+14236d | NOT NOTICED
+14238d | NOT NOTICED
+14287d | histories: L1 BAD seed 77000004 step 171: op 15 left other margins than the market's rules: 6343671 8710712 and not (1142217, 16640291) (1142217, 22849355) 
+14260d | NOT NOTICED
+14252d | NOT NOTICED
+14304d | histories: L1 BAD seed 77000004 step 171: op 15 left a position unsettled 
+14266d | NOT NOTICED
+14278d | NOT NOTICED
+14276d | NOT NOTICED
+14280d | NOT NOTICED
+14348d | histories: L1 BAD seed 77000005 step 127: op 15: worth of a taker went from 1000000000 to 972121348, allowed 3; before [] after [Leg { place: 0, side: 2, mkt 
+14306d | NOT NOTICED
+14314d | NOT NOTICED
+14321d | NOT NOTICED
+14326d | NOT NOTICED
+14331d | NOT NOTICED
+14355d | NOT NOTICED
+14335d | NOT NOTICED
+14367d | NOT NOTICED
+14422d | histories: L1 BAD seed 77000004 step 350: op 15 left other margins than the market's rules: 186241344 217391892 and not (5433, 13080255) (5433, 15268046) 
+14455d | histories: L1 BAD seed 77000004 step 171: op 15 left other margins than the market's rules: 3952951 5427932 and not (271337, 3952950) (271337, 5427932) 
+14368d | NOT NOTICED
+14392d | NOT NOTICED
+14384d | NOT NOTICED
+14408d | NOT NOTICED
+14416d | NOT NOTICED
+14443d | NOT NOTICED
+14497d | histories: L1 BAD seed 77000004 step 171: op 15 left other margins than the market's rules: 3952950 5427933 and not (271337, 3952950) (271337, 5427932) 
+14451d | NOT NOTICED
+14457d | NOT NOTICED
+14467d | NOT NOTICED
+14469d | NOT NOTICED
+14471d | NOT NOTICED
+14520d | histories: L1 BAD seed 77000004 step 171: a position grew without consent 
+14485d | NOT NOTICED
+14533d | histories: L1 BAD seed 77000004 step 171: op 15: worth of a loser went from 3952964 to 125132133454203, allowed 4; before [Leg { place: 0, side: 1, mkt: ANG2 
+14493d | NOT NOTICED
+14541d | histories: L1 BAD seed 77000004 step 171: op 15 left free money beside a lock that is not full 
+14499d | NOT NOTICED
+14509d | NOT NOTICED
+14557d | histories: L1 BAD seed 77000012 step 199: STUCK, a market does not end: 13: InstructionError(0, ArithmeticOverflow) 
+14511d | NOT NOTICED
+14573d | histories: L1 BAD seed 77000004 step 171: op 15: a lock fell to 0 and not to 2435391 
+14513d | NOT NOTICED
+14574d | histories: L1 BAD seed 77000005 step 127: op 15: a lock fell to 0 and not to 593551 
+14577d | histories: L1 BAD seed 77000004 step 171: op 15: a lock fell to 0 and not to 2435391 
+14535d | NOT NOTICED
+14550d | NOT NOTICED
+14561d | NOT NOTICED
+14564d | NOT NOTICED
+14652d | NOT NOTICED
+14661d | NOT NOTICED
+14670d | NOT NOTICED
+14681d | NOT NOTICED
+14679d | NOT NOTICED
+14689d | NOT NOTICED
+14693d | NOT NOTICED
+14695d | NOT NOTICED
+14704d | NOT NOTICED
+14724d | NOT NOTICED
+14713d | NOT NOTICED
+14730d | NOT NOTICED
+14733d | NOT NOTICED
+14722d | NOT NOTICED
+14735d | NOT NOTICED
+14776d | histories: L1 BAD seed 77000004 step 248: a position grew without its margin 
+14748d | NOT NOTICED
+14759d | NOT NOTICED
+14857d | histories: L1 BAD seed 77000004 step 248: a position grew without its margin 
+14762d | NOT NOTICED
+14774d | NOT NOTICED
+14768d | NOT NOTICED
+14870d | histories: L1 BAD seed 77000004 step 248: a position grew without its margin 
+14877d | histories: L1 BAD seed 77000004 step 248: a position grew without its margin 
+14825d | NOT NOTICED
+14778d | NOT NOTICED
+14832d | NOT NOTICED
+14882d | histories: L1 BAD seed 77000004 step 171: op 15 left free money beside a lock that is not full 
+14846d | histories: panicked at src/land1.rs:1029:99: 
+14915d | histories: L1 BAD seed 77000005 step 127: op 15 left a position unsettled 
+14941d | histories: L1 BAD seed 77000005 step 127: a position grew without consent 
+14863d | NOT NOTICED
+14866d | NOT NOTICED
+14918d | NOT NOTICED
+14920d | NOT NOTICED
+14944d | NOT NOTICED
+15373d | histories: L1 BAD seed 77000001 step 370: neither a refresh nor a closing works: InstructionError(0, Custom(122)), InstructionError(0, Custom(122)) 
+14946d | NOT NOTICED
+15336d | NOT NOTICED
+15345d | NOT NOTICED
+15349d | NOT NOTICED
+15580d | histories: L1 BAD seed 77000000 step 201: op 15 changed the premium 
+15362d | NOT NOTICED
+15371d | NOT NOTICED
+15415d | NOT NOTICED
+15425d | NOT NOTICED
+15381d | NOT NOTICED
+15427d | histories: panicked at src/land1.rs:1029:99: 
+15435d | NOT NOTICED
+15688d | NOT NOTICED
+15690d | histories: panicked at src/land1.rs:1029:99: 
+15700d | NOT NOTICED
+15727d | NOT NOTICED
+15733d | NOT NOTICED
+15754d | NOT NOTICED
+15744d | NOT NOTICED
+15755d | NOT NOTICED
+15805d | NOT NOTICED
+15807d | NOT NOTICED
+15809d | NOT NOTICED
+15821d | NOT NOTICED
+15832d | NOT NOTICED
+15831d | NOT NOTICED
+15880d | NOT NOTICED
+15882d | NOT NOTICED
+15884d | NOT NOTICED
+15925d | NOT NOTICED
+15927d | histories: panicked at src/land1.rs:1029:99: 
+15937d | NOT NOTICED
+16122d | NOT NOTICED
+16118d | NOT NOTICED
+16126d | table: < ROW 15 a takeover | account 1 is account 0 | InvalidAccountData) 
+16131d | table: < ROW 15 a takeover | account 2 is account 0 | InvalidAccountData) 
+16137d | table: < ROW 15 a takeover | account 3 is account 0 | MissingRequiredSignature) 
+16155d | NOT NOTICED
+16159d | NOT NOTICED
+16172d | histories: panicked at src/land1.rs:1029:99: 
+16182d | NOT NOTICED
+16180d | table: < ROW 15 a takeover | account 0: a copy that another program owns | InvalidAccountData) 
+16184d | NOT NOTICED
+16189d | NOT NOTICED
+16191d | NOT NOTICED
+16193d | NOT NOTICED
+16199d | table: < ROW 15 a takeover | account 1: a copy that another program owns | ExternalAccountDataModified) 
+16201d | NOT NOTICED
+16205d | NOT NOTICED
+16203d | NOT NOTICED
+16207d | NOT NOTICED
+16209d | NOT NOTICED
+16215d | histories: panicked at src/land1.rs:1029:99: 
+16223d | table: < ROW 15 a takeover | account 2: a copy that another program owns | ExternalAccountDataModified) 
+16225d | NOT NOTICED
+16227d | NOT NOTICED
+16229d | NOT NOTICED
+16238d | NOT NOTICED
+16231d | NOT NOTICED
+16241d | NOT NOTICED
+16250d | table: < ROW 15 a takeover | account 1: the same kind in another DEX | Custom(116) 
+16256d | table: < ROW 15 a takeover | account 2: the same kind in another DEX | IllegalOwner) 
+16263d | histories: L1 BAD seed 77000019 step 289: a position grew without consent 
+16281d | NOT NOTICED
+16286d | NOT NOTICED
+16367d | NOT NOTICED
+16357d | table: < ROW 15 a takeover | account 4: a copy that another program owns | InvalidArgument) 
+16377d | table: < ROW 15 a takeover | account 1: another one of this DEX | Custom(116) 
+16388d | NOT NOTICED
+16518d | histories: L1 BAD seed 77000001 step 342: a takeover of nothing 
+16436d | NOT NOTICED
+16447d | NOT NOTICED
+16459d | NOT NOTICED
+16472d | NOT NOTICED
+16485d | NOT NOTICED
+16498d | NOT NOTICED
+16511d | NOT NOTICED
+16524d | histories: panicked at src/land1.rs:1029:99: 
+16752d | NOT NOTICED
+16753d | NOT NOTICED
+16755d | NOT NOTICED
+16759d | NOT NOTICED
+16772d | NOT NOTICED
+16774d | NOT NOTICED
+16796d | histories: L1 BAD seed 77000000 step 148: the state of a market went back 
+16776d | NOT NOTICED
+16804d | histories: L1 BAD seed 77000000 step 126: a market winds down without a reason 
+16888d | histories: L1 BAD seed 77000000 step 99: STUCK, one market does not end: 13: InstructionError(0, Custom(122)) 
+16785d | table: < ROW 14 a wind-down | account 0: a copy that another program owns | ExternalAccountDataModified) 
+16787d | NOT NOTICED
+16789d | NOT NOTICED
+16791d | NOT NOTICED
+16793d | NOT NOTICED
+16794d | NOT NOTICED
+16801d | NOT NOTICED
+16897d | NOT NOTICED
+16898d | NOT NOTICED
+16900d | NOT NOTICED
+16904d | NOT NOTICED
+16908d | table: < ROW 13 a position cleared | account 1 is account 0 | InvalidAccountData) 
+16923d | NOT NOTICED
+16927d | NOT NOTICED
+16929d | NOT NOTICED
+16941d | table: < ROW 13 a position cleared | account 0: a copy that another program owns | Custom(110) 
+16943d | NOT NOTICED
+16945d | NOT NOTICED
+16947d | table: < ROW 13 a position cleared | account 0: an empty record of Core | Custom(125) 
+16949d | NOT NOTICED
+16951d | NOT NOTICED
+16957d | table: < ROW 13 a position cleared | account 1: a copy that another program owns | ExternalAccountDataModified) 
+16959d | NOT NOTICED
+16992d | histories: L1 BAD seed 77000000 step 99: STUCK, one market does not end: 13: InstructionError(0, Custom(101)) 
+16961d | table: < ROW 13 a position cleared | account 1: a record of another kind | Custom(100) 
+17000d | histories: L1 BAD seed 77000000 step 99: STUCK, a market does not end: 13: InstructionError(0, Custom(110)) 
+16966d | table: < ROW 13 a position cleared | account 1: an empty record of Core | Custom(125) 
+17006d | histories: L1 BAD seed 77000000 step 299: STUCK, a market does not end: 13: InstructionError(0, Custom(110)) 
+16968d | NOT NOTICED
+16979d | NOT NOTICED
+17012d | histories: L1 BAD seed 77000000 step 299: STUCK, a market does not end: 13: InstructionError(0, Custom(110)) 
+17018d | histories: L1 BAD seed 77000000 step 299: STUCK, a market does not end: 13: InstructionError(0, Custom(110)) 
+16984d | NOT NOTICED
+17024d | histories: L1 BAD seed 77000000 step 399: STUCK, a market does not end: 13: InstructionError(0, Custom(110)) 
+16986d | NOT NOTICED
+16990d | table: < ROW 13 a position cleared | account 0: the same kind in another DEX | Custom(101) 
+16998d | NOT NOTICED
+17004d | NOT NOTICED
+17010d | NOT NOTICED
+17016d | NOT NOTICED
+17022d | NOT NOTICED
+17028d | NOT NOTICED
+17136d | histories: L1 BAD seed 77000000 step 99: STUCK, one market does not end: 13: InstructionError(0, Custom(118)) 
+17143d | histories: L1 BAD seed 77000000 step 99: STUCK, one market does not end: 13: InstructionError(0, Custom(122)) 
+17030d | NOT NOTICED
+17036d | NOT NOTICED
+17034d | NOT NOTICED
+17180d | histories: L1 BAD seed 77000000 step 99: STUCK, one market does not end: 13: InstructionError(0, Custom(118)) 
+17040d | NOT NOTICED
+17042d | NOT NOTICED
+17053d | NOT NOTICED
+17059d | NOT NOTICED
+17150d | NOT NOTICED
+17163d | NOT NOTICED
+17171d | NOT NOTICED
+17181d | NOT NOTICED
+17257d | histories: L1 BAD seed 77000000 step 99: a place that holds nothing is not free 
+17186d | NOT NOTICED
+17189d | NOT NOTICED
+17191d | NOT NOTICED
+17198d | NOT NOTICED
+17201d | NOT NOTICED
+17204d | NOT NOTICED
+17207d | NOT NOTICED
+17473d | NOT NOTICED
+17476d | NOT NOTICED
+17478d | NOT NOTICED
+17483d | table: < ROW 12 a closing of a broke portfolio | account 2: a copy that another program owns | Custom(110) 
+17536d | histories: L1 BAD seed 77000000 step 379: closed as broke with 2283028848 free money and 0 to pay 
+17485d | NOT NOTICED
+17556d | histories: L1 BAD seed 77000005 step 99: STUCK, a market does not end: 10: InstructionError(0, Custom(107)); 12: InstructionError(0, Custom(116)) 
+17486d | table: < ROW 12 a closing of a broke portfolio | account 2: a record of another kind | Custom(100) 
+17491d | table: < ROW 12 a closing of a broke portfolio | account 2: an empty record of Core | InvalidAccountData) 
+17497d | table: < ROW 12 a closing of a broke portfolio | account 2: the same kind in another DEX | Custom(125) 
+17500d | NOT NOTICED
+17618d | histories: L1 BAD seed 77000001 step 187: nobody's money: the vault has 23754613821, the records say 23750589299 
+17509d | table: < ROW 12 a closing of a broke portfolio | account 2: another one of this DEX | InvalidRealloc) 
+17684d | histories: L1 BAD seed 77000001 step 187: neither a refresh nor a closing works: InstructionError(0, Custom(107)), InstructionError(0, Custom(116)) 
+17520d | NOT NOTICED
+17564d | NOT NOTICED
+17580d | NOT NOTICED
+17750d | histories: L1 BAD seed 77000001 step 187: nobody's money: the vault has 23754613821, the records say 23754613820 
+17587d | NOT NOTICED
+17768d | histories: L1 BAD seed 77000001 step 187: neither a refresh nor a closing works: InstructionError(0, Custom(107)), InstructionError(0, Custom(116)) 
+17775d | histories: L1 BAD seed 77000000 step 165: closed as broke with 941347934 free money and 0 to pay 
+17596d | NOT NOTICED
+17785d | histories: L1 BAD seed 77000000 step 35: closed as broke with 95680464 free money and 0 to pay 
+17674d | NOT NOTICED
+17666d | NOT NOTICED
+17726d | NOT NOTICED
+17735d | NOT NOTICED
+17743d | NOT NOTICED
+17759d | NOT NOTICED
+17790d | NOT NOTICED
+17779d | NOT NOTICED
+17864d | histories: L1 BAD seed 77000001 step 294: nobody's money: the vault has 14296382382, the records say 14296382325 
+17801d | NOT NOTICED
+17812d | NOT NOTICED
+17828d | NOT NOTICED
+17836d | NOT NOTICED
+17852d | NOT NOTICED
+17860d | NOT NOTICED
+17878d | histories: L1 BAD seed 77000015 step 292: the vault has 5303648519, the records say 5304161519 
+17865d | NOT NOTICED
+17875d | NOT NOTICED
+17876d | NOT NOTICED
+17891d | NOT NOTICED
+17899d | NOT NOTICED
+17903d | NOT NOTICED
+17947d | histories: L1 BAD seed 77000001 step 187: nobody's money: the vault has 23754613821, the records say 23750589299 
+17904d | NOT NOTICED
+17951d | histories: L1 BAD seed 77000001 step 187: nobody's money: the vault has 23754613821, the records say 23750589299 
+17956d | histories: L1 BAD seed 77000001 step 187: neither a refresh nor a closing works: InstructionError(0, Custom(107)), InstructionError(0, ArithmeticOverflow) 
+17914d | NOT NOTICED
+17968d | histories: L1 BAD seed 77000001 step 187: neither a refresh nor a closing works: InstructionError(0, Custom(107)), InstructionError(0, ArithmeticOverflow) 
+17919d | NOT NOTICED
+17930d | NOT NOTICED
+17983d | histories: L1 BAD seed 77000000 step 35: closed as broke with 95680464 free money and 0 to pay 
+17933d | NOT NOTICED
+18127d | histories: L1 BAD seed 77000001 step 187: neither a refresh nor a closing works: InstructionError(0, Custom(107)), InstructionError(0, InvalidAccountData) 
+17939d | NOT NOTICED
+17945d | NOT NOTICED
+17964d | NOT NOTICED
+17966d | NOT NOTICED
+18198d | histories: L1 BAD seed 77000001 step 293: closed a position whose lock covers its loss 
+17976d | NOT NOTICED
+18222d | histories: L1 BAD seed 77000005 step 99: op 12: worth of a closed portfolio went from 116969 to 1, allowed 659; before [Leg { place: 0, side: 2, mkt: EXfVRpT 
+17978d | NOT NOTICED
+18230d | histories: L1 BAD seed 77000005 step 99: counters of a market: portfolios [10000000000000, 0, 1, 0], market [0, 0, 1, 0] 
+18135d | table: < ROW 12 a closing of a broke portfolio | account 2: a copy that another program owns | Custom(116) 
+18247d | histories: L1 BAD seed 77000005 step 99: more contracts than allowed 
+18295d | histories: L1 BAD seed 77000001 step 187: the vault has 23754613821, the records say 23758638343 
+18156d | NOT NOTICED
+18362d | histories: L1 BAD seed 77000001 step 187: nobody's money: the vault has 23754613821, the records say 23750589299 
+18270d | histories: L1 BAD seed 77000005 step 235: after a closing the market has state 1, buffer 839242680, contracts 21048750 for 21048750 and 33983097 
+18168d | NOT NOTICED
+18180d | NOT NOTICED
+18430d | histories: L1 BAD seed 77000001 step 187: the vault has 23754613821, the records say 23754613822 
+18256d | NOT NOTICED
+18276d | NOT NOTICED
+18343d | NOT NOTICED
+18448d | histories: L1 BAD seed 77000001 step 221: op 10: worth of a portfolio went from 32512353500 to 30519880727, allowed 6; before [Leg { place: 0, side: 1, mkt:  
+18455d | histories: L1 BAD seed 77000001 step 187: the buffer paid 500000000 for a loss of 0 
+18351d | NOT NOTICED
+18468d | histories: L1 BAD seed 77000001 step 187: the buffer paid 500000000 for a loss of 0 
+18405d | NOT NOTICED
+18414d | NOT NOTICED
+18422d | NOT NOTICED
+18439d | NOT NOTICED
+18459d | NOT NOTICED
+18482d | NOT NOTICED
+18539d | histories: L1 BAD seed 77000001 step 294: the vault has 14296382382, the records say 14296382439 
+18473d | NOT NOTICED
+18504d | NOT NOTICED
+18490d | NOT NOTICED
+18528d | NOT NOTICED
+18512d | NOT NOTICED
+18536d | NOT NOTICED
+18554d | histories: L1 BAD seed 77000015 step 292: nobody's money: the vault has 5303648519, the records say 5303135519 
+18551d | NOT NOTICED
+18541d | NOT NOTICED
+18552d | NOT NOTICED
+18568d | NOT NOTICED
+18576d | NOT NOTICED
+18579d | NOT NOTICED
+18581d | NOT NOTICED
+18591d | NOT NOTICED
+18633d | histories: L1 BAD seed 77000001 step 187: the vault has 23754613821, the records say 23758638343 
+18637d | histories: L1 BAD seed 77000001 step 187: the vault has 23754613821, the records say 23758638343 
+18642d | histories: L1 BAD seed 77000001 step 187: neither a refresh nor a closing works: InstructionError(0, Custom(107)), InstructionError(0, ArithmeticOverflow) 
+18592d | NOT NOTICED
+18605d | NOT NOTICED
+18616d | NOT NOTICED
+18594d | NOT NOTICED
+18667d | histories: L1 BAD seed 77000001 step 187: the vault has 23754613821, the records say 23896295189 
+18625d | NOT NOTICED
+18680d | histories: L1 BAD seed 77000001 step 187: the vault has 23754613821, the records say 27584302921 
+18619d | NOT NOTICED
+18631d | NOT NOTICED
+18720d | histories: L1 BAD seed 77000001 step 187: the vault has 23754613821, the records say 18446744088492106359 
+18649d | NOT NOTICED
+18734d | histories: L1 BAD seed 77000001 step 187: closed a position whose lock covers its loss 
+18677d | NOT NOTICED
+18684d | NOT NOTICED
+18692d | NOT NOTICED
+18651d | NOT NOTICED
+18713d | NOT NOTICED
+18750d | histories: L1 BAD seed 77000001 step 187: neither a refresh nor a closing works: InstructionError(0, Custom(107)), InstructionError(0, Custom(106)) 
+18700d | NOT NOTICED
+18755d | histories: L1 BAD seed 77000001 step 342: the buffer paid 630562761 for a loss of 566751862 
+18736d | histories: L1 BAD seed 77000005 step 99: STUCK, a market does not end: 10: InstructionError(0, Custom(107)); 12: InstructionError(0, Custom(106)) 
+18743d | histories: L1 BAD seed 77000005 step 92: closed as broke with an old price 
+18731d | NOT NOTICED
+18738d | NOT NOTICED
+18740d | NOT NOTICED
+18779d | NOT NOTICED
+18771d | NOT NOTICED
+18762d | NOT NOTICED
+18784d | NOT NOTICED
+18817d | histories: L1 BAD seed 77000001 step 187: after a closing the market has state 0, buffer 0, contracts 26586772 for 26586772 and 19186422958 
+18800d | NOT NOTICED
+18792d | NOT NOTICED
+18834d | histories: L1 BAD seed 77000001 step 342: after a closing the market has state 1, buffer 421374620, contracts 0 for 0 and 1381098836 
+18831d | histories: L1 BAD seed 77000005 step 235: after a closing the market has state 1, buffer 839242680, contracts 21048750 for 21048750 and 33983097 
+18837d | histories: L1 BAD seed 77000001 step 342: after a closing the market has state 1, buffer 421374620, contracts 0 for 0 and 1381098836 
+18845d | histories: L1 BAD seed 77000005 step 235: a closing left the wrong contracts 
+18802d | NOT NOTICED
+18804d | NOT NOTICED
+18865d | histories: L1 BAD seed 77000001 step 342: after a closing the market has state 1, buffer 421374620, contracts 0 for 0 and 1381098836 
+18813d | NOT NOTICED
+18822d | NOT NOTICED
+18827d | NOT NOTICED
+18828d | NOT NOTICED
+18841d | NOT NOTICED
+18853d | NOT NOTICED
+19043d | histories: L1 BAD seed 77000001 step 293: a closing left the wrong contracts 
+19046d | histories: L1 BAD seed 77000001 step 293: a closing left the wrong contracts 
+18925d | NOT NOTICED
+18928d | NOT NOTICED
+19061d | histories: L1 BAD seed 77000001 step 293: a closing left the wrong contracts 
+19086d | histories: L1 BAD seed 77000001 step 187: counters of a market: portfolios [19186422958, 19186422958, 5, 10071340238], market [19186422958, 26586772, 4, 1007 
+19215d | histories: L1 BAD seed 77000001 step 187: neither a refresh nor a closing works: InstructionError(0, Custom(107)), InstructionError(0, InvalidAccountData) 
+18953d | NOT NOTICED
+18955d | NOT NOTICED
+18981d | NOT NOTICED
+18984d | NOT NOTICED
+19009d | NOT NOTICED
+19223d | NOT NOTICED
+19258d | NOT NOTICED
+19254d | NOT NOTICED
+19262d | NOT NOTICED
+19283d | NOT NOTICED
+19279d | NOT NOTICED
+19295d | table: < ROW 12 a closing of a broke portfolio | account 0: a copy that another program owns | Custom(127) 
+19297d | NOT NOTICED
+19299d | NOT NOTICED
+19301d | table: < ROW 12 a closing of a broke portfolio | account 0: an empty record of Core | Custom(127) 
+19305d | NOT NOTICED
+19303d | NOT NOTICED
+19311d | table: < ROW 12 a closing of a broke portfolio | account 1: a copy that another program owns | ExternalAccountDataModified) 
+19313d | NOT NOTICED
+19315d | table: < ROW 12 a closing of a broke portfolio | account 1: a record of another kind | Custom(100) 
+19372d | histories: L1 BAD seed 77000000 step 5: closed as broke with 100000000 free money and 0 to pay 
+19317d | table: < ROW 12 a closing of a broke portfolio | account 1: an empty record of Core | Custom(127) 
+19319d | NOT NOTICED
+19328d | table: < ROW 12 a closing of a broke portfolio | account 0: the same kind in another DEX | InvalidAccountData) 
+19330d | NOT NOTICED
+19368d | table: < ROW 12 a closing of a broke portfolio | account 2: a copy that another program owns | Custom(116) 
+19344d | table: < ROW 12 a closing of a broke portfolio | account 1: another one of this DEX | Custom(125) 
+19373d | NOT NOTICED
+19333d | NOT NOTICED
+19391d | NOT NOTICED
+19426d | NOT NOTICED
+19414d | NOT NOTICED
+19600d | NOT NOTICED
+19605d | NOT NOTICED
+19402d | NOT NOTICED
+19656d | histories: L1 BAD seed 77000000 step 4: op 11 with an old price 
+19663d | histories: L1 BAD seed 77000000 step 4: op 11 with an old price 
+19652d | histories: L1 BAD seed 77000001 step 172: op 11 left a position unsettled 
+19671d | histories: L1 BAD seed 77000000 step 4: op 11 with an old price 
+19625d | NOT NOTICED
+19630d | NOT NOTICED
+19649d | NOT NOTICED
+19681d | histories: L1 BAD seed 77000020 step 263: op 11 with an old price 
+19670d | NOT NOTICED
+19695d | NOT NOTICED
+19694d | NOT NOTICED
+19660d | NOT NOTICED
+19682d | NOT NOTICED
+19711d | NOT NOTICED
+19713d | NOT NOTICED
+19722d | NOT NOTICED
+19727d | NOT NOTICED
+19738d | NOT NOTICED
+19740d | NOT NOTICED
+19742d | NOT NOTICED
+19748d | NOT NOTICED
+19756d | NOT NOTICED
+19772d | NOT NOTICED
+19788d | NOT NOTICED
+19796d | NOT NOTICED
+19819d | NOT NOTICED
+19811d | NOT NOTICED
+19825d | NOT NOTICED
+19823d | NOT NOTICED
+19835d | NOT NOTICED
+19837d | NOT NOTICED
+19839d | NOT NOTICED
+19861d | NOT NOTICED
+19853d | NOT NOTICED
+19865d | NOT NOTICED
+19879d | NOT NOTICED
+19867d | NOT NOTICED
+19877d | NOT NOTICED
+19881d | NOT NOTICED
+19887d | NOT NOTICED
+19889d | NOT NOTICED
+19891d | NOT NOTICED
+19898d | NOT NOTICED
+19906d | NOT NOTICED
+19911d | NOT NOTICED
+19908d | NOT NOTICED
+19913d | NOT NOTICED
+19916d | NOT NOTICED
+19930d | NOT NOTICED
+19928d | NOT NOTICED
+19931d | NOT NOTICED
+19948d | NOT NOTICED
+19943d | NOT NOTICED
+19959d | NOT NOTICED
+19961d | NOT NOTICED
+19963d | NOT NOTICED
+19977d | NOT NOTICED
+19969d | NOT NOTICED
+19993d | NOT NOTICED
+20009d | NOT NOTICED
+20017d | NOT NOTICED
+20032d | NOT NOTICED
+20040d | NOT NOTICED
+20044d | NOT NOTICED
+20046d | NOT NOTICED
+20056d | NOT NOTICED
+20074d | NOT NOTICED
+20058d | NOT NOTICED
+20082d | NOT NOTICED
+20060d | NOT NOTICED
+20098d | NOT NOTICED
+20100d | NOT NOTICED
+20110d | NOT NOTICED
+20102d | NOT NOTICED
+20086d | NOT NOTICED
+20088d | NOT NOTICED
+20108d | NOT NOTICED
+20112d | NOT NOTICED
+20119d | NOT NOTICED
+20127d | NOT NOTICED
+20132d | NOT NOTICED
+20129d | NOT NOTICED
+20134d | NOT NOTICED
+20137d | NOT NOTICED
+20146d | NOT NOTICED
+20189d | histories: L1 BAD seed 77000002 step 215: a position grew without its margin 
+20162d | NOT NOTICED
+20164d | NOT NOTICED
+20170d | NOT NOTICED
+20230d | histories: L1 BAD seed 77000006 step 210: a position grew without its margin 
+20171d | NOT NOTICED
+20186d | NOT NOTICED
+20182d | NOT NOTICED
+20191d | NOT NOTICED
+20228d | NOT NOTICED
+20238d | NOT NOTICED
+20254d | NOT NOTICED
+20278d | NOT NOTICED
+20262d | NOT NOTICED
+20303d | histories: L1 BAD seed 77000002 step 287: a position grew without its margin 
+20280d | NOT NOTICED
+20286d | NOT NOTICED
+20296d | NOT NOTICED
+20287d | NOT NOTICED
+20342d | NOT NOTICED
+20300d | NOT NOTICED
+20350d | NOT NOTICED
+20395d | histories: L1 BAD seed 77000000 step 304: op 11 with an old price 
+20341d | NOT NOTICED
+20402d | histories: L1 BAD seed 77000000 step 304: op 11 with an old price 
+20409d | histories: L1 BAD seed 77000000 step 304: op 11 with an old price 
+20304d | NOT NOTICED
+20387d | NOT NOTICED
+20374d | NOT NOTICED
+20366d | NOT NOTICED
+20391d | NOT NOTICED
+20399d | NOT NOTICED
+20429d | NOT NOTICED
+20417d | NOT NOTICED
+20597d | histories: L1 BAD seed 77000005 step 16: a position in a market that is gone 
+20576d | table: < ROW 11 a trade in two markets | account 5: a record of another kind | InvalidAccountData) 
+20579d | NOT NOTICED
+20581d | NOT NOTICED
+20588d | NOT NOTICED
+20586d | table: < ROW 11 a trade in two markets | account 5: a copy that another program owns | ExternalAccountDataModified) 
+20589d | NOT NOTICED
+20591d | NOT NOTICED
+20707d | histories: L1 BAD seed 77000000 step 319: op 11 with an old price 
+20729d | histories: L1 BAD seed 77000001 step 172: op 11 left a position unsettled 
+20613d | NOT NOTICED
+20778d | histories: L1 BAD seed 77000001 step 172: op 11 left a position unsettled 
+20602d | table: < ROW 11 a trade in two markets | account 5: another one of this DEX | ok 
+20623d | NOT NOTICED
+20894d | histories: L1 BAD seed 77000001 step 172: op 11 left a position unsettled 
+20633d | NOT NOTICED
+20975d | histories: L1 BAD seed 77000000 step 78: op 11: the position went from -149754118 to 2140076 for 2140076 
+20970d | histories: L1 BAD seed 77000000 step 183: op 11: the position went from 18969966 to 18969966 for 18969966 
+20993d | histories: L1 BAD seed 77000000 step 27: op 11: the position went from 149754118 to -131089831 for -131089831 
+20998d | histories: L1 BAD seed 77000000 step 183: op 11: the position went from -18969966 to -18969966 for -18969966 
+20667d | NOT NOTICED
+21020d | histories: L1 BAD seed 77000001 step 133: op 11: a trader's worth went by -15566399 and not by -1453468 
+20643d | NOT NOTICED
+20794d | histories: panicked at src/land1.rs:1029:99: 
+21042d | histories: L1 BAD seed 77000000 step 11: a position grew without its margin 
+20792d | NOT NOTICED
+20884d | histories: panicked at src/land1.rs:1029:99: 
+20882d | NOT NOTICED
+21026d | NOT NOTICED
+21032d | NOT NOTICED
+21035d | NOT NOTICED
+21038d | NOT NOTICED
+21053d | NOT NOTICED
+21060d | NOT NOTICED
+21050d | NOT NOTICED
+21068d | NOT NOTICED
+21080d | NOT NOTICED
+21087d | NOT NOTICED
+21104d | NOT NOTICED
+21095d | NOT NOTICED
+21114d | NOT NOTICED
+21107d | NOT NOTICED
+21177d | histories: L1 BAD seed 77000000 step 27: op 11: the position went from 149754118 to 280843949 for -131089831 
+21181d | histories: L1 BAD seed 77000000 step 223: op 11 left other margins than the market's rules: 6323540440468 10935223958896 and not (0, 5000000) (0, 5000000) 
+21123d | NOT NOTICED
+21116d | NOT NOTICED
+21194d | histories: L1 BAD seed 77000000 step 27: op 11: the position went from 149754118 to 280843949 for -131089831 
+21207d | histories: L1 BAD seed 77000002 step 238: op 11: the position went from 0 to 4051171563 for 10638934335 
+21142d | NOT NOTICED
+21219d | histories: L1 BAD seed 77000000 step 27: op 11: the position went from 149754118 to 149754118 for -131089831 
+21131d | NOT NOTICED
+21232d | histories: L1 BAD seed 77000000 step 18: op 11: opened 10000000000000 far from the mark or in a closed market: price 52, mark 50, im 969 mm 893, status 0, cu 
+21150d | NOT NOTICED
+21161d | NOT NOTICED
+21171d | NOT NOTICED
+21186d | NOT NOTICED
+21200d | NOT NOTICED
+21264d | histories: L1 BAD seed 77000000 step 78: op 11: a trader's worth went by 306498758 and not by 0 
+21265d | histories: L1 BAD seed 77000001 step 133: op 11: a trader's worth went by -15566399 and not by -1453468 
+21237d | histories: L1 BAD seed 77000010 step 8: op 11: opened 1735066666 far from the mark or in a closed market: price 99500000, mark 100000000, im 60 mm 58, status 
+21212d | NOT NOTICED
+21343d | histories: L1 BAD seed 77000005 step 189: op 11: a trader's worth went by 2157710 and not by 0 
+21226d | NOT NOTICED
+21276d | histories: L1 BAD seed 77000012 step 127: op 11: a trader's worth went by -1546598 and not by -1524315 
+21245d | NOT NOTICED
+21252d | NOT NOTICED
+21250d | NOT NOTICED
+21429d | histories: L1 BAD seed 77000000 step 27: op 11: a trader's worth went by 36893488147419210845 and not by 107614 
+21324d | NOT NOTICED
+21332d | NOT NOTICED
+21386d | NOT NOTICED
+21395d | NOT NOTICED
+21411d | NOT NOTICED
+21403d | NOT NOTICED
+21420d | NOT NOTICED
+21436d | NOT NOTICED
+21449d | NOT NOTICED
+21512d | histories: L1 BAD seed 77000000 step 183: op 11: a trader's worth went by 3787989987 and not by 8503841 
+21440d | NOT NOTICED
+21520d | histories: L1 BAD seed 77000002 step 215: op 11: a trader's worth went by -8753614 and not by -8750374 
+21454d | NOT NOTICED
+21471d | NOT NOTICED
+21587d | histories: L1 BAD seed 77000002 step 215: op 11: a trader's worth went by -8591151 and not by -8750374 
+21463d | NOT NOTICED
+21486d | NOT NOTICED
+21495d | NOT NOTICED
+21503d | NOT NOTICED
+21673d | histories: L1 BAD seed 77000000 step 27: op 11: a trader's worth went by 36893488147418995615 and not by -107614 
+21568d | NOT NOTICED
+21576d | NOT NOTICED
+21630d | NOT NOTICED
+21639d | NOT NOTICED
+21647d | NOT NOTICED
+21655d | NOT NOTICED
+21664d | NOT NOTICED
+21680d | NOT NOTICED
+21684d | NOT NOTICED
+21693d | NOT NOTICED
+21698d | NOT NOTICED
+21707d | NOT NOTICED
+21730d | NOT NOTICED
+21715d | NOT NOTICED
+21739d | NOT NOTICED
+21790d | histories: L1 BAD seed 77000002 step 215: op 11: a gain was not paid although the market can 
+21794d | histories: L1 BAD seed 77000002 step 215: op 11: a gain was not paid although the market can 
+21747d | NOT NOTICED
+21754d | NOT NOTICED
+21762d | histories: L1 BAD seed 77000024 step 324: more lent than allowed 
+21776d | histories: L1 BAD seed 77000019 step 198: op 11: a gain was not paid although the market can 
+21822d | histories: L1 BAD seed 77000002 step 215: op 11: a gain was not paid although the market can 
+21773d | NOT NOTICED
+21838d | histories: L1 BAD seed 77000000 step 78: op 11: the position went from 0 to 0 for -2140076 
+21788d | NOT NOTICED
+21782d | NOT NOTICED
+21799d | NOT NOTICED
+21806d | NOT NOTICED
+21808d | NOT NOTICED
+21831d | NOT NOTICED
+21898d | histories: L1 BAD seed 77000000 step 27: op 11: the position went from 0 to 0 for 131089831 
+21906d | histories: L1 BAD seed 77000000 step 27: op 11: the position went from 149754118 to 149754118 for -131089831 
+21889d | histories: L1 BAD seed 77000001 step 367: op 11: the position went from 0 to 0 for 5564071 
+21845d | NOT NOTICED
+21854d | NOT NOTICED
+21877d | histories: L1 BAD seed 77000013 step 309: op 11: the position went from 242357 to 662041 for 1504996 
+21945d | histories: L1 BAD seed 77000000 step 78: not as many longs as shorts 
+21956d | histories: L1 BAD seed 77000000 step 27: op 11: the position went from 0 to 16338103 for 131089831 
+21862d | NOT NOTICED
+21872d | NOT NOTICED
+21980d | histories: L1 BAD seed 77000000 step 78: op 11: the position went from 0 to 0 for -2140076 
+21913d | histories: L1 BAD seed 77000013 step 344: op 11: the position went from 1747353 to 94888 for -2336595 
+21988d | histories: L1 BAD seed 77000000 step 27: op 11: the position went from 149754118 to 149754118 for -131089831 
+21875d | NOT NOTICED
+21920d | NOT NOTICED
+21922d | NOT NOTICED
+21934d | NOT NOTICED
+21966d | NOT NOTICED
+22028d | histories: L1 BAD seed 77000000 step 78: op 11: the position went from 0 to 0 for -2140076 
+21975d | NOT NOTICED
+21985d | NOT NOTICED
+21992d | NOT NOTICED
+22002d | NOT NOTICED
+22068d | histories: L1 BAD seed 77000000 step 27: not as many longs as shorts 
+22079d | histories: L1 BAD seed 77000000 step 78: op 11: the position went from 0 to -2109493 for -2140076 
+22005d | NOT NOTICED
+22007d | histories: L1 BAD seed 77000024 step 330: op 11: the position went from -16859902 to -9830800 for 7510760 
+22019d | NOT NOTICED
+22043d | NOT NOTICED
+22036d | NOT NOTICED
+22045d | NOT NOTICED
+22124d | histories: L1 BAD seed 77000000 step 123: more contracts than allowed 
+22057d | NOT NOTICED
+22132d | histories: L1 BAD seed 77000000 step 27: op 11: a trader's worth went by 0 and not by -107614 
+22089d | NOT NOTICED
+22143d | histories: L1 BAD seed 77000000 step 207: op 11: a trader's worth went by -16063128 and not by 0 
+22098d | NOT NOTICED
+22144d | histories: L1 BAD seed 77000000 step 27: op 11: a trader's worth went by 0 and not by -107614 
+22152d | histories: L1 BAD seed 77000000 step 183: op 11: a trader's worth went by -944872 and not by 8503841 
+22158d | histories: L1 BAD seed 77000000 step 27: op 11: a trader's worth went by 0 and not by -107614 
+22178d | histories: L1 BAD seed 77000000 step 285: op 11: a trader's worth went by -3482 and not by -3577 
+22102d | NOT NOTICED
+22105d | NOT NOTICED
+22202d | histories: L1 BAD seed 77000000 step 236: op 11: a trader's worth went by 0 and not by -739207 
+22118d | NOT NOTICED
+22121d | NOT NOTICED
+22225d | histories: L1 BAD seed 77000000 step 183: op 11: a trader's worth went by -10393585 and not by 8503841 
+22128d | NOT NOTICED
+22136d | NOT NOTICED
+22174d | NOT NOTICED
+22190d | NOT NOTICED
+22198d | NOT NOTICED
+22214d | NOT NOTICED
+22222d | NOT NOTICED
+22236d | NOT NOTICED
+22246d | NOT NOTICED
+22250d | NOT NOTICED
+22256d | NOT NOTICED
+22260d | NOT NOTICED
+22264d | NOT NOTICED
+22262d | NOT NOTICED
+22269d | NOT NOTICED
+22271d | NOT NOTICED
+22278d | NOT NOTICED
+22284d | NOT NOTICED
+22294d | NOT NOTICED
+22302d | NOT NOTICED
+22308d | NOT NOTICED
+22316d | NOT NOTICED
+22318d | NOT NOTICED
+22321d | NOT NOTICED
+22327d | NOT NOTICED
+22336d | NOT NOTICED
+22342d | NOT NOTICED
+22356d | NOT NOTICED
+22361d | NOT NOTICED
+22373d | NOT NOTICED
+22428d | histories: L1 BAD seed 77000003 step 146: counters of a market: portfolios [10000000000000, 10000000000000, 3, 0], market [10000000000000, 10000000000000, 2, 
+22433d | histories: L1 BAD seed 77000001 step 299: counters of a market: portfolios [29418551, 29418551, 4, 0], market [29418551, 29418551, 3, 0] 
+22456d | histories: L1 BAD seed 77000000 step 139: counters of a market: portfolios [7173, 7173, 2, 6986], market [7173, 7173, 3, 6986] 
+22473d | histories: L1 BAD seed 77000001 step 112: counters of a market: portfolios [82080, 82080, 2, 0], market [82080, 82080, 3, 0] 
+22483d | histories: L1 BAD seed 77000000 step 27: op 11 left a position unsettled 
+22376d | NOT NOTICED
+22492d | histories: L1 BAD seed 77000000 step 78: op 11 left a position unsettled 
+22382d | NOT NOTICED
+22391d | NOT NOTICED
+22397d | NOT NOTICED
+22408d | NOT NOTICED
+22413d | NOT NOTICED
+22518d | histories: L1 BAD seed 77000013 step 309: op 11 left other margins than the market's rules: 451269493 1070217666 and not (1747354, 72670261) (1747354, 172342 
+22439d | NOT NOTICED
+22490d | NOT NOTICED
+22577d | histories: L1 BAD seed 77000000 step 27: op 11 left other margins than the market's rules: 15068 4321803 and not (7173, 15067) (7173, 4321803) 
+22500d | NOT NOTICED
+22516d | NOT NOTICED
+22591d | histories: L1 BAD seed 77000000 step 139: a place that holds nothing is not free 
+22593d | histories: L1 BAD seed 77000001 step 112: op 11 left other margins than the market's rules: 34508 5000000 and not (2404, 5000000) (2404, 5000000) 
+22526d | NOT NOTICED
+22542d | NOT NOTICED
+22619d | histories: L1 BAD seed 77000000 step 27: op 11 left other margins than the market's rules: 15067 4321804 and not (7173, 15067) (7173, 4321803) 
+22550d | NOT NOTICED
+22565d | NOT NOTICED
+22573d | NOT NOTICED
+22635d | histories: L1 BAD seed 77000001 step 112: op 11 left other margins than the market's rules: 5000000 39990 and not (2404, 5000000) (2404, 5000000) 
+22643d | histories: L1 BAD seed 77000000 step 27: op 11 left a position unsettled 
+22589d | NOT NOTICED
+22579d | NOT NOTICED
+22660d | histories: L1 BAD seed 77000001 step 133: op 11: a trader's worth went by 18446744073709520112 and not by -31503 
+22670d | histories: L1 BAD seed 77000000 step 27: op 11 left a position unsettled 
+22607d | NOT NOTICED
+22615d | NOT NOTICED
+22621d | NOT NOTICED
+22631d | NOT NOTICED
+22633d | NOT NOTICED
+22645d | NOT NOTICED
+22655d | NOT NOTICED
+22677d | histories: L1 BAD seed 77000024 step 324: op 11 left other margins than the market's rules: 110567028 320263102 and not (13964865, 110567021) (13964865, 3202 
+22750d | histories: L1 BAD seed 77000000 step 27: op 11 left other margins than the market's rules: 1666468 5538686 and not (18664287, 1666458) (18664287, 5538686) 
+22689d | NOT NOTICED
+22691d | NOT NOTICED
+22764d | histories: L1 BAD seed 77000001 step 112: a place that holds nothing is not free 
+22699d | NOT NOTICED
+22766d | histories: L1 BAD seed 77000001 step 112: op 11 left other margins than the market's rules: 34508 5000000 and not (2404, 5000000) (2404, 5000000) 
+22715d | NOT NOTICED
+22792d | histories: L1 BAD seed 77000000 step 27: op 11 left other margins than the market's rules: 1666458 5538696 and not (18664287, 1666458) (18664287, 5538686) 
+22723d | NOT NOTICED
+22738d | NOT NOTICED
+22746d | NOT NOTICED
+22808d | histories: L1 BAD seed 77000001 step 112: op 11 left other margins than the market's rules: 5000000 39990 and not (2404, 5000000) (2404, 5000000) 
+22752d | NOT NOTICED
+22816d | histories: L1 BAD seed 77000000 step 27: op 11 left a position unsettled 
+22762d | NOT NOTICED
+22833d | histories: L1 BAD seed 77000001 step 120: op 11: a trader's worth went by 18446744073709516569 and not by -35046 
+22843d | histories: L1 BAD seed 77000000 step 286: op 11: a position grew beside a lock that is not full 
+22780d | NOT NOTICED
+22788d | NOT NOTICED
+22794d | NOT NOTICED
+22804d | NOT NOTICED
+22806d | NOT NOTICED
+22818d | NOT NOTICED
+22828d | NOT NOTICED
+22892d | histories: L1 BAD seed 77000002 step 155: op 11 with an old price 
+22849d | NOT NOTICED
+22852d | NOT NOTICED
+22866d | NOT NOTICED
+22871d | NOT NOTICED
+22879d | NOT NOTICED
+22882d | NOT NOTICED
+22898d | NOT NOTICED
+22901d | NOT NOTICED
+22913d | NOT NOTICED
+22918d | NOT NOTICED
+22925d | NOT NOTICED
+22972d | histories: L1 BAD seed 77000000 step 325: a position grew without its margin 
+22939d | NOT NOTICED
+22928d | NOT NOTICED
+22951d | NOT NOTICED
+22954d | NOT NOTICED
+22960d | NOT NOTICED
+22968d | NOT NOTICED
+22966d | NOT NOTICED
+22974d | NOT NOTICED
+23058d | histories: L1 BAD seed 77000000 step 11: a position grew without its margin 
+23019d | NOT NOTICED
+23012d | NOT NOTICED
+23037d | NOT NOTICED
+23135d | histories: L1 BAD seed 77000000 step 78: op 11 left a position unsettled 
+23060d | histories: L1 BAD seed 77000014 step 102: a position grew without its margin 
+23040d | NOT NOTICED
+23142d | histories: L1 BAD seed 77000000 step 139: op 11 left a position unsettled 
+23161d | histories: L1 BAD seed 77000000 step 27: op 11 left a position unsettled 
+23046d | NOT NOTICED
+23195d | histories: L1 BAD seed 77000000 step 85: a position grew without its margin 
+23200d | histories: L1 BAD seed 77000000 step 11: a position grew without its margin 
+23054d | NOT NOTICED
+23052d | NOT NOTICED
+23095d | NOT NOTICED
+23102d | NOT NOTICED
+23138d | NOT NOTICED
+23518d | histories: L1 BAD seed 77000002 step 290: op 11: a trader's worth went by 14620770 and not by 15718829 
+23164d | NOT NOTICED
+23168d | NOT NOTICED
+23478d | NOT NOTICED
+23490d | NOT NOTICED
+23571d | histories: L1 BAD seed 77000002 step 290: op 11: a trader's worth went by -17875608 and not by -16385855 
+23706d | histories: L1 BAD seed 77000000 step 9: op 11: the position went from 0 to 0 for -9380804949000 
+23507d | NOT NOTICED
+23494d | NOT NOTICED
+23516d | NOT NOTICED
+23559d | NOT NOTICED
+23526d | NOT NOTICED
+23569d | NOT NOTICED
+23579d | NOT NOTICED
+23767d | NOT NOTICED
+23777d | NOT NOTICED
+23772d | NOT NOTICED
+23782d | NOT NOTICED
+23787d | NOT NOTICED
+23792d | NOT NOTICED
+23929d | histories: L1 BAD seed 77000000 step 9: op 11: the position went from 0 to 0 for -9380804949000 
+23797d | NOT NOTICED
+23817d | histories: panicked at src/land1.rs:1029:99: 
+23802d | NOT NOTICED
+23812d | NOT NOTICED
+23807d | NOT NOTICED
+24059d | histories: L1 BAD seed 77000001 step 382: op 11 left free money beside a lock that is not full 
+23917d | NOT NOTICED
+24102d | histories: L1 BAD seed 77000000 step 121: op 11: the position went from 0 to 0 for 1800884384 
+24104d | histories: L1 BAD seed 77000000 step 139: op 11: a trader's worth went by -465841 and not by -458856 
+23919d | histories: panicked at src/land1.rs:1029:99: 
+23956d | NOT NOTICED
+23965d | NOT NOTICED
+24197d | histories: L1 BAD seed 77000002 step 273: a place that holds nothing is not free 
+23976d | NOT NOTICED
+24238d | histories: L1 BAD seed 77000000 step 166: op 11: the position went from 0 to 0 for -15370370272 
+23986d | NOT NOTICED
+23987d | NOT NOTICED
+24100d | NOT NOTICED
+24116d | NOT NOTICED
+24126d | NOT NOTICED
+24127d | NOT NOTICED
+24236d | NOT NOTICED
+24283d | histories: panicked at src/land1.rs:1029:99: 
+24240d | NOT NOTICED
+24281d | NOT NOTICED
+24523d | histories: L1 BAD seed 77000000 step 11: a position grew without its margin 
+24293d | NOT NOTICED
+24478d | NOT NOTICED
+24482d | NOT NOTICED
+24486d | table: < ROW 11 a trade in two markets | account 1 is account 0 | InvalidAccountData) 
+24491d | table: < ROW 11 a trade in two markets | account 2 is account 0 | InvalidAccountData) 
+24497d | table: < ROW 11 a trade in two markets | account 3 is account 0 | MissingRequiredSignature) 
+24503d | table: < ROW 11 a trade in two markets | account 4 is account 0 | MissingRequiredSignature) 
+24526d | NOT NOTICED
+24530d | NOT NOTICED
+24543d | histories: panicked at src/land1.rs:1029:99: 
+24551d | table: < ROW 11 a trade in two markets | account 0: a copy that another program owns | InvalidAccountData) 
+24553d | NOT NOTICED
+24555d | NOT NOTICED
+24560d | NOT NOTICED
+24562d | NOT NOTICED
+24564d | NOT NOTICED
+24570d | table: < ROW 11 a trade in two markets | account 1: a copy that another program owns | ExternalAccountDataModified) 
+24572d | NOT NOTICED
+24574d | NOT NOTICED
+24576d | NOT NOTICED
+24578d | NOT NOTICED
+24580d | NOT NOTICED
+24586d | histories: panicked at src/land1.rs:1029:99: 
+24612d | histories: L1 BAD seed 77000001 step 149: a position grew without consent 
+24615d | histories: L1 BAD seed 77000001 step 219: a position grew without consent 
+24594d | table: < ROW 11 a trade in two markets | account 2: a copy that another program owns | ExternalAccountDataModified) 
+24596d | NOT NOTICED
+24648d | histories: L1 BAD seed 77000000 step 139: a position grew without consent 
+24598d | NOT NOTICED
+24600d | NOT NOTICED
+24602d | NOT NOTICED
+24654d | histories: L1 BAD seed 77000013 step 54: a position grew without consent 
+24609d | NOT NOTICED
+24716d | histories: L1 BAD seed 77000001 step 172: op 11 left a position unsettled 
+24748d | histories: L1 BAD seed 77000000 step 9: op 11: the position went from 0 to 0 for 9380804949000 
+24636d | NOT NOTICED
+24627d | NOT NOTICED
+24642d | table: < ROW 11 a trade in two markets | account 2: the same kind in another DEX | IllegalOwner) 
+24660d | NOT NOTICED
+24785d | histories: L1 BAD seed 77000002 step 165: op 11: a trader's worth went by 18446744073709551254 and not by -361 
+24665d | NOT NOTICED
+24726d | NOT NOTICED
+24736d | NOT NOTICED
+24806d | histories: L1 BAD seed 77000000 step 100: op 11: a trader's worth went by 18446744073709523496 and not by -28119 
+24772d | NOT NOTICED
+24780d | NOT NOTICED
+24784d | NOT NOTICED
+24797d | NOT NOTICED
+24788d | NOT NOTICED
+24803d | NOT NOTICED
+24853d | NOT NOTICED
+24841d | NOT NOTICED
+24866d | NOT NOTICED
+24963d | histories: L1 BAD seed 77000000 step 319: op 11 with an old price 
+24880d | NOT NOTICED
+24894d | NOT NOTICED
+24969d | histories: L1 BAD seed 77000000 step 85: a position grew without its margin 
+24977d | histories: L1 BAD seed 77000000 step 85: a position grew without its margin 
+24922d | NOT NOTICED
+24908d | NOT NOTICED
+24942d | NOT NOTICED
+25000d | histories: L1 BAD seed 77000002 step 123: op 11 with an old price 
+24965d | histories: L1 BAD seed 77000019 step 303: op 11: a lock fell to 15801668 and not to 20216634 
+24953d | NOT NOTICED
+25007d | histories: L1 BAD seed 77000000 step 11: a position grew without its margin 
+24947d | NOT NOTICED
+24967d | NOT NOTICED
+24981d | NOT NOTICED
+24989d | NOT NOTICED
+24995d | NOT NOTICED
+25003d | NOT NOTICED
+25005d | NOT NOTICED
+25015d | NOT NOTICED
+25316d | NOT NOTICED
+25319d | NOT NOTICED
+25321d | NOT NOTICED
+25328d | NOT NOTICED
+25326d | table: < ROW 10 a refresh with two positions | account 2: a copy that another program owns | Custom(110) 
+25379d | histories: L1 BAD seed 77000000 step 27: neither a refresh nor a closing works: InstructionError(0, Custom(107)), InstructionError(0, Custom(116)) 
+25399d | histories: L1 BAD seed 77000000 step 99: op 10: worth of a portfolio went from 324616252 to 483433312, allowed 4; before [Leg { place: 0, side: 1, mkt: AYEXQ 
+25407d | histories: L1 BAD seed 77000000 step 299: op 10: worth of a portfolio went from 54973032 to 55001043, allowed 10; before [Leg { place: 1, side: 1, mkt: 6neo6 
+25329d | NOT NOTICED
+25334d | table: < ROW 10 a refresh with two positions | account 2: an empty record of Core | InvalidAccountData) 
+25461d | histories: L1 BAD seed 77000000 step 63: op 10: worth of a portfolio went from 97515988 to 97464531, allowed 6; before [Leg { place: 0, side: 1, mkt: 6neo6Ko 
+25340d | table: < ROW 10 a refresh with two positions | account 2: the same kind in another DEX | Custom(125) 
+25343d | NOT NOTICED
+25527d | histories: L1 BAD seed 77000000 step 33: op 10: worth of a portfolio went from 968171435 to 971892144, allowed 4; before [Leg { place: 0, side: 1, mkt: AYEXQ 
+25352d | table: < ROW 10 a refresh with two positions | account 2: another one of this DEX | InvalidRealloc) 
+25363d | NOT NOTICED
+25430d | NOT NOTICED
+25423d | NOT NOTICED
+25593d | histories: L1 BAD seed 77000000 step 63: nobody's money: the vault has 11743087046, the records say 11743087045 
+25611d | histories: L1 BAD seed 77000000 step 33: op 10: worth of a portfolio went from 968171435 to 971892144, allowed 4; before [Leg { place: 0, side: 1, mkt: AYEXQ 
+25618d | histories: L1 BAD seed 77000000 step 44: neither a refresh nor a closing works: InstructionError(0, Custom(107)), InstructionError(0, Custom(116)) 
+25439d | NOT NOTICED
+25628d | histories: L1 BAD seed 77000000 step 27: neither a refresh nor a closing works: InstructionError(0, Custom(107)), InstructionError(0, Custom(116)) 
+25633d | histories: L1 BAD seed 77000000 step 332: neither a refresh nor a closing works: InstructionError(0, ArithmeticOverflow), InstructionError(0, Custom(116)) 
+25517d | NOT NOTICED
+25509d | NOT NOTICED
+25569d | NOT NOTICED
+25578d | NOT NOTICED
+25586d | NOT NOTICED
+25671d | histories: L1 BAD seed 77000006 step 347: neither a refresh nor a closing works: InstructionError(0, ArithmeticOverflow), InstructionError(0, Custom(116)) 
+25707d | histories: L1 BAD seed 77000000 step 99: nobody's money: the vault has 13155690656, the records say 13155690655 
+25708d | histories: L1 BAD seed 77000001 step 356: op 10: worth of a portfolio went from 23506540381 to 22554415334, allowed 6; before [Leg { place: 0, side: 1, mkt:  
+25602d | NOT NOTICED
+25622d | NOT NOTICED
+25721d | histories: L1 BAD seed 77000001 step 133: op 10: worth of a portfolio went from 294729233 to 299689730, allowed 4; before [Leg { place: 1, side: 2, mkt: EJq2 
+25644d | NOT NOTICED
+25655d | NOT NOTICED
+25695d | NOT NOTICED
+25679d | NOT NOTICED
+25703d | NOT NOTICED
+25718d | NOT NOTICED
+25762d | histories: L1 BAD seed 77000004 step 324: op 10: worth of a portfolio went from 10444397272 to 10447739724, allowed 12; before [Leg { place: 0, side: 1, mkt: 
+25776d | histories: L1 BAD seed 77000000 step 332: op 10: worth of a portfolio went from 1043466319 to 1037955387, allowed 12; before [Leg { place: 0, side: 2, mkt: 6 
+25719d | NOT NOTICED
+25734d | NOT NOTICED
+25790d | histories: L1 BAD seed 77000000 step 63: op 10: worth of a portfolio went from 97515988 to 97351370, allowed 6; before [Leg { place: 0, side: 1, mkt: 6neo6Ko 
+25794d | histories: L1 BAD seed 77000000 step 63: op 10: worth of a portfolio went from 97515988 to 97351370, allowed 6; before [Leg { place: 0, side: 1, mkt: 6neo6Ko 
+25799d | histories: L1 BAD seed 77000000 step 33: neither a refresh nor a closing works: InstructionError(0, ArithmeticOverflow), InstructionError(0, Custom(116)) 
+25746d | NOT NOTICED
+25742d | NOT NOTICED
+25811d | histories: L1 BAD seed 77000000 step 33: neither a refresh nor a closing works: InstructionError(0, ArithmeticOverflow), InstructionError(0, Custom(116)) 
+25747d | NOT NOTICED
+25757d | NOT NOTICED
+25826d | histories: L1 BAD seed 77000000 step 27: neither a refresh nor a closing works: InstructionError(0, Custom(107)), InstructionError(0, Custom(116)) 
+25970d | histories: L1 BAD seed 77000000 step 4: neither a refresh nor a closing works: InstructionError(0, InvalidAccountData), InstructionError(0, Custom(116)) 
+25773d | NOT NOTICED
+25782d | NOT NOTICED
+25788d | NOT NOTICED
+25807d | NOT NOTICED
+26034d | histories: L1 BAD seed 77000000 step 27: op 10: worth of a portfolio went from 97469604 to 383559587, allowed 4; before [Leg { place: 0, side: 1, mkt: 6neo6K 
+26055d | histories: L1 BAD seed 77000000 step 99: op 10: worth of a portfolio went from 324616252 to 165799192, allowed 4; before [Leg { place: 0, side: 1, mkt: AYEXQ 
+25809d | NOT NOTICED
+26064d | histories: L1 BAD seed 77000000 step 299: op 10: worth of a portfolio went from 54973032 to 54945021, allowed 10; before [Leg { place: 1, side: 1, mkt: 6neo6 
+25821d | NOT NOTICED
+25978d | table: < ROW 10 a refresh with two positions | account 2: a copy that another program owns | Custom(110) 
+25819d | NOT NOTICED
+26130d | histories: L1 BAD seed 77000000 step 44: op 10: worth of a portfolio went from 97468220 to 97355059, allowed 6; before [Leg { place: 0, side: 1, mkt: 6neo6Ko 
+26011d | NOT NOTICED
+26197d | histories: L1 BAD seed 77000000 step 33: op 10: worth of a portfolio went from 968171435 to 986007559, allowed 4; before [Leg { place: 0, side: 1, mkt: AYEXQ 
+25999d | NOT NOTICED
+26021d | NOT NOTICED
+26101d | NOT NOTICED
+26265d | histories: L1 BAD seed 77000000 step 63: the vault has 11743087047, the records say 11743087048 
+26111d | NOT NOTICED
+26283d | histories: L1 BAD seed 77000000 step 27: op 10: worth of a portfolio went from 97469604 to 18446744073807021219, allowed 4; before [Leg { place: 0, side: 1,  
+26290d | histories: L1 BAD seed 77000000 step 44: op 10: worth of a portfolio went from 97468220 to 95688601, allowed 6; before [Leg { place: 0, side: 1, mkt: 6neo6Ko 
+26093d | NOT NOTICED
+26303d | histories: L1 BAD seed 77000000 step 27: op 10: worth of a portfolio went from 97469604 to 84098674, allowed 4; before [Leg { place: 0, side: 1, mkt: 6neo6Ko 
+26186d | NOT NOTICED
+26308d | histories: L1 BAD seed 77000000 step 332: neither a refresh nor a closing works: InstructionError(0, ArithmeticOverflow), InstructionError(0, Custom(116)) 
+26240d | NOT NOTICED
+26338d | histories: L1 BAD seed 77000006 step 347: neither a refresh nor a closing works: InstructionError(0, ArithmeticOverflow), InstructionError(0, Custom(116)) 
+26178d | NOT NOTICED
+26249d | NOT NOTICED
+26274d | NOT NOTICED
+26257d | NOT NOTICED
+26374d | histories: L1 BAD seed 77000000 step 27: op 10 left other margins than the market's rules: 13371005 44440000 and not (149754118, 13370930) (149754118, 444400 
+26376d | histories: L1 BAD seed 77000001 step 356: op 10: worth of a portfolio went from 23506540381 to 24458665428, allowed 6; before [Leg { place: 0, side: 1, mkt:  
+26387d | histories: L1 BAD seed 77000000 step 140: a place that holds nothing is not free 
+26389d | histories: L1 BAD seed 77000001 step 133: op 10: worth of a portfolio went from 294729233 to 289768736, allowed 4; before [Leg { place: 1, side: 2, mkt: EJq2 
+26323d | NOT NOTICED
+26294d | NOT NOTICED
+26315d | NOT NOTICED
+26415d | histories: L1 BAD seed 77000000 step 27: op 10 left other margins than the market's rules: 13370930 44440075 and not (149754118, 13370930) (149754118, 444400 
+26417d | histories: L1 BAD seed 77000001 step 356: op 10 left other margins than the market's rules: 1 9223372036855 and not (0, 1) (0, 1) 
+26428d | histories: L1 BAD seed 77000006 step 399: the sums of a portfolio 
+26370d | NOT NOTICED
+26362d | NOT NOTICED
+26430d | histories: L1 BAD seed 77000001 step 133: op 10 left other margins than the market's rules: 5000000 40637 and not (2404, 5000000) (2404, 5000000) 
+26346d | NOT NOTICED
+26453d | histories: L1 BAD seed 77000000 step 332: op 10: worth of a portfolio went from 1043466319 to 1048977251, allowed 12; before [Leg { place: 0, side: 2, mkt: 6 
+26440d | histories: L1 BAD seed 77000004 step 324: more lent than allowed 
+26386d | NOT NOTICED
+26466d | histories: L1 BAD seed 77000000 step 63: op 10: worth of a portfolio went from 97515988 to 97680606, allowed 6; before [Leg { place: 0, side: 1, mkt: 6neo6Ko 
+26470d | histories: L1 BAD seed 77000000 step 63: op 10: worth of a portfolio went from 97515988 to 97680606, allowed 6; before [Leg { place: 0, side: 1, mkt: 6neo6Ko 
+26475d | histories: L1 BAD seed 77000000 step 33: neither a refresh nor a closing works: InstructionError(0, ArithmeticOverflow), InstructionError(0, Custom(116)) 
+26403d | NOT NOTICED
+26499d | histories: L1 BAD seed 77000000 step 33: op 10: worth of a portfolio went from 968171435 to 986007559, allowed 4; before [Leg { place: 0, side: 1, mkt: AYEXQ 
+26411d | NOT NOTICED
+26427d | NOT NOTICED
+26513d | histories: L1 BAD seed 77000000 step 332: the vault has 8564308620, the records say 18446744082273860236 
+26450d | NOT NOTICED
+26464d | NOT NOTICED
+26458d | NOT NOTICED
+26535d | histories: L1 BAD seed 77000000 step 33: op 10 left free money beside a lock that is not full 
+26541d | histories: L1 BAD seed 77000001 step 99: STUCK, one market does not end: 13: InstructionError(0, ArithmeticOverflow) 
+26554d | histories: L1 BAD seed 77000000 step 140: op 10: worth of a portfolio went from 98162829 to 98155843, allowed 7; before [Leg { place: 0, side: 1, mkt: 6neo6K 
+26481d | NOT NOTICED
+26483d | NOT NOTICED
+26560d | histories: L1 BAD seed 77000000 step 140: op 10: worth of a portfolio went from 98162829 to 98155843, allowed 7; before [Leg { place: 0, side: 1, mkt: 6neo6K 
+26506d | NOT NOTICED
+26570d | histories: L1 BAD seed 77000000 step 157: a place that holds nothing is not free 
+26591d | histories: L1 BAD seed 77000000 step 157: a place that holds nothing is not free 
+26718d | histories: L1 BAD seed 77000000 step 4: neither a refresh nor a closing works: InstructionError(0, InvalidAccountData), InstructionError(0, Custom(116)) 
+26509d | NOT NOTICED
+26522d | NOT NOTICED
+26530d | NOT NOTICED
+26558d | NOT NOTICED
+26551d | NOT NOTICED
+26566d | NOT NOTICED
+26726d | NOT NOTICED
+26564d | NOT NOTICED
+26757d | NOT NOTICED
+26761d | NOT NOTICED
+26765d | NOT NOTICED
+26782d | NOT NOTICED
+26786d | NOT NOTICED
+26798d | table: < ROW 10 a refresh with two positions | account 0: a copy that another program owns | Custom(127) 
+26800d | NOT NOTICED
+26802d | NOT NOTICED
+26806d | NOT NOTICED
+26804d | table: < ROW 10 a refresh with two positions | account 0: an empty record of Core | Custom(127) 
+26808d | NOT NOTICED
+26814d | table: < ROW 10 a refresh with two positions | account 1: a copy that another program owns | ExternalAccountDataModified) 
+26816d | NOT NOTICED
+26820d | table: < ROW 10 a refresh with two positions | account 1: an empty record of Core | Custom(127) 
+26875d | histories: L1 BAD seed 77000001 step 187: op 10: worth of a portfolio went from -3238915873 to 18446744070470635743, allowed 6; before [Leg { place: 0, side: 
+26822d | NOT NOTICED
+26818d | table: < ROW 10 a refresh with two positions | account 1: a record of another kind | Custom(100) 
+26833d | NOT NOTICED
+26831d | table: < ROW 10 a refresh with two positions | account 0: the same kind in another DEX | InvalidAccountData) 
+26836d | NOT NOTICED
+26847d | NOT NOTICED
+26871d | table: < ROW 10 a refresh with two positions | account 2: a copy that another program owns | Custom(110) 
+26876d | NOT NOTICED
+26892d | NOT NOTICED
+26915d | NOT NOTICED
+26903d | NOT NOTICED
+26927d | NOT NOTICED
+27056d | NOT NOTICED
+27057d | NOT NOTICED
+27061d | NOT NOTICED
+27065d | NOT NOTICED
+27069d | table: < ROW 09 insurance out | account 0: a record of another kind | Custom(100) 
+27075d | table: < ROW 09 insurance out | account 2 is account 0 | MissingRequiredSignature) 
+27081d | table: < ROW 09 insurance out | account 3 is account 0 | MissingAccount) 
+27087d | table: < ROW 09 insurance out | account 4 is account 0 | Custom(112) 
+27092d | table: < ROW 09 insurance out | account 3: the vault itself | Custom(113) 
+27098d | table: < ROW 09 insurance out | account 6 is account 0 | IncorrectProgramId) 
+27113d | NOT NOTICED
+27115d | NOT NOTICED
+27118d | NOT NOTICED
+27130d | table: < ROW 09 insurance out | account 0: a copy that another program owns | Custom(127) 
+27132d | NOT NOTICED
+27134d | NOT NOTICED
+27136d | table: < ROW 09 insurance out | account 0: an empty record of Core | Custom(127) 
+27138d | NOT NOTICED
+27140d | NOT NOTICED
+27146d | table: < ROW 09 insurance out | account 1: a copy that another program owns | ExternalAccountDataModified) 
+27148d | NOT NOTICED
+27178d | histories: L1 BAD seed 77000004 step 359: op 9: insurance fell from 500000001+0 to 333501330+0 
+27150d | NOT NOTICED
+27152d | table: < ROW 09 insurance out | account 1: an empty record of Core | Custom(127) 
+27154d | NOT NOTICED
+27208d | histories: L1 BAD seed 77000001 step 33: the vault has 10219999999, the records say 18446744083929551615 
+27163d | table: < ROW 09 insurance out | account 0: the same kind in another DEX | Custom(113) 
+27170d | NOT NOTICED
+27185d | table: < ROW 09 insurance out | account 4: another mint | Custom(3) 
+27192d | table: < ROW 09 insurance out | account 5: a copy of the token account | PrivilegeEscalation) 
+27195d | NOT NOTICED
+27197d | NOT NOTICED
+27202d | NOT NOTICED
+27217d | NOT NOTICED
+27253d | NOT NOTICED
+27409d | NOT NOTICED
+27410d | NOT NOTICED
+27414d | NOT NOTICED
+27418d | NOT NOTICED
+27428d | table: < ROW 08 into a pot | account 2 is account 0 | MissingRequiredSignature) 
+27422d | table: < ROW 08 into a pot | account 0: a record of another kind | Custom(100) 
+27434d | table: < ROW 08 into a pot | account 3 is account 0 | MissingAccount) 
+27440d | table: < ROW 08 into a pot | account 4 is account 0 | Custom(112) 
+27445d | table: < ROW 08 into a pot | account 3: the vault itself | Custom(113) 
+27466d | NOT NOTICED
+27451d | table: < ROW 08 into a pot | account 6 is account 0 | IncorrectProgramId) 
+27468d | NOT NOTICED
+27483d | table: < ROW 08 into a pot | account 0: a copy that another program owns | Custom(127) 
+27471d | table: < ROW 08 into a pot | account 2: no signature | PrivilegeEscalation) 
+27485d | NOT NOTICED
+27487d | NOT NOTICED
+27489d | table: < ROW 08 into a pot | account 0: an empty record of Core | Custom(127) 
+27493d | NOT NOTICED
+27499d | table: < ROW 08 into a pot | account 1: a copy that another program owns | ExternalAccountDataModified) 
+27491d | NOT NOTICED
+27501d | NOT NOTICED
+27503d | NOT NOTICED
+27505d | table: < ROW 08 into a pot | account 1: an empty record of Core | Custom(127) 
+27514d | histories: L1 BAD seed 77000021 step 127: the vault has 13669951111, the records say 14169951111 
+27507d | NOT NOTICED
+27516d | NOT NOTICED
+27517d | NOT NOTICED
+27527d | table: < ROW 08 into a pot | account 4: another mint | Custom(3) 
+27557d | histories: L1 BAD seed 77000004 step 360: the vault has 7969423970, the records say 8113028633 
+27534d | NOT NOTICED
+27537d | NOT NOTICED
+27539d | NOT NOTICED
+27544d | NOT NOTICED
+27550d | NOT NOTICED
+27575d | NOT NOTICED
+27729d | table: < ROW 07 a withdrawal with two positions | account 7: a copy that another program owns | Custom(109) 
+27737d | NOT NOTICED
+27789d | table: < ROW 07 a withdrawal with two positions | account 7: a copy that another program owns | ProgramFailedToComplete) 
+27775d | NOT NOTICED
+27731d | table: < ROW 07 a withdrawal with two positions | account 7: a record of another kind | Custom(122) 
+27820d | histories: L1 BAD seed 77000002 step 133: op 7 left a position unsettled 
+27776d | NOT NOTICED
+27798d | NOT NOTICED
+27828d | histories: L1 BAD seed 77000000 step 205: op 7 with an old price 
+27835d | histories: L1 BAD seed 77000000 step 205: op 7 with an old price 
+27796d | NOT NOTICED
+27825d | NOT NOTICED
+27806d | NOT NOTICED
+27800d | NOT NOTICED
+27826d | NOT NOTICED
+27809d | NOT NOTICED
+27804d | NOT NOTICED
+27863d | NOT NOTICED
+27836d | NOT NOTICED
+27843d | NOT NOTICED
+27861d | NOT NOTICED
+27865d | NOT NOTICED
+27875d | NOT NOTICED
+27867d | NOT NOTICED
+27890d | NOT NOTICED
+27906d | NOT NOTICED
+27881d | NOT NOTICED
+27903d | NOT NOTICED
+27887d | NOT NOTICED
+27908d | NOT NOTICED
+27911d | NOT NOTICED
+27932d | NOT NOTICED
+27933d | NOT NOTICED
+27946d | NOT NOTICED
+27954d | NOT NOTICED
+27951d | NOT NOTICED
+27941d | NOT NOTICED
+27967d | NOT NOTICED
+27970d | NOT NOTICED
+27986d | NOT NOTICED
+27988d | NOT NOTICED
+27996d | NOT NOTICED
+28008d | NOT NOTICED
+28002d | NOT NOTICED
+28011d | NOT NOTICED
+28024d | NOT NOTICED
+28027d | NOT NOTICED
+28045d | NOT NOTICED
+28043d | NOT NOTICED
+28057d | NOT NOTICED
+28055d | NOT NOTICED
+28069d | NOT NOTICED
+28074d | NOT NOTICED
+28075d | NOT NOTICED
+28083d | NOT NOTICED
+28088d | NOT NOTICED
+28093d | NOT NOTICED
+28096d | NOT NOTICED
+28109d | NOT NOTICED
+28127d | NOT NOTICED
+28129d | NOT NOTICED
+28112d | NOT NOTICED
+28137d | NOT NOTICED
+28143d | NOT NOTICED
+28149d | NOT NOTICED
+28152d | NOT NOTICED
+28167d | NOT NOTICED
+28164d | NOT NOTICED
+28183d | NOT NOTICED
+28185d | NOT NOTICED
+28298d | histories: L1 BAD seed 77000000 step 205: op 7 with an old price 
+28309d | histories: L1 BAD seed 77000000 step 310: op 7 with an old price 
+28195d | NOT NOTICED
+28197d | NOT NOTICED
+28227d | NOT NOTICED
+28207d | NOT NOTICED
+28228d | NOT NOTICED
+28230d | NOT NOTICED
+28320d | NOT NOTICED
+28331d | NOT NOTICED
+28342d | NOT NOTICED
+28353d | NOT NOTICED
+28364d | NOT NOTICED
+28419d | NOT NOTICED
+28427d | table: < ROW 07 a withdrawal with two positions | account 1 is account 0 | InvalidAccountData) 
+28423d | NOT NOTICED
+28375d | NOT NOTICED
+28433d | table: < ROW 07 a withdrawal with two positions | account 2 is account 0 | MissingRequiredSignature) 
+28439d | table: < ROW 07 a withdrawal with two positions | account 3 is account 0 | MissingAccount) 
+28445d | table: < ROW 07 a withdrawal with two positions | account 4 is account 0 | Custom(112) 
+28456d | table: < ROW 07 a withdrawal with two positions | account 6 is account 0 | IncorrectProgramId) 
+28474d | NOT NOTICED
+28450d | table: < ROW 07 a withdrawal with two positions | account 3: the vault itself | Custom(113) 
+28490d | table: < ROW 07 a withdrawal with two positions | account 0: a copy that another program owns | Custom(127) 
+28478d | NOT NOTICED
+28494d | NOT NOTICED
+28492d | NOT NOTICED
+28496d | table: < ROW 07 a withdrawal with two positions | account 0: an empty record of Core | Custom(127) 
+28517d | histories: L1 BAD seed 77000002 step 396: the vault paid without the right signature 
+28500d | NOT NOTICED
+28533d | histories: L1 BAD seed 77000000 step 54: the vault paid without the right signature 
+28508d | NOT NOTICED
+28498d | NOT NOTICED
+28510d | table: < ROW 07 a withdrawal with two positions | account 1: a record of another kind | Custom(100) 
+28506d | table: < ROW 07 a withdrawal with two positions | account 1: a copy that another program owns | ExternalAccountDataModified) 
+28512d | table: < ROW 07 a withdrawal with two positions | account 1: an empty record of Core | Custom(127) 
+28568d | histories: L1 BAD seed 77000000 step 167: op 7 left a position unsettled 
+28576d | histories: L1 BAD seed 77000000 step 19: the vault has 3199999999, the records say 18446744076909551615 
+28514d | NOT NOTICED
+28581d | histories: L1 BAD seed 77000000 step 343: a withdrawal left less than the initial margin: money 31408238, needs 41376819, says 41376819, [(Leg { place: 0, si 
+28588d | histories: L1 BAD seed 77000000 step 333: nobody's money: the vault has 5547740030, the records say 3526740028 
+28526d | NOT NOTICED
+28540d | table: < ROW 07 a withdrawal with two positions | account 4: another mint | Custom(3) 
+28550d | NOT NOTICED
+28557d | NOT NOTICED
+28547d | table: < ROW 07 a withdrawal with two positions | account 5: a copy of the token account | PrivilegeEscalation) 
+28552d | NOT NOTICED
+28580d | NOT NOTICED
+28624d | NOT NOTICED
+28779d | NOT NOTICED
+28780d | NOT NOTICED
+28788d | NOT NOTICED
+28784d | NOT NOTICED
+28798d | table: < ROW 06 a deposit | account 2 is account 0 | MissingRequiredSignature) 
+28792d | table: < ROW 06 a deposit | account 1 is account 0 | InvalidAccountData) 
+28804d | table: < ROW 06 a deposit | account 3 is account 0 | MissingAccount) 
+28810d | table: < ROW 06 a deposit | account 4 is account 0 | Custom(112) 
+28815d | table: < ROW 06 a deposit | account 3: the vault itself | Custom(113) 
+28821d | table: < ROW 06 a deposit | account 6 is account 0 | IncorrectProgramId) 
+28836d | NOT NOTICED
+28838d | NOT NOTICED
+28841d | table: < ROW 06 a deposit | account 2: no signature | PrivilegeEscalation) 
+28855d | NOT NOTICED
+28853d | table: < ROW 06 a deposit | account 0: a copy that another program owns | Custom(127) 
+28857d | NOT NOTICED
+28859d | table: < ROW 06 a deposit | account 0: an empty record of Core | Custom(127) 
+28861d | NOT NOTICED
+28863d | NOT NOTICED
+28869d | table: < ROW 06 a deposit | account 1: a copy that another program owns | ExternalAccountDataModified) 
+28871d | NOT NOTICED
+28873d | table: < ROW 06 a deposit | account 1: a record of another kind | Custom(100) 
+28875d | table: < ROW 06 a deposit | account 1: an empty record of Core | Custom(127) 
+28877d | NOT NOTICED
+28921d | histories: L1 BAD seed 77000004 step 297: the vault has 30565009615, the records say 31565009615 
+28884d | NOT NOTICED
+29086d | histories: panicked at src/land1.rs:646:150: 
+28891d | table: < ROW 06 a deposit | account 4: another mint | Custom(3) 
+28898d | NOT NOTICED
+28903d | NOT NOTICED
+28901d | NOT NOTICED
+28908d | NOT NOTICED
+28914d | NOT NOTICED
+28939d | NOT NOTICED
+29098d | NOT NOTICED
+29099d | NOT NOTICED
+29103d | NOT NOTICED
+29111d | table: < ROW 05 a new portfolio | account 1 is account 0 | InvalidAccountData) 
+29107d | NOT NOTICED
+29116d | table: < ROW 05 a new portfolio | account 2 is account 0 | MissingRequiredSignature) 
+29131d | NOT NOTICED
+29135d | NOT NOTICED
+29147d | NOT NOTICED
+29159d | histories: L1 BAD seed 77000009 step 369: a portfolio without consent 
+29149d | NOT NOTICED
+29151d | NOT NOTICED
+29153d | NOT NOTICED
+29173d | histories: L1 BAD seed 77000007 step 281: the owner or DEX of a portfolio changed 
+29155d | NOT NOTICED
+29179d | histories: panicked at src/land1.rs:646:150: 
+29157d | NOT NOTICED
+29177d | histories: L1 BAD seed 77000004 step 11: a portfolio without consent 
+29165d | table: < ROW 05 a new portfolio | account 1: a copy that another program owns | ExternalAccountDataModified) 
+29167d | NOT NOTICED
+29169d | NOT NOTICED
+29175d | NOT NOTICED
+29334d | NOT NOTICED
+29337d | NOT NOTICED
+29335d | NOT NOTICED
+29341d | NOT NOTICED
+29346d | table: < ROW 04 a price | account 1 is account 0 | MissingRequiredSignature) 
+29363d | NOT NOTICED
+29370d | NOT NOTICED
+29366d | NOT NOTICED
+29382d | table: < ROW 04 a price | account 0: a copy that another program owns | ExternalAccountDataModified) 
+29386d | NOT NOTICED
+29384d | NOT NOTICED
+29372d | NOT NOTICED
+29388d | table: < ROW 04 a price | account 0: an empty record of Core | Custom(102) 
+29390d | NOT NOTICED
+29395d | NOT NOTICED
+29398d | NOT NOTICED
+29451d | histories: panicked at src/land1.rs:636:28: 
+29400d | NOT NOTICED
+29460d | histories: panicked at src/land1.rs:636:28: 
+29440d | NOT NOTICED
+29402d | NOT NOTICED
+29409d | NOT NOTICED
+29469d | histories: panicked at src/land1.rs:636:28: 
+29480d | histories: panicked at src/land1.rs:636:28: 
+29441d | NOT NOTICED
+29444d | NOT NOTICED
+29448d | NOT NOTICED
+29457d | NOT NOTICED
+29466d | NOT NOTICED
+29474d | NOT NOTICED
+29486d | NOT NOTICED
+29489d | NOT NOTICED
+29500d | NOT NOTICED
+29503d | NOT NOTICED
+29513d | NOT NOTICED
+29515d | NOT NOTICED
+29523d | NOT NOTICED
+29534d | NOT NOTICED
+29537d | NOT NOTICED
+29541d | NOT NOTICED
+29545d | NOT NOTICED
+29603d | histories: L1 BAD seed 77000000 step 130: a price moved counter 0 by -795850000 and not by 795850000 
+29606d | histories: L1 BAD seed 77000000 step 50: a price moved counter 0 by 2193120000 and not by 2140780000 
+29560d | NOT NOTICED
+29614d | histories: panicked at src/land1.rs:636:28: 
+29627d | histories: panicked at src/land1.rs:636:28: 
+29562d | NOT NOTICED
+29580d | NOT NOTICED
+29582d | NOT NOTICED
+29650d | histories: L1 BAD seed 77000000 step 130: a price moved counter 0 by -795850000 and not by 795850000 
+29651d | histories: L1 BAD seed 77000000 step 0: a price moved counter 0 by -1000000000000 and not by 1000000000000 
+29587d | NOT NOTICED
+29655d | histories: L1 BAD seed 77000000 step 89: a price moved counter 0 by 1342710000 and not by -1342710000 
+29660d | histories: L1 BAD seed 77000000 step 125: a price moved counter 0 by 20000 and not by -20000 
+29662d | histories: L1 BAD seed 77000000 step 37: a price moved counter 0 by -657560000 and not by 657560000 
+29597d | NOT NOTICED
+29601d | NOT NOTICED
+29634d | NOT NOTICED
+29607d | NOT NOTICED
+29637d | NOT NOTICED
+29641d | NOT NOTICED
+29664d | NOT NOTICED
+29672d | NOT NOTICED
+29685d | NOT NOTICED
+29681d | NOT NOTICED
+29696d | NOT NOTICED
+29688d | NOT NOTICED
+29711d | NOT NOTICED
+29709d | NOT NOTICED
+29714d | NOT NOTICED
+29718d | NOT NOTICED
+29721d | NOT NOTICED
+29719d | NOT NOTICED
+29809d | histories: panicked at src/land1.rs:636:28: 
+29725d | NOT NOTICED
+29733d | NOT NOTICED
+29751d | NOT NOTICED
+29783d | NOT NOTICED
+29786d | NOT NOTICED
+29794d | NOT NOTICED
+29807d | NOT NOTICED
+29817d | NOT NOTICED
+29832d | NOT NOTICED
+29826d | NOT NOTICED
+29835d | NOT NOTICED
+29839d | NOT NOTICED
+29840d | NOT NOTICED
+29842d | NOT NOTICED
+29846d | NOT NOTICED
+29854d | NOT NOTICED
+29872d | NOT NOTICED
+30011d | NOT NOTICED
+30012d | NOT NOTICED
+30016d | NOT NOTICED
+30020d | NOT NOTICED
+30024d | table: < ROW 02 a new market | account 1 is account 0 | InvalidAccountData) 
+30036d | table: < ROW 02 a new market | account 3 is account 0 | ok 
+30030d | table: < ROW 02 a new market | account 2 is account 0 | Custom(112) 
+30050d | NOT NOTICED
+30054d | NOT NOTICED
+30068d | table: < ROW 02 a new market | account 0: a copy that another program owns | ExternalAccountDataModified) 
+30056d | NOT NOTICED
+30070d | NOT NOTICED
+30072d | NOT NOTICED
+30092d | histories: L1 BAD seed 77000000 step 56: the rules of a market changed 
+30074d | table: < ROW 02 a new market | account 0: an empty record of Core | Custom(112) 
+30076d | NOT NOTICED
+30080d | histories: L1 BAD seed 77000023 step 293: a market without its signature 
+30078d | NOT NOTICED
+30086d | table: < ROW 02 a new market | account 1: a copy that another program owns | ExternalAccountDataModified) 
+30088d | NOT NOTICED
+30090d | NOT NOTICED
+30094d | NOT NOTICED
+30105d | NOT NOTICED
+30110d | NOT NOTICED
+30112d | NOT NOTICED
+30119d | table: < ROW 02 a new market | account 2: another mint | ok 
+30169d | NOT NOTICED
+30190d | NOT NOTICED
+30191d | NOT NOTICED
+30194d | NOT NOTICED
+30193d | NOT NOTICED
+30192d | NOT NOTICED
+30213d | NOT NOTICED
+30216d | NOT NOTICED
+30218d | NOT NOTICED
+30220d | NOT NOTICED
+30238d | histories: L1 BAD seed 77000000 step 0: a sound market was refused: InstructionError(0, Custom(103)) 
+30243d | histories: L1 BAD seed 77000000 step 0: a sound market was refused: InstructionError(0, Custom(103)) 
+30222d | NOT NOTICED
+30253d | histories: L1 BAD seed 77000000 step 0: a sound market was refused: InstructionError(0, Custom(103)) 
+30228d | NOT NOTICED
+30232d | NOT NOTICED
+30234d | NOT NOTICED
+30226d | NOT NOTICED
+30236d | NOT NOTICED
+30242d | NOT NOTICED
+30251d | NOT NOTICED
+30272d | histories: L1 BAD seed 77000000 step 0: a sound market was refused: InstructionError(0, Custom(103)) 
+30256d | NOT NOTICED
+30258d | NOT NOTICED
+30261d | NOT NOTICED
+30266d | NOT NOTICED
+30263d | NOT NOTICED
+30268d | NOT NOTICED
+30289d | histories: L1 BAD seed 77000000 step 0: a sound market was refused: InstructionError(0, Custom(103)) 
+30270d | NOT NOTICED
+30275d | NOT NOTICED
+30277d | NOT NOTICED
+30280d | NOT NOTICED
+30282d | NOT NOTICED
+30305d | histories: L1 BAD seed 77000000 step 0: a sound market was refused: InstructionError(0, ArithmeticOverflow) 
+30584d | histories: panicked at src/land1.rs:186:29: 
+30285d | NOT NOTICED
+30287d | NOT NOTICED
+30292d | NOT NOTICED
+30294d | NOT NOTICED
+30297d | NOT NOTICED
+30299d | NOT NOTICED
+30636d | histories: panicked at src/land1.rs:186:29: 
+30302d | NOT NOTICED
+30668d | histories: panicked at src/land1.rs:186:29: 
+30600d | NOT NOTICED
+30606d | NOT NOTICED
+30603d | NOT NOTICED
+30609d | NOT NOTICED
+30624d | NOT NOTICED
+30631d | NOT NOTICED
+30639d | NOT NOTICED
+30684d | table: < ROW 00 a new DEX | account 5: a program that does nothing | InvalidAccountData) 
+30788d | histories: panicked at src/land1.rs:186:29: 
+30686d | NOT NOTICED
+30695d | NOT NOTICED
+30691d | NOT NOTICED
+30855d | histories: panicked at src/land1.rs:186:29: 
+30908d | histories: panicked at src/land1.rs:186:29: 
+30974d | histories: panicked at src/land1.rs:186:29: 
+30696d | NOT NOTICED
+30703d | NOT NOTICED
+30712d | NOT NOTICED
+30713d | NOT NOTICED
+30799d | NOT NOTICED
+30805d | NOT NOTICED
+31015d | NOT NOTICED
+31011d | NOT NOTICED
+31020d | NOT NOTICED
+31025d | table: < ROW 00 a new DEX | account 2 is account 0 | IllegalOwner) 
+31030d | table: < ROW 00 a new DEX | account 3 is account 0 | InvalidSeeds) 
+31036d | table: < ROW 00 a new DEX | account 4 is account 0 | IllegalOwner) 
+31042d | table: < ROW 00 a new DEX | account 5 is account 0 | IncorrectProgramId) 
+31108d | NOT NOTICED
+31101d | table: < ROW 00 a new DEX | account 0: a copy that another program owns | IllegalOwner) 
+31112d | NOT NOTICED
+31093d | NOT NOTICED
+31116d | NOT NOTICED
+31114d | NOT NOTICED
+31124d | NOT NOTICED
+31126d | NOT NOTICED
+31132d | NOT NOTICED
+31136d | NOT NOTICED
+31138d | NOT NOTICED
+31134d | NOT NOTICED
+31140d | NOT NOTICED
+31143d | NOT NOTICED
+31144d | NOT NOTICED
+31146d | NOT NOTICED
+31154d | NOT NOTICED
+31160d | NOT NOTICED
+31162d | NOT NOTICED
+31171d | table: < ROW 00 a new DEX | account 4: a program that does nothing | IncorrectProgramId) 
+31173d | NOT NOTICED
+31175d | NOT NOTICED
+31177d | NOT NOTICED
+31199d | NOT NOTICED
+31200d | table: < ROW odd | 00 a mint that somebody can freeze, flag 2 | ok 
+31201d | NOT NOTICED
+31203d | table: < ROW odd | 00 a mint that somebody can freeze, flag 0 | ok 
+31202d | table: < ROW odd | 00 a mint that somebody can freeze, flag 1 | InstructionError(0, InvalidAccountData) 
+31230d | NOT NOTICED
+31236d | NOT NOTICED
+31242d | NOT NOTICED
+31275d | NOT NOTICED
+31285d | table: < ROW 00 a new DEX | account 5: a program that does nothing | InvalidAccountData) 
+31294d | NOT NOTICED
+31312d | NOT NOTICED
+31303d | NOT NOTICED
+31321d | NOT NOTICED
