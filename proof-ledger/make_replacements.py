@@ -5310,6 +5310,29 @@ _now("TypedCertifiedOracleAdapter.certified_oracleAdapter_crank_sound", [V + "Ty
 _now("TypedMarketSumsTrace.programAgaveTrace_preserves_fullInv", ["Percolator.Core.Proofs.Never.staysSane", "Percolator.Core.Proofs.Never.countsAreExact",
      "Percolator.Core.Proofs.EveryDex.keepsSane"], None, "8743849: Headline 0b, for every operation")
 
+# --- 8801de4: six rows flagged, all read, no verdict changed: Cranks uses the shared Fits, MarketAt and PortfolioAt, and `Transferred` says what
+# PayIn said twice. One citation by line had moved.
+_now("TypedTradeAndLiqSpecs.checkAllLegsFreshLoop_snapshot", ["Percolator.Core.Proofs.TradeSignedWorks.promises",
+     "Percolator.Core.Proofs.TradeSignedWorks.tradingWorks"], None, "8801de4: the same theorems")
+
+# --- 4c8c69a: six limit book rows flagged, all read. The book quotes nothing at an old price or in a winddown (#430), so one promise is narrower on
+# purpose. The option NOT_IN_RAMP is gone, FIRED is bit 16 now; the other five say the same.
+_now("TypedCompanionStrengthened.tryFillOrderSlot_latched_stop_fills_after_retrace", ["Percolator.LimitBook.Proofs.quoteWorks",
+     "Percolator.LimitBook.Proofs.marketOrderPrice"], "WEAKER", "4c8c69a (CHANGED-DESIGN): a triggered order still trades after the price goes "
+     "back, but no longer at an old price or in a winddown, where a loser could close against it and leave with the money (#430)")
+
+# --- 44bdab2: one row more; the page leaves "the vault holds what the DEX owes" to Headline 0, the promise is the same.
+_now("TypedTradeAndLiqSpecs.handleClearDeadLeg_spec", ["Percolator.Core.Proofs.ClearPosition.closesOnePosition",
+     "Percolator.Core.Proofs.ClearPosition.itWorks"], None, "44bdab2: the same theorems")
+
+# --- b66c189: eight insurance rows more, read, no verdict changed: `Deposit.Allowed` also refuses a deposit while a share is worth less than a
+# thousandth of a unit (#431). The sentences about the value of a share are the same, over fewer possible deposits.
+
+# --- 1716eb6: two rows more (Trade): "the money is there" and "the DEX stays sane" are in Headline 0 and 0b now, no verdict changed.
+# --- fc8d064: the EWMA pages are written anew (912 lines to 568), every old sentence compared with the new ones, nothing lost.
+_now("TypedCertifiedEwmaOracle.certified_ewmaOracle_crank_sound", ["Percolator.Verify.TypedCertifiedEwmaOracle.certified_ewmaOracle_crank_sound",
+     "Percolator.Oracles.Proofs.EwmaCrankReal.promises"], None, "fc8d064: the page is one now: who can crank, the price, the call to Core, the record")
+
 R = list({r[0]: r for r in R}.values())  # a later add() for the same row overrides an earlier one (re-reviews)
 # The theorems that each row named so far. A row that names fewer now is printed: when a sentence moves, a citation by page and line finds
 # nothing, and the row would stand without its theorem.
