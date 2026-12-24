@@ -5333,6 +5333,9 @@ _now("TypedTradeAndLiqSpecs.handleClearDeadLeg_spec", ["Percolator.Core.Proofs.C
 _now("TypedCertifiedEwmaOracle.certified_ewmaOracle_crank_sound", ["Percolator.Verify.TypedCertifiedEwmaOracle.certified_ewmaOracle_crank_sound",
      "Percolator.Oracles.Proofs.EwmaCrankReal.promises"], None, "fc8d064: the page is one now: who can crank, the price, the call to Core, the record")
 
+# --- 5ac92ec: three rows read again, no verdict changed: the sentences about every history got one more, "everybody can leave", and the DEX
+# names the one address of its vault along every history (#428). Nothing was taken away.
+
 R = list({r[0]: r for r in R}.values())  # a later add() for the same row overrides an earlier one (re-reviews)
 # The theorems that each row named so far. A row that names fewer now is printed: when a sentence moves, a citation by page and line finds
 # nothing, and the row would stand without its theorem.
