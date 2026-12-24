@@ -1,0 +1,13 @@
+A contracts x $100 | both sides paid in | they hold afterwards | the buffer paid | the pool of $1,000,000 is closed | gift needed
+A 0.0001 | 3020 | 3310 | 290 | true | 290
+A 0.01 | 300020 | 330010 | 29990 | true | 29990
+A 1 | 30000020 | 33000010 | 2999990 | true | 2999990
+A 100 | 3000000020 | 3300000010 | 299999990 | true | 299999990
+A a_small_loss_on_purpose | 20 | calls to both
+A a_small_loss_on_purpose | 4 | only OLD takes it: a deposit into a closed pool
+A a_small_loss_on_purpose | 4 | same, done in a closed pool: forfeit, units +0
+A a_small_loss_on_purpose | 4 | same, done: close, units +0
+A a_small_loss_on_purpose | 4 | same, done: deposit, units +0
+A a_small_loss_on_purpose | 4 | same, done: deposit, units +4
+A a_small_loss_on_purpose | wrong: 0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.21s

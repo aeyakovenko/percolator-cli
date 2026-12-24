@@ -1,0 +1,24 @@
+A in the buffer before, absent holder, paid in after the forfeit | total, cash | least gift: deposits of $1,000 taken after it, missing then | rounded up: gift, deposits taken (of 5)
+A 0, 999, 20000000 | 39980001999, 20000001 | 19980000: 1, 25 | 19980001, 5
+A 0, 999, 1000000000 | 1999000001999, 1000000001 | 999000000: 1, 1 | 999000001, 5
+A 0, 1, 20000000 | 20020001001, 20000001 | 20000: 5, 0 | 20001, 5
+A 0, 1000, 0 | 2000, 1 | 1: 5, 0 | 1, 5
+A 0, 1500, 0 | 2500, 1 | 1: 1, 250000000 | 2, 5
+A 0, 1000000, 0 | 1001000, 1 | 1000: 5, 0 | 1000, 5
+A 0, 1000001, 0 | 1001001, 1 | 1000: 1, 999 | 1001, 5
+A 0, 1000000500, 0 | 1000001500, 1 | 1000000: 1, 500 | 1000001, 5
+A 0, 1000000000000, 0 | 1000000001000, 1 | 1000000000: 5, 0 | 1000000000, 5
+A 999, 0, 0 | 1999, 1 | 0: 1, 999000000 | 1, 5
+A 1000, 0, 0 | 2000, 1 | 1: 5, 0 | 1, 5
+A 1500, 0, 0 | 2500, 1 | 1: 1, 250000000 | 2, 5
+A 1000999, 0, 0 | 1001999, 1 | 1000: 1, 998002 | 1001, 5
+A 1000000000001, 0, 0 | 1000000001001, 1 | 1000000000: 5, 0 | 1000000001, 5
+A how_long_a_gift_lasts | 170 | calls to both
+A how_long_a_gift_lasts | 8 | only OLD takes it: a deposit into a closed pool
+A how_long_a_gift_lasts | 10 | same, done in a closed pool: close, units +0
+A how_long_a_gift_lasts | 14 | same, done in a closed pool: forfeit, units +0
+A how_long_a_gift_lasts | 4 | same, done: close, units +0
+A how_long_a_gift_lasts | 14 | same, done: deposit, units +0
+A how_long_a_gift_lasts | 120 | same, done: deposit, units +4
+A how_long_a_gift_lasts | wrong: 0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.52s

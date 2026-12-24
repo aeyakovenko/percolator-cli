@@ -1,0 +1,13 @@
+A a_gift_is_not_taken_by_a_stranger | 35 | both refuse: deposit Custom(103)
+A a_gift_is_not_taken_by_a_stranger | 4930 | calls to both
+A a_gift_is_not_taken_by_a_stranger | 965 | deposit right after a gift and out: no gain
+A a_gift_is_not_taken_by_a_stranger | 1000 | only OLD takes it: a deposit into a closed pool
+A a_gift_is_not_taken_by_a_stranger | 341 | same, done in a closed pool: withdraw buffer, units +0
+A a_gift_is_not_taken_by_a_stranger | 965 | same, done: close, units +0
+A a_gift_is_not_taken_by_a_stranger | 1000 | same, done: deposit, units +0
+A a_gift_is_not_taken_by_a_stranger | 965 | same, done: deposit, units +4
+A a_gift_is_not_taken_by_a_stranger | 7 | same, done: forfeit, units +0
+A a_gift_is_not_taken_by_a_stranger | 617 | same, done: withdraw buffer, units +0
+A a_gift_is_not_taken_by_a_stranger | 35 | too small for a share
+A a_gift_is_not_taken_by_a_stranger | wrong: 0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 28.57s

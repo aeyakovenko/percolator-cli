@@ -1,0 +1,10 @@
+A one holder paid $1,000,000 into the opened pool, 1 unit is left, total 1000000000001000: the gift needed is 1000000000000
+A of the gift the holder takes 1000000000000 (withdraw close)
+A absent_holder_the_second_time | 7 | calls to both
+A absent_holder_the_second_time | 1 | same, done in a closed pool: forfeit, units +0
+A absent_holder_the_second_time | 2 | same, done: close, units +0
+A absent_holder_the_second_time | 1 | same, done: deposit, units +0
+A absent_holder_the_second_time | 2 | same, done: deposit, units +4
+A absent_holder_the_second_time | 1 | same, done: withdraw buffer, units +0
+A absent_holder_the_second_time | wrong: 0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.05s

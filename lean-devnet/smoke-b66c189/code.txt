@@ -1,0 +1,6 @@
+insurance_module.so of 4d4cded (OLD, 9c4d01fa) against b66c189 (NEW, 62992005), made with ../smoke-add6949/code27.py
+4608-4608 | 4608-4612 |   =>  79 r1 r10 off -864 imm 0 ; 37 r1 r0 off 0 imm 1000 ; 79 r5 r10 off -840 imm 0 ; 2d r1 r5 imm 0
+4621-4621 | 4625-4628 |   =>  b7 r0 r0 off 0 imm 1 ; 95 r0 r0 imm 0 ; 7a r7 r0 off 8 imm 508
+the same: 5788 of 5788 and 5795
+jumps and calls: 839, of them to another place: 0
+constant data: [] [] the same

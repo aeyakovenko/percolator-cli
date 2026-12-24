@@ -1,0 +1,168 @@
+A histories | 9270 | a deposit in the window that did not close it
+A histories | 3599 | both refuse, OLD with another code: deposit ArithmeticOverflow -> Custom(508)
+A histories | 15 | both refuse, OLD with another code: deposit Custom(113) -> Custom(508)
+A histories | 1922 | both refuse, OLD with another code: deposit Custom(510) -> Custom(508)
+A histories | 20 | both refuse, OLD with another code: deposit InvalidAccountData -> Custom(508)
+A histories | 44184 | both refuse: cancel Custom(100)
+A histories | 84 | both refuse: cancel Custom(111)
+A histories | 86471 | both refuse: cancel Custom(511)
+A histories | 1408 | both refuse: cancel IllegalOwner
+A histories | 1445 | both refuse: cancel InvalidAccountData
+A histories | 2479 | both refuse: cancel InvalidArgument
+A histories | 1707 | both refuse: cancel MissingRequiredSignature
+A histories | 2484 | both refuse: cancel NotEnoughAccountKeys
+A histories | 44355 | both refuse: close Custom(100)
+A histories | 110 | both refuse: close Custom(111)
+A histories | 86911 | both refuse: close Custom(509)
+A histories | 1412 | both refuse: close IllegalOwner
+A histories | 2413 | both refuse: close InvalidAccountData
+A histories | 2634 | both refuse: close InvalidArgument
+A histories | 1641 | both refuse: close MissingRequiredSignature
+A histories | 2554 | both refuse: close NotEnoughAccountKeys
+A histories | 1 | both refuse: deposit AccountNotRentExempt
+A histories | 10892 | both refuse: deposit ArithmeticOverflow
+A histories | 461 | both refuse: deposit Custom(1)
+A histories | 207884 | both refuse: deposit Custom(101)
+A histories | 12174 | both refuse: deposit Custom(103)
+A histories | 5664 | both refuse: deposit Custom(109)
+A histories | 57 | both refuse: deposit Custom(111)
+A histories | 100 | both refuse: deposit Custom(113)
+A histories | 28889 | both refuse: deposit Custom(119)
+A histories | 243 | both refuse: deposit Custom(120)
+A histories | 239 | both refuse: deposit Custom(501)
+A histories | 366 | both refuse: deposit Custom(503)
+A histories | 23363 | both refuse: deposit Custom(510)
+A histories | 3337 | both refuse: deposit IllegalOwner
+A histories | 6970 | both refuse: deposit InvalidAccountData
+A histories | 10162 | both refuse: deposit InvalidArgument
+A histories | 9701 | both refuse: deposit InvalidInstructionData
+A histories | 1578 | both refuse: deposit MissingRequiredSignature
+A histories | 10216 | both refuse: deposit NotEnoughAccountKeys
+A histories | 43788 | both refuse: forfeit Custom(100)
+A histories | 10599 | both refuse: forfeit Custom(108)
+A histories | 434 | both refuse: forfeit Custom(109)
+A histories | 69 | both refuse: forfeit Custom(111)
+A histories | 346 | both refuse: forfeit Custom(502)
+A histories | 82714 | both refuse: forfeit Custom(516)
+A histories | 1248 | both refuse: forfeit IllegalOwner
+A histories | 1550 | both refuse: forfeit InvalidAccountData
+A histories | 2491 | both refuse: forfeit InvalidArgument
+A histories | 822 | both refuse: forfeit MissingRequiredSignature
+A histories | 2558 | both refuse: forfeit NotEnoughAccountKeys
+A histories | 44139 | both refuse: request Custom(100)
+A histories | 64751 | both refuse: request Custom(103)
+A histories | 381 | both refuse: request Custom(108)
+A histories | 479 | both refuse: request Custom(109)
+A histories | 63 | both refuse: request Custom(111)
+A histories | 1715 | both refuse: request Custom(508)
+A histories | 11234 | both refuse: request Custom(514)
+A histories | 1368 | both refuse: request IllegalOwner
+A histories | 1139 | both refuse: request InvalidAccountData
+A histories | 2440 | both refuse: request InvalidArgument
+A histories | 1156 | both refuse: request InvalidInstructionData
+A histories | 744 | both refuse: request MissingRequiredSignature
+A histories | 2535 | both refuse: request NotEnoughAccountKeys
+A histories | 17241 | both refuse: withdraw Custom(100)
+A histories | 19920 | both refuse: withdraw Custom(103)
+A histories | 1950 | both refuse: withdraw Custom(108)
+A histories | 1038 | both refuse: withdraw Custom(109)
+A histories | 12 | both refuse: withdraw Custom(111)
+A histories | 18 | both refuse: withdraw Custom(113)
+A histories | 63 | both refuse: withdraw Custom(120)
+A histories | 67 | both refuse: withdraw Custom(501)
+A histories | 54 | both refuse: withdraw Custom(503)
+A histories | 7131 | both refuse: withdraw Custom(505)
+A histories | 15540 | both refuse: withdraw Custom(512)
+A histories | 2448 | both refuse: withdraw Custom(513)
+A histories | 3639 | both refuse: withdraw Custom(515)
+A histories | 369 | both refuse: withdraw IllegalOwner
+A histories | 878 | both refuse: withdraw InvalidAccountData
+A histories | 1827 | both refuse: withdraw InvalidArgument
+A histories | 1657 | both refuse: withdraw InvalidInstructionData
+A histories | 136 | both refuse: withdraw InvalidSeeds
+A histories | 184 | both refuse: withdraw MissingRequiredSignature
+A histories | 1744 | both refuse: withdraw NotEnoughAccountKeys
+A histories | 1 | both refuse: withdraw buffer AccountNotRentExempt
+A histories | 69741 | both refuse: withdraw buffer Custom(100)
+A histories | 31284 | both refuse: withdraw buffer Custom(103)
+A histories | 5949 | both refuse: withdraw buffer Custom(108)
+A histories | 1835 | both refuse: withdraw buffer Custom(109)
+A histories | 23 | both refuse: withdraw buffer Custom(111)
+A histories | 11 | both refuse: withdraw buffer Custom(113)
+A histories | 83 | both refuse: withdraw buffer Custom(120)
+A histories | 88 | both refuse: withdraw buffer Custom(501)
+A histories | 83 | both refuse: withdraw buffer Custom(503)
+A histories | 4862 | both refuse: withdraw buffer Custom(505)
+A histories | 22329 | both refuse: withdraw buffer Custom(512)
+A histories | 2866 | both refuse: withdraw buffer Custom(513)
+A histories | 11247 | both refuse: withdraw buffer Custom(515)
+A histories | 1057 | both refuse: withdraw buffer IllegalOwner
+A histories | 1438 | both refuse: withdraw buffer InvalidAccountData
+A histories | 3273 | both refuse: withdraw buffer InvalidArgument
+A histories | 3070 | both refuse: withdraw buffer InvalidInstructionData
+A histories | 265 | both refuse: withdraw buffer InvalidSeeds
+A histories | 243 | both refuse: withdraw buffer MissingRequiredSignature
+A histories | 3211 | both refuse: withdraw buffer NotEnoughAccountKeys
+A histories | 1603567 | calls to both
+A histories | 152583 | calls with something wrong
+A histories | 2537 | closed by a deposit
+A histories | 2967 | everybody left, 1000 locked shares: a deposit is taken: true
+A histories | 63 | everybody left, more than 1000 locked shares: a deposit is taken: false
+A histories | 1151 | everybody left, more than 1000 locked shares: a deposit is taken: true
+A histories | 96871 | gifts
+A histories | 10000 | histories
+A histories | 14759 | insurance is lent out
+A histories | 19 | insurance pool: cash below the limit only because it is lent out, with the loan a share is worth 1 or more
+A histories | 4 | left, closed: cancel request withdraw close
+A histories | 174 | left, closed: close
+A histories | 303 | left, closed: forfeit close
+A histories | 199 | left, closed: request withdraw close
+A histories | 632 | left, closed: withdraw close
+A histories | 2 | left, closed: withdraw forfeit close
+A histories | 79 | left, closed: withdraw request withdraw close
+A histories | 14 | left, market not active: cancel request withdraw close
+A histories | 3760 | left, market not active: close
+A histories | 789 | left, market not active: forfeit close
+A histories | 2905 | left, market not active: request withdraw close
+A histories | 6296 | left, market not active: withdraw close
+A histories | 2 | left, market not active: withdraw forfeit close
+A histories | 1268 | left, market not active: withdraw request withdraw close
+A histories | 7 | left, open: cancel request withdraw close
+A histories | 1290 | left, open: close
+A histories | 10 | left, open: forfeit close
+A histories | 3705 | left, open: request withdraw close
+A histories | 11349 | left, open: withdraw close
+A histories | 2349 | left, open: withdraw request withdraw close
+A histories | 580 | market ends: false, resolved false
+A histories | 1327 | market ends: false, resolved true
+A histories | 1567 | market ends: true, resolved false
+A histories | 3703 | market ends: true, resolved true
+A histories | 561 | no loss: positions
+A histories | 4834 | no loss: trade
+A histories | 76143 | nothing is lent out
+A histories | 39681 | only OLD takes it: a deposit into a closed pool
+A histories | 20917 | real losses, then closed
+A histories | 6415 | real losses, then open
+A histories | 1546 | same, done in a closed pool: cancel, units +0
+A histories | 7027 | same, done in a closed pool: close, units +0
+A histories | 5944 | same, done in a closed pool: forfeit, units +0
+A histories | 3154 | same, done in a closed pool: request, units +0
+A histories | 9729 | same, done in a closed pool: withdraw buffer, units +0
+A histories | 9719 | same, done: cancel, units +0
+A histories | 38714 | same, done: close, units +0
+A histories | 9494 | same, done: deposit, units +0
+A histories | 225544 | same, done: deposit, units +4
+A histories | 516 | same, done: forfeit, units +0
+A histories | 27255 | same, done: request, units +0
+A histories | 40073 | same, done: withdraw buffer, units +0
+A histories | 47388 | same, done: withdraw, units +0
+A histories | 19 | states kind 0: closed
+A histories | 48659 | states kind 0: market not active
+A histories | 626217 | states kind 0: open
+A histories | 161571 | states kind 1: closed
+A histories | 598135 | states kind 1: market not active
+A histories | 354204 | states kind 1: open
+A histories | 48081 | states kind 1: open for a small rest
+A histories | 2864 | went on from the state that OLD made
+A histories | wrong: 0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 421.14s

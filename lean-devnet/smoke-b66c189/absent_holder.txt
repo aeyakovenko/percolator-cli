@@ -1,0 +1,22 @@
+A absent holder paid | cash left | gift that opens it | the absent holder can take of it | the payer, who also deposits $1,000, gets back
+A 999 | 1 | 0 by a stranger | 0 by forfeit close | deposit and 0
+A 999 | 1 | 1 by a holder of half | 0 by forfeit close | deposit and 0
+A 1000 | 1 | 1 by a stranger | 1 by withdraw close | deposit and 0
+A 1000 | 1 | 2 by a holder of half | 1 by withdraw close | deposit and 1
+A 1000000 | 1 | 1000 by a stranger | 1000 by withdraw close | deposit and 0
+A 1000000 | 1 | 2000 by a holder of half | 1000 by withdraw close | deposit and 1000
+A 1000000000 | 1 | 1000000 by a stranger | 1000000 by withdraw close | deposit and 0
+A 1000000000 | 1 | 2000000 by a holder of half | 1000000 by withdraw close | deposit and 1000000
+A 1000000000000 | 1 | 1000000000 by a stranger | 1000000000 by withdraw close | deposit and 0
+A 1000000000000 | 1 | 2000000000 by a holder of half | 1000000000 by withdraw close | deposit and 1000000000
+A absent_holder | 102 | calls to both
+A absent_holder | 7 | only OLD takes it: a deposit into a closed pool
+A absent_holder | 11 | same, done in a closed pool: close, units +0
+A absent_holder | 12 | same, done in a closed pool: forfeit, units +0
+A absent_holder | 2 | same, done in a closed pool: withdraw buffer, units +0
+A absent_holder | 19 | same, done: close, units +0
+A absent_holder | 10 | same, done: deposit, units +0
+A absent_holder | 25 | same, done: deposit, units +4
+A absent_holder | 16 | same, done: withdraw buffer, units +0
+A absent_holder | wrong: 0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.32s

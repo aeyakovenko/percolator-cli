@@ -1,0 +1,68 @@
+A written_numbers | 10 | calls to both
+A written_numbers | 29324 | kind 0 deposit, total/1000 1 above cash: OLD ArithmeticOverflow NEW Custom(508)
+A written_numbers | 4423 | kind 0 deposit, total/1000 1 above cash: OLD Custom(119) NEW Custom(119)
+A written_numbers | 2813 | kind 0 deposit, total/1000 1 above cash: OLD Custom(510) NEW Custom(508)
+A written_numbers | 51224 | kind 0 deposit, total/1000 1 above cash: OLD ok NEW Custom(508)
+A written_numbers | 174114 | kind 0 deposit, total/1000 below cash: OLD ArithmeticOverflow NEW ArithmeticOverflow
+A written_numbers | 279 | kind 0 deposit, total/1000 below cash: OLD Custom(1) NEW Custom(1)
+A written_numbers | 9988 | kind 0 deposit, total/1000 below cash: OLD Custom(103) NEW Custom(103)
+A written_numbers | 11318 | kind 0 deposit, total/1000 below cash: OLD Custom(119) NEW Custom(119)
+A written_numbers | 12181 | kind 0 deposit, total/1000 below cash: OLD Custom(510) NEW Custom(510)
+A written_numbers | 18722 | kind 0 deposit, total/1000 below cash: OLD ok NEW ok
+A written_numbers | 49961 | kind 0 deposit, total/1000 equal to cash: OLD ArithmeticOverflow NEW ArithmeticOverflow
+A written_numbers | 7510 | kind 0 deposit, total/1000 equal to cash: OLD Custom(119) NEW Custom(119)
+A written_numbers | 4676 | kind 0 deposit, total/1000 equal to cash: OLD Custom(510) NEW Custom(510)
+A written_numbers | 87965 | kind 0 deposit, total/1000 equal to cash: OLD ok NEW ok
+A written_numbers | 34873 | kind 0 deposit, total/1000 far above cash: OLD ArithmeticOverflow NEW Custom(508)
+A written_numbers | 3143 | kind 0 deposit, total/1000 far above cash: OLD Custom(119) NEW Custom(119)
+A written_numbers | 1650 | kind 0 deposit, total/1000 far above cash: OLD Custom(510) NEW Custom(508)
+A written_numbers | 24113 | kind 0 deposit, total/1000 far above cash: OLD ok NEW Custom(508)
+A written_numbers | 39258 | kind 0 op 1 no shares yet: OLD ArithmeticOverflow NEW ArithmeticOverflow
+A written_numbers | 2569 | kind 0 op 1 no shares yet: OLD Custom(1) NEW Custom(1)
+A written_numbers | 12701 | kind 0 op 1 no shares yet: OLD Custom(103) NEW Custom(103)
+A written_numbers | 5800 | kind 0 op 1 no shares yet: OLD Custom(119) NEW Custom(119)
+A written_numbers | 4450 | kind 0 op 1 no shares yet: OLD Custom(510) NEW Custom(510)
+A written_numbers | 49313 | kind 0 op 1 no shares yet: OLD ok NEW ok
+A written_numbers | 1263 | kind 0 op 1: OLD Custom(119) NEW Custom(119)
+A written_numbers | 23839 | kind 0 op 1: OLD Custom(508) NEW Custom(508)
+A written_numbers | 28270 | kind 0 op 2 no shares yet: OLD Custom(103) NEW Custom(103)
+A written_numbers | 3528 | kind 0 op 2: OLD Custom(1) NEW Custom(1)
+A written_numbers | 72978 | kind 0 op 2: OLD Custom(103) NEW Custom(103)
+A written_numbers | 8075 | kind 0 op 2: OLD Custom(515) NEW Custom(515)
+A written_numbers | 53360 | kind 0 op 2: OLD ok NEW ok
+A written_numbers | 28519 | kind 0 op 6 no shares yet: OLD Custom(108) NEW Custom(108)
+A written_numbers | 72186 | kind 0 op 6: OLD Custom(108) NEW Custom(108)
+A written_numbers | 57530 | kind 0 op 6: OLD Custom(516) NEW Custom(516)
+A written_numbers | 8084 | kind 0 op 6: OLD ok NEW ok
+A written_numbers | 30954 | kind 1 deposit, total/1000 1 above cash: OLD ArithmeticOverflow NEW Custom(508)
+A written_numbers | 2939 | kind 1 deposit, total/1000 1 above cash: OLD Custom(510) NEW Custom(508)
+A written_numbers | 53804 | kind 1 deposit, total/1000 1 above cash: OLD ok NEW Custom(508)
+A written_numbers | 181877 | kind 1 deposit, total/1000 below cash: OLD ArithmeticOverflow NEW ArithmeticOverflow
+A written_numbers | 284 | kind 1 deposit, total/1000 below cash: OLD Custom(1) NEW Custom(1)
+A written_numbers | 10586 | kind 1 deposit, total/1000 below cash: OLD Custom(103) NEW Custom(103)
+A written_numbers | 12854 | kind 1 deposit, total/1000 below cash: OLD Custom(510) NEW Custom(510)
+A written_numbers | 19980 | kind 1 deposit, total/1000 below cash: OLD ok NEW ok
+A written_numbers | 52738 | kind 1 deposit, total/1000 equal to cash: OLD ArithmeticOverflow NEW ArithmeticOverflow
+A written_numbers | 4756 | kind 1 deposit, total/1000 equal to cash: OLD Custom(510) NEW Custom(510)
+A written_numbers | 92284 | kind 1 deposit, total/1000 equal to cash: OLD ok NEW ok
+A written_numbers | 37039 | kind 1 deposit, total/1000 far above cash: OLD ArithmeticOverflow NEW Custom(508)
+A written_numbers | 1753 | kind 1 deposit, total/1000 far above cash: OLD Custom(510) NEW Custom(508)
+A written_numbers | 25676 | kind 1 deposit, total/1000 far above cash: OLD ok NEW Custom(508)
+A written_numbers | 41659 | kind 1 op 1 no shares yet: OLD ArithmeticOverflow NEW ArithmeticOverflow
+A written_numbers | 2730 | kind 1 op 1 no shares yet: OLD Custom(1) NEW Custom(1)
+A written_numbers | 13330 | kind 1 op 1 no shares yet: OLD Custom(103) NEW Custom(103)
+A written_numbers | 4883 | kind 1 op 1 no shares yet: OLD Custom(510) NEW Custom(510)
+A written_numbers | 51680 | kind 1 op 1 no shares yet: OLD ok NEW ok
+A written_numbers | 24889 | kind 1 op 1: OLD Custom(508) NEW Custom(508)
+A written_numbers | 28514 | kind 1 op 2 no shares yet: OLD Custom(103) NEW Custom(103)
+A written_numbers | 3553 | kind 1 op 2: OLD Custom(1) NEW Custom(1)
+A written_numbers | 72892 | kind 1 op 2: OLD Custom(103) NEW Custom(103)
+A written_numbers | 8109 | kind 1 op 2: OLD Custom(515) NEW Custom(515)
+A written_numbers | 53497 | kind 1 op 2: OLD ok NEW ok
+A written_numbers | 28114 | kind 1 op 6 no shares yet: OLD Custom(108) NEW Custom(108)
+A written_numbers | 72680 | kind 1 op 6: OLD Custom(108) NEW Custom(108)
+A written_numbers | 58077 | kind 1 op 6: OLD Custom(516) NEW Custom(516)
+A written_numbers | 7869 | kind 1 op 6: OLD ok NEW ok
+A written_numbers | 10 | same, done: deposit, units +0
+A written_numbers | wrong: 0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 181.35s

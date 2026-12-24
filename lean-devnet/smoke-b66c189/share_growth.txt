@@ -1,0 +1,12 @@
+A total | cash | shares for a unit | smallest deposit that does not fit
+A 1000 | 1 | 1000.000 | 18446744073709551
+A 1999 | 1 | 1999.000 | 9227986029869710
+A 1000000000999 | 1000000000 | 1000.000 | 18446743055281255
+A share_growth | 3 | both refuse: deposit ArithmeticOverflow
+A share_growth | 15 | calls to both
+A share_growth | 2 | same, done in a closed pool: forfeit, units +0
+A share_growth | 2 | same, done: close, units +0
+A share_growth | 3 | same, done: deposit, units +0
+A share_growth | 5 | same, done: deposit, units +4
+A share_growth | wrong: 0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.09s

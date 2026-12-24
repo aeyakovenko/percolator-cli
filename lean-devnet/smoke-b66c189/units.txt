@@ -1,0 +1,30 @@
+A units | kind | call | OLD | NEW
+A units | insurance  | first deposit | 4184 | 4184
+A units | insurance  | deposit, new receipt | 4211 | 4215
+A units | insurance  | deposit, old receipt | 4255 | 4259
+A units | insurance  | withdraw | 6064 | 6064
+A units | insurance with a waiting time | first deposit | 4184 | 4184
+A units | insurance with a waiting time | deposit, new receipt | 4211 | 4215
+A units | insurance with a waiting time | deposit, old receipt | 4255 | 4259
+A units | insurance with a waiting time | request | 660 | 660
+A units | insurance with a waiting time | cancel | 437 | 437
+A units | insurance with a waiting time | withdraw | 6103 | 6103
+A units | buffer  | first deposit | 4200 | 4200
+A units | buffer  | deposit, new receipt | 4227 | 4231
+A units | buffer  | deposit, old receipt | 4271 | 4275
+A units | buffer  | withdraw | 6084 | 6084
+A units | buffer with a waiting time | first deposit | 4200 | 4200
+A units | buffer with a waiting time | deposit, new receipt | 4227 | 4231
+A units | buffer with a waiting time | deposit, old receipt | 4271 | 4275
+A units | buffer with a waiting time | request | 658 | 658
+A units | buffer with a waiting time | cancel | 437 | 437
+A units | buffer with a waiting time | withdraw | 6123 | 6123
+A units | 22 | calls to both
+A units | 2 | same, done: cancel, units +0
+A units | 4 | same, done: deposit, units +0
+A units | 8 | same, done: deposit, units +4
+A units | 4 | same, done: request, units +0
+A units | 2 | same, done: withdraw buffer, units +0
+A units | 2 | same, done: withdraw, units +0
+A units | wrong: 0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.03s

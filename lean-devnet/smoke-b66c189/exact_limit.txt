@@ -1,0 +1,13 @@
+A exact_limit | 212 | calls to both
+A exact_limit | 32 | cash = total/1000 +0: NEW ok, OLD ok
+A exact_limit | 32 | cash = total/1000 +1: NEW ok, OLD ok
+A exact_limit | 32 | cash = total/1000 +2: NEW ok, OLD ok
+A exact_limit | 32 | cash = total/1000 -1: NEW Custom(508), OLD ok
+A exact_limit | 24 | cash = total/1000 -2: NEW Custom(508), OLD ok
+A exact_limit | 2 | not possible: below 1 unit
+A exact_limit | 62 | only OLD takes it: a deposit into a closed pool
+A exact_limit | 14 | opened by gifts of 1 unit exactly at the limit
+A exact_limit | 40 | same, done: deposit, units +0
+A exact_limit | 110 | same, done: deposit, units +4
+A exact_limit | wrong: 0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 1.11s

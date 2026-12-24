@@ -1,0 +1,24 @@
+A after the loss: 1000000000000 shares, buffer 1, the market is active
+A OLD: Alice pays $20: ArithmeticOverflow
+A OLD: Mallory pays $18.446743: ok, total 18446744000000000000
+A OLD: Carol pays 1 unit: ArithmeticOverflow
+A OLD: Alice withdraws all for at least 1: Custom(515)
+A OLD: Alice forfeits: ok
+A OLD: Carol pays 1, 10^6: ok, ArithmeticOverflow; the total stays 18446743999999946789 while Mallory stays
+A OLD: after a gift of $1,000 Carol pays $1,000: ArithmeticOverflow
+A NEW: every deposit is refused with Custom(508); to open it by a gift: 999999999 units
+A NEW: Alice forfeits: 1000 shares, buffer 1
+A NEW: four deposits taken, total 2000018446745000, buffer 2000018446745
+A NEW: leaves by withdraw close, gets 18446744
+A NEW: leaves by withdraw close, gets 1000000000000
+A NEW: leaves by withdraw close, gets 1000000000000
+A issue_431 | 1 | both refuse, OLD with another code: deposit ArithmeticOverflow -> Custom(508)
+A issue_431 | 16 | calls to both
+A issue_431 | 3 | only OLD takes it: a deposit into a closed pool
+A issue_431 | 1 | same, done in a closed pool: forfeit, units +0
+A issue_431 | 3 | same, done: close, units +0
+A issue_431 | 1 | same, done: deposit, units +0
+A issue_431 | 4 | same, done: deposit, units +4
+A issue_431 | 3 | same, done: withdraw buffer, units +0
+A issue_431 | wrong: 0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.04s

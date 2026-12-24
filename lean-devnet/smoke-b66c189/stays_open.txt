@@ -1,0 +1,42 @@
+A others hold | first deposit | total, cash after it | next deposit | gift needed then | 1 unit given before the first deposit instead
+A 0 shares | 1 | 2000, 2 | ok | 0 | stays open
+A 0 shares | 1000 | 1001000, 1001 | ok | 0 | stays open
+A 0 shares | 1000000 | 1000001000, 1000001 | ok | 0 | stays open
+A 0 shares | 20000000 | 20000001000, 20000001 | ok | 0 | stays open
+A 0 shares | 1000000000 | 1000000001000, 1000000001 | ok | 0 | stays open
+A 1 shares | 1 | 2002, 2 | ok | 0 | stays open
+A 1 shares | 1000 | 1002001, 1001 | Custom(508) | 1 | stays open
+A 1 shares | 1000000 | 1001001001, 1000001 | Custom(508) | 1000 | stays open
+A 1 shares | 20000000 | 20020001001, 20000001 | Custom(508) | 20000 | stays open
+A 1 shares | 1000000000 | 1001000001001, 1000000001 | Custom(508) | 1000000 | stays open
+A 10 shares | 1 | 2020, 2 | ok | 0 | stays open
+A 10 shares | 1000 | 1011010, 1001 | Custom(508) | 10 | stays open
+A 10 shares | 1000000 | 1010001010, 1000001 | Custom(508) | 10000 | stays open
+A 10 shares | 20000000 | 20200001010, 20000001 | Custom(508) | 200000 | stays open
+A 10 shares | 1000000000 | 1010000001010, 1000000001 | Custom(508) | 10000000 | stays open
+A 100 shares | 1 | 2200, 2 | ok | 0 | stays open
+A 100 shares | 1000 | 1101100, 1001 | Custom(508) | 100 | stays open
+A 100 shares | 1000000 | 1100001100, 1000001 | Custom(508) | 100000 | stays open
+A 100 shares | 20000000 | 22000001100, 20000001 | Custom(508) | 2000000 | stays open
+A 100 shares | 1000000000 | 1100000001100, 1000000001 | Custom(508) | 100000000 | stays open
+A 500 shares | 1 | 3000, 2 | Custom(508) | 1 | stays open
+A 500 shares | 1000 | 1501500, 1001 | Custom(508) | 500 | stays open
+A 500 shares | 1000000 | 1500001500, 1000001 | Custom(508) | 500000 | stays open
+A 500 shares | 20000000 | 30000001500, 20000001 | Custom(508) | 10000000 | stays open
+A 500 shares | 1000000000 | 1500000001500, 1000000001 | Custom(508) | 500000000 | stays open
+A 999 shares | 1 | 3998, 2 | Custom(508) | 1 | stays open
+A 999 shares | 1000 | 2000999, 1001 | Custom(508) | 999 | stays open
+A 999 shares | 1000000 | 1999001999, 1000001 | Custom(508) | 999000 | stays open
+A 999 shares | 20000000 | 39980001999, 20000001 | Custom(508) | 19980000 | stays open
+A 999 shares | 1000000000 | 1999000001999, 1000000001 | Custom(508) | 999000000 | stays open
+A stays_open | 410 | calls to both
+A stays_open | 22 | closed by the first deposit; when it is withdrawn, open again
+A stays_open | 8 | not closed by the first deposit
+A stays_open | 41 | only OLD takes it: a deposit into a closed pool
+A stays_open | 30 | same, done in a closed pool: forfeit, units +0
+A stays_open | 22 | same, done in a closed pool: withdraw buffer, units +0
+A stays_open | 52 | same, done: close, units +0
+A stays_open | 30 | same, done: deposit, units +0
+A stays_open | 235 | same, done: deposit, units +4
+A stays_open | wrong: 0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 1.05s

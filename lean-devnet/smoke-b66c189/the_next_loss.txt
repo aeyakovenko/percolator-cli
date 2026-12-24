@@ -1,0 +1,29 @@
+A before the first deposit | then paid in | next loss | total, cash | a deposit | gift needed
+A gift of 0 | $1,000,000 | 1 | 1000000000001000, 1000000000000 | Custom(508) | 1
+A gift of 0 | $1,000,000 | 1000000 | 1000000000001000, 999999000001 | Custom(508) | 1000000
+A gift of 0 | $1,000,000 | 10000000000 | 1000000000001000, 990000000001 | Custom(508) | 10000000000
+A gift of 0 | $1,000,000 | 200000000000 | 1000000000001000, 800000000001 | Custom(508) | 200000000000
+A gift of 0 | $1,000,000 | 999000000000 | 1000000000001000, 1000000001 | Custom(508) | 999000000000
+A gift of 0 | $1,000,000 | 1000000000000 | 1000000000001000, 1 | Custom(508) | 1000000000000
+A gift of 1 | $1,000,000 | 1 | 500000000001000, 1000000000001 | ok | 0
+A gift of 1 | $1,000,000 | 1000000 | 500000000001000, 999999000002 | ok | 0
+A gift of 1 | $1,000,000 | 10000000000 | 500000000001000, 990000000002 | ok | 0
+A gift of 1 | $1,000,000 | 200000000000 | 500000000001000, 800000000002 | ok | 0
+A gift of 1 | $1,000,000 | 999000000000 | 500000000001000, 1000000002 | Custom(508) | 498999999999
+A gift of 1 | $1,000,000 | 1000000000000 | 500000000001000, 1 | Custom(508) | 500000000000
+A gift of 1000 | $1,000,000 | 1 | 999001000000, 1000000001000 | ok | 0
+A gift of 1000 | $1,000,000 | 1000000 | 999001000000, 999999001001 | ok | 0
+A gift of 1000 | $1,000,000 | 10000000000 | 999001000000, 990000001001 | ok | 0
+A gift of 1000 | $1,000,000 | 200000000000 | 999001000000, 800000001001 | ok | 0
+A gift of 1000 | $1,000,000 | 999000000000 | 999001000000, 1000001001 | ok | 0
+A gift of 1000 | $1,000,000 | 1000000000000 | 999001000000, 1 | Custom(508) | 999000999
+A the_next_loss | 3 | both refuse, OLD with another code: deposit ArithmeticOverflow -> Custom(508)
+A the_next_loss | 179 | calls to both
+A the_next_loss | 14 | only OLD takes it: a deposit into a closed pool
+A the_next_loss | 18 | same, done in a closed pool: forfeit, units +0
+A the_next_loss | 54 | same, done: close, units +0
+A the_next_loss | 18 | same, done: deposit, units +0
+A the_next_loss | 36 | same, done: deposit, units +4
+A the_next_loss | 36 | same, done: withdraw buffer, units +0
+A the_next_loss | wrong: 0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.95s

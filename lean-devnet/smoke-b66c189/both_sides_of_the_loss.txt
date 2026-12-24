@@ -1,0 +1,7 @@
+A pool 1000000000000, left 1: the buffer paid 999999999999, the traders have +999999999999 together, the losing side 0, all out: true, closed true
+A pool 1000000000000, left 999999999: the buffer paid 999000000001, the traders have +999000000001 together, the losing side 0, all out: true, closed true
+A pool 100000000000, left 1: the buffer paid 99999999999, the traders have +99999999999 together, the losing side 0, all out: true, closed true
+A both_sides_of_the_loss | 3 | calls to both
+A both_sides_of_the_loss | 3 | same, done: deposit, units +0
+A both_sides_of_the_loss | wrong: 0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.15s

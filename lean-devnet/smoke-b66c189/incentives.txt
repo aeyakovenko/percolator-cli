@@ -1,0 +1,9 @@
+A OLD | Mallory pays $18.446743: ok; Carol pays $1,000: ArithmeticOverflow | worth in the pool [0, 18446743, 0] | epoch of 1000000000: Alice 54, Mallory 999999945, Carol 0
+A NEW | Mallory pays $18.446743: Custom(508); Carol pays $1,000: Custom(508) | worth in the pool [0, 0, 0] | epoch of 1000000000: Alice 1000000000, Mallory 0, Carol 0
+A NEW | Alice forfeits; Mallory pays $20: ok; Carol pays $1,000: Custom(508); gift needed: 19980000 | worth in the pool [0, 20000000, 0] | epoch of 1000000000: Alice 0, Mallory 1000000000, Carol 0
+A NEW | Alice forfeits; Mallory pays 20000000: ok; Carol pays 1000000000: ok | worth in the pool [0, 20000000, 1000000000] | epoch of 1000000000: Alice 0, Mallory 19607843, Carol 980392156
+A incentives | 5 | calls to both
+A incentives | 4 | same, done: deposit, units +0
+A incentives | 1 | same, done: deposit, units +4
+A incentives | wrong: 0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.12s

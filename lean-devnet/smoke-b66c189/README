@@ -1,0 +1,48 @@
+percolator-lean, the insurance program of b66c189 (NEW, 62992005) against that of 4d4cded (OLD, 9c4d01fa), both with Core 9b903920 and Incentives e5bf7b8d. The question: does the fix of #431 (e976d100, the parent of b66c189) work, and does it break anything?
+LiteSVM only, nothing sent to a network. $1 is 1,000,000 units. "Closed": the pool refuses every deposit, total/1000 > cash.
+
+RESULT
+  The case of #431 is fixed: with a real loss that leaves 1 unit of $1,000,000, OLD takes $18.45 from Mallory and then not one unit from anybody (after Alice's forfeit 1 unit, but not $1, and not $1,000 after a gift of $1,000); NEW refuses her (508), and after the forfeit it takes $1,000,000 again. Everything else is the same.
+  NEW can never be blocked for good, but without the holders' help it can cost up to the whole loss to open it, and that money goes to the holders (3). And an opened pool closes again easily. Nobody's shares lose value by it; what is lost is that new money can come in.
+  1. MEDIUM, new with the fix: the usual opening (all forfeit, 1000 locked shares and 1 unit are left) puts the price exactly at the limit. So the next loss, also of 1 unit, closes the pool, whatever was paid in. (the_next_loss, a_small_loss_on_purpose)
+     To open it somebody has to give the market's buffer as much as was lost: $10,000 after a loss of $10,000 in a pool of $1,000,000. OLD took a deposit of $1,000 in these states, except after the near-total loss.
+     Cure without a new program: give the buffer 1,000 units ($0.001) after the forfeits and before the first deposit. Then the pool stays open until 99.9% are lost, like a new one.
+  2. MEDIUM/LOW, new with the fix: total/1000 is rounded down, so a pool with 1000*cash < total < 1000*cash + 1000 counts as open, and a deposit closes it. (stays_open, stays_open_large; in the histories too)
+     Worst with little cash: 1 to 999 shares beside the locked ones and 1 unit left. Such shares cost at most $0.001 before the loss. Then the pool takes about one deposit. After $20 at 999 shares the others are refused, a gift of $19.98 opens it (for one deposit; one unit more and it stays open), and nearly all of that belongs to who paid the $20. Until then that holder gets the whole epoch of Incentives (incentives, third line).
+     This is a weaker form of the second half of #431: it can be undone, by a gift or when the depositor leaves. 1 unit given before the first deposit prevents it: 30 of 30.
+     With the check "total <= 1000 * cash" no deposit can close a pool: it mints at most amount * total / cash, so total' <= 1000 * cash' (by arithmetic, not run; 1000 * cash can overflow, so better total / 1000 rounded up). It does not help against 1.
+  3. LOW, by design: while a pool is closed, shares that are worth nothing earn all of its Incentives. Measured: 1,000 of 1,000 tokens to Alice, with 0 at risk (OLD: 0.000054, Mallory had the rest). Whoever forfeits loses that. So holders have a reason not to open the pool. Governance can change the weight.
+  4. LOW: the first deposit also locks a share for each unit that was in the buffer before (the page says so), and nobody can forfeit those (the warning about opening again does not say so). A market whose buffer had $1,000,000 before the first deposit needs a gift of $1,000 after a near-total loss, even if every holder forfeits. With 1 to 999 units before, it is open, but as in 2 (locked_by_money_before, how_long_a_gift_lasts).
+  5. INFO, the page's words: "A share is not worth less than a thousandth of a unit" is not quite the check (total 1999, cash 1 is taken). And 508 also stands for "no cash at all", so a caller cannot tell the two apart.
+
+MACHINE CODE (code.txt)
+  All 5,788 instructions of OLD are in NEW, in the same order. 7 are added: the check and its error 508. No jump goes to another place.
+
+1. EVERYTHING ELSE IS THE SAME
+  histories: 10,000 worlds of 200 steps, both kinds, with and without waiting times, 27,332 losses by real calls of Op 12, loans, wind-downs, resolved markets. 1,603,567 calls to both files: 426,103 done by both with the same bytes, events, calls and units (a deposit 4 more);
+    39,681 deposits only OLD takes, every one into a closed pool; 5,556 both refuse, NEW with 508; the rest both refuse with the same error. 152,583 of the calls had a wrong account, flag, length or data. Pools were closed in 161,571 states.
+    Each good call was also held against a model written from the pages: 0 differences.
+  written_numbers: 2,000,000 single calls (deposit, withdraw, forfeit) on written numbers up to 2^64, both kinds: OLD and NEW do exactly what the pages say. 154,817 deposits only OLD takes, all into closed pools. 442,754 both take. In 141,345 both refuse and only the error differs (closed pool, NEW says 508).
+2. THE LIMIT (exact_limit): real losses to total/1000 - 2, - 1, 0, + 1, + 2 for eight totals with different rests. Refused below, taken from the limit on. Gifts of 1 unit open it exactly there.
+3. DOES IT OPEN
+  Forfeits: yes, when nobody but the locked 1000 is left (but see 1, 2, 4). Somebody whose part is a unit or more cannot forfeit, but can withdraw.
+  Absent holder of h shares, 1 unit left: a gift of (1000 + h)/1000 - 1 units. Rounded down it opens the pool, but often for one deposit only; rounded up it lasted for all five deposits in 14 of 14 cases (how_long_a_gift_lasts). Paid $1,000,000 in a new pool: $1,000. Paid $1,000,000 in an opened pool: $1,000,000, as many shares were given then (absent_holder, absent_holder_the_second_time).
+  The gift belongs to the holders at that moment, by shares. The payer gets nothing of it back except for shares of their own. The absent holder took all of it. A stranger cannot take it: 1,000 deposits before the gift refused, 965 deposits right after it and out again without gain (a_gift_is_not_taken_by_a_stranger).
+4. ON PURPOSE
+  A healthy pool (a unit for a share) needs a loss of 99.9%. Only Op 12 takes money, and deposits, withdrawals, forfeits and gifts never closed a pool outside 2.
+  One person on both sides of the bad debt gets what the buffer pays, in OLD as in NEW: that is the older risk of any buffer, and it needs a price that runs through the margin while nobody takes the position over (both_sides_of_the_loss).
+  An opened pool (1) closes by a loss of any size: a position of $0.01, price down 13%, not taken over: the pool of $1,000,000 is closed. It costs nothing, and the gift that opens it is as small ($0.00029).
+  Shares: never 2000 or more for a unit of cash after a deposit. The smallest deposit that does not fit any more is 9.2 * 10^15 units ($9.2 billion with 6 decimals, 9.2 million tokens with 9) (share_growth).
+5. HOLDERS OF A CLOSED POOL: withdraw, request, cancel, forfeit and close work, and as in OLD. At the end of each history everybody left: 35,137 receipts closed (some were empty before), 1,393 of them in a closed pool, nobody stuck.
+6. INSURANCE POOLS: never below the limit when a deposit is possible. In 626,236 states of insurance pools in active markets the cash was below it 19 times, always because it was lent out, and then no deposit is taken anyway; with the loan a share was worth 1 or more.
+  That it can never happen follows from the page ShareValue (1), which I read and did not prove again. Written numbers show that the check is there for them too.
+COMPUTE UNITS (units.txt): a deposit 4 more (4,211 to 4,215; 4,227 to 4,231 for a buffer), the first deposit and all other calls the same.
+
+WOULD THE TESTS NOTICE (planted.txt)
+  The clean file: nothing noticed. The limit as 999, as 1001 and with >= in place of >: all three noticed, also by exact_limit alone, which uses real losses only. The new jump turned round and left out: both noticed.
+  All 566 conditional jumps: turned round 549 noticed, left out 170 noticed. Short runs of five tests. The 17 and 396 that were missed were not gone through one by one, so do not take this for a full check of the older checks; those instructions are the same in OLD.
+
+NOT TESTED: a new pool of several depositors who forfeit in a race with a keeper's gift; Token-2022 (refused by the page); the live programs; Governance changing the weight of a closed pool; prices from an oracle adapter (a price key signs here).
+"trade" and "positions" under "no loss" in histories.txt: Core refused the trades that should make the loss; nothing was counted for those.
+
+RUN AGAIN: KIT is a directory with k/build (percolator.so, incentives_module.so, governance_module.so of b66c189, ins-old.so, ins-new.so), k/litesvm, k/Percolator/Records.lean, k/svm-runner (upstream's, src: lib.rs without its test modules plus "mod incentives_kit; mod ins30;", field in world.rs made pub(crate)) and fault8.py. ./build30.sh; ./all30.sh; ./plants30.sh.

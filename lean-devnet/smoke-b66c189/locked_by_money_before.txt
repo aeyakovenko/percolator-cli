@@ -1,0 +1,17 @@
+A in the buffer before the first deposit | all holders forfeited: total, cash | a deposit | gift that opens it | of which goes to holders
+A 0 | 1000, 1 | ok | 0 | 0, all shares are locked
+A 999 | 1999, 1 | ok | 0 | 0, all shares are locked
+A 1000 | 2000, 1 | Custom(508) | 1 | 0, all shares are locked
+A 1000000 | 1001000, 1 | Custom(508) | 1000 | 0, all shares are locked
+A 100000000000 | 100000001000, 1 | Custom(508) | 100000000 | 0, all shares are locked
+A 1000000000000 | 1000000001000, 1 | Custom(508) | 1000000000 | 0, all shares are locked
+A locked_by_money_before | 2 | both refuse, OLD with another code: deposit ArithmeticOverflow -> Custom(508)
+A locked_by_money_before | 31 | calls to both
+A locked_by_money_before | 5 | only OLD takes it: a deposit into a closed pool
+A locked_by_money_before | 4 | same, done in a closed pool: close, units +0
+A locked_by_money_before | 6 | same, done in a closed pool: forfeit, units +0
+A locked_by_money_before | 2 | same, done: close, units +0
+A locked_by_money_before | 6 | same, done: deposit, units +0
+A locked_by_money_before | 6 | same, done: deposit, units +4
+A locked_by_money_before | wrong: 0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.18s
