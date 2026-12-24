@@ -5336,6 +5336,10 @@ _now("TypedCertifiedEwmaOracle.certified_ewmaOracle_crank_sound", ["Percolator.V
 # --- 5ac92ec: three rows read again, no verdict changed: the sentences about every history got one more, "everybody can leave", and the DEX
 # names the one address of its vault along every history (#428). Nothing was taken away.
 
+# --- 6abb8cd: 46 rows read again, no verdict changed (#406). The market's premium average is counted in parts of 10^12 instead of 10^6, so the
+# limit in `Limits` (a premium of 100%, either way) is the same in the new unit, and every sentence that speaks of a sane DEX reaches it.
+# The EWMA page gained `CranksAddUp`; its drift is due by phase, and `InRange` names the largest horizon, which Init asks for.
+
 R = list({r[0]: r for r in R}.values())  # a later add() for the same row overrides an earlier one (re-reviews)
 # The theorems that each row named so far. A row that names fewer now is printed: when a sentence moves, a citation by page and line finds
 # nothing, and the row would stand without its theorem.
