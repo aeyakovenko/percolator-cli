@@ -5300,6 +5300,11 @@ _now("TypedVaultSpecs.handleDepositCollateral_spec", ["Percolator.Core.Audit.Pay
 _now("TypedMarketSumsTrace.programAgaveTrace_preserves_fullInv", ["Percolator.Core.Proofs.Never.staysSane", "Percolator.Core.Proofs.Never.countsAreExact",
      "Percolator.Core.Audit.PotPayout.staysSane"], None, "743f549: Op 21 is now the third pot of PotPayout")
 
+# --- be2b9f3 (our build: 36/36 certified, PROOF-EXIT=0, no sorryAx, every pin equal): the adapter's Record, Crank and History pages were written again. One row flagged; every old sentence read against the new pages.
+_now("TypedCertifiedOracleAdapter.certified_oracleAdapter_crank_sound", [V + "TypedCertifiedOracleAdapter.certified_oracleAdapter_crank_sound",
+     "Percolator.Oracles.Proofs.AdapterCrankPromises.whoCan"], None,
+     "be2b9f3: the theorem itself now carries the promises of the whole call; WhoCan says that the accounts are this adapter, its market and that market's Core")
+
 R = list({r[0]: r for r in R}.values())  # a later add() for the same row overrides an earlier one (re-reviews)
 # The theorems that each row named so far. A row that names fewer now is printed: when a sentence moves, a citation by page and line finds
 # nothing, and the row would stand without its theorem.
