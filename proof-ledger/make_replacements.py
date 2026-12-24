@@ -10,6 +10,7 @@ replacement (or the changed entry again), the checker reports the row as unrevie
 Re-run after a re-review; do not re-run just to silence the checker.
 """
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "scripts"))
@@ -5137,6 +5138,56 @@ _again("TypedCertifiedEwmaOracle.certified_ewmaOracle_init_pins_authorities", [_
        "Percolator.Oracles.Proofs.EwmaInit.initPromises"], "STRONGER",
        "Init is a declared handler: WhoCan says exactly when it succeeds, Effect gives the whole record, SettingsFixed holds over any history. "
        "Left out on purpose (percolator-lean#409): the account named as Core need not be executable; the market must be owned by it", "ab09741")
+# Build at 5b6d71e: 36/36 certified (9 programs), PROOF-EXIT=0, no sorryAx.
+# ---------------- The declared-handler port on main (5b6d71e): 147 rows whose theorem is gone or changed. Review: REVIEW-5b6d71e.md; one
+# line per row in rows-5b6d71e.tsv (old name, old file, finding, sentences of the new pages with file:line at 5b6d71e, why).
+# A sentence of a page is a definition, so its pin is the theorem that proves it: `theorem x : Sentence`, or the bundle that has it.
+# Findings to verdicts: EQUAL and STRONGER count as fine only if nothing older is left: a row that was weaker than the first version before
+# stays WEAKER while that reason applies, also in part, and so does a row that rests on a proof that is only on a branch. A change by design is
+# WEAKER, too: the old guarantee is not there. INTERNAL: a rule about the old code's inside.
+def _provers():
+    by_def = {}
+    for d in ix.full.values():
+        m = re.match(r"(?:@\[[^\]]*\]\s*)*(?:protected )?(?:theorem|lemma)\s+\S+\s*:\s*([A-Za-z_][\w.']*)\s*$", d["stmt"].strip())
+        if not m:
+            continue
+        keys = ix.tclosure(d)
+        for k in keys:
+            by_def.setdefault(k, []).append((len(keys), d["name"]))
+    return {k: min(v)[1] for k, v in by_def.items()}
+
+
+def _port_rows():
+    provers, unproved = _provers(), []
+    for line in open(os.path.join(HERE, "rows-5b6d71e.tsv"), encoding="utf-8"):
+        old, _, finding, cited, why = line.rstrip("\n").split("\t")
+        news = []
+        for c in (x.strip() for x in cited.split(";")):
+            if c in ("", "none"):
+                continue
+            name, loc = c.rsplit(" ", 1)
+            f, short = loc.split(":")[0], name.split(".")[-1]
+            t = [d for d in ix.full.values() if d["file"] == f and d["name"].endswith("." + name)]
+            q = [d for d in ix.dshort.get(short, []) if d["file"] == f and d["name"].endswith("." + name)]
+            n = t[0]["name"] if t else next((provers[d["key"]] for d in q if d["key"] in provers), None)
+            if n is None and len(q) == 1:
+                n = "def:" + q[0]["key"]
+            if n is None:
+                unproved.append((old, c))
+            elif n not in news:
+                news.append(n)
+        if finding == "LOST":
+            verdict = "LOST"
+        elif finding in ("WEAKER", "CHANGED-DESIGN") or "still applies" in why or "branch" in why:
+            verdict = "WEAKER"
+        else:
+            verdict = {"EQUAL": "EQUIVALENT", "STRONGER": "STRONGER", "INTERNAL": "MODEL-DROPPED"}[finding]
+        add(old, news, verdict, f"5b6d71e ({finding}): {why} By: {cited}")
+    for u in unproved:
+        print("no theorem found for", *u)
+
+
+_port_rows()
 R = list({r[0]: r for r in R}.values())  # a later add() for the same row overrides an earlier one (re-reviews)
 with open(os.path.join(HERE, "replacements.tsv"), "w", encoding="utf-8") as fh:
     sha = pl.git("rev-parse", "--short=7", REV).decode().strip()
@@ -5148,8 +5199,8 @@ with open(os.path.join(HERE, "replacements.tsv"), "w", encoding="utf-8") as fh:
             if verdict == "PARKED":
                 pins.append(n)
                 continue
-            d = resolve(n)
-            pins.append(f"{d['name']}@{pl.fingerprint(ix, d)}")
+            d = ix.dfull[n[4:]] if n.startswith("def:") else resolve(n)
+            pins.append(f"{'def:' if n.startswith('def:') else ''}{d['name']}@{pl.fingerprint(ix, d)}")
         cur = ix.full.get(old)
         if cur is None:
             d, how, _ = pl.lookup(ix, old)

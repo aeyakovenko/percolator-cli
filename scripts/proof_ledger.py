@@ -20,7 +20,8 @@ reported as FOUND-CHANGED with the changed definitions listed. `deps` lists the 
 
 replacements.tsv (reviewed non-SAME rows): old_name, new_names (comma list of name@fingerprint,
 fingerprint from `stmt`), verdict, reviewed_fp (fingerprint of old_name itself when it still
-exists but changed), reviewed_at, reason. A review goes stale (row reported as unreviewed again)
+exists but changed), reviewed_at, reason. `def:NAME` pins a definition, for a
+sentence's building block that has no theorem of its own. A review goes stale (row reported as unreviewed again)
 when any pinned fingerprint no longer matches.
 
 Statement normalization: comments stripped, the text from the `theorem` keyword
@@ -518,7 +519,7 @@ def cmd_check(rev):
                     stale.append(f"{name} fingerprint {fp} != reviewed {want}")
             for x in [x for x in r.get("new_names", "").split(",") if x and x != "-"]:
                 n, _, want = x.partition("@")
-                nd, _, _ = lookup(ix, n)
+                nd = ix.dfull.get(n[4:]) if n.startswith("def:") else lookup(ix, n)[0]
                 if nd is None:
                     stale.append(f"replacement {n} missing")
                 elif want and want != fingerprint(ix, nd):
