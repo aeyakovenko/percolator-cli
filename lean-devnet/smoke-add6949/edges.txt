@@ -1,0 +1,2 @@
+ROW edges: 3240 tried, 2893 went through settling, claim and the next epoch; refused: {"bid that makes 2^64 or more with the reserve: InstructionError(0, ArithmeticOverflow)": 347}
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 140 filtered out; finished in 1.05s

@@ -1,0 +1,45 @@
+clean | compared: nothing | alone: nothing | rows of meant changed: 0
+561 | compared: odd numbers: DIFF op 4: old InstructionError(0, Custom(410)) new InstructionError(0, InvalidAccountData) None | alone: exit: STUCK, a claim is refused: InstructionError(0, InvalidAccountData) | rows of meant changed: 0
+561d | compared: histories: DIFF op 4: old InstructionError(0, InvalidAccountData) new InstructionError(0, Custom(100)) None | alone: nothing | rows of meant changed: 0
+565 | compared: odd numbers: DIFF op 4: old InstructionError(0, Custom(410)) new InstructionError(0, InvalidAccountData) None | alone: exit: STUCK, a claim is refused: InstructionError(0, InvalidAccountData) | rows of meant changed: 0
+565d | compared: wrong size: DIFF op 4: old InstructionError(0, InvalidAccountData) new InstructionError(0, MissingRequiredSign | alone: nothing | rows of meant changed: 0
+1245 | compared: histories: DIFF op 3: old ok new InstructionError(0, InvalidAccountData) None | alone: exit: STUCK, an epoch cannot be settled: InstructionError(0, InvalidAccountData) | rows of meant changed: 13
+1245d | compared: nothing | alone: nothing | rows of meant changed: 0
+1249 | compared: histories: DIFF op 3: old ok new InstructionError(0, InvalidAccountData) None | alone: exit: STUCK, an epoch cannot be settled: InstructionError(0, InvalidAccountData) | rows of meant changed: 13
+1249d | compared: nothing | alone: nothing | rows of meant changed: 0
+1252 | compared: histories: DIFF op 3: old ok new InstructionError(0, InvalidAccountData) None | alone: exit: STUCK, an epoch cannot be settled: InstructionError(0, InvalidAccountData) | rows of meant changed: 13
+1252d | compared: nothing | alone: nothing | rows of meant changed: 0
+1455 | compared: histories: DIFF op 3: logs ["Program FcnRjPAgnx6fxTbUDytfe4VPRSDgTTbVi31dFoj2GjpQ invoke [1]", "Program log: 0 | alone: histories: op 3: CFuYL9M5ip1yk7fkKS6UBkcK4Vph7LRVUuozESknGuDc (368 bytes) is not what it should be: [(312, 482 | rows of meant changed: 0
+1455d | compared: histories: DIFF op 3: logs ["Program FcnRjPAgnx6fxTbUDytfe4VPRSDgTTbVi31dFoj2GjpQ invoke [1]", "Program log: 0 | alone: histories: op 3: CFuYL9M5ip1yk7fkKS6UBkcK4Vph7LRVUuozESknGuDc (368 bytes) is not what it should be: [(312, 482 | rows of meant changed: 0
+1462 | compared: odd numbers: DIFF op 3: logs ["Program FcnRjPAgnx6fxTbUDytfe4VPRSDgTTbVi31dFoj2GjpQ invoke [1]", "Program Toke | alone: exit: op 3: 2zekeQk5BcGV7aexPB3BrmBUPLrNLM2ZYMRwKSXPH9zt (368 bytes) is not what it should be: [(312, 31617110 | rows of meant changed: 0
+1462d | compared: nothing | alone: nothing | rows of meant changed: 0
+1509 | compared: exit: DIFF op 3: logs ["Program FcnRjPAgnx6fxTbUDytfe4VPRSDgTTbVi31dFoj2GjpQ invoke [1]", "Program TokenkegQfe | alone: exit: op 3: 2zekeQk5BcGV7aexPB3BrmBUPLrNLM2ZYMRwKSXPH9zt (368 bytes) is not what it should be: [(312, 0, 31617 | rows of meant changed: 13
+1509d | compared: exit: DIFF op 3: logs ["Program FcnRjPAgnx6fxTbUDytfe4VPRSDgTTbVi31dFoj2GjpQ invoke [1]", "Program TokenkegQfe | alone: exit: op 3: 2zekeQk5BcGV7aexPB3BrmBUPLrNLM2ZYMRwKSXPH9zt (368 bytes) is not what it should be: [(312, 0, 31617 | rows of meant changed: 0
+1920 | compared: histories: DIFF op 2: old ok new InstructionError(0, InvalidAccountData) None | alone: exit: STUCK, no bid: InstructionError(0, InvalidAccountData) | rows of meant changed: 13
+1920d | compared: nothing | alone: nothing | rows of meant changed: 0
+1927 | compared: histories: DIFF op 2: old ok new InstructionError(0, InvalidAccountData) None | alone: exit: STUCK, no bid: InstructionError(0, InvalidAccountData) | rows of meant changed: 13
+1927d | compared: wrong size: DIFF op 2: old InstructionError(0, InvalidAccountData) new InstructionError(0, IllegalOwner) Some( | alone: nothing | rows of meant changed: 0
+2724 | compared: odd numbers: DIFF op 1: old InstructionError(0, Custom(408)) new InstructionError(0, InvalidAccountData) None | alone: exit: STUCK, quote cannot be sold: InstructionError(0, InvalidAccountData); reward 0, its market 3YodeFJAVqXXW | rows of meant changed: 19
+2724d | compared: nothing | alone: nothing | rows of meant changed: 0
+2728 | compared: odd numbers: DIFF op 1: old InstructionError(0, Custom(408)) new InstructionError(0, InvalidAccountData) None | alone: exit: STUCK, quote cannot be sold: InstructionError(0, InvalidAccountData); reward 0, its market 3YodeFJAVqXXW | rows of meant changed: 19
+2728d | compared: nothing | alone: nothing | rows of meant changed: 0
+2732 | compared: odd numbers: DIFF op 1: old InstructionError(0, Custom(408)) new InstructionError(0, InvalidAccountData) None | alone: exit: STUCK, quote cannot be sold: InstructionError(0, InvalidAccountData); reward 0, its market 3YodeFJAVqXXW | rows of meant changed: 19
+2732d | compared: nothing | alone: nothing | rows of meant changed: 0
+2745 | compared: odd numbers: DIFF op 1: old InstructionError(0, Custom(408)) new InstructionError(0, MissingRequiredSignature) | alone: exit: STUCK, quote cannot be sold: InstructionError(0, MissingRequiredSignature); reward 0, its market 3YodeFJ | rows of meant changed: 19
+2745d | compared: nothing | alone: histories: an epoch record that did not sign | rows of meant changed: 5
+3595 | compared: histories: DIFF op 0: old ok new InstructionError(0, InvalidInstructionData) None | alone: nothing | rows of meant changed: 49
+3595d | compared: odd numbers: DIFF op 0: old InstructionError(0, InvalidInstructionData) new InstructionError(0, Custom(407)) N | alone: nothing | rows of meant changed: 4
+3609 | compared: histories: DIFF op 0: old ok new InstructionError(0, InvalidAccountData) None | alone: nothing | rows of meant changed: 45
+3609d | compared: wrong size: DIFF op 0: old InstructionError(0, InvalidAccountData) new InstructionError(0, Custom(100)) Some(( | alone: nothing | rows of meant changed: 0
+3613 | compared: histories: DIFF op 0: old ok new InstructionError(0, InvalidAccountData) None | alone: nothing | rows of meant changed: 45
+3613d | compared: nothing | alone: nothing | rows of meant changed: 0
+3997 | compared: histories: DIFF op 0: old ok new InstructionError(0, Custom(103)) None | alone: histories: op 0 with bad terms | rows of meant changed: 33
+3997d | compared: odd numbers: DIFF op 0: old InstructionError(0, Custom(103)) new ok None | alone: nothing | rows of meant changed: 0
+3999 | compared: histories: DIFF op 0: old ok new InstructionError(0, Custom(103)) None | alone: histories: op 0 with bad terms | rows of meant changed: 33
+3999d | compared: odd numbers: DIFF op 0: old InstructionError(0, Custom(103)) new ok None | alone: nothing | rows of meant changed: 0
+4001 | compared: histories: DIFF op 0: old ok new InstructionError(0, Custom(103)) None | alone: histories: op 0 with bad terms | rows of meant changed: 33
+4001d | compared: odd numbers: DIFF op 0: old InstructionError(0, Custom(103)) new ok None | alone: nothing | rows of meant changed: 0
+4007 | compared: histories: DIFF op 0: old ok new InstructionError(0, Custom(103)) None | alone: histories: op 0 with bad terms | rows of meant changed: 35
+4007d | compared: nothing | alone: nothing | rows of meant changed: 2
+4010 | compared: histories: DIFF op 0: old ok new InstructionError(0, Custom(103)) None | alone: histories: op 0 with bad terms | rows of meant changed: 40
+4010d | compared: odd numbers: DIFF op 0: old InstructionError(0, Custom(103)) new ok None | alone: histories: op 0 with bad terms | rows of meant changed: 7

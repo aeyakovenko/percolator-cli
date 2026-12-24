@@ -1,0 +1,339 @@
+R answer op -1 InstructionError(0, InvalidInstructionData): 2150
+R answer op 0 InstructionError(0, Custom(100)): 50752
+R answer op 0 InstructionError(0, Custom(103)): 928
+R answer op 0 InstructionError(0, Custom(109)): 2567
+R answer op 0 InstructionError(0, Custom(402)): 7
+R answer op 0 InstructionError(0, Custom(403)): 29
+R answer op 0 InstructionError(0, Custom(407)): 37950
+R answer op 0 InstructionError(0, Custom(413)): 1892
+R answer op 0 InstructionError(0, IllegalOwner): 3943
+R answer op 0 InstructionError(0, InvalidAccountData): 415
+R answer op 0 InstructionError(0, InvalidArgument): 2509
+R answer op 0 InstructionError(0, InvalidInstructionData): 2519
+R answer op 0 InstructionError(0, MissingRequiredSignature): 2244
+R answer op 0 InstructionError(0, NotEnoughAccountKeys): 2884
+R answer op 0 ok: 24206
+R answer op 1 InstructionError(0, AccountAlreadyInitialized): 2215
+R answer op 1 InstructionError(0, Custom(109)): 3782
+R answer op 1 InstructionError(0, Custom(113)): 242
+R answer op 1 InstructionError(0, Custom(400)): 323
+R answer op 1 InstructionError(0, Custom(401)): 1065
+R answer op 1 InstructionError(0, Custom(402)): 850
+R answer op 1 InstructionError(0, Custom(403)): 621
+R answer op 1 InstructionError(0, Custom(405)): 58038
+R answer op 1 InstructionError(0, Custom(408)): 112253
+R answer op 1 InstructionError(0, Custom(413)): 297
+R answer op 1 InstructionError(0, IllegalOwner): 8732
+R answer op 1 InstructionError(0, InvalidAccountData): 1464
+R answer op 1 InstructionError(0, InvalidArgument): 3806
+R answer op 1 InstructionError(0, InvalidSeeds): 7102
+R answer op 1 InstructionError(0, MissingRequiredSignature): 3705
+R answer op 1 InstructionError(0, NotEnoughAccountKeys): 3955
+R answer op 1 InstructionError(0, PrivilegeEscalation): 234
+R answer op 1 ok: 1260916
+R answer op 10 InstructionError(0, Custom(123)): 28
+R answer op 11 InstructionError(0, Custom(123)): 198
+R answer op 12 InstructionError(0, Custom(123)): 242
+R answer op 128 InstructionError(0, Custom(123)): 10
+R answer op 129 InstructionError(0, Custom(123)): 516
+R answer op 130 InstructionError(0, Custom(123)): 35
+R answer op 131 InstructionError(0, Custom(123)): 173
+R answer op 132 InstructionError(0, Custom(123)): 249
+R answer op 134 InstructionError(0, Custom(123)): 3
+R answer op 137 InstructionError(0, Custom(123)): 4
+R answer op 145 InstructionError(0, Custom(123)): 1
+R answer op 147 InstructionError(0, Custom(123)): 1
+R answer op 15 InstructionError(0, Custom(123)): 1
+R answer op 16 InstructionError(0, Custom(123)): 14
+R answer op 161 InstructionError(0, Custom(123)): 3
+R answer op 17 InstructionError(0, Custom(123)): 451
+R answer op 18 InstructionError(0, Custom(123)): 35
+R answer op 19 InstructionError(0, Custom(123)): 167
+R answer op 193 InstructionError(0, Custom(123)): 1
+R answer op 195 InstructionError(0, Custom(123)): 2
+R answer op 2 InstructionError(0, ArithmeticOverflow): 124
+R answer op 2 InstructionError(0, Custom(1)): 580
+R answer op 2 InstructionError(0, Custom(100)): 658
+R answer op 2 InstructionError(0, Custom(102)): 114
+R answer op 2 InstructionError(0, Custom(103)): 280
+R answer op 2 InstructionError(0, Custom(109)): 2221
+R answer op 2 InstructionError(0, Custom(3)): 5
+R answer op 2 InstructionError(0, Custom(4)): 242
+R answer op 2 InstructionError(0, Custom(403)): 574
+R answer op 2 InstructionError(0, Custom(409)): 49467
+R answer op 2 InstructionError(0, Custom(411)): 1338
+R answer op 2 InstructionError(0, Custom(413)): 253
+R answer op 2 InstructionError(0, ExternalAccountDataModified): 90
+R answer op 2 InstructionError(0, IllegalOwner): 5134
+R answer op 2 InstructionError(0, InvalidAccountData): 10856
+R answer op 2 InstructionError(0, InvalidArgument): 2008
+R answer op 2 InstructionError(0, InvalidInstructionData): 1315
+R answer op 2 InstructionError(0, MissingRequiredSignature): 1783
+R answer op 2 InstructionError(0, NotEnoughAccountKeys): 2252
+R answer op 2 InstructionError(0, PrivilegeEscalation): 75
+R answer op 2 ok: 1226945
+R answer op 20 InstructionError(0, Custom(123)): 277
+R answer op 21 InstructionError(0, Custom(123)): 5
+R answer op 22 InstructionError(0, Custom(123)): 1
+R answer op 25 InstructionError(0, Custom(123)): 1
+R answer op 27 InstructionError(0, Custom(123)): 1
+R answer op 3 InstructionError(0, Custom(100)): 15
+R answer op 3 InstructionError(0, Custom(109)): 1197
+R answer op 3 InstructionError(0, Custom(403)): 426
+R answer op 3 InstructionError(0, Custom(409)): 4937
+R answer op 3 InstructionError(0, Custom(410)): 5691
+R answer op 3 InstructionError(0, Custom(411)): 1103
+R answer op 3 InstructionError(0, Custom(413)): 146
+R answer op 3 InstructionError(0, IllegalOwner): 2272
+R answer op 3 InstructionError(0, InvalidAccountData): 9776
+R answer op 3 InstructionError(0, InvalidArgument): 1938
+R answer op 3 InstructionError(0, InvalidSeeds): 2255
+R answer op 3 InstructionError(0, NotEnoughAccountKeys): 1347
+R answer op 3 InstructionError(0, PrivilegeEscalation): 54
+R answer op 3 ok: 1277339
+R answer op 32 InstructionError(0, Custom(123)): 15
+R answer op 33 InstructionError(0, Custom(123)): 526
+R answer op 34 InstructionError(0, Custom(123)): 31
+R answer op 35 InstructionError(0, Custom(123)): 179
+R answer op 36 InstructionError(0, Custom(123)): 247
+R answer op 37 InstructionError(0, Custom(123)): 2
+R answer op 39 InstructionError(0, Custom(123)): 1
+R answer op 4 InstructionError(0, Custom(100)): 166
+R answer op 4 InstructionError(0, Custom(102)): 304
+R answer op 4 InstructionError(0, Custom(109)): 1892
+R answer op 4 InstructionError(0, Custom(3)): 10
+R answer op 4 InstructionError(0, Custom(403)): 136
+R answer op 4 InstructionError(0, Custom(410)): 70214
+R answer op 4 InstructionError(0, Custom(411)): 845
+R answer op 4 InstructionError(0, Custom(413)): 63
+R answer op 4 InstructionError(0, ExternalAccountDataModified): 56
+R answer op 4 InstructionError(0, IllegalOwner): 22638
+R answer op 4 InstructionError(0, InvalidAccountData): 1556
+R answer op 4 InstructionError(0, InvalidArgument): 1991
+R answer op 4 InstructionError(0, MissingRequiredSignature): 1866
+R answer op 4 InstructionError(0, NotEnoughAccountKeys): 2050
+R answer op 4 InstructionError(0, PrivilegeEscalation): 105
+R answer op 4 ok: 1235378
+R answer op 49 InstructionError(0, Custom(123)): 2
+R answer op 5 InstructionError(0, Custom(123)): 707
+R answer op 6 InstructionError(0, Custom(123)): 316
+R answer op 64 InstructionError(0, Custom(123)): 9
+R answer op 65 InstructionError(0, Custom(123)): 453
+R answer op 66 InstructionError(0, Custom(123)): 24
+R answer op 67 InstructionError(0, Custom(123)): 165
+R answer op 68 InstructionError(0, Custom(123)): 282
+R answer op 69 InstructionError(0, Custom(123)): 2
+R answer op 7 InstructionError(0, Custom(123)): 186
+R answer op 70 InstructionError(0, Custom(123)): 1
+R answer op 73 InstructionError(0, Custom(123)): 3
+R answer op 76 InstructionError(0, Custom(123)): 2
+R answer op 8 InstructionError(0, Custom(123)): 8
+R answer op 81 InstructionError(0, Custom(123)): 1
+R answer op 84 InstructionError(0, Custom(123)): 1
+R answer op 9 InstructionError(0, Custom(123)): 491
+R answer op 97 InstructionError(0, Custom(123)): 3
+R books checked: 5024784
+R exit op 1 accepted: 1208079
+R exit op 1 refused: 64710
+R exit op 2 accepted: 1198799
+R exit op 3 accepted: 1235912
+R exit op 4 accepted: 1216917
+R exit op 4 refused: 18118
+R exit: claims paid: 18118
+R exit: claims, paid: 1215244
+R exit: claims, worth 0: 1673
+R exit: epochs, market over: 838063
+R exit: epochs, market over, last small pot: 59271
+R exit: epochs, market over, pot cut: 310745
+R exit: rate after settling 10^12: 8483
+R exit: rate after settling at the lowest: 620607
+R exit: rate after settling between: 536812
+R exit: rate after settling between, below 1000: 70010
+R exit: rewards not sold out in 200 rounds, lowest rate of 250,000 or more: every round sold some: 1296
+R exit: rewards sold out, less than one unit per receipt left: 4736
+R exit: rewards sold out, nothing left: 59974
+R exit: rewards that took 0 to 9 rounds: 29362
+R exit: rewards that took 10 to 49 rounds: 33925
+R exit: rewards that took 50 to 200 rounds: 1423
+R exit: settled, bids above a quarter: 947396
+R exit: settled, bids above the reserve: 257205
+R exit: settled, few bids: 3931
+R exit: settled, no bid: 27380
+R exit: worlds: 12600
+R histories op -1 refused: 2150
+R histories op 0 accepted: 24206
+R histories op 0 refused: 108639
+R histories op 1 accepted: 52837
+R histories op 1 refused: 143974
+R histories op 10 refused: 28
+R histories op 11 refused: 198
+R histories op 12 refused: 242
+R histories op 128 refused: 10
+R histories op 129 refused: 516
+R histories op 130 refused: 35
+R histories op 131 refused: 173
+R histories op 132 refused: 249
+R histories op 134 refused: 3
+R histories op 137 refused: 4
+R histories op 145 refused: 1
+R histories op 147 refused: 1
+R histories op 15 refused: 1
+R histories op 16 refused: 14
+R histories op 161 refused: 3
+R histories op 17 refused: 451
+R histories op 18 refused: 35
+R histories op 19 refused: 167
+R histories op 193 refused: 1
+R histories op 195 refused: 2
+R histories op 2 accepted: 28146
+R histories op 2 refused: 79369
+R histories op 20 refused: 277
+R histories op 21 refused: 5
+R histories op 22 refused: 1
+R histories op 25 refused: 1
+R histories op 27 refused: 1
+R histories op 3 accepted: 41427
+R histories op 3 refused: 31157
+R histories op 32 refused: 15
+R histories op 33 refused: 526
+R histories op 34 refused: 31
+R histories op 35 refused: 179
+R histories op 36 refused: 247
+R histories op 37 refused: 2
+R histories op 39 refused: 1
+R histories op 4 accepted: 18461
+R histories op 4 refused: 85774
+R histories op 49 refused: 2
+R histories op 5 refused: 707
+R histories op 6 refused: 316
+R histories op 64 refused: 9
+R histories op 65 refused: 453
+R histories op 66 refused: 24
+R histories op 67 refused: 165
+R histories op 68 refused: 282
+R histories op 69 refused: 2
+R histories op 7 refused: 186
+R histories op 70 refused: 1
+R histories op 73 refused: 3
+R histories op 76 refused: 2
+R histories op 8 refused: 8
+R histories op 81 refused: 1
+R histories op 84 refused: 1
+R histories op 9 refused: 491
+R histories op 97 refused: 3
+R markets made again at the same address: 419
+R spoiled, a bit of the data: accepted: 583
+R spoiled, a bit of the data: refused: 9649
+R spoiled, a copy that another program owns: accepted: 47
+R spoiled, a copy that another program owns: refused: 12884
+R spoiled, a signature is missing: refused: 9125
+R spoiled, an account missing: refused: 10437
+R spoiled, an account too many: accepted: 5
+R spoiled, an account too many: refused: 10279
+R spoiled, an account twice: accepted: 352
+R spoiled, an account twice: refused: 9919
+R spoiled, an extreme number: accepted: 319
+R spoiled, an extreme number: refused: 3825
+R spoiled, another account: accepted: 71
+R spoiled, another account: refused: 10293
+R spoiled, another token program: refused: 10279
+R spoiled, data cut or longer: accepted: 1730
+R spoiled, data cut or longer: refused: 8747
+R spoiled, no number: accepted: 2003
+R spoiled, no number: refused: 4428
+R spoiled, nobody signs: accepted: 1434
+R spoiled, nobody signs: refused: 975
+R spoiled, nothing to copy: accepted: 2208
+R spoiled, nothing to copy: refused: 5857
+R spoiled, of another reward: accepted: 898
+R spoiled, of another reward: refused: 9537
+R spoiled, somebody else signs: accepted: 124
+R spoiled, somebody else signs: refused: 9176
+R spoiled, two accounts swapped: accepted: 381
+R spoiled, two accounts swapped: refused: 9903
+R spoiled, writable or not: accepted: 1566
+R spoiled, writable or not: refused: 8785
+R units op -1 refused: new - old = +0: 2150
+R units op 0 accepted: new - old = +0: 24206
+R units op 0 refused: new - old = +0: 108639
+R units op 1 accepted: new - old = +0: 1260916
+R units op 1 refused: new - old = +0: 208684
+R units op 10 refused: new - old = +0: 28
+R units op 11 refused: new - old = +0: 198
+R units op 12 refused: new - old = +0: 242
+R units op 128 refused: new - old = +0: 10
+R units op 129 refused: new - old = +0: 516
+R units op 130 refused: new - old = +0: 35
+R units op 131 refused: new - old = +0: 173
+R units op 132 refused: new - old = +0: 249
+R units op 134 refused: new - old = +0: 3
+R units op 137 refused: new - old = +0: 4
+R units op 145 refused: new - old = +0: 1
+R units op 147 refused: new - old = +0: 1
+R units op 15 refused: new - old = +0: 1
+R units op 16 refused: new - old = +0: 14
+R units op 161 refused: new - old = +0: 3
+R units op 17 refused: new - old = +0: 451
+R units op 18 refused: new - old = +0: 35
+R units op 19 refused: new - old = +0: 167
+R units op 193 refused: new - old = +0: 1
+R units op 195 refused: new - old = +0: 2
+R units op 2 accepted: new - old = +0: 1226945
+R units op 2 refused: new - old = +0: 79369
+R units op 20 refused: new - old = +0: 277
+R units op 21 refused: new - old = +0: 5
+R units op 22 refused: new - old = +0: 1
+R units op 25 refused: new - old = +0: 1
+R units op 27 refused: new - old = +0: 1
+R units op 3 accepted: new - old = +0: 1277339
+R units op 3 refused: new - old = +0: 31157
+R units op 32 refused: new - old = +0: 15
+R units op 33 refused: new - old = +0: 526
+R units op 34 refused: new - old = +0: 31
+R units op 35 refused: new - old = +0: 179
+R units op 36 refused: new - old = +0: 247
+R units op 37 refused: new - old = +0: 2
+R units op 39 refused: new - old = +0: 1
+R units op 4 accepted: new - old = +0: 1235378
+R units op 4 refused: new - old = +0: 103892
+R units op 49 refused: new - old = +0: 2
+R units op 5 refused: new - old = +0: 707
+R units op 6 refused: new - old = +0: 316
+R units op 64 refused: new - old = +0: 9
+R units op 65 refused: new - old = +0: 453
+R units op 66 refused: new - old = +0: 24
+R units op 67 refused: new - old = +0: 165
+R units op 68 refused: new - old = +0: 282
+R units op 69 refused: new - old = +0: 2
+R units op 7 refused: new - old = +0: 186
+R units op 70 refused: new - old = +0: 1
+R units op 73 refused: new - old = +0: 3
+R units op 76 refused: new - old = +0: 2
+R units op 8 refused: new - old = +0: 8
+R units op 81 refused: new - old = +0: 1
+R units op 84 refused: new - old = +0: 1
+R units op 9 refused: new - old = +0: 491
+R units op 97 refused: new - old = +0: 3
+R world: bids into a used receipt: 2395
+R world: claims, paid: 16707
+R world: claims, worth 0: 1754
+R world: epochs, market open: 44890
+R world: epochs, market open, pot cut: 2828
+R world: epochs, market over: 4110
+R world: epochs, market over, last small pot: 734
+R world: epochs, market over, pot cut: 275
+R world: rate after settling 10^12: 356
+R world: rate after settling at the lowest: 24061
+R world: rate after settling between: 12905
+R world: rate after settling between, below 1000: 4105
+R world: set up, lowest rate 1: 6130
+R world: set up, lowest rate 1000: 264
+R world: set up, lowest rate 10^12: 3135
+R world: set up, lowest rate 2 to 999: 6972
+R world: set up, lowest rate others: 7705
+R world: settled, bids above a quarter: 2195
+R world: settled, bids above the reserve: 6566
+R world: settled, few bids: 5884
+R world: settled, no bid: 26782
+R worlds: 4200
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 140 filtered out; finished in 91.39s

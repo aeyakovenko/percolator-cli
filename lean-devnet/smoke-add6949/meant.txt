@@ -1,0 +1,50 @@
+ROW op 0 | lowest 1000, starting rate 1000 | old ok | new ok
+ROW op 0 | lowest 1000, starting rate 1000000 | old ok | new ok
+ROW op 0 | lowest 0, starting rate 1000 | old ok | new Custom(103)
+ROW op 0 | lowest 0, starting rate 0 | old Custom(103) | new Custom(103)
+ROW op 0 | lowest 1, starting rate 0 | old Custom(103) | new Custom(103)
+ROW op 0 | lowest 1, starting rate 1 | old Custom(103) | new ok
+ROW op 0 | lowest 1, starting rate 999 | old Custom(103) | new ok
+ROW op 0 | lowest 2, starting rate 1 | old Custom(103) | new Custom(103)
+ROW op 0 | lowest 999, starting rate 999 | old Custom(103) | new ok
+ROW op 0 | lowest 999, starting rate 1000 | old ok | new ok
+ROW op 0 | lowest 1000, starting rate 999 | old Custom(103) | new Custom(103)
+ROW op 0 | lowest 1001, starting rate 1000 | old ok | new Custom(103)
+ROW op 0 | lowest 1, starting rate 1000000000000 | old ok | new ok
+ROW op 0 | lowest 1, starting rate 1000000000001 | old Custom(103) | new Custom(103)
+ROW op 0 | lowest 1000000000000, starting rate 1000000000000 | old ok | new ok
+ROW op 0 | lowest 1000000000000, starting rate 999999999999 | old ok | new Custom(103)
+ROW op 0 | lowest 1000000000001, starting rate 1000000000000 | old ok | new Custom(103)
+ROW op 0 | lowest 1000000000001, starting rate 1000000000001 | old Custom(103) | new Custom(103)
+ROW op 0 | lowest 18446744073709551615, starting rate 18446744073709551615 | old Custom(103) | new Custom(103)
+ROW op 0 | lowest 9223372036854775808, starting rate 1000000000000 | old ok | new Custom(103)
+ROW op 0 | 24 bytes of data | old InvalidInstructionData) | new InvalidInstructionData)
+ROW op 0 | 25 bytes of data | old ok | new InvalidInstructionData)
+ROW op 0 | 26 bytes of data | old ok | new InvalidInstructionData)
+ROW op 0 | 32 bytes of data | old ok | new InvalidInstructionData)
+ROW op 0 | 33 bytes of data | old ok | new ok
+ROW op 0 | 34 bytes of data | old ok | new ok
+ROW op 0 | 41 bytes of data | old ok | new ok
+ROW op 1 | blank record signs | old ok | new ok
+ROW op 1 | blank record does not sign | old ok | new MissingRequiredSignature)
+ROW op 1 | the config signs instead | old ok | new MissingRequiredSignature)
+ROW op 1 | the authority signs instead | old ok | new MissingRequiredSignature)
+ROW op 1 | the token program signs instead | old ok | new MissingRequiredSignature)
+ROW op 1 | an eleventh account signs instead | old InvalidArgument) | new InvalidArgument)
+ROW op 1 | the record signs as an eleventh account | old InvalidArgument) | new InvalidArgument)
+ROW op 1 | the record signs in the place of the authority | old Custom(109) | new Custom(109)
+ROW op 1 | a stranger takes a blank record made for another reward | old ok | new MissingRequiredSignature)
+ROW op 1 | its own settled epoch signs | old AccountAlreadyInitialized) | new AccountAlreadyInitialized)
+ROW op 1 | the open epoch of another reward signs | old AccountAlreadyInitialized) | new AccountAlreadyInitialized)
+ROW op 1 | a bid receipt signs | old AccountAlreadyInitialized) | new AccountAlreadyInitialized)
+ROW op 1 | a blank receipt record signs | old InvalidAccountData) | new InvalidAccountData)
+ROW op 1 | a blank config record signs | old InvalidAccountData) | new InvalidAccountData)
+ROW op 1 | a wallet signs | old IllegalOwner) | new IllegalOwner)
+ROW op 1 | a blank record of another program signs | old IllegalOwner) | new IllegalOwner)
+ROW op 1 | start twice with the same record, two rewards, one transaction | old Err(InstructionError(1, AccountAlreadyInitialized)) | new Err(InstructionError(1, AccountAlreadyInitialized))
+ROW op 1 | start twice with the same record, one reward | old Err(InstructionError(1, AccountAlreadyInitialized)) | new Err(InstructionError(1, AccountAlreadyInitialized))
+ROW op 1 | (op 1) the config of the other version | old InvalidAccountData) | new InvalidAccountData)
+ROW op 1 | (op 2) the config of the other version | old InvalidAccountData) | new InvalidAccountData)
+ROW op 1 | (op 3) the config of the other version | old InvalidAccountData) | new InvalidAccountData)
+ROW op 1 | (op 4) the config of the other version | old InvalidAccountData) | new InvalidAccountData)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 139 filtered out; finished in 0.05s

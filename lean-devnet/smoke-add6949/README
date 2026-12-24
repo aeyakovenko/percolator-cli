@@ -1,0 +1,48 @@
+percolator-lean Reward program, old against new: old 111c0e4a (cc5af0b), new 93d033e7 (add6949). Core for both 0a338223.
+LiteSVM only, nothing sent to a network.
+
+RESULT
+  A. With lowest rate 1000 and the epoch record signing, both files do the same apart from the 8 new bytes of the config and their rent.
+  B. The new file with any lowest rate from 1 to 10^12: the rate always stays between lowest and 10^12, the reserve bid is never 0 for a pot (one old exception, below), nothing got stuck, the only overflow is a bid that is too large and is refused at the bid, every claim was paid, the books were always covered.
+  C. The lowest rate is the price floor, in proportion: with 1 a pot is 1,000 times cheaper than with 1000, and it takes 9 more quiet epochs to get there.
+  D. Without the epoch record's signature StartEpoch is refused. A blank record made by somebody else cannot be used any more; with the old file it could.
+
+WHAT TO KNOW
+  1. Configs do not carry over, as last time: the new file refuses the 360-byte configs of the old one in operations 1 to 4 (InvalidAccountData). High severity if rewards with open bids, unpaid claims or quote exist where the new file goes, else none. I did not look whether any exist, and did not try an upgrade.
+  2. New: a lowest rate set too high is for ever. The old rate could always fall to 1000, so the quote found a buyer some day. Now it stops at the lowest rate, nobody can change that, and no other operation takes the quote out. A creator's mistake, not an attack; the source says "too high and nobody buys". Also, from a rate of 250,000 an epoch sells at most a pot that 2^62 - 1 units of the bid token buy (at 10^12: 4,611,686,018,427 quote units). With a lowest rate of 250,000 or more this limit never goes away; before, the rate could fall below it.
+
+A. THE SAME
+  Machine code (code27.py, code.txt): 4,415 instruction words are the same of 4,526 (old) and 4,552 (new). I read the rest line by line: the record size, 33 for 25 bytes of data, the reading, checking and writing of the lowest rate, the lowest rate for the fixed 1000 in op 3, the signature check in op 1, and values that lie in another stack slot because one more is kept. One value of op 3 (old 1570, 1605) now lies in the slot of the lowest rate, after that was read for the last time (new 1511, 1577, 1612). Of 678 jumps and calls with a partner 5 go to another place: 2 to the first of the new instructions that load the lowest rate, 3 to the number checks of op 0, which are paired off by one; those all end in the same error 103.
+  Histories (histories.txt): 3,600 worlds of 300 steps, 5,686,597 calls to both files, no difference in result, accounts, inner calls, logs. All five operations, spoiled calls, odd numbers and wrong lengths as in ../smoke-cc5af0b.
+  Compute units, new less old: op 0 +8, op 1 +3, op 3 +2 to +4, op 2 and 4 the same.
+  Old and new side by side where they are meant to differ: meant.txt. The new op 0 takes 1 <= lowest <= starting rate <= 10^12 and at least 33 bytes, nothing else of 20 pairs and 7 lengths. The old one ignores bytes after 25.
+
+B. THE NEW FILE ALONE
+  histories-alone.txt: 4,200 worlds, 5,564,751 calls. 24,206 rewards set up: 6,130 with lowest 1, 6,972 with 2 to 999, 3,135 with 10^12, the rest between; many with lowest = starting rate. Each accepted call is checked against a second calculation of every account, so the lowest rate in the record never changed either. 5,024,784 checks of the books.
+  Every 100 steps on a copy all epochs are settled and all receipts claimed in random order: 18,118 claims, all paid, none twice. Then the market ends and the quote left is sold: 64,710 rewards to the end. 1,296 more, all with a lowest rate of 250,000 or more, where the limit on a pot stays, were stopped after 200 epochs; every one of these sold a part.
+  edges.txt: 15 pairs of rates, 18 pots from 1 to 2^64 - 1, 12 bids from none to 2^64 - 1. 2,893 went through settling, claim and the start of the next epoch. The other 347 are bids that make 2^64 or more with the reserve; they are refused at the bid, no token moves.
+  The exception: when the market is over and the pot is smaller than the smallest batch (or 1), the reserve is 0 and the first bid takes all. The same in the old file.
+
+C. HOW CHEAP (cheap.txt, run on the program)
+  Starting rate 1,000,000 (one unit of the bid token for one unit of quote). Pot 100,000,000 units (100 USDC). Shortest epochs, 32 slots.
+                                     lowest 1000        lowest 1
+    quiet epochs to the floor        10 (320 slots)     19 (608 slots)
+    reserve bid                      100,000            100
+    bid for 50% of the pot           100,000            100          (at the starting rate 100,000,000)
+    bid for 90%                      900,000            900
+    bid for 99%                      9,900,000          9,900
+    a bid of one single unit gets    999                990,099      (0.99 USDC)
+    rate after that at most          2,000              2
+  The same bids with a starting rate of 10^9, after 20 and 29 quiet epochs. A larger pot: all in proportion.
+  The lone bidder can start and settle the quiet epochs himself, if the pot reaches the smallest batch. It costs him the rent of one epoch record each (0.0005768 SOL) and fees, and the wait: 19 against 10 epoch lengths, by the creator's choice from minutes to about 19 days. It works only as long as nobody else bids a quarter of the reserve or more. The rate can only double per epoch, so from 1 it needs 20 well bid epochs back to 1,000,000, from 1000 it needs 10 (calculated, not run).
+
+D. THE SIGNATURE (meant.txt)
+  Not signed: refused, also when the config, the authority or another account signs instead (MissingRequiredSignature or an earlier refusal). A stranger with a blank record made for another reward: old accepts, new refuses. With a signature: a settled or open epoch, a receipt, a blank receipt or config, a wallet, a record of another program are all refused; one blank record cannot start two epochs in one transaction. (The last four rows of meant.txt say "op 1 | (op N)": they are operation N.)
+
+WOULD THE TESTS NOTICE (plant27.sh, planted.txt)
+  The 22 conditional jumps among the changed instructions, 12 worlds each. Turned round: 22 noticed. Left out: 13 noticed. Of the other 9, 8 are length checks that are made twice, and one raises a rate that is below the lowest, which never occurs. The unbroken file: nothing.
+
+NOT COVERED
+  What did not change was not tested again on its own (the single-call table of ../smoke-cc5af0b was not repeated). An upgrade in place. Quote mints with a freeze authority on this file. Odd numbers in records and wrong lengths ran only in the comparison, with lowest 1000, not in the run of the new file alone. How real bidders behave. Oracle programs. Devnet.
+
+RUN AGAIN   KIT with ../smoke-cc5af0b in place, add the files of this folder; ./build27.sh; ./run27.sh histories 600 300 31; ./run27.sh meant; with R_SAME=1 R_OLD=reward-new.so: ./run27.sh histories 700 300 32 | edges | cheap; python3 code27.py <old> <new>; ./plant27.sh <n or nd>
