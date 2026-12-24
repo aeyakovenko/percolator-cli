@@ -1,0 +1,585 @@
+== percolator
+29406-29408 | 29406-29409 | 79 r8 r10 off -96 imm 0 ; 79 r8 r8 off 9 imm 0  =>  79 r0 r10 off -96 imm 0 ; 79 r0 r0 off 9 imm 0 ; 7b r10 r0 off -208 imm 0
+29411-29414 | 29412-29414 | 79 r0 r10 off -96 imm 0 ; 79 r0 r0 off 18 imm 0 ; 7b r10 r0 off -96 imm 0  =>  79 r9 r10 off -96 imm 0 ; 79 r9 r9 off 18 imm 0
+29416-29417 | 29416-29418 | 79 r9 r6 off 376 imm 0  =>  79 r0 r6 off 376 imm 0 ; 7b r10 r0 off -96 imm 0
+29437-29438 | 29438-29441 | b5 r8 r0 imm 0  =>  79 r0 r10 off -208 imm 0 ; b5 r0 r0 imm 0 ; 79 r0 r10 off -208 imm 0
+29440-29441 | 29443-29444 | 2d r8 r5 imm 0  =>  2d r0 r5 imm 0
+29492-29493 | 29495-29496 | bf r1 r9 off 0 imm 0  =>  79 r1 r10 off -96 imm 0
+29497-29503 | 29500-29508 | 79 r0 r10 off -56 imm 0 ; 7b r10 r0 off -192 imm 0 ; bd r9 r8 imm 0 ; bf r1 r9 off 0 imm 0 ; 1f r1 r8 off 0 imm 0 ; 7b r10 r1 off -200 imm 0  =>  79 r1 r10 off -56 imm 0 ; 79 r0 r10 off -96 imm 0 ; 79 r5 r10 off -208 imm 0 ; bd r0 r5 imm 0 ; 79 r2 r10 off -96 imm 0 ; 79 r5 r10 off -208 imm 0 ; 1f r2 r5 off 0 imm 0 ; 7b r10 r2 off -192 imm 0
+29504-29510 | 29509-29515 | bf r1 r8 off 0 imm 0 ; 1f r1 r9 off 0 imm 0 ; 7b r10 r1 off -200 imm 0 ; 79 r0 r10 off -200 imm 0 ; 79 r5 r10 off -192 imm 0 ; 2d r0 r5 imm 0  =>  79 r2 r10 off -208 imm 0 ; 79 r5 r10 off -96 imm 0 ; 1f r2 r5 off 0 imm 0 ; 7b r10 r2 off -192 imm 0 ; 79 r0 r10 off -192 imm 0 ; 2d r0 r1 imm 0
+29512-29512 | 29517-29533 |   =>  15 r1 r0 imm 0 ; bf r2 r1 off 0 imm 0 ; 27 r2 r0 off 0 imm 10000 ; 15 r1 r0 imm 0 ; bf r0 r2 off 0 imm 0 ; 3f r0 r1 off 0 imm 0 ; bf r1 r0 off 0 imm 0 ; 55 r1 r0 imm 10000 ; 7b r10 r2 off -200 imm 0 ; 05 r0 r0 imm 0 ; 18 r5 r0 off 0 imm 0 ; 00 r0 r0 off 0 imm 24 ; 7b r7 r5 off 8 imm 0 ; b7 r0 r0 off 0 imm 1 ; 95 r0 r0 imm 0 ; 7a r10 r0 off -200 imm 0
+29522-29523 | 29543-29546 | 2f r2 r1 off 0 imm 0  =>  2f r1 r2 off 0 imm 0 ; bf r2 r1 off 0 imm 0 ; 27 r2 r0 off 0 imm 10000
+29525-29526 | 29548-29549 | bf r1 r9 off 0 imm 0  =>  79 r1 r10 off -96 imm 0
+29535-29537 | 29558-29563 | 79 r5 r10 off -200 imm 0 ; 1f r2 r5 off 0 imm 0  =>  27 r2 r0 off 0 imm 10000 ; 79 r0 r10 off -200 imm 0 ; bf r0 r0 off 0 imm 0 ; 1f r0 r2 off 0 imm 0 ; bf r2 r0 off 0 imm 0
+29540-29542 | 29566-29567 | 79 r0 r10 off -96 imm 0 ; 2d r0 r2 imm 0  =>  2d r9 r2 imm 0
+29557-29559 | 29582-29583 | 79 r0 r10 off -96 imm 0 ; 55 r0 r0 imm 0  =>  55 r9 r0 imm 0
+29577-29579 | 29601-29602 | 79 r0 r10 off -96 imm 0 ; 55 r0 r0 imm 0  =>  55 r9 r0 imm 0
+29581-29581 | 29604-29637 |   =>  79 r0 r10 off -96 imm 0 ; 79 r5 r10 off -208 imm 0 ; bd r0 r5 imm 0 ; b7 r0 r0 off 0 imm 0 ; 05 r0 r0 imm 0 ; b7 r0 r0 off 0 imm 1 ; 7b r10 r0 off -200 imm 0 ; 79 r0 r10 off -96 imm 0 ; 79 r5 r10 off -208 imm 0 ; bd r0 r5 imm 0 ; 79 r1 r10 off -96 imm 0 ; 79 r5 r10 off -208 imm 0 ; 1f r1 r5 off 0 imm 0 ; 05 r0 r0 imm 0 ; 79 r1 r10 off -208 imm 0 ; 79 r5 r10 off -9
+29589-29590 | 29645-29646 | bf r2 r8 off 0 imm 0  =>  79 r2 r10 off -208 imm 0
+29598-29598 | 29654-29674 |   =>  79 r0 r10 off -64 imm 0 ; 15 r0 r0 imm 0 ; 79 r0 r10 off -96 imm 0 ; 79 r5 r10 off -208 imm 0 ; bd r0 r5 imm 0 ; b7 r1 r0 off 0 imm 1 ; ad r8 r9 imm 0 ; b7 r1 r0 off 0 imm 0 ; 79 r5 r10 off -200 imm 0 ; 7b r10 r5 off -184 imm 0 ; 05 r0 r0 imm 0 ; 79 r5 r10 off -200 imm 0 ; 7b r10 r5 off -72 imm 0 ; 05 r0 r0 imm 0 ; 79 r0 r10 off -96 imm 0 ; 79 r5 r10 off -208 imm 
+29601-29602 | 29677-29683 | 79 r0 r10 off -64 imm 0  =>  79 r5 r10 off -88 imm 0 ; 7b r10 r5 off -184 imm 0 ; 55 r1 r0 imm 0 ; 79 r5 r10 off -184 imm 0 ; 7b r10 r5 off -176 imm 0 ; 79 r0 r10 off -136 imm 0
+29603-29603 | 29684-29686 |   =>  79 r0 r10 off -176 imm 0 ; 55 r0 r0 imm 0
+29606-29661 | 29689-29689 | 05 r0 r0 imm 0 ; bf r2 r8 off 0 imm 0 ; 1f r2 r9 off 0 imm 0 ; 05 r0 r0 imm 0 ; bd r9 r8 imm 0 ; bf r1 r9 off 0 imm 0 ; 1f r1 r8 off 0 imm 0 ; bf r2 r1 off 0 imm 0 ; 79 r1 r10 off -72 imm 0 ; 79 r5 r10 off -96 imm 0 ; 0f r2 r5 off 0 imm 0 ; 05 r0 r0 imm 0 ; bf r1 r8 off 0 imm 0 ; 1f r1 r9 off 0 imm 0 ; bf r2 r1 off 0 imm 0 ; 79 r1 r10 off -88 imm 0 ; 79 r0 r10 off -96 i
+29664-29665 | 29692-29692 | 79 r2 r10 off -200 imm 0  =>  
+29670-29670 | 29697-29699 |   =>  bf r2 r1 off 0 imm 0 ; b7 r1 r0 off 0 imm 0
+29672-29673 | 29701-29740 | 7b r7 r1 off 8 imm 0  =>  bf r2 r1 off 0 imm 0 ; b7 r1 r0 off 0 imm 1 ; 05 r0 r0 imm 0 ; bf r2 r8 off 0 imm 0 ; 1f r2 r9 off 0 imm 0 ; bf r4 r10 off 0 imm 0 ; 07 r4 r0 off 0 imm -56 ; 79 r1 r10 off -120 imm 0 ; 79 r3 r10 off -136 imm 0 ; 85 r0 r1 call ; bf r1 r0 off 0 imm 0 ; 55 r1 r0 imm 0 ; 79 r1 r10 off -56 imm 0 ; bf r2 r1 off 0 imm 0 ; b7 r1 r0 off 0 imm 0 ; 05 r0 
+29675-29676 | 29742-29756 | 79 r1 r10 off -200 imm 0  =>  79 r0 r10 off -176 imm 0 ; 55 r0 r0 imm 0 ; bd r9 r8 imm 0 ; bf r1 r9 off 0 imm 0 ; 1f r1 r8 off 0 imm 0 ; bf r2 r1 off 0 imm 0 ; 05 r0 r0 imm 0 ; bf r1 r8 off 0 imm 0 ; 1f r1 r9 off 0 imm 0 ; bf r2 r1 off 0 imm 0 ; 05 r0 r0 imm 0 ; bf r1 r8 off 0 imm 0 ; 0f r1 r9 off 0 imm 0 ; bf r2 r1 off 0 imm 0
+29677-29680 | 29757-29761 | 2d r1 r5 imm 0 ; 79 r9 r10 off -152 imm 0 ; 1f r9 r1 off 0 imm 0  =>  2d r2 r5 imm 0 ; 79 r0 r10 off -152 imm 0 ; 1f r0 r2 off 0 imm 0 ; 7b r10 r0 off -64 imm 0
+29685-29685 | 29766-29771 |   =>  79 r0 r10 off -176 imm 0 ; 55 r0 r0 imm 0 ; bd r9 r8 imm 0 ; bf r2 r9 off 0 imm 0 ; 1f r2 r8 off 0 imm 0
+29688-29689 | 29774-29774 | 79 r2 r10 off -200 imm 0  =>  
+29694-29694 | 29779-29781 |   =>  bf r2 r1 off 0 imm 0 ; b7 r1 r0 off 0 imm 0
+29696-29697 | 29783-29822 | 7b r7 r1 off 8 imm 0  =>  bf r2 r1 off 0 imm 0 ; b7 r1 r0 off 0 imm 1 ; 05 r0 r0 imm 0 ; bf r2 r8 off 0 imm 0 ; 1f r2 r9 off 0 imm 0 ; bf r4 r10 off 0 imm 0 ; 07 r4 r0 off 0 imm -56 ; 79 r1 r10 off -128 imm 0 ; 79 r3 r10 off -144 imm 0 ; 85 r0 r1 call ; bf r1 r0 off 0 imm 0 ; 55 r1 r0 imm 0 ; 79 r1 r10 off -56 imm 0 ; bf r2 r1 off 0 imm 0 ; b7 r1 r0 off 0 imm 0 ; 05 r0 
+29699-29700 | 29824-29830 | 79 r1 r10 off -200 imm 0  =>  79 r0 r10 off -176 imm 0 ; 55 r0 r0 imm 0 ; bd r9 r8 imm 0 ; bf r1 r9 off 0 imm 0 ; 1f r1 r8 off 0 imm 0 ; bf r2 r1 off 0 imm 0
+29701-29704 | 29831-29840 | 79 r1 r10 off -200 imm 0 ; 79 r0 r10 off -160 imm 0 ; 0f r1 r0 off 0 imm 0  =>  bf r1 r8 off 0 imm 0 ; 1f r1 r9 off 0 imm 0 ; bf r2 r1 off 0 imm 0 ; 05 r0 r0 imm 0 ; bf r1 r8 off 0 imm 0 ; 0f r1 r9 off 0 imm 0 ; bf r2 r1 off 0 imm 0 ; 79 r1 r10 off -160 imm 0 ; 0f r1 r2 off 0 imm 0
+29738-29738 | 29874-29876 |   =>  bf r2 r1 off 0 imm 0 ; 79 r1 r10 off -64 imm 0
+29754-29754 | 29892-29894 |   =>  bf r2 r1 off 0 imm 0 ; 79 r1 r10 off -64 imm 0
+29755-29755 | 29895-29897 |   =>  bf r2 r1 off 0 imm 0 ; 79 r1 r10 off -64 imm 0
+29758-29758 | 29900-29902 |   =>  bf r2 r1 off 0 imm 0 ; 79 r1 r10 off -64 imm 0
+29761-29761 | 29905-29907 |   =>  bf r2 r1 off 0 imm 0 ; 79 r1 r10 off -64 imm 0
+29763-29763 | 29909-29911 |   =>  bf r2 r1 off 0 imm 0 ; 79 r1 r10 off -64 imm 0
+29765-29765 | 29913-29915 |   =>  bf r2 r1 off 0 imm 0 ; 79 r1 r10 off -64 imm 0
+29778-29778 | 29928-29930 |   =>  79 r5 r10 off -184 imm 0 ; 7b r10 r5 off -72 imm 0
+29783-29783 | 29935-29940 |   =>  79 r0 r10 off -72 imm 0 ; 55 r0 r0 imm 0 ; bd r9 r8 imm 0 ; bf r2 r9 off 0 imm 0 ; 1f r2 r8 off 0 imm 0
+29786-29787 | 29943-29943 | 79 r2 r10 off -200 imm 0  =>  
+29792-29792 | 29948-29950 |   =>  bf r2 r1 off 0 imm 0 ; b7 r1 r0 off 0 imm 0
+29794-29795 | 29952-29991 | 7b r7 r1 off 8 imm 0  =>  bf r2 r1 off 0 imm 0 ; b7 r1 r0 off 0 imm 1 ; 05 r0 r0 imm 0 ; bf r2 r8 off 0 imm 0 ; 1f r2 r9 off 0 imm 0 ; bf r4 r10 off 0 imm 0 ; 07 r4 r0 off 0 imm -56 ; 79 r1 r10 off -120 imm 0 ; 79 r3 r10 off -136 imm 0 ; 85 r0 r1 call ; bf r1 r0 off 0 imm 0 ; 55 r1 r0 imm 0 ; 79 r1 r10 off -56 imm 0 ; bf r2 r1 off 0 imm 0 ; b7 r1 r0 off 0 imm 0 ; 05 r0 
+29797-29798 | 29993-29999 | 79 r1 r10 off -200 imm 0  =>  79 r0 r10 off -72 imm 0 ; 55 r0 r0 imm 0 ; bd r9 r8 imm 0 ; bf r1 r9 off 0 imm 0 ; 1f r1 r8 off 0 imm 0 ; bf r2 r1 off 0 imm 0
+29799-29802 | 30000-30007 | 79 r1 r10 off -200 imm 0 ; 79 r9 r10 off -152 imm 0 ; 0f r9 r1 off 0 imm 0  =>  bf r1 r8 off 0 imm 0 ; 1f r1 r9 off 0 imm 0 ; bf r2 r1 off 0 imm 0 ; 05 r0 r0 imm 0 ; bf r1 r8 off 0 imm 0 ; 0f r1 r9 off 0 imm 0 ; bf r2 r1 off 0 imm 0
+29803-29804 | 30008-30013 | 2d r0 r9 imm 0  =>  0f r0 r2 off 0 imm 0 ; 7b r10 r0 off -96 imm 0 ; 79 r0 r10 off -152 imm 0 ; 79 r5 r10 off -96 imm 0 ; 2d r0 r5 imm 0
+29806-29806 | 30015-30020 |   =>  79 r0 r10 off -72 imm 0 ; 55 r0 r0 imm 0 ; bd r9 r8 imm 0 ; bf r2 r9 off 0 imm 0 ; 1f r2 r8 off 0 imm 0
+29809-29810 | 30023-30023 | 79 r2 r10 off -200 imm 0  =>  
+29815-29815 | 30028-30030 |   =>  bf r2 r1 off 0 imm 0 ; b7 r1 r0 off 0 imm 0
+29817-29818 | 30032-30071 | 7b r7 r1 off 8 imm 0  =>  bf r2 r1 off 0 imm 0 ; b7 r1 r0 off 0 imm 1 ; 05 r0 r0 imm 0 ; bf r2 r8 off 0 imm 0 ; 1f r2 r9 off 0 imm 0 ; bf r4 r10 off 0 imm 0 ; 07 r4 r0 off 0 imm -56 ; 79 r1 r10 off -128 imm 0 ; 79 r3 r10 off -144 imm 0 ; 85 r0 r1 call ; bf r1 r0 off 0 imm 0 ; 55 r1 r0 imm 0 ; 79 r1 r10 off -56 imm 0 ; bf r2 r1 off 0 imm 0 ; b7 r1 r0 off 0 imm 0 ; 05 r0 
+29820-29821 | 30073-30086 | 79 r1 r10 off -200 imm 0  =>  79 r0 r10 off -72 imm 0 ; 55 r0 r0 imm 0 ; bd r9 r8 imm 0 ; bf r1 r9 off 0 imm 0 ; 1f r1 r8 off 0 imm 0 ; bf r2 r1 off 0 imm 0 ; 05 r0 r0 imm 0 ; bf r1 r8 off 0 imm 0 ; 1f r1 r9 off 0 imm 0 ; bf r2 r1 off 0 imm 0 ; 05 r0 r0 imm 0 ; 0f r8 r9 off 0 imm 0 ; bf r2 r8 off 0 imm 0
+29822-29827 | 30087-30090 | 2d r1 r5 imm 0 ; 79 r0 r10 off -160 imm 0 ; bf r0 r0 off 0 imm 0 ; 1f r0 r1 off 0 imm 0 ; bf r1 r0 off 0 imm 0  =>  2d r2 r5 imm 0 ; 79 r1 r10 off -160 imm 0 ; 1f r1 r2 off 0 imm 0
+29859-29859 | 30122-30124 |   =>  bf r2 r1 off 0 imm 0 ; 79 r1 r10 off -96 imm 0
+29875-29875 | 30140-30142 |   =>  bf r2 r1 off 0 imm 0 ; 79 r1 r10 off -96 imm 0
+29876-29876 | 30143-30145 |   =>  bf r2 r1 off 0 imm 0 ; 79 r1 r10 off -96 imm 0
+29879-29879 | 30148-30150 |   =>  bf r2 r1 off 0 imm 0 ; 79 r1 r10 off -96 imm 0
+29882-29882 | 30153-30155 |   =>  bf r2 r1 off 0 imm 0 ; 79 r1 r10 off -96 imm 0
+29884-29884 | 30157-30159 |   =>  bf r2 r1 off 0 imm 0 ; 79 r1 r10 off -96 imm 0
+29886-29886 | 30161-30163 |   =>  bf r2 r1 off 0 imm 0 ; 79 r1 r10 off -96 imm 0
+29888-29890 | 30165-30167 | 7b r6 r9 off 400 imm 0 ; 7b r6 r1 off 408 imm 0  =>  7b r6 r1 off 400 imm 0 ; 7b r6 r2 off 408 imm 0
+29891-29892 | 30168-30170 | 7b r6 r8 off 376 imm 0  =>  79 r5 r10 off -208 imm 0 ; 7b r6 r5 off 376 imm 0
+29896-29897 | 30174-30175 | bf r3 r8 off 0 imm 0  =>  79 r3 r10 off -208 imm 0
+the same: 31387 of 31506 and 31784
+jump 29503 -> 29507 ; new 29508 -> 29513 ; expected 29512
+jump 29519 -> 29522 ; new 29540 -> 29543 ; expected None
+jump 29521 -> 29522 ; new 29542 -> 29543 ; expected None
+jump 29538 -> 29540 ; new 29564 -> 29566 ; expected None
+jump 29544 -> 29581 ; new 29569 -> 29604 ; expected 29637
+jump 29561 -> 29581 ; new 29585 -> 29604 ; expected 29637
+jump 29599 -> 29601 ; new 29675 -> 29677 ; expected None
+jump 29602 -> 29610 ; new 29683 -> 29742 ; expected None
+jump 29603 -> 29607 ; new 29686 -> 29704 ; expected None
+jump 29670 -> 29676 ; new 29699 -> 29737 ; expected 29756
+jump 29681 -> 29701 ; new 29762 -> 29824 ; expected None
+jump 29684 -> 29699 ; new 29765 -> 29824 ; expected None
+jump 29694 -> 29702 ; new 29781 -> 29819 ; expected None
+jump 29700 -> 29702 ; new 29830 -> 29838 ; expected None
+jump 29707 -> 29765 ; new 29843 -> 29913 ; expected 29915
+jump 29710 -> 29763 ; new 29846 -> 29909 ; expected 29911
+jump 29714 -> 29761 ; new 29850 -> 29905 ; expected 29907
+jump 29715 -> 29758 ; new 29851 -> 29900 ; expected 29902
+jump 29717 -> 29755 ; new 29853 -> 29895 ; expected 29897
+jump 29779 -> 29799 ; new 29931 -> 29993 ; expected None
+jump 29782 -> 29797 ; new 29934 -> 29993 ; expected None
+jump 29792 -> 29800 ; new 29950 -> 29988 ; expected None
+jump 29798 -> 29800 ; new 29999 -> 30007 ; expected None
+jump 29805 -> 29820 ; new 30014 -> 30073 ; expected None
+jump 29815 -> 29821 ; new 30030 -> 30068 ; expected 30086
+jump 29828 -> 29886 ; new 30091 -> 30161 ; expected 30163
+jump 29831 -> 29884 ; new 30094 -> 30157 ; expected 30159
+jump 29835 -> 29882 ; new 30098 -> 30153 ; expected 30155
+jump 29836 -> 29879 ; new 30099 -> 30148 ; expected 30150
+jump 29838 -> 29876 ; new 30101 -> 30143 ; expected 30145
+jumps and calls: 5077, of them to another place: 30
+constant data: [] [] the same
+== oracle_adapter
+1269-1270 | 1269-1270 | a5 r1 r0 imm 432  =>  a5 r1 r0 imm 472
+1273-1274 | 1273-1274 | b7 r5 r0 off 0 imm 432  =>  b7 r5 r0 off 0 imm 472
+1278-1279 | 1278-1279 | 55 r1 r0 imm 432  =>  55 r1 r0 imm 472
+1356-1356 | 1356-1357 |   =>  b7 r1 r0 off 0 imm 0
+1357-1358 | 1358-1358 | b7 r1 r0 off 0 imm 0  =>  
+1370-1370 | 1370-1371 |   =>  b7 r1 r0 off 0 imm 0
+1371-1372 | 1372-1372 | b7 r1 r0 off 0 imm 0  =>  
+1386-1386 | 1386-1387 |   =>  b7 r1 r0 off 0 imm 0
+1387-1388 | 1388-1388 | b7 r1 r0 off 0 imm 0  =>  
+1400-1402 | 1400-1402 | 7b r10 r1 off -232 imm 0 ; 7b r10 r2 off -240 imm 0  =>  7b r10 r2 off -232 imm 0 ; 7b r10 r1 off -240 imm 0
+1405-1407 | 1405-1407 | 7b r10 r1 off -232 imm 0 ; 7b r10 r2 off -240 imm 0  =>  7b r10 r2 off -232 imm 0 ; 7b r10 r1 off -240 imm 0
+1411-1411 | 1411-1412 |   =>  b7 r1 r0 off 0 imm 0
+1412-1413 | 1413-1413 | b7 r1 r0 off 0 imm 0  =>  
+1416-1416 | 1416-1417 |   =>  b7 r1 r0 off 0 imm 0
+1417-1418 | 1418-1418 | b7 r1 r0 off 0 imm 0  =>  
+1421-1421 | 1421-1422 |   =>  b7 r1 r0 off 0 imm 0
+1422-1423 | 1423-1423 | b7 r1 r0 off 0 imm 0  =>  
+1433-1434 | 1433-1434 | 79 r0 r10 off -232 imm 0  =>  79 r0 r10 off -240 imm 0
+1482-1483 | 1482-1483 | 79 r0 r10 off -240 imm 0  =>  79 r0 r10 off -232 imm 0
+1484-1486 | 1484-1486 | 79 r5 r10 off -240 imm 0 ; 7b r10 r5 off -232 imm 0  =>  79 r5 r10 off -232 imm 0 ; 7b r10 r5 off -240 imm 0
+1490-1491 | 1490-1491 | 79 r5 r10 off -240 imm 0  =>  79 r5 r10 off -232 imm 0
+1495-1496 | 1495-1496 | 7b r10 r2 off -232 imm 0  =>  7b r10 r2 off -240 imm 0
+1510-1512 | 1510-1512 | 79 r5 r10 off -240 imm 0 ; 7b r10 r5 off -232 imm 0  =>  79 r5 r10 off -232 imm 0 ; 7b r10 r5 off -240 imm 0
+1530-1532 | 1530-1532 | 79 r5 r10 off -240 imm 0 ; 7b r10 r5 off -232 imm 0  =>  79 r5 r10 off -232 imm 0 ; 7b r10 r5 off -240 imm 0
+1545-1547 | 1545-1547 | 79 r5 r10 off -240 imm 0 ; 7b r10 r5 off -232 imm 0  =>  79 r5 r10 off -232 imm 0 ; 7b r10 r5 off -240 imm 0
+1561-1563 | 1561-1563 | 79 r5 r10 off -240 imm 0 ; 7b r10 r5 off -232 imm 0  =>  79 r5 r10 off -232 imm 0 ; 7b r10 r5 off -240 imm 0
+1569-1571 | 1569-1571 | 79 r5 r10 off -240 imm 0 ; 7b r10 r5 off -232 imm 0  =>  79 r5 r10 off -232 imm 0 ; 7b r10 r5 off -240 imm 0
+1612-1613 | 1612-1613 | 79 r0 r10 off -232 imm 0  =>  79 r0 r10 off -240 imm 0
+1614-1615 | 1614-1615 | 79 r1 r10 off -232 imm 0  =>  79 r1 r10 off -240 imm 0
+1619-1622 | 1619-1622 | 79 r5 r10 off -232 imm 0 ; 7b r10 r5 off -192 imm 0 ; 7b r10 r1 off -240 imm 0  =>  7b r10 r1 off -192 imm 0 ; 79 r5 r10 off -240 imm 0 ; 7b r10 r5 off -232 imm 0
+1640-1640 | 1640-1641 |   =>  7b r10 r1 off -192 imm 0
+1641-1643 | 1642-1643 | 7b r10 r5 off -192 imm 0 ; 7b r10 r1 off -240 imm 0  =>  7b r10 r5 off -232 imm 0
+1651-1651 | 1651-1652 |   =>  7b r10 r1 off -192 imm 0
+1652-1654 | 1653-1654 | 7b r10 r5 off -192 imm 0 ; 7b r10 r1 off -240 imm 0  =>  7b r10 r5 off -232 imm 0
+1656-1657 | 1656-1657 | 79 r1 r10 off -192 imm 0  =>  79 r1 r10 off -232 imm 0
+1683-1684 | 1683-1684 | 7b r10 r0 off -232 imm 0  =>  7b r10 r0 off -240 imm 0
+1686-1687 | 1686-1687 | 79 r1 r10 off -192 imm 0  =>  79 r1 r10 off -232 imm 0
+1691-1692 | 1691-1692 | 79 r1 r10 off -192 imm 0  =>  79 r1 r10 off -232 imm 0
+1696-1697 | 1696-1697 | 79 r1 r10 off -192 imm 0  =>  79 r1 r10 off -232 imm 0
+1701-1702 | 1701-1702 | 79 r1 r10 off -192 imm 0  =>  79 r1 r10 off -232 imm 0
+1717-1718 | 1717-1718 | 79 r5 r10 off -240 imm 0  =>  79 r5 r10 off -192 imm 0
+1720-1721 | 1720-1721 | 79 r5 r10 off -232 imm 0  =>  79 r5 r10 off -240 imm 0
+1729-1730 | 1729-1730 | 79 r5 r10 off -240 imm 0  =>  79 r5 r10 off -192 imm 0
+1865-1866 | 1865-1866 | a5 r1 r0 imm 432  =>  a5 r1 r0 imm 472
+1869-1870 | 1869-1870 | 55 r1 r0 imm 432  =>  55 r1 r0 imm 472
+1994-1994 | 1994-1995 |   =>  b7 r1 r0 off 0 imm 0
+1996-1997 | 1997-1997 | b7 r1 r0 off 0 imm 0  =>  
+2010-2010 | 2010-2011 |   =>  b7 r1 r0 off 0 imm 0
+2012-2013 | 2013-2013 | b7 r1 r0 off 0 imm 0  =>  
+2023-2023 | 2023-2024 |   =>  b7 r1 r0 off 0 imm 0
+2024-2025 | 2025-2025 | b7 r1 r0 off 0 imm 0  =>  
+2071-2071 | 2071-2072 |   =>  b7 r1 r0 off 0 imm 0
+2072-2073 | 2073-2073 | b7 r1 r0 off 0 imm 0  =>  
+2117-2117 | 2117-2118 |   =>  b7 r1 r0 off 0 imm 0
+2118-2119 | 2119-2119 | b7 r1 r0 off 0 imm 0  =>  
+2121-2121 | 2121-2122 |   =>  bf r1 r2 off 0 imm 0
+2122-2123 | 2123-2123 | bf r1 r2 off 0 imm 0  =>  
+2125-2125 | 2125-2126 |   =>  b7 r1 r0 off 0 imm 0
+2127-2128 | 2128-2128 | b7 r1 r0 off 0 imm 0  =>  
+2130-2130 | 2130-2131 |   =>  b7 r1 r0 off 0 imm 0
+2132-2133 | 2133-2133 | b7 r1 r0 off 0 imm 0  =>  
+2135-2135 | 2135-2136 |   =>  b7 r1 r0 off 0 imm 0
+2137-2138 | 2138-2138 | b7 r1 r0 off 0 imm 0  =>  
+2274-2274 | 2274-2275 |   =>  7b r10 r1 off -200 imm 0
+2275-2277 | 2276-2277 | 7b r10 r5 off -200 imm 0 ; 7b r10 r1 off -216 imm 0  =>  7b r10 r5 off -216 imm 0
+2295-2295 | 2295-2296 |   =>  7b r10 r1 off -200 imm 0
+2296-2298 | 2297-2298 | 7b r10 r5 off -200 imm 0 ; 7b r10 r1 off -216 imm 0  =>  7b r10 r5 off -216 imm 0
+2306-2306 | 2306-2307 |   =>  7b r10 r1 off -200 imm 0
+2307-2309 | 2308-2309 | 7b r10 r5 off -200 imm 0 ; 7b r10 r1 off -216 imm 0  =>  7b r10 r5 off -216 imm 0
+2311-2312 | 2311-2312 | 79 r1 r10 off -200 imm 0  =>  79 r1 r10 off -216 imm 0
+2342-2343 | 2342-2343 | 79 r1 r10 off -200 imm 0  =>  79 r1 r10 off -216 imm 0
+2347-2348 | 2347-2348 | 79 r1 r10 off -200 imm 0  =>  79 r1 r10 off -216 imm 0
+2352-2353 | 2352-2353 | 79 r1 r10 off -200 imm 0  =>  79 r1 r10 off -216 imm 0
+2357-2358 | 2357-2358 | 79 r1 r10 off -200 imm 0  =>  79 r1 r10 off -216 imm 0
+2374-2375 | 2374-2375 | 79 r5 r10 off -216 imm 0  =>  79 r5 r10 off -200 imm 0
+2385-2386 | 2385-2386 | 79 r5 r10 off -216 imm 0  =>  79 r5 r10 off -200 imm 0
+2698-2699 | 2698-2699 | a5 r1 r0 imm 432  =>  a5 r1 r0 imm 472
+2702-2703 | 2702-2703 | b7 r5 r0 off 0 imm 432  =>  b7 r5 r0 off 0 imm 472
+2707-2708 | 2707-2708 | 55 r1 r0 imm 432  =>  55 r1 r0 imm 472
+3163-3163 | 3163-3164 |   =>  7b r10 r1 off -264 imm 0
+3164-3166 | 3165-3166 | 7b r10 r5 off -264 imm 0 ; 7b r10 r1 off -224 imm 0  =>  7b r10 r5 off -224 imm 0
+3182-3182 | 3182-3183 |   =>  7b r10 r1 off -264 imm 0
+3183-3185 | 3184-3185 | 7b r10 r5 off -264 imm 0 ; 7b r10 r1 off -224 imm 0  =>  7b r10 r5 off -224 imm 0
+3193-3193 | 3193-3194 |   =>  7b r10 r1 off -264 imm 0
+3194-3196 | 3195-3196 | 7b r10 r5 off -264 imm 0 ; 7b r10 r1 off -224 imm 0  =>  7b r10 r5 off -224 imm 0
+3198-3199 | 3198-3199 | 79 r1 r10 off -264 imm 0  =>  79 r1 r10 off -224 imm 0
+3229-3230 | 3229-3230 | 79 r1 r10 off -264 imm 0  =>  79 r1 r10 off -224 imm 0
+3234-3235 | 3234-3235 | 79 r1 r10 off -264 imm 0  =>  79 r1 r10 off -224 imm 0
+3239-3240 | 3239-3240 | 79 r1 r10 off -264 imm 0  =>  79 r1 r10 off -224 imm 0
+3244-3245 | 3244-3245 | 79 r1 r10 off -264 imm 0  =>  79 r1 r10 off -224 imm 0
+3260-3261 | 3260-3261 | 79 r5 r10 off -224 imm 0  =>  79 r5 r10 off -264 imm 0
+3272-3273 | 3272-3273 | 79 r5 r10 off -224 imm 0  =>  79 r5 r10 off -264 imm 0
+3408-3409 | 3408-3409 | a5 r1 r0 imm 432  =>  a5 r1 r0 imm 472
+3412-3413 | 3412-3413 | 55 r1 r0 imm 432  =>  55 r1 r0 imm 472
+3852-3853 | 3852-3853 | a5 r1 r0 imm 432  =>  a5 r1 r0 imm 472
+3856-3857 | 3856-3857 | 55 r1 r0 imm 432  =>  55 r1 r0 imm 472
+3959-3961 | 3959-3961 | 7b r10 r8 off -232 imm 0 ; 7b r10 r2 off -240 imm 0  =>  7b r10 r2 off -232 imm 0 ; 7b r10 r8 off -240 imm 0
+3973-3974 | 3973-3975 | 7b r10 r1 off -232 imm 0  =>  7b r10 r2 off -232 imm 0 ; 7b r10 r1 off -240 imm 0
+3975-3976 | 3976-3976 | 7b r10 r2 off -240 imm 0  =>  
+3978-3979 | 3978-3980 | 7b r10 r1 off -232 imm 0  =>  7b r10 r2 off -232 imm 0 ; 7b r10 r1 off -240 imm 0
+3980-3981 | 3981-3981 | 7b r10 r2 off -240 imm 0  =>  
+4006-4007 | 4006-4007 | 79 r0 r10 off -232 imm 0  =>  79 r0 r10 off -240 imm 0
+4055-4056 | 4055-4056 | 79 r0 r10 off -240 imm 0  =>  79 r0 r10 off -232 imm 0
+4057-4059 | 4057-4059 | 79 r5 r10 off -240 imm 0 ; 7b r10 r5 off -232 imm 0  =>  79 r5 r10 off -232 imm 0 ; 7b r10 r5 off -240 imm 0
+4063-4064 | 4063-4064 | 79 r5 r10 off -240 imm 0  =>  79 r5 r10 off -232 imm 0
+4065-4066 | 4065-4066 | 79 r5 r10 off -240 imm 0  =>  79 r5 r10 off -232 imm 0
+4070-4071 | 4070-4071 | 7b r10 r2 off -232 imm 0  =>  7b r10 r2 off -240 imm 0
+4127-4129 | 4127-4129 | 79 r5 r10 off -240 imm 0 ; 7b r10 r5 off -232 imm 0  =>  79 r5 r10 off -232 imm 0 ; 7b r10 r5 off -240 imm 0
+4137-4139 | 4137-4139 | 79 r5 r10 off -240 imm 0 ; 7b r10 r5 off -232 imm 0  =>  79 r5 r10 off -232 imm 0 ; 7b r10 r5 off -240 imm 0
+4157-4159 | 4157-4159 | 79 r5 r10 off -240 imm 0 ; 7b r10 r5 off -232 imm 0  =>  79 r5 r10 off -232 imm 0 ; 7b r10 r5 off -240 imm 0
+4166-4168 | 4166-4168 | 79 r5 r10 off -240 imm 0 ; 7b r10 r5 off -232 imm 0  =>  79 r5 r10 off -232 imm 0 ; 7b r10 r5 off -240 imm 0
+4210-4211 | 4210-4211 | 79 r0 r10 off -232 imm 0  =>  79 r0 r10 off -240 imm 0
+4212-4213 | 4212-4213 | 79 r1 r10 off -232 imm 0  =>  79 r1 r10 off -240 imm 0
+4217-4219 | 4217-4219 | 79 r5 r10 off -232 imm 0 ; 7b r10 r5 off -240 imm 0  =>  79 r5 r10 off -240 imm 0 ; 7b r10 r5 off -232 imm 0
+4239-4240 | 4239-4240 | 7b r10 r5 off -240 imm 0  =>  7b r10 r5 off -232 imm 0
+4250-4251 | 4250-4251 | 7b r10 r5 off -240 imm 0  =>  7b r10 r5 off -232 imm 0
+4254-4255 | 4254-4255 | 79 r1 r10 off -240 imm 0  =>  79 r1 r10 off -232 imm 0
+4281-4282 | 4281-4282 | 7b r10 r0 off -232 imm 0  =>  7b r10 r0 off -240 imm 0
+4284-4285 | 4284-4285 | 79 r1 r10 off -240 imm 0  =>  79 r1 r10 off -232 imm 0
+4289-4290 | 4289-4290 | 79 r1 r10 off -240 imm 0  =>  79 r1 r10 off -232 imm 0
+4294-4295 | 4294-4295 | 79 r1 r10 off -240 imm 0  =>  79 r1 r10 off -232 imm 0
+4299-4300 | 4299-4300 | 79 r1 r10 off -240 imm 0  =>  79 r1 r10 off -232 imm 0
+4319-4320 | 4319-4320 | 79 r5 r10 off -232 imm 0  =>  79 r5 r10 off -240 imm 0
+4457-4458 | 4457-4458 | a5 r1 r0 imm 432  =>  a5 r1 r0 imm 472
+4461-4462 | 4461-4462 | 55 r1 r0 imm 432  =>  55 r1 r0 imm 472
+4565-4565 | 4565-4566 |   =>  bf r9 r8 off 0 imm 0
+4566-4567 | 4567-4567 | bf r9 r8 off 0 imm 0  =>  
+4571-4571 | 4571-4572 |   =>  bf r9 r8 off 0 imm 0
+4572-4573 | 4573-4573 | bf r9 r8 off 0 imm 0  =>  
+4581-4581 | 4581-4582 |   =>  bf r9 r8 off 0 imm 0
+4582-4583 | 4583-4583 | bf r9 r8 off 0 imm 0  =>  
+4593-4593 | 4593-4594 |   =>  bf r9 r3 off 0 imm 0
+4594-4595 | 4595-4595 | bf r9 r3 off 0 imm 0  =>  
+4641-4641 | 4641-4642 |   =>  bf r9 r3 off 0 imm 0
+4642-4643 | 4643-4643 | bf r9 r3 off 0 imm 0  =>  
+4687-4687 | 4687-4688 |   =>  bf r9 r3 off 0 imm 0
+4688-4689 | 4689-4689 | bf r9 r3 off 0 imm 0  =>  
+4691-4691 | 4691-4692 |   =>  bf r9 r3 off 0 imm 0
+4692-4693 | 4693-4693 | bf r9 r3 off 0 imm 0  =>  
+4695-4695 | 4695-4696 |   =>  bf r9 r8 off 0 imm 0
+4696-4697 | 4697-4697 | bf r9 r8 off 0 imm 0  =>  
+4699-4699 | 4699-4700 |   =>  bf r9 r8 off 0 imm 0
+4700-4701 | 4701-4701 | bf r9 r8 off 0 imm 0  =>  
+4703-4703 | 4703-4704 |   =>  bf r9 r8 off 0 imm 0
+4704-4705 | 4705-4705 | bf r9 r8 off 0 imm 0  =>  
+4871-4872 | 4871-4871 | 7b r10 r1 off -232 imm 0  =>  
+4873-4874 | 4872-4874 | 7b r10 r5 off -168 imm 0  =>  7b r10 r5 off -232 imm 0 ; 7b r10 r1 off -168 imm 0
+4892-4893 | 4892-4892 | 7b r10 r1 off -232 imm 0  =>  
+4894-4895 | 4893-4895 | 7b r10 r5 off -168 imm 0  =>  7b r10 r5 off -232 imm 0 ; 7b r10 r1 off -168 imm 0
+4903-4904 | 4903-4903 | 7b r10 r1 off -232 imm 0  =>  
+4905-4906 | 4904-4906 | 7b r10 r5 off -168 imm 0  =>  7b r10 r5 off -232 imm 0 ; 7b r10 r1 off -168 imm 0
+4908-4909 | 4908-4909 | 79 r1 r10 off -168 imm 0  =>  79 r1 r10 off -232 imm 0
+4938-4939 | 4938-4939 | 79 r1 r10 off -168 imm 0  =>  79 r1 r10 off -232 imm 0
+4943-4944 | 4943-4944 | 79 r1 r10 off -168 imm 0  =>  79 r1 r10 off -232 imm 0
+4948-4949 | 4948-4949 | 79 r1 r10 off -168 imm 0  =>  79 r1 r10 off -232 imm 0
+4953-4954 | 4953-4954 | 79 r1 r10 off -168 imm 0  =>  79 r1 r10 off -232 imm 0
+4970-4971 | 4970-4971 | 79 r5 r10 off -232 imm 0  =>  79 r5 r10 off -168 imm 0
+4981-4982 | 4981-4982 | 79 r5 r10 off -232 imm 0  =>  79 r5 r10 off -168 imm 0
+5115-5116 | 5115-5116 | a5 r1 r0 imm 432  =>  a5 r1 r0 imm 472
+5119-5120 | 5119-5120 | 55 r1 r0 imm 432  =>  55 r1 r0 imm 472
+5563-5564 | 5563-5563 | 7b r10 r1 off -224 imm 0  =>  
+5565-5566 | 5564-5566 | 7b r10 r5 off -88 imm 0  =>  7b r10 r5 off -224 imm 0 ; 7b r10 r1 off -88 imm 0
+5582-5583 | 5582-5582 | 7b r10 r1 off -224 imm 0  =>  
+5584-5585 | 5583-5585 | 7b r10 r5 off -88 imm 0  =>  7b r10 r5 off -224 imm 0 ; 7b r10 r1 off -88 imm 0
+5593-5594 | 5593-5593 | 7b r10 r1 off -224 imm 0  =>  
+5595-5596 | 5594-5596 | 7b r10 r5 off -88 imm 0  =>  7b r10 r5 off -224 imm 0 ; 7b r10 r1 off -88 imm 0
+5598-5599 | 5598-5599 | 79 r1 r10 off -88 imm 0  =>  79 r1 r10 off -224 imm 0
+5629-5630 | 5629-5630 | 79 r1 r10 off -88 imm 0  =>  79 r1 r10 off -224 imm 0
+5634-5635 | 5634-5635 | 79 r1 r10 off -88 imm 0  =>  79 r1 r10 off -224 imm 0
+5639-5640 | 5639-5640 | 79 r1 r10 off -88 imm 0  =>  79 r1 r10 off -224 imm 0
+5644-5645 | 5644-5645 | 79 r1 r10 off -88 imm 0  =>  79 r1 r10 off -224 imm 0
+5660-5661 | 5660-5661 | 79 r5 r10 off -224 imm 0  =>  79 r5 r10 off -88 imm 0
+5672-5673 | 5672-5673 | 79 r5 r10 off -224 imm 0  =>  79 r5 r10 off -88 imm 0
+5803-5804 | 5803-5804 | a5 r1 r0 imm 432  =>  a5 r1 r0 imm 472
+5807-5808 | 5807-5808 | 55 r1 r0 imm 432  =>  55 r1 r0 imm 472
+6027-6030 | 6027-6028 | 79 r5 r10 off -168 imm 0 ; 7b r10 r5 off -120 imm 0 ; 7b r10 r1 off -168 imm 0  =>  7b r10 r1 off -120 imm 0
+6048-6049 | 6046-6046 | 7b r10 r1 off -168 imm 0  =>  
+6050-6051 | 6047-6049 | 7b r10 r5 off -120 imm 0  =>  7b r10 r5 off -168 imm 0 ; 7b r10 r1 off -120 imm 0
+6059-6060 | 6057-6057 | 7b r10 r1 off -168 imm 0  =>  
+6061-6062 | 6058-6060 | 7b r10 r5 off -120 imm 0  =>  7b r10 r5 off -168 imm 0 ; 7b r10 r1 off -120 imm 0
+6064-6065 | 6062-6063 | 79 r1 r10 off -120 imm 0  =>  79 r1 r10 off -168 imm 0
+6095-6096 | 6093-6094 | 79 r1 r10 off -120 imm 0  =>  79 r1 r10 off -168 imm 0
+6100-6101 | 6098-6099 | 79 r1 r10 off -120 imm 0  =>  79 r1 r10 off -168 imm 0
+6105-6106 | 6103-6104 | 79 r1 r10 off -120 imm 0  =>  79 r1 r10 off -168 imm 0
+6110-6111 | 6108-6109 | 79 r1 r10 off -120 imm 0  =>  79 r1 r10 off -168 imm 0
+6127-6128 | 6125-6126 | 79 r5 r10 off -168 imm 0  =>  79 r5 r10 off -120 imm 0
+6138-6139 | 6136-6137 | 79 r5 r10 off -168 imm 0  =>  79 r5 r10 off -120 imm 0
+6771-6773 | 6769-6770 | 79 r0 r10 off -40 imm 0 ; 7b r10 r0 off -360 imm 0  =>  79 r8 r10 off -40 imm 0
+6790-6791 | 6787-6788 | a5 r1 r0 imm 432  =>  a5 r1 r0 imm 472
+6794-6795 | 6791-6792 | 55 r1 r0 imm 432  =>  55 r1 r0 imm 472
+6830-6830 | 6827-6841 |   =>  bf r1 r0 off 0 imm 0 ; 15 r1 r0 imm 0 ; bf r1 r9 off 0 imm 0 ; 07 r1 r0 off 0 imm 104 ; bf r2 r6 off 0 imm 0 ; 07 r2 r0 off 0 imm 528 ; 85 r0 r1 call ; bf r1 r0 off 0 imm 0 ; 15 r1 r0 imm 0 ; 79 r1 r9 off 96 imm 0 ; 79 r2 r6 off 560 imm 0 ; b7 r0 r0 off 0 imm 1 ; 1d r1 r2 imm 0 ; b7 r0 r0 off 0 imm 0
+6831-6833 | 6842-6843 | 79 r0 r10 off -120 imm 0 ; 15 r0 r0 imm 0  =>  5d r1 r2 imm 0
+6964-6966 | 6974-6975 | 79 r5 r10 off -360 imm 0 ; 5d r0 r5 imm 0  =>  5d r0 r8 imm 0
+6969-6972 | 6978-6979 | 79 r5 r10 off -360 imm 0 ; 2d r0 r5 imm 0 ; 79 r0 r10 off -360 imm 0  =>  2d r0 r8 imm 0
+6973-6973 | 6980-6981 |   =>  bf r0 r8 off 0 imm 0
+6984-6986 | 6992-6993 | 79 r5 r10 off -360 imm 0 ; 5d r0 r5 imm 0  =>  5d r0 r8 imm 0
+6990-6993 | 6997-6999 | 79 r5 r10 off -360 imm 0 ; 2d r1 r5 imm 0 ; 79 r0 r10 off -360 imm 0  =>  2d r1 r8 imm 0 ; bf r0 r8 off 0 imm 0
+7038-7040 | 7044-7045 | 79 r5 r10 off -360 imm 0 ; 5d r0 r5 imm 0  =>  5d r0 r8 imm 0
+7044-7047 | 7049-7051 | 79 r5 r10 off -360 imm 0 ; 2d r3 r5 imm 0 ; 79 r2 r10 off -360 imm 0  =>  2d r3 r8 imm 0 ; bf r2 r8 off 0 imm 0
+7087-7088 | 7091-7092 | bf r8 r2 off 0 imm 0  =>  7b r10 r2 off -272 imm 0
+7098-7099 | 7102-7103 | bf r8 r1 off 0 imm 0  =>  7b r10 r1 off -272 imm 0
+7104-7106 | 7108-7109 | 79 r0 r10 off -360 imm 0 ; 1d r0 r1 imm 0  =>  1d r8 r1 imm 0
+7123-7124 | 7126-7156 | 7b r10 r0 off -272 imm 0  =>  7b r10 r0 off -136 imm 0 ; 79 r5 r10 off -272 imm 0 ; b7 r0 r0 off 0 imm 1 ; bd r6 r5 imm 0 ; b7 r0 r0 off 0 imm 0 ; 7b r10 r0 off -248 imm 0 ; 79 r5 r10 off -272 imm 0 ; bd r6 r5 imm 0 ; 79 r5 r10 off -272 imm 0 ; bf r1 r6 off 0 imm 0 ; 1f r1 r5 off 0 imm 0 ; 7b r10 r1 off -184 imm 0 ; 05 r0 r0 imm 0 ; 79 r1 r10 off -272 imm 0 ; 1f r1 r6 off 0
+7126-7128 | 7158-7159 | 79 r0 r10 off -120 imm 0 ; 15 r0 r0 imm 0  =>  15 r1 r0 imm 0
+7136-7137 | 7167-7169 | 5d r8 r6 imm 0  =>  79 r0 r10 off -272 imm 0 ; 5d r0 r6 imm 0
+7139-7142 | 7171-7175 | bd r6 r8 imm 0 ; bf r1 r6 off 0 imm 0 ; 1f r1 r8 off 0 imm 0  =>  79 r0 r10 off -184 imm 0 ; 79 r5 r10 off -136 imm 0 ; ad r0 r5 imm 0 ; 79 r1 r10 off -136 imm 0
+7143-7150 | 7176-7178 | bf r1 r8 off 0 imm 0 ; 1f r1 r6 off 0 imm 0 ; 79 r5 r10 off -272 imm 0 ; ad r1 r5 imm 0 ; 79 r1 r10 off -272 imm 0 ; 05 r0 r0 imm 0 ; 79 r0 r10 off -272 imm 0  =>  79 r1 r10 off -184 imm 0 ; 79 r0 r10 off -136 imm 0
+7154-7160 | 7182-7188 | bd r6 r8 imm 0 ; bf r1 r6 off 0 imm 0 ; 1f r1 r8 off 0 imm 0 ; 79 r5 r10 off -272 imm 0 ; ad r1 r5 imm 0 ; 79 r1 r10 off -272 imm 0  =>  79 r0 r10 off -248 imm 0 ; 55 r0 r0 imm 0 ; 79 r0 r10 off -184 imm 0 ; 79 r5 r10 off -136 imm 0 ; ad r0 r5 imm 0 ; 79 r1 r10 off -136 imm 0
+7161-7161 | 7189-7190 |   =>  79 r1 r10 off -184 imm 0
+7166-7167 | 7195-7196 | b7 r8 r0 off 0 imm 0  =>  7a r10 r0 off -208 imm 0
+7168-7173 | 7197-7201 | bf r1 r8 off 0 imm 0 ; 1f r1 r6 off 0 imm 0 ; 79 r5 r10 off -272 imm 0 ; ad r1 r5 imm 0 ; 79 r1 r10 off -272 imm 0  =>  79 r0 r10 off -184 imm 0 ; 79 r5 r10 off -136 imm 0 ; ad r0 r5 imm 0 ; 79 r1 r10 off -136 imm 0
+7174-7174 | 7202-7203 |   =>  79 r1 r10 off -184 imm 0
+7177-7178 | 7206-7207 | b7 r8 r0 off 0 imm 0  =>  7a r10 r0 off -208 imm 0
+7180-7182 | 7209-7210 | 79 r5 r10 off -360 imm 0 ; ad r0 r5 imm 0  =>  ad r0 r8 imm 0
+7184-7185 | 7212-7212 | 79 r1 r10 off -360 imm 0  =>  
+7186-7186 | 7213-7214 |   =>  bf r1 r8 off 0 imm 0
+7196-7196 | 7224-7225 |   =>  27 r2 r0 off 0 imm 10000
+7205-7206 | 7234-7234 | 7b r10 r1 off -136 imm 0  =>  
+7211-7225 | 7239-7265 | 7a r10 r0 off -136 imm 0 ; bf r4 r10 off 0 imm 0 ; 07 r4 r0 off 0 imm -56 ; bf r1 r6 off 0 imm 0 ; 79 r2 r10 off -288 imm 0 ; b7 r3 r0 off 0 imm 10000 ; 85 r0 r1 call ; bf r1 r0 off 0 imm 0 ; 55 r1 r0 imm 0 ; 79 r1 r10 off -56 imm 0 ; b7 r2 r0 off 0 imm 1 ; bd r6 r8 imm 0 ; b7 r2 r0 off 0 imm 0 ; bd r6 r8 imm 0  =>  b7 r1 r0 off 0 imm 0 ; 79 r0 r10 off -184 imm 0 ; 79 r5 r1
+7226-7230 | 7266-7271 | 1f r3 r8 off 0 imm 0 ; 79 r5 r10 off -272 imm 0 ; ad r3 r5 imm 0 ; 79 r3 r10 off -272 imm 0  =>  2f r3 r5 off 0 imm 0 ; 15 r6 r0 imm 0 ; bf r5 r3 off 0 imm 0 ; 3f r5 r6 off 0 imm 0 ; 7b r10 r5 off -192 imm 0
+7231-7234 | 7272-7276 | bf r0 r6 off 0 imm 0 ; 1f r0 r3 off 0 imm 0 ; bf r3 r0 off 0 imm 0  =>  7a r10 r0 off -192 imm 0 ; 79 r0 r10 off -192 imm 0 ; 79 r5 r10 off -288 imm 0 ; 5d r0 r5 imm 0
+7235-7240 | 7277-7287 | bf r3 r8 off 0 imm 0 ; 1f r3 r6 off 0 imm 0 ; 79 r5 r10 off -272 imm 0 ; ad r3 r5 imm 0 ; 79 r3 r10 off -272 imm 0  =>  18 r5 r0 off 0 imm 0 ; 00 r0 r0 off 0 imm 24 ; 7b r7 r5 off 8 imm 0 ; b7 r0 r0 off 0 imm 1 ; 95 r0 r0 imm 0 ; b7 r3 r0 off 0 imm 0 ; 79 r0 r10 off -248 imm 0 ; 55 r0 r0 imm 0 ; bf r5 r6 off 0 imm 0 ; 1f r5 r2 off 0 imm 0
+7241-7245 | 7288-7291 | 0f r3 r6 off 0 imm 0 ; 55 r2 r0 imm 0 ; bf r2 r6 off 0 imm 0 ; 1f r2 r8 off 0 imm 0  =>  0f r2 r6 off 0 imm 0 ; bf r5 r2 off 0 imm 0 ; ad r1 r4 imm 0
+7246-7251 | 7292-7294 | bf r2 r8 off 0 imm 0 ; 1f r2 r6 off 0 imm 0 ; 79 r5 r10 off -272 imm 0 ; ad r2 r5 imm 0 ; 79 r2 r10 off -272 imm 0  =>  bf r4 r1 off 0 imm 0 ; ad r3 r4 imm 0
+7252-7252 | 7295-7297 |   =>  bf r4 r3 off 0 imm 0 ; 15 r4 r0 imm 0
+7253-7258 | 7298-7302 | bf r0 r0 off 0 imm 0 ; 1f r0 r2 off 0 imm 0 ; bf r2 r0 off 0 imm 0 ; 79 r0 r10 off -136 imm 0 ; ad r0 r2 imm 0  =>  ad r0 r6 imm 0 ; bf r6 r5 off 0 imm 0 ; b7 r1 r0 off 0 imm 1 ; 7b r10 r4 off -208 imm 0
+7259-7261 | 7303-7306 | 79 r2 r10 off -136 imm 0 ; ad r1 r2 imm 0  =>  bf r6 r5 off 0 imm 0 ; b7 r1 r0 off 0 imm 0 ; 7b r10 r4 off -208 imm 0
+7262-7270 | 7307-7308 | bf r2 r1 off 0 imm 0 ; 15 r2 r0 imm 0 ; ad r8 r6 imm 0 ; bf r6 r3 off 0 imm 0 ; b7 r1 r0 off 0 imm 1 ; bf r8 r2 off 0 imm 0 ; 05 r0 r0 imm 0 ; bf r6 r3 off 0 imm 0  =>  bf r6 r5 off 0 imm 0
+7271-7276 | 7309-7310 | bf r8 r2 off 0 imm 0 ; 05 r0 r0 imm 0 ; bf r6 r3 off 0 imm 0 ; b7 r1 r0 off 0 imm 0 ; bf r8 r2 off 0 imm 0  =>  7b r10 r4 off -208 imm 0
+7281-7286 | 7315-7316 | 79 r1 r10 off -48 imm 0 ; 7b r7 r1 off 8 imm 0 ; b7 r0 r0 off 0 imm 1 ; 95 r0 r0 imm 0 ; bf r6 r8 off 0 imm 0  =>  79 r6 r10 off -272 imm 0
+7287-7288 | 7317-7318 | b7 r8 r0 off 0 imm 0  =>  7a r10 r0 off -208 imm 0
+7291-7293 | 7321-7324 | a5 r8 r0 imm 10000 ; bf r6 r8 off 0 imm 0  =>  79 r0 r10 off -272 imm 0 ; a5 r0 r0 imm 10000 ; 79 r6 r10 off -272 imm 0
+7294-7295 | 7325-7326 | b7 r8 r0 off 0 imm 0  =>  7a r10 r0 off -208 imm 0
+7299-7300 | 7330-7332 | 7b r10 r8 off -88 imm 0  =>  79 r0 r10 off -208 imm 0 ; 7b r10 r0 off -88 imm 0
+7311-7313 | 7343-7345 | 79 r3 r10 off -360 imm 0 ; bf r4 r8 off 0 imm 0  =>  bf r3 r8 off 0 imm 0 ; 79 r4 r10 off -208 imm 0
+7329-7329 | 7361-7367 |   =>  b7 r0 r0 off 0 imm 1 ; 95 r0 r0 imm 0 ; 7a r7 r0 off 8 imm 110 ; b7 r0 r0 off 0 imm 1 ; 95 r0 r0 imm 0 ; 7a r7 r0 off 8 imm 110
+7560-7561 | 7598-7599 | a5 r1 r0 imm 432  =>  a5 r1 r0 imm 472
+7564-7565 | 7602-7603 | 55 r1 r0 imm 432  =>  55 r1 r0 imm 472
+7716-7717 | 7754-7755 | 7b r10 r0 off -456 imm 0  =>  7b r10 r0 off -400 imm 0
+7719-7720 | 7757-7758 | 7b r10 r0 off -400 imm 0  =>  7b r10 r0 off -408 imm 0
+7722-7723 | 7760-7761 | 7b r10 r0 off -408 imm 0  =>  7b r10 r0 off -416 imm 0
+7725-7726 | 7763-7764 | 7b r10 r0 off -416 imm 0  =>  7b r10 r0 off -424 imm 0
+7728-7729 | 7766-7777 | 7b r10 r0 off -424 imm 0  =>  7b r10 r0 off -432 imm 0 ; 79 r0 r9 off 104 imm 0 ; 7b r10 r0 off -440 imm 0 ; 79 r0 r9 off 112 imm 0 ; 7b r10 r0 off -448 imm 0 ; 79 r0 r9 off 120 imm 0 ; 7b r10 r0 off -456 imm 0 ; 79 r0 r9 off 128 imm 0 ; 7b r10 r0 off -464 imm 0 ; 79 r0 r9 off 96 imm 0 ; 7b r10 r0 off -472 imm 0
+7731-7732 | 7779-7780 | 7b r10 r0 off -432 imm 0  =>  7b r10 r0 off -496 imm 0
+7734-7735 | 7782-7783 | 7b r10 r0 off -440 imm 0  =>  7b r10 r0 off -480 imm 0
+7737-7738 | 7785-7786 | 7b r10 r0 off -448 imm 0  =>  7b r10 r0 off -488 imm 0
+7754-7755 | 7802-7803 | 7b r10 r0 off -464 imm 0  =>  7b r10 r0 off -504 imm 0
+7765-7766 | 7813-7814 | 79 r0 r10 off -464 imm 0  =>  79 r0 r10 off -504 imm 0
+7797-7798 | 7845-7846 | 79 r5 r10 off -456 imm 0  =>  79 r5 r10 off -400 imm 0
+7799-7800 | 7847-7848 | 79 r5 r10 off -400 imm 0  =>  79 r5 r10 off -408 imm 0
+7801-7802 | 7849-7850 | 79 r5 r10 off -408 imm 0  =>  79 r5 r10 off -416 imm 0
+7803-7804 | 7851-7852 | 79 r5 r10 off -416 imm 0  =>  79 r5 r10 off -424 imm 0
+7805-7806 | 7853-7854 | 79 r5 r10 off -424 imm 0  =>  79 r5 r10 off -432 imm 0
+7812-7813 | 7860-7861 | 79 r5 r10 off -432 imm 0  =>  79 r5 r10 off -496 imm 0
+7814-7815 | 7862-7863 | 79 r5 r10 off -440 imm 0  =>  79 r5 r10 off -480 imm 0
+7816-7817 | 7864-7865 | 79 r5 r10 off -448 imm 0  =>  79 r5 r10 off -488 imm 0
+7870-7870 | 7918-7928 |   =>  79 r5 r10 off -440 imm 0 ; 7b r6 r5 off 528 imm 0 ; 79 r5 r10 off -448 imm 0 ; 7b r6 r5 off 536 imm 0 ; 79 r5 r10 off -456 imm 0 ; 7b r6 r5 off 544 imm 0 ; 79 r5 r10 off -464 imm 0 ; 7b r6 r5 off 552 imm 0 ; 79 r5 r10 off -472 imm 0 ; 7b r6 r5 off 560 imm 0
+8165-8166 | 8223-8224 | a5 r1 r0 imm 432  =>  a5 r1 r0 imm 472
+8169-8170 | 8227-8228 | 55 r1 r0 imm 432  =>  55 r1 r0 imm 472
+8269-8270 | 8327-8328 | 7b r10 r0 off -360 imm 0  =>  7b r10 r0 off -304 imm 0
+8272-8273 | 8330-8331 | 7b r10 r0 off -304 imm 0  =>  7b r10 r0 off -312 imm 0
+8275-8276 | 8333-8334 | 7b r10 r0 off -312 imm 0  =>  7b r10 r0 off -320 imm 0
+8278-8279 | 8336-8337 | 7b r10 r0 off -320 imm 0  =>  7b r10 r0 off -328 imm 0
+8281-8282 | 8339-8350 | 7b r10 r0 off -328 imm 0  =>  7b r10 r0 off -336 imm 0 ; 79 r0 r9 off 104 imm 0 ; 7b r10 r0 off -344 imm 0 ; 79 r0 r9 off 112 imm 0 ; 7b r10 r0 off -352 imm 0 ; 79 r0 r9 off 120 imm 0 ; 7b r10 r0 off -360 imm 0 ; 79 r0 r9 off 128 imm 0 ; 7b r10 r0 off -368 imm 0 ; 79 r0 r9 off 96 imm 0 ; 7b r10 r0 off -376 imm 0
+8284-8285 | 8352-8353 | 7b r10 r0 off -336 imm 0  =>  7b r10 r0 off -400 imm 0
+8287-8288 | 8355-8356 | 7b r10 r0 off -344 imm 0  =>  7b r10 r0 off -384 imm 0
+8290-8291 | 8358-8359 | 7b r10 r0 off -352 imm 0  =>  7b r10 r0 off -392 imm 0
+8335-8336 | 8403-8404 | 79 r5 r10 off -360 imm 0  =>  79 r5 r10 off -304 imm 0
+8337-8338 | 8405-8406 | 79 r5 r10 off -304 imm 0  =>  79 r5 r10 off -312 imm 0
+8339-8340 | 8407-8408 | 79 r5 r10 off -312 imm 0  =>  79 r5 r10 off -320 imm 0
+8341-8342 | 8409-8410 | 79 r5 r10 off -320 imm 0  =>  79 r5 r10 off -328 imm 0
+8343-8344 | 8411-8412 | 79 r5 r10 off -328 imm 0  =>  79 r5 r10 off -336 imm 0
+8350-8351 | 8418-8419 | 79 r5 r10 off -336 imm 0  =>  79 r5 r10 off -400 imm 0
+8352-8353 | 8420-8421 | 79 r5 r10 off -344 imm 0  =>  79 r5 r10 off -384 imm 0
+8354-8355 | 8422-8423 | 79 r5 r10 off -352 imm 0  =>  79 r5 r10 off -392 imm 0
+8396-8396 | 8464-8474 |   =>  79 r5 r10 off -344 imm 0 ; 7b r6 r5 off 528 imm 0 ; 79 r5 r10 off -352 imm 0 ; 7b r6 r5 off 536 imm 0 ; 79 r5 r10 off -360 imm 0 ; 7b r6 r5 off 544 imm 0 ; 79 r5 r10 off -368 imm 0 ; 7b r6 r5 off 552 imm 0 ; 79 r5 r10 off -376 imm 0 ; 7b r6 r5 off 560 imm 0
+the same: 8219 of 8561 and 8639
+jump 2000 -> 2135 ; new 2000 -> 2135 ; expected 2136
+jump 2001 -> 2130 ; new 2001 -> 2130 ; expected 2131
+jump 2017 -> 2125 ; new 2017 -> 2125 ; expected 2126
+jump 2068 -> 2117 ; new 2068 -> 2117 ; expected 2118
+jump 2069 -> 2121 ; new 2069 -> 2121 ; expected 2122
+jump 2116 -> 2121 ; new 2116 -> 2121 ; expected 2122
+jump 3972 -> 3978 ; new 3972 -> 3978 ; expected None
+jump 4576 -> 4703 ; new 4576 -> 4703 ; expected 4704
+jump 4577 -> 4699 ; new 4577 -> 4699 ; expected 4700
+jump 4587 -> 4695 ; new 4587 -> 4695 ; expected 4696
+jump 4638 -> 4687 ; new 4638 -> 4687 ; expected 4688
+jump 4639 -> 4691 ; new 4639 -> 4691 ; expected 4692
+jump 4686 -> 4691 ; new 4686 -> 4691 ; expected 4692
+jump 7101 -> 7285 ; new 7105 -> 7315 ; expected None
+jump 7121 -> 7281 ; new 7124 -> 7311 ; expected None
+jump 7133 -> 7136 ; new 7164 -> 7167 ; expected None
+jump 7142 -> 7145 ; new 7175 -> 7177 ; expected None
+jump 7154 -> 7168 ; new 7182 -> None ; expected None
+jump 7155 -> None ; new 7183 -> 7197 ; expected None
+jump 7158 -> 7161 ; new 7186 -> 7189 ; expected 7190
+jump 7190 -> 7211 ; new 7218 -> 7239 ; expected None
+jump 7206 -> 7212 ; new 7234 -> 7240 ; expected None
+jump 7230 -> 7231 ; new 7271 -> 7273 ; expected None
+jump 7234 -> 7242 ; new 7276 -> 7283 ; expected None
+jump 7240 -> 7241 ; new 7287 -> 7290 ; expected None
+jump 7245 -> 7248 ; new 7291 -> 7293 ; expected None
+jump 7251 -> 7252 ; new 7294 -> 7296 ; expected 7297
+jump 7258 -> 7260 ; new 7302 -> 7326 ; expected None
+jump 7261 -> 7263 ; new 7306 -> 7326 ; expected None
+jumps and calls: 1439, of them to another place: 29
+constant data: [] [] the same
+== ewma_oracle
+1407-1408 | 1407-1408 | a5 r1 r0 imm 376  =>  a5 r1 r0 imm 416
+1411-1412 | 1411-1412 | 55 r1 r0 imm 376  =>  55 r1 r0 imm 416
+1451-1451 | 1451-1461 |   =>  bf r1 r9 off 0 imm 0 ; 07 r1 r0 off 0 imm 104 ; bf r2 r6 off 0 imm 0 ; 07 r2 r0 off 0 imm 472 ; 85 r0 r1 call ; bf r1 r0 off 0 imm 0 ; 15 r1 r0 imm 0 ; 79 r1 r9 off 96 imm 0 ; 79 r2 r6 off 504 imm 0 ; 5d r1 r2 imm 0
+1508-1508 | 1518-1519 |   =>  7b r10 r3 off -144 imm 0
+1509-1510 | 1520-1520 | 7b r10 r3 off -144 imm 0  =>  
+1523-1523 | 1533-1534 |   =>  7b r10 r2 off -144 imm 0
+1524-1525 | 1535-1535 | 7b r10 r2 off -144 imm 0  =>  
+1539-1539 | 1549-1550 |   =>  7b r10 r2 off -144 imm 0
+1540-1541 | 1551-1551 | 7b r10 r2 off -144 imm 0  =>  
+1554-1555 | 1564-1566 | 7b r10 r1 off -144 imm 0  =>  7b r10 r2 off -144 imm 0 ; 7b r10 r1 off -152 imm 0
+1556-1557 | 1567-1567 | 7b r10 r2 off -152 imm 0  =>  
+1559-1560 | 1569-1571 | 7b r10 r1 off -144 imm 0  =>  7b r10 r2 off -144 imm 0 ; 7b r10 r1 off -152 imm 0
+1561-1562 | 1572-1572 | 7b r10 r2 off -152 imm 0  =>  
+1564-1565 | 1574-1574 | b7 r1 r0 off 0 imm 0  =>  
+1567-1567 | 1576-1577 |   =>  b7 r1 r0 off 0 imm 0
+1571-1572 | 1581-1581 | b7 r1 r0 off 0 imm 0  =>  
+1574-1574 | 1583-1584 |   =>  b7 r1 r0 off 0 imm 0
+1578-1579 | 1588-1588 | b7 r1 r0 off 0 imm 0  =>  
+1581-1581 | 1590-1591 |   =>  b7 r1 r0 off 0 imm 0
+1592-1593 | 1602-1603 | 79 r0 r10 off -144 imm 0  =>  79 r0 r10 off -152 imm 0
+1639-1640 | 1649-1650 | 79 r0 r10 off -152 imm 0  =>  79 r0 r10 off -144 imm 0
+1661-1662 | 1671-1672 | 7b r10 r0 off -144 imm 0  =>  7b r10 r0 off -152 imm 0
+1675-1676 | 1685-1686 | 79 r0 r10 off -144 imm 0  =>  79 r0 r10 off -152 imm 0
+1747-1747 | 1757-1763 |   =>  b7 r0 r0 off 0 imm 1 ; 95 r0 r0 imm 0 ; 7a r7 r0 off 8 imm 110 ; b7 r0 r0 off 0 imm 1 ; 95 r0 r0 imm 0 ; 7a r7 r0 off 8 imm 110
+1902-1903 | 1918-1919 | a5 r1 r0 imm 376  =>  a5 r1 r0 imm 416
+1906-1907 | 1922-1923 | 55 r1 r0 imm 376  =>  55 r1 r0 imm 416
+1946-1946 | 1962-1972 |   =>  bf r1 r9 off 0 imm 0 ; 07 r1 r0 off 0 imm 104 ; bf r2 r6 off 0 imm 0 ; 07 r2 r0 off 0 imm 472 ; 85 r0 r1 call ; bf r1 r0 off 0 imm 0 ; 15 r1 r0 imm 0 ; 79 r1 r9 off 96 imm 0 ; 79 r2 r6 off 504 imm 0 ; 5d r1 r2 imm 0
+2308-2308 | 2334-2340 |   =>  7a r7 r0 off 8 imm 110 ; b7 r0 r0 off 0 imm 1 ; 95 r0 r0 imm 0 ; 7a r7 r0 off 8 imm 110 ; b7 r0 r0 off 0 imm 1 ; 95 r0 r0 imm 0
+2634-2635 | 2666-2667 | a5 r1 r0 imm 376  =>  a5 r1 r0 imm 416
+2638-2639 | 2670-2671 | 55 r1 r0 imm 376  =>  55 r1 r0 imm 416
+2678-2678 | 2710-2720 |   =>  bf r1 r9 off 0 imm 0 ; 07 r1 r0 off 0 imm 104 ; bf r2 r6 off 0 imm 0 ; 07 r2 r0 off 0 imm 472 ; 85 r0 r1 call ; bf r1 r0 off 0 imm 0 ; 15 r1 r0 imm 0 ; 79 r1 r9 off 96 imm 0 ; 79 r2 r6 off 504 imm 0 ; 5d r1 r2 imm 0
+3114-3114 | 3156-3162 |   =>  7a r7 r0 off 8 imm 110 ; b7 r0 r0 off 0 imm 1 ; 95 r0 r0 imm 0 ; 7a r7 r0 off 8 imm 110 ; b7 r0 r0 off 0 imm 1 ; 95 r0 r0 imm 0
+3264-3265 | 3312-3313 | a5 r1 r0 imm 376  =>  a5 r1 r0 imm 416
+3268-3269 | 3316-3317 | 55 r1 r0 imm 376  =>  55 r1 r0 imm 416
+3303-3303 | 3351-3361 |   =>  bf r1 r9 off 0 imm 0 ; 07 r1 r0 off 0 imm 104 ; bf r2 r6 off 0 imm 0 ; 07 r2 r0 off 0 imm 472 ; 85 r0 r1 call ; bf r1 r0 off 0 imm 0 ; 15 r1 r0 imm 0 ; 79 r1 r9 off 96 imm 0 ; 79 r2 r6 off 504 imm 0 ; 5d r1 r2 imm 0
+3444-3444 | 3502-3508 |   =>  b7 r0 r0 off 0 imm 1 ; 95 r0 r0 imm 0 ; 7a r7 r0 off 8 imm 110 ; b7 r0 r0 off 0 imm 1 ; 95 r0 r0 imm 0 ; 7a r7 r0 off 8 imm 110
+3730-3731 | 3794-3795 | a5 r1 r0 imm 376  =>  a5 r1 r0 imm 416
+3734-3735 | 3798-3799 | 55 r1 r0 imm 376  =>  55 r1 r0 imm 416
+3767-3767 | 3831-3841 |   =>  bf r1 r9 off 0 imm 0 ; 07 r1 r0 off 0 imm 104 ; bf r2 r6 off 0 imm 0 ; 07 r2 r0 off 0 imm 472 ; 85 r0 r1 call ; bf r1 r0 off 0 imm 0 ; 15 r1 r0 imm 0 ; 79 r1 r9 off 96 imm 0 ; 79 r2 r6 off 504 imm 0 ; 5d r1 r2 imm 0
+4027-4027 | 4101-4107 |   =>  7a r7 r0 off 8 imm 110 ; b7 r0 r0 off 0 imm 1 ; 95 r0 r0 imm 0 ; 7a r7 r0 off 8 imm 110 ; b7 r0 r0 off 0 imm 1 ; 95 r0 r0 imm 0
+4193-4194 | 4273-4274 | a5 r1 r0 imm 376  =>  a5 r1 r0 imm 416
+4197-4198 | 4277-4278 | 55 r1 r0 imm 376  =>  55 r1 r0 imm 416
+4235-4235 | 4315-4325 |   =>  bf r1 r9 off 0 imm 0 ; 07 r1 r0 off 0 imm 104 ; bf r2 r6 off 0 imm 0 ; 07 r2 r0 off 0 imm 472 ; 85 r0 r1 call ; bf r1 r0 off 0 imm 0 ; 15 r1 r0 imm 0 ; 79 r1 r9 off 96 imm 0 ; 79 r2 r6 off 504 imm 0 ; 5d r1 r2 imm 0
+4344-4344 | 4434-4435 |   =>  b7 r1 r0 off 0 imm 0
+4345-4346 | 4436-4436 | b7 r1 r0 off 0 imm 0  =>  
+4359-4359 | 4449-4450 |   =>  b7 r1 r0 off 0 imm 0
+4360-4361 | 4451-4451 | b7 r1 r0 off 0 imm 0  =>  
+4375-4375 | 4465-4466 |   =>  b7 r1 r0 off 0 imm 0
+4376-4377 | 4467-4467 | b7 r1 r0 off 0 imm 0  =>  
+4400-4400 | 4490-4491 |   =>  b7 r1 r0 off 0 imm 0
+4402-4403 | 4493-4493 | b7 r1 r0 off 0 imm 0  =>  
+4407-4407 | 4497-4498 |   =>  b7 r1 r0 off 0 imm 0
+4409-4410 | 4500-4500 | b7 r1 r0 off 0 imm 0  =>  
+4414-4414 | 4504-4505 |   =>  b7 r1 r0 off 0 imm 0
+4416-4417 | 4507-4507 | b7 r1 r0 off 0 imm 0  =>  
+4973-4973 | 5063-5069 |   =>  7a r7 r0 off 8 imm 110 ; b7 r0 r0 off 0 imm 1 ; 95 r0 r0 imm 0 ; 7a r7 r0 off 8 imm 110 ; b7 r0 r0 off 0 imm 1 ; 95 r0 r0 imm 0
+5134-5135 | 5230-5231 | a5 r1 r0 imm 376  =>  a5 r1 r0 imm 416
+5138-5139 | 5234-5235 | 55 r1 r0 imm 376  =>  55 r1 r0 imm 416
+5176-5176 | 5272-5282 |   =>  bf r1 r9 off 0 imm 0 ; 07 r1 r0 off 0 imm 104 ; bf r2 r6 off 0 imm 0 ; 07 r2 r0 off 0 imm 472 ; 85 r0 r1 call ; bf r1 r0 off 0 imm 0 ; 15 r1 r0 imm 0 ; 79 r1 r9 off 96 imm 0 ; 79 r2 r6 off 504 imm 0 ; 5d r1 r2 imm 0
+5324-5324 | 5430-5431 |   =>  b7 r1 r0 off 0 imm 0
+5325-5326 | 5432-5432 | b7 r1 r0 off 0 imm 0  =>  
+5335-5335 | 5441-5442 |   =>  b7 r1 r0 off 0 imm 0
+5336-5337 | 5443-5443 | b7 r1 r0 off 0 imm 0  =>  
+5349-5349 | 5455-5456 |   =>  b7 r1 r0 off 0 imm 0
+5350-5351 | 5457-5457 | b7 r1 r0 off 0 imm 0  =>  
+5361-5361 | 5467-5468 |   =>  b7 r1 r0 off 0 imm 0
+5362-5363 | 5469-5469 | b7 r1 r0 off 0 imm 0  =>  
+5409-5409 | 5515-5516 |   =>  b7 r1 r0 off 0 imm 0
+5410-5411 | 5517-5517 | b7 r1 r0 off 0 imm 0  =>  
+5455-5455 | 5561-5562 |   =>  b7 r1 r0 off 0 imm 0
+5456-5457 | 5563-5563 | b7 r1 r0 off 0 imm 0  =>  
+5462-5462 | 5568-5569 |   =>  b7 r1 r0 off 0 imm 0
+5464-5465 | 5571-5571 | b7 r1 r0 off 0 imm 0  =>  
+5467-5467 | 5573-5574 |   =>  b7 r1 r0 off 0 imm 0
+5469-5470 | 5576-5576 | b7 r1 r0 off 0 imm 0  =>  
+5472-5472 | 5578-5579 |   =>  b7 r1 r0 off 0 imm 0
+5474-5475 | 5581-5581 | b7 r1 r0 off 0 imm 0  =>  
+5968-5968 | 6074-6080 |   =>  7a r7 r0 off 8 imm 110 ; b7 r0 r0 off 0 imm 1 ; 95 r0 r0 imm 0 ; 7a r7 r0 off 8 imm 110 ; b7 r0 r0 off 0 imm 1 ; 95 r0 r0 imm 0
+6131-6132 | 6243-6244 | a5 r1 r0 imm 376  =>  a5 r1 r0 imm 416
+6135-6136 | 6247-6248 | 55 r1 r0 imm 376  =>  55 r1 r0 imm 416
+6173-6173 | 6285-6295 |   =>  bf r1 r9 off 0 imm 0 ; 07 r1 r0 off 0 imm 104 ; bf r2 r6 off 0 imm 0 ; 07 r2 r0 off 0 imm 472 ; 85 r0 r1 call ; bf r1 r0 off 0 imm 0 ; 15 r1 r0 imm 0 ; 79 r1 r9 off 96 imm 0 ; 79 r2 r6 off 504 imm 0 ; 5d r1 r2 imm 0
+7042-7042 | 7164-7170 |   =>  7a r7 r0 off 8 imm 110 ; b7 r0 r0 off 0 imm 1 ; 95 r0 r0 imm 0 ; 7a r7 r0 off 8 imm 110 ; b7 r0 r0 off 0 imm 1 ; 95 r0 r0 imm 0
+7203-7204 | 7331-7332 | a5 r1 r0 imm 376  =>  a5 r1 r0 imm 416
+7207-7208 | 7335-7336 | 55 r1 r0 imm 376  =>  55 r1 r0 imm 416
+7240-7240 | 7368-7378 |   =>  bf r1 r9 off 0 imm 0 ; 07 r1 r0 off 0 imm 104 ; bf r2 r6 off 0 imm 0 ; 07 r2 r0 off 0 imm 472 ; 85 r0 r1 call ; bf r1 r0 off 0 imm 0 ; 15 r1 r0 imm 0 ; 79 r1 r9 off 96 imm 0 ; 79 r2 r6 off 504 imm 0 ; 5d r1 r2 imm 0
+7817-7817 | 7955-7961 |   =>  7a r7 r0 off 8 imm 110 ; b7 r0 r0 off 0 imm 1 ; 95 r0 r0 imm 0 ; 7a r7 r0 off 8 imm 110 ; b7 r0 r0 off 0 imm 1 ; 95 r0 r0 imm 0
+8049-8050 | 8193-8194 | a5 r1 r0 imm 376  =>  a5 r1 r0 imm 416
+8053-8054 | 8197-8198 | 55 r1 r0 imm 376  =>  55 r1 r0 imm 416
+8188-8189 | 8332-8343 | 7b r10 r0 off -536 imm 0  =>  7b r10 r0 off -424 imm 0 ; 79 r0 r9 off 104 imm 0 ; 7b r10 r0 off -432 imm 0 ; 79 r0 r9 off 112 imm 0 ; 7b r10 r0 off -440 imm 0 ; 79 r0 r9 off 120 imm 0 ; 7b r10 r0 off -448 imm 0 ; 79 r0 r9 off 128 imm 0 ; 7b r10 r0 off -456 imm 0 ; 79 r0 r9 off 96 imm 0 ; 7b r10 r0 off -464 imm 0
+8191-8192 | 8345-8346 | 7b r10 r0 off -424 imm 0  =>  7b r10 r0 off -576 imm 0
+8194-8195 | 8348-8349 | 7b r10 r0 off -432 imm 0  =>  7b r10 r0 off -472 imm 0
+8197-8198 | 8351-8352 | 7b r10 r0 off -440 imm 0  =>  7b r10 r0 off -480 imm 0
+8200-8201 | 8354-8355 | 7b r10 r0 off -448 imm 0  =>  7b r10 r0 off -488 imm 0
+8203-8204 | 8357-8358 | 7b r10 r0 off -456 imm 0  =>  7b r10 r0 off -496 imm 0
+8206-8207 | 8360-8361 | 7b r10 r0 off -464 imm 0  =>  7b r10 r0 off -504 imm 0
+8209-8210 | 8363-8364 | 7b r10 r0 off -472 imm 0  =>  7b r10 r0 off -512 imm 0
+8215-8216 | 8369-8370 | 7b r10 r0 off -480 imm 0  =>  7b r10 r0 off -520 imm 0
+8218-8219 | 8372-8373 | 7b r10 r0 off -488 imm 0  =>  7b r10 r0 off -528 imm 0
+8221-8222 | 8375-8376 | 7b r10 r0 off -496 imm 0  =>  7b r10 r0 off -536 imm 0
+8224-8225 | 8378-8379 | 7b r10 r0 off -504 imm 0  =>  7b r10 r0 off -544 imm 0
+8227-8228 | 8381-8382 | 7b r10 r0 off -512 imm 0  =>  7b r10 r0 off -552 imm 0
+8230-8231 | 8384-8385 | 7b r10 r0 off -520 imm 0  =>  7b r10 r0 off -560 imm 0
+8233-8234 | 8387-8388 | 7b r10 r0 off -528 imm 0  =>  7b r10 r0 off -568 imm 0
+8253-8254 | 8407-8408 | 7a r10 r0 off -544 imm 1  =>  7a r10 r0 off -584 imm 1
+8255-8256 | 8409-8410 | 7a r10 r0 off -544 imm 0  =>  7a r10 r0 off -584 imm 0
+8270-8271 | 8424-8425 | 79 r0 r10 off -544 imm 0  =>  79 r0 r10 off -584 imm 0
+8292-8293 | 8446-8447 | 7b r10 r0 off -544 imm 0  =>  7b r10 r0 off -584 imm 0
+8299-8300 | 8453-8454 | 79 r0 r10 off -544 imm 0  =>  79 r0 r10 off -584 imm 0
+8354-8356 | 8508-8510 | 7b r10 r0 off -544 imm 0 ; 79 r0 r10 off -544 imm 0  =>  7b r10 r0 off -584 imm 0 ; 79 r0 r10 off -584 imm 0
+8357-8358 | 8511-8512 | 79 r0 r10 off -544 imm 0  =>  79 r0 r10 off -584 imm 0
+8422-8423 | 8576-8577 | 79 r5 r10 off -536 imm 0  =>  79 r5 r10 off -424 imm 0
+8424-8425 | 8578-8579 | 79 r5 r10 off -424 imm 0  =>  79 r5 r10 off -576 imm 0
+8426-8427 | 8580-8581 | 79 r5 r10 off -432 imm 0  =>  79 r5 r10 off -472 imm 0
+8428-8429 | 8582-8583 | 79 r5 r10 off -440 imm 0  =>  79 r5 r10 off -480 imm 0
+8430-8431 | 8584-8585 | 79 r5 r10 off -448 imm 0  =>  79 r5 r10 off -488 imm 0
+8432-8433 | 8586-8587 | 79 r5 r10 off -456 imm 0  =>  79 r5 r10 off -496 imm 0
+8434-8435 | 8588-8589 | 79 r5 r10 off -464 imm 0  =>  79 r5 r10 off -504 imm 0
+8436-8437 | 8590-8591 | 79 r5 r10 off -472 imm 0  =>  79 r5 r10 off -512 imm 0
+8448-8449 | 8602-8603 | 79 r5 r10 off -480 imm 0  =>  79 r5 r10 off -520 imm 0
+8450-8451 | 8604-8605 | 79 r5 r10 off -488 imm 0  =>  79 r5 r10 off -528 imm 0
+8452-8453 | 8606-8607 | 79 r5 r10 off -496 imm 0  =>  79 r5 r10 off -536 imm 0
+8454-8455 | 8608-8609 | 79 r5 r10 off -504 imm 0  =>  79 r5 r10 off -544 imm 0
+8456-8457 | 8610-8611 | 79 r5 r10 off -512 imm 0  =>  79 r5 r10 off -552 imm 0
+8458-8459 | 8612-8613 | 79 r5 r10 off -520 imm 0  =>  79 r5 r10 off -560 imm 0
+8460-8461 | 8614-8615 | 79 r5 r10 off -528 imm 0  =>  79 r5 r10 off -568 imm 0
+8491-8492 | 8645-8646 | 79 r5 r10 off -544 imm 0  =>  79 r5 r10 off -584 imm 0
+8494-8494 | 8648-8658 |   =>  79 r5 r10 off -432 imm 0 ; 7b r6 r5 off 472 imm 0 ; 79 r5 r10 off -440 imm 0 ; 7b r6 r5 off 480 imm 0 ; 79 r5 r10 off -448 imm 0 ; 7b r6 r5 off 488 imm 0 ; 79 r5 r10 off -456 imm 0 ; 7b r6 r5 off 496 imm 0 ; 79 r5 r10 off -464 imm 0 ; 7b r6 r5 off 504 imm 0
+8829-8830 | 8993-8994 | a5 r1 r0 imm 376  =>  a5 r1 r0 imm 416
+8833-8834 | 8997-8998 | 55 r1 r0 imm 376  =>  55 r1 r0 imm 416
+8969-8969 | 9133-9143 |   =>  79 r0 r9 off 104 imm 0 ; 7b r10 r0 off -424 imm 0 ; 79 r0 r9 off 112 imm 0 ; 7b r10 r0 off -432 imm 0 ; 79 r0 r9 off 120 imm 0 ; 7b r10 r0 off -440 imm 0 ; 79 r0 r9 off 128 imm 0 ; 7b r10 r0 off -448 imm 0 ; 79 r0 r9 off 96 imm 0 ; 7b r10 r0 off -456 imm 0
+8971-8971 | 9145-9151 |   =>  7b r10 r0 off -512 imm 0 ; 79 r0 r10 off -192 imm 0 ; 79 r0 r0 off 16 imm 0 ; 7b r10 r0 off -464 imm 0 ; 79 r0 r10 off -192 imm 0 ; 79 r0 r0 off 24 imm 0
+8973-8979 | 9153-9153 | 79 r0 r0 off 16 imm 0 ; 7b r10 r0 off -424 imm 0 ; 79 r0 r10 off -192 imm 0 ; 79 r0 r0 off 24 imm 0 ; 7b r10 r0 off -432 imm 0 ; 79 r0 r10 off -192 imm 0  =>  
+8980-8981 | 9154-9155 | 7b r10 r0 off -440 imm 0  =>  7b r10 r0 off -480 imm 0
+8983-8984 | 9157-9158 | 7b r10 r0 off -448 imm 0  =>  7b r10 r0 off -488 imm 0
+8986-8987 | 9160-9161 | 7b r10 r0 off -456 imm 0  =>  7b r10 r0 off -496 imm 0
+8989-8990 | 9163-9164 | 7b r10 r0 off -464 imm 0  =>  7b r10 r0 off -504 imm 0
+9009-9010 | 9183-9184 | 7a r10 r0 off -480 imm 1  =>  7a r10 r0 off -520 imm 1
+9011-9012 | 9185-9186 | 7a r10 r0 off -480 imm 0  =>  7a r10 r0 off -520 imm 0
+9026-9027 | 9200-9201 | 79 r0 r10 off -480 imm 0  =>  79 r0 r10 off -520 imm 0
+9048-9049 | 9222-9223 | 7b r10 r0 off -480 imm 0  =>  7b r10 r0 off -520 imm 0
+9055-9056 | 9229-9230 | 79 r0 r10 off -480 imm 0  =>  79 r0 r10 off -520 imm 0
+9110-9112 | 9284-9286 | 7b r10 r0 off -480 imm 0 ; 79 r0 r10 off -480 imm 0  =>  7b r10 r0 off -520 imm 0 ; 79 r0 r10 off -520 imm 0
+9113-9114 | 9287-9288 | 79 r0 r10 off -480 imm 0  =>  79 r0 r10 off -520 imm 0
+9180-9180 | 9354-9358 |   =>  79 r5 r10 off -512 imm 0 ; 7b r6 r5 off 176 imm 0 ; 79 r5 r10 off -464 imm 0 ; 7b r6 r5 off 184 imm 0
+9181-9185 | 9359-9359 | 7b r6 r5 off 176 imm 0 ; 79 r5 r10 off -424 imm 0 ; 7b r6 r5 off 184 imm 0 ; 79 r5 r10 off -432 imm 0  =>  
+9186-9187 | 9360-9361 | 79 r5 r10 off -440 imm 0  =>  79 r5 r10 off -480 imm 0
+9188-9189 | 9362-9363 | 79 r5 r10 off -448 imm 0  =>  79 r5 r10 off -488 imm 0
+9190-9191 | 9364-9365 | 79 r5 r10 off -456 imm 0  =>  79 r5 r10 off -496 imm 0
+9192-9193 | 9366-9367 | 79 r5 r10 off -464 imm 0  =>  79 r5 r10 off -504 imm 0
+9204-9204 | 9378-9382 |   =>  79 r5 r10 off -512 imm 0 ; 7b r6 r5 off 272 imm 0 ; 79 r5 r10 off -464 imm 0 ; 7b r6 r5 off 280 imm 0
+9205-9209 | 9383-9383 | 7b r6 r5 off 272 imm 0 ; 79 r5 r10 off -424 imm 0 ; 7b r6 r5 off 280 imm 0 ; 79 r5 r10 off -432 imm 0  =>  
+9210-9211 | 9384-9385 | 79 r5 r10 off -440 imm 0  =>  79 r5 r10 off -480 imm 0
+9212-9213 | 9386-9387 | 79 r5 r10 off -448 imm 0  =>  79 r5 r10 off -488 imm 0
+9214-9215 | 9388-9389 | 79 r5 r10 off -456 imm 0  =>  79 r5 r10 off -496 imm 0
+9216-9217 | 9390-9391 | 79 r5 r10 off -464 imm 0  =>  79 r5 r10 off -504 imm 0
+9247-9248 | 9421-9422 | 79 r5 r10 off -480 imm 0  =>  79 r5 r10 off -520 imm 0
+9250-9250 | 9424-9434 |   =>  79 r5 r10 off -424 imm 0 ; 7b r6 r5 off 472 imm 0 ; 79 r5 r10 off -432 imm 0 ; 7b r6 r5 off 480 imm 0 ; 79 r5 r10 off -440 imm 0 ; 7b r6 r5 off 488 imm 0 ; 79 r5 r10 off -448 imm 0 ; 7b r6 r5 off 496 imm 0 ; 79 r5 r10 off -456 imm 0 ; 7b r6 r5 off 504 imm 0
+the same: 9561 of 9686 and 9870
+jump 1513 -> 1578 ; new 1523 -> 1588 ; expected None
+jump 1515 -> 1571 ; new 1525 -> 1581 ; expected None
+jump 1531 -> 1564 ; new 1541 -> 1574 ; expected None
+jump 1553 -> 1559 ; new 1563 -> 1569 ; expected None
+jump 1945 -> 2305 ; new 1961 -> 2337 ; expected 2331
+jump 2677 -> 3111 ; new 2709 -> 3159 ; expected 3153
+jump 3766 -> 4024 ; new 3830 -> 4104 ; expected 4098
+jump 4234 -> 4970 ; new 4314 -> 5066 ; expected 5060
+jump 4349 -> 4414 ; new 4439 -> 4504 ; expected 4505
+jump 4351 -> 4407 ; new 4441 -> 4497 ; expected 4498
+jump 4367 -> 4400 ; new 4457 -> 4490 ; expected 4491
+jump 5175 -> 5965 ; new 5271 -> 6077 ; expected 6071
+jump 5340 -> 5472 ; new 5446 -> 5578 ; expected 5579
+jump 5341 -> 5467 ; new 5447 -> 5573 ; expected 5574
+jump 5355 -> 5462 ; new 5461 -> 5568 ; expected 5569
+jump 5406 -> 5455 ; new 5512 -> 5561 ; expected 5562
+jump 6172 -> 7039 ; new 6284 -> 7167 ; expected 7161
+jump 7239 -> 7814 ; new 7367 -> 7958 ; expected 7952
+jumps and calls: 1775, of them to another place: 18
+constant data: [] [] the same

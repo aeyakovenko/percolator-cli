@@ -1,0 +1,49 @@
+A stuck: units left, no contract, adapter new: accepted false, mark 50
+A stuck: maxStaleness 1, adapter old: slot +1 accepted true; slot +2: anybody can wind down false, a crank is accepted true
+A stuck: maxStaleness 1, adapter new: slot +1 accepted false; slot +2: anybody can wind down true, a crank is accepted true
+A CU 00: 11853
+A CU 02: 775
+A CU 04: 597
+A CU 05: 1177
+A CU 06: 1926
+A CU 07: 2343
+A CU 10: 2644
+A CU 11: 6413
+A CU 13: 772
+A CU 14: 388
+A CU 16: 538
+A CU 19: 471
+A CU 22: 472
+A CU 26: 461
+A books checked: 260231
+A crank core new adapter new: accepted, empty market: 1630
+A crank core new adapter old: accepted, empty market: 1630
+A exit: calls for one market: 1
+A exit: markets closed: 39780
+A exit: markets ended: 39780
+A exit: withdrawals: 55692
+A exit: worlds left empty: 2652
+A fills held against the data, op 11: 5956
+A old adapter: the frozen mark stays young, no wind-down: 442
+A op 00 yes: 981
+A op 02 yes: 4578
+A op 04 yes: 1318
+A op 05 yes: 6213
+A op 06 yes: 6213
+A op 22 yes: 2943
+A stuck: price back at the mark: accepted: 1326
+A stuck: refused in the very next slot only, accepted and moved one slot later (old: accepted, did not move): 84
+A stuck: slot +1, price at the mark: both accept, same mark: 161
+A stuck: slot +1, price away: both accept, same mark: 426
+A stuck: slot +1, refused at every time (old: accepted, did not move): 442
+A stuck: slot +2, price at the mark: both accept, same mark: 161
+A stuck: slot +2, price away: both accept, same mark: 510
+A stuck: slot +2, refused at every time (old: accepted, did not move): 442
+A stuck: slot +3, price at the mark: both accept, same mark: 161
+A stuck: slot +3, price away: both accept, same mark: 510
+A stuck: slot +3, refused at every time (old: accepted, did not move): 442
+A stuck: too old: opening refused, the two traders can still close together: 1326
+A stuck: too old: wound down by anybody, everybody took his money: 1326
+A stuck: traders closed at the old mark, then the crank jumps to the price: 1326
+A wind-downs by op 14: 39781
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 147 filtered out; finished in 4.16s

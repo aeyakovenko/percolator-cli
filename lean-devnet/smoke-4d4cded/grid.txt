@@ -1,0 +1,72 @@
+A CU 00: 11853
+A CU 02: 780
+A CU 04: 597
+A CU 05: 1177
+A CU 06: 1926
+A CU 22: 472
+A books checked: 854
+A grid new, 10,000 times the old one: a market that can exist, funding 0: ok: 2395183
+A grid new, 10,000 times the old one: a market that can exist, funding 0: refused: 3207094
+A grid new, 10,000 times the old one: a market that can exist, funding from longs: ok: 659005
+A grid new, 10,000 times the old one: a market that can exist, funding from longs: refused: 1114354
+A grid new, 10,000 times the old one: a market that can exist, funding from shorts: ok: 660252
+A grid new, 10,000 times the old one: a market that can exist, funding from shorts: refused: 1114017
+A grid new, 10,000 times the old one: a market that can exist, funding of side 2: refused: 591600
+A grid new, 10,000 times the old one: numbers beyond the rules, funding 0: ok: 47485
+A grid new, 10,000 times the old one: numbers beyond the rules, funding 0: refused: 712534
+A grid new, 10,000 times the old one: numbers beyond the rules, funding from longs: ok: 25556
+A grid new, 10,000 times the old one: numbers beyond the rules, funding from longs: refused: 332436
+A grid new, 10,000 times the old one: numbers beyond the rules, funding from shorts: ok: 25822
+A grid new, 10,000 times the old one: numbers beyond the rules, funding from shorts: refused: 331038
+A grid new, 10,000 times the old one: numbers beyond the rules, funding of side 2: refused: 118866
+A grid new, any: a market that can exist, funding 0: ok: 1880678
+A grid new, any: a market that can exist, funding 0: refused: 2863002
+A grid new, any: a market that can exist, funding from longs, not a multiple of 10,000: ok: 702794
+A grid new, any: a market that can exist, funding from longs, not a multiple of 10,000: refused: 1411022
+A grid new, any: a market that can exist, funding from longs: ok: 197775
+A grid new, any: a market that can exist, funding from longs: refused: 211468
+A grid new, any: a market that can exist, funding from shorts, not a multiple of 10,000: ok: 703156
+A grid new, any: a market that can exist, funding from shorts, not a multiple of 10,000: refused: 1409261
+A grid new, any: a market that can exist, funding from shorts: ok: 196949
+A grid new, any: a market that can exist, funding from shorts: refused: 211706
+A grid new, any: a market that can exist, funding of side 2, not a multiple of 10,000: refused: 703109
+A grid new, any: a market that can exist, funding of side 2: refused: 136865
+A grid new, any: numbers beyond the rules, funding 0: ok: 42615
+A grid new, any: numbers beyond the rules, funding 0: refused: 645706
+A grid new, any: numbers beyond the rules, funding from longs, not a multiple of 10,000: ok: 21032
+A grid new, any: numbers beyond the rules, funding from longs, not a multiple of 10,000: refused: 438667
+A grid new, any: numbers beyond the rules, funding from longs: ok: 6059
+A grid new, any: numbers beyond the rules, funding from longs: refused: 42430
+A grid new, any: numbers beyond the rules, funding from shorts, not a multiple of 10,000: ok: 21408
+A grid new, any: numbers beyond the rules, funding from shorts, not a multiple of 10,000: refused: 436859
+A grid new, any: numbers beyond the rules, funding from shorts: ok: 6084
+A grid new, any: numbers beyond the rules, funding from shorts: refused: 42386
+A grid new, any: numbers beyond the rules, funding of side 2, not a multiple of 10,000: refused: 152850
+A grid new, any: numbers beyond the rules, funding of side 2: refused: 16114
+A grid new: accepted exactly at the limit: 1100545
+A grid old and new differ: only with numbers beyond the rules: 12447
+A grid old and new the same, accepted: 3813303
+A grid old and new the same, refused: 8674245
+A grid old: a market that can exist, funding 0: ok: 2395183
+A grid old: a market that can exist, funding 0: refused: 3207094
+A grid old: a market that can exist, funding from longs: ok: 659005
+A grid old: a market that can exist, funding from longs: refused: 1494638
+A grid old: a market that can exist, funding from shorts: ok: 660252
+A grid old: a market that can exist, funding from shorts: refused: 1493346
+A grid old: a market that can exist, funding of side 2: refused: 718267
+A grid old: accepted exactly at the limit: 675840
+A grid old: numbers beyond the rules, funding 0: ok: 50827
+A grid old: numbers beyond the rules, funding 0: refused: 709192
+A grid old: numbers beyond the rules, funding from longs: ok: 30071
+A grid old: numbers beyond the rules, funding from longs: refused: 447287
+A grid old: numbers beyond the rules, funding from shorts: ok: 30412
+A grid old: numbers beyond the rules, funding from shorts: refused: 445631
+A grid old: numbers beyond the rules, funding of side 2: refused: 158790
+A grid: funding with no contract left: 80244
+A op 00 yes: 33
+A op 02 yes: 160
+A op 04 yes: 160
+A op 05 yes: 201
+A op 06 yes: 201
+A op 22 yes: 99
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 146 filtered out; finished in 93.26s

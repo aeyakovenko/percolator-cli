@@ -1,0 +1,33 @@
+A CU 00: 11853
+A CU 02: 775
+A CU 04: 597
+A CU 05: 1177
+A CU 06: 1926
+A CU 11: 6042
+A CU 22: 472
+A books checked: 966
+A crank core new adapter new: accepted, empty market: 60
+A crank core old adapter old: accepted, empty market: 60
+A fills held against the data, op 11: 24
+A odd new: no step, refused: 210177
+A odd new: no usable price, refused: 6804642
+A odd new: ok, funding: 614413
+A odd new: ok, no funding: 3484125
+A odd new: refused by Core, market worth more than its limit: 432416
+A odd new: refused by Core, more contracts than units on a side (hand-made): 1
+A odd new: refused by Core, same slot: 454226
+A odd old: no step, refused: 104855
+A odd old: no usable price, refused: 6804642
+A odd old: ok, funding: 438749
+A odd old: ok, no funding: 3756278
+A odd old: refused by Core, market worth more than its limit: 432416
+A odd old: refused by Core, more contracts than units on a side (hand-made): 1
+A odd old: refused by Core, same slot: 463059
+A odd: old ok, new refused, the step rounds to 0: 96489
+A op 00 yes: 39
+A op 02 yes: 182
+A op 04 yes: 62
+A op 05 yes: 247
+A op 06 yes: 247
+A op 22 yes: 117
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 147 filtered out; finished in 108.91s

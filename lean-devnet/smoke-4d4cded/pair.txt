@@ -1,0 +1,1134 @@
+test land1::histories ... L1 CU 00: 23853
+L1 CU 02: 780
+L1 CU 04: 1072
+L1 CU 05: 1177
+L1 CU 06: 1926
+L1 CU 07: 6599
+L1 CU 08: 1931
+L1 CU 09: 2046
+L1 CU 10: 16515
+L1 CU 11: 25892
+L1 CU 12: 13263
+L1 CU 13: 973
+L1 CU 14: 388
+L1 CU 15: 16340
+L1 CU 16: 541
+L1 CU 17: 981
+L1 CU 19: 471
+L1 CU 21: 2058
+L1 CU 22: 472
+L1 CU 23: 25761
+L1 CU 24: 1945
+L1 CU 25: 2060
+L1 CU 26: 461
+L1 a market driven through its end true: 2134
+L1 batches false: 2155
+L1 batches true: 212
+L1 books checked: 1275710
+L1 buffer paid: 378
+L1 class a bit of the data no: 5702
+L1 class a bit of the data yes: 1019
+L1 class a forged copy no: 5910
+L1 class an account missing no: 8214
+L1 class an account missing yes: 123
+L1 class an account too many no: 8171
+L1 class an account too many yes: 54
+L1 class an account twice no: 6562
+L1 class an extreme number no: 6005
+L1 class an extreme number yes: 988
+L1 class another account no: 8225
+L1 class another account yes: 119
+L1 class another token program no: 2310
+L1 class data cut or longer no: 7874
+L1 class data cut or longer yes: 417
+L1 class no signature no: 7085
+L1 class of another DEX no: 5857
+L1 class of another DEX yes: 168
+L1 class somebody else signs no: 6305
+L1 class somebody else signs yes: 35
+L1 class the last accounts in another order no: 8179
+L1 class the last accounts in another order yes: 152
+L1 class the same program elsewhere no: 5985
+L1 class two accounts swapped no: 6611
+L1 class two accounts swapped yes: 4
+L1 class writable or not no: 7112
+L1 class writable or not yes: 1023
+L1 crash 06 a forged copy InstructionError(0, ExternalAccountDataModified): 65
+L1 crash 07 a forged copy InstructionError(0, ExternalAccountDataModified): 54
+L1 crash 08 a forged copy InstructionError(0, ExternalAccountDataModified): 22
+L1 crash 09 a forged copy InstructionError(0, ExternalAccountDataModified): 3
+L1 crash 21 a forged copy InstructionError(0, ExternalAccountDataModified): 5
+L1 crash 24 a forged copy InstructionError(0, ExternalAccountDataModified): 21
+L1 crash 25 a forged copy InstructionError(0, ExternalAccountDataModified): 1
+L1 exit one: ended: 2700
+L1 exit: calls for one market: 25
+L1 exit: markets closed: 44400
+L1 exit: markets ended: 41700
+L1 exit: withdrawals: 41891
+L1 exit: worlds left empty: 2700
+L1 fills held against the data, op 11: 13664
+L1 fills held against the data, op 23: 10692
+L1 free money out: 3652
+L1 insurance lent: 5024
+L1 op 00 no: 1052
+L1 op 00 yes: 1350
+L1 op 02 no: 121
+L1 op 02 yes: 7416
+L1 op 04 no: 2585
+L1 op 04 yes: 749630
+L1 op 05 no: 152
+L1 op 05 yes: 9810
+L1 op 06 no: 2241
+L1 op 06 yes: 17799
+L1 op 07 no: 9011
+L1 op 07 yes: 8461
+L1 op 08 no: 1428
+L1 op 08 yes: 2589
+L1 op 09 no: 2395
+L1 op 09 yes: 292
+L1 op 10 no: 928
+L1 op 10 yes: 221169
+L1 op 11 no: 35082
+L1 op 11 yes: 6122
+L1 op 12 no: 8873
+L1 op 12 yes: 879
+L1 op 13 no: 3244
+L1 op 13 yes: 3082
+L1 op 14 no: 1317
+L1 op 14 yes: 1730
+L1 op 15 no: 14535
+L1 op 15 yes: 574
+L1 op 16 no: 4001
+L1 op 16 yes: 1769
+L1 op 17 no: 2568
+L1 op 17 yes: 1140
+L1 op 19 no: 1637
+L1 op 19 yes: 410
+L1 op 21 no: 3084
+L1 op 21 yes: 926
+L1 op 22 yes: 5663
+L1 op 23 no: 27392
+L1 op 23 yes: 4903
+L1 op 24 no: 1872
+L1 op 24 yes: 3592
+L1 op 25 no: 1873
+L1 op 25 yes: 244
+L1 op 26 no: 2486
+L1 op 26 yes: 148
+L1 op 7 accepted, a bit of the data: market missing for 0 closed positions, for 0 open ones: 113
+L1 op 7 accepted, an account too many: market missing for 0 closed positions, for 0 open ones: 54
+L1 op 7 accepted, an extreme number: market missing for 0 closed positions, for 0 open ones: 141
+L1 op 7 accepted, another account: market missing for 0 closed positions, for 0 open ones: 16
+L1 op 7 accepted, another account: market missing for 1 closed positions, for 0 open ones: 1
+L1 op 7 accepted, data cut or longer: market missing for 0 closed positions, for 0 open ones: 91
+L1 op 7 accepted, of another DEX: market missing for 0 closed positions, for 0 open ones: 18
+L1 op 7 accepted, the last accounts in another order: market missing for 0 closed positions, for 0 open ones: 28
+L1 op 7 accepted, two accounts swapped: market missing for 0 closed positions, for 0 open ones: 4
+L1 op 7 accepted, writable or not: market missing for 0 closed positions, for 0 open ones: 262
+L1 orders left in a book false: 1
+L1 orders left in a book true: 10920
+L1 seen: a portfolio with eight positions: 895
+L1 seen: a side that was cut: 40407
+L1 seen: a side worth nothing: 19819
+L1 seen: resolved with a shortfall: 4065
+L1 spoiled 00 no: 658
+L1 spoiled 02 no: 706
+L1 spoiled 02 yes: 121
+L1 spoiled 04 no: 1824
+L1 spoiled 04 yes: 11
+L1 spoiled 05 no: 766
+L1 spoiled 05 yes: 152
+L1 spoiled 06 no: 6644
+L1 spoiled 06 yes: 936
+L1 spoiled 07 no: 10587
+L1 spoiled 07 yes: 728
+L1 spoiled 08 no: 2622
+L1 spoiled 08 yes: 285
+L1 spoiled 09 no: 1855
+L1 spoiled 09 yes: 17
+L1 spoiled 11 no: 28067
+L1 spoiled 11 yes: 710
+L1 spoiled 12 no: 4214
+L1 spoiled 13 no: 1764
+L1 spoiled 13 yes: 11
+L1 spoiled 14 no: 617
+L1 spoiled 14 yes: 4
+L1 spoiled 15 no: 10350
+L1 spoiled 15 yes: 39
+L1 spoiled 16 no: 1733
+L1 spoiled 16 yes: 1
+L1 spoiled 17 no: 1306
+L1 spoiled 19 no: 1120
+L1 spoiled 19 yes: 26
+L1 spoiled 21 no: 2724
+L1 spoiled 21 yes: 70
+L1 spoiled 22 no: 805
+L1 spoiled 22 yes: 151
+L1 spoiled 23 no: 21868
+L1 spoiled 23 yes: 443
+L1 spoiled 24 no: 3314
+L1 spoiled 24 yes: 373
+L1 spoiled 25 no: 1437
+L1 spoiled 25 yes: 19
+L1 spoiled 26 no: 1126
+L1 spoiled 26 yes: 5
+L1 why 00 InstructionError(0, AccountAlreadyInitialized): 1052
+L1 why 02 InstructionError(0, AccountAlreadyInitialized): 121
+L1 why 04 InstructionError(0, Custom(101)): 582
+L1 why 04 InstructionError(0, Custom(103)): 403
+L1 why 04 InstructionError(0, Custom(104)): 960
+L1 why 04 InstructionError(0, Custom(126)): 640
+L1 why 05 InstructionError(0, AccountAlreadyInitialized): 152
+L1 why 06 InstructionError(0, ArithmeticOverflow): 822
+L1 why 06 InstructionError(0, Custom(1)): 281
+L1 why 06 InstructionError(0, Custom(103)): 1130
+L1 why 06 InstructionError(0, Custom(109)): 1
+L1 why 06 InstructionError(0, Custom(4)): 7
+L1 why 07 InstructionError(0, Custom(103)): 4223
+L1 why 07 InstructionError(0, Custom(107)): 633
+L1 why 07 InstructionError(0, Custom(108)): 2433
+L1 why 07 InstructionError(0, Custom(122)): 1722
+L1 why 08 InstructionError(0, ArithmeticOverflow): 59
+L1 why 08 InstructionError(0, Custom(1)): 265
+L1 why 08 InstructionError(0, Custom(101)): 769
+L1 why 08 InstructionError(0, Custom(103)): 335
+L1 why 09 InstructionError(0, Custom(102)): 1056
+L1 why 09 InstructionError(0, Custom(103)): 427
+L1 why 09 InstructionError(0, Custom(108)): 912
+L1 why 10 InstructionError(0, Custom(107)): 927
+L1 why 10 InstructionError(0, Custom(122)): 1
+L1 why 11 InstructionError(0, ArithmeticOverflow): 202
+L1 why 11 InstructionError(0, Custom(101)): 279
+L1 why 11 InstructionError(0, Custom(106)): 727
+L1 why 11 InstructionError(0, Custom(107)): 4997
+L1 why 11 InstructionError(0, Custom(108)): 3841
+L1 why 11 InstructionError(0, Custom(114)): 8216
+L1 why 11 InstructionError(0, Custom(130)): 2855
+L1 why 11 InstructionError(0, InvalidAccountData): 6083
+L1 why 11 InstructionError(0, InvalidArgument): 7877
+L1 why 11 InstructionError(0, InvalidInstructionData): 5
+L1 why 12 InstructionError(0, Custom(106)): 72
+L1 why 12 InstructionError(0, Custom(116)): 8800
+L1 why 12 InstructionError(0, Custom(122)): 1
+L1 why 13 InstructionError(0, Custom(118)): 2614
+L1 why 13 InstructionError(0, Custom(121)): 31
+L1 why 13 InstructionError(0, Custom(122)): 582
+L1 why 13 InstructionError(0, Custom(125)): 17
+L1 why 14 InstructionError(0, Custom(101)): 320
+L1 why 14 InstructionError(0, Custom(105)): 997
+L1 why 15 InstructionError(0, Custom(103)): 550
+L1 why 15 InstructionError(0, Custom(106)): 971
+L1 why 15 InstructionError(0, Custom(107)): 396
+L1 why 15 InstructionError(0, Custom(116)): 9686
+L1 why 15 InstructionError(0, InvalidAccountData): 2849
+L1 why 15 InstructionError(0, InvalidArgument): 83
+L1 why 16 InstructionError(0, Custom(101)): 3855
+L1 why 16 InstructionError(0, Custom(119)): 146
+L1 why 17 InstructionError(0, Custom(101)): 2568
+L1 why 19 InstructionError(0, Custom(119)): 1616
+L1 why 19 InstructionError(0, IllegalOwner): 21
+L1 why 21 InstructionError(0, Custom(102)): 354
+L1 why 21 InstructionError(0, Custom(103)): 1504
+L1 why 21 InstructionError(0, Custom(108)): 1226
+L1 why 23 InstructionError(0, ArithmeticOverflow): 112
+L1 why 23 InstructionError(0, Custom(101)): 71
+L1 why 23 InstructionError(0, Custom(103)): 7
+L1 why 23 InstructionError(0, Custom(106)): 1588
+L1 why 23 InstructionError(0, Custom(107)): 2846
+L1 why 23 InstructionError(0, Custom(108)): 2898
+L1 why 23 InstructionError(0, Custom(114)): 3636
+L1 why 23 InstructionError(0, Custom(130)): 1016
+L1 why 23 InstructionError(0, Custom(201)): 1729
+L1 why 23 InstructionError(0, Custom(301)): 963
+L1 why 23 InstructionError(0, InvalidAccountData): 9637
+L1 why 23 InstructionError(0, InvalidArgument): 2889
+L1 why 24 InstructionError(0, ArithmeticOverflow): 139
+L1 why 24 InstructionError(0, Custom(1)): 325
+L1 why 24 InstructionError(0, Custom(101)): 960
+L1 why 24 InstructionError(0, Custom(103)): 448
+L1 why 25 InstructionError(0, Custom(102)): 857
+L1 why 25 InstructionError(0, Custom(103)): 298
+L1 why 25 InstructionError(0, Custom(108)): 718
+L1 why 26 InstructionError(0, Custom(101)): 2181
+L1 why 26 InstructionError(0, Custom(119)): 300
+L1 why 26 InstructionError(0, IllegalOwner): 5
+L1 wind-downs by op 12: 634
+L1 wind-downs by op 14: 37451
+L1 worlds: 450
+P1 entered, answer InstructionError(0, ArithmeticOverflow): 99024
+P1 entered, answer InstructionError(0, Custom(103)): 282545
+P1 entered, answer InstructionError(0, Custom(104)): 305481
+P1 entered, answer InstructionError(0, Custom(114)): 10844
+P1 entered, answer InstructionError(0, Custom(126)): 107762
+P1 entered, answer ok: 2551227
+P1 histories op 00: calls, ok: 1350
+P1 histories op 00: calls, refused: 1703
+P1 histories op 02: calls, ok: 7537
+P1 histories op 02: calls, refused: 759
+P1 histories op 04: calls, ok: 758951
+P1 histories op 04: calls, refused: 4272
+P1 histories op 04: entered the stretch, ok: 758951
+P1 histories op 04: entered the stretch, refused: 2364
+P1 histories op 05: calls, ok: 9962
+P1 histories op 05: calls, refused: 819
+P1 histories op 06: calls, ok: 18811
+P1 histories op 06: calls, refused: 9142
+P1 histories op 07: calls, ok: 56992
+P1 histories op 07: calls, refused: 20262
+P1 histories op 08: calls, ok: 2874
+P1 histories op 08: calls, refused: 4039
+P1 histories op 09: calls, ok: 13447
+P1 histories op 09: calls, refused: 4242
+P1 histories op 10: calls, ok: 274374
+P1 histories op 10: calls, refused: 1459
+P1 histories op 11: calls, ok: 6842
+P1 histories op 11: calls, refused: 61496
+P1 histories op 12: calls, ok: 1123
+P1 histories op 12: calls, refused: 12972
+P1 histories op 13: calls, ok: 56289
+P1 histories op 13: calls, refused: 4771
+P1 histories op 14: calls, ok: 37451
+P1 histories op 14: calls, refused: 1839
+P1 histories op 15: calls, ok: 613
+P1 histories op 15: calls, refused: 24103
+P1 histories op 16: calls, ok: 39529
+P1 histories op 16: calls, refused: 5491
+P1 histories op 17: calls, ok: 22451
+P1 histories op 17: calls, refused: 3735
+P1 histories op 19: calls, ok: 54955
+P1 histories op 19: calls, refused: 2602
+P1 histories op 21: calls, ok: 18020
+P1 histories op 21: calls, refused: 5795
+P1 histories op 22: calls, ok: 5814
+P1 histories op 22: calls, refused: 706
+P1 histories op 23: calls, ok: 5346
+P1 histories op 23: calls, refused: 47619
+P1 histories op 24: calls, ok: 3965
+P1 histories op 24: calls, refused: 5157
+P1 histories op 25: calls, ok: 6548
+P1 histories op 25: calls, refused: 3304
+P1 histories op 26: calls, ok: 44553
+P1 histories op 26: calls, refused: 3441
+P1 histories other programs: calls, ok: 14481
+P1 histories other programs: calls, refused: 6655
+P1 odd numbers op 00: calls, ok: 106
+P1 odd numbers op 00: calls, refused: 29313
+P1 odd numbers op 01: calls, refused: 7941
+P1 odd numbers op 02: calls, ok: 210
+P1 odd numbers op 02: calls, refused: 741
+P1 odd numbers op 03: calls, refused: 7318
+P1 odd numbers op 04: calls, ok: 1792276
+P1 odd numbers op 04: calls, refused: 862080
+P1 odd numbers op 04: entered the stretch, ok: 1792276
+P1 odd numbers op 04: entered the stretch, refused: 803292
+P1 odd numbers op 05: calls, ok: 564
+P1 odd numbers op 05: calls, refused: 7575
+P1 odd numbers op 06: calls, ok: 280
+P1 odd numbers op 06: calls, refused: 1563
+P1 odd numbers op 07: calls, ok: 748
+P1 odd numbers op 07: calls, refused: 4170
+P1 odd numbers op 08: calls, ok: 33
+P1 odd numbers op 08: calls, refused: 998
+P1 odd numbers op 09: calls, ok: 214
+P1 odd numbers op 09: calls, refused: 915
+P1 odd numbers op 100: calls, refused: 91
+P1 odd numbers op 101: calls, refused: 59
+P1 odd numbers op 102: calls, refused: 54
+P1 odd numbers op 103: calls, refused: 55
+P1 odd numbers op 104: calls, refused: 80
+P1 odd numbers op 105: calls, refused: 63
+P1 odd numbers op 106: calls, refused: 52
+P1 odd numbers op 107: calls, refused: 42
+P1 odd numbers op 108: calls, refused: 64
+P1 odd numbers op 109: calls, refused: 63
+P1 odd numbers op 10: calls, ok: 12988
+P1 odd numbers op 10: calls, refused: 3668
+P1 odd numbers op 110: calls, refused: 50
+P1 odd numbers op 111: calls, refused: 73
+P1 odd numbers op 112: calls, refused: 88
+P1 odd numbers op 113: calls, refused: 69
+P1 odd numbers op 114: calls, refused: 63
+P1 odd numbers op 115: calls, refused: 56
+P1 odd numbers op 116: calls, refused: 71
+P1 odd numbers op 117: calls, refused: 34
+P1 odd numbers op 118: calls, refused: 58
+P1 odd numbers op 119: calls, refused: 59
+P1 odd numbers op 11: calls, ok: 239
+P1 odd numbers op 11: calls, refused: 3818
+P1 odd numbers op 120: calls, refused: 63
+P1 odd numbers op 121: calls, refused: 61
+P1 odd numbers op 122: calls, refused: 53
+P1 odd numbers op 123: calls, refused: 57
+P1 odd numbers op 124: calls, refused: 73
+P1 odd numbers op 125: calls, refused: 47
+P1 odd numbers op 126: calls, refused: 60
+P1 odd numbers op 127: calls, refused: 176
+P1 odd numbers op 128: calls, refused: 650
+P1 odd numbers op 129: calls, refused: 137
+P1 odd numbers op 12: calls, ok: 51
+P1 odd numbers op 12: calls, refused: 1253
+P1 odd numbers op 130: calls, refused: 251
+P1 odd numbers op 131: calls, refused: 61
+P1 odd numbers op 132: calls, refused: 171
+P1 odd numbers op 133: calls, refused: 51
+P1 odd numbers op 134: calls, refused: 70
+P1 odd numbers op 135: calls, refused: 62
+P1 odd numbers op 136: calls, refused: 80
+P1 odd numbers op 137: calls, refused: 59
+P1 odd numbers op 138: calls, refused: 50
+P1 odd numbers op 139: calls, refused: 48
+P1 odd numbers op 13: calls, ok: 2078
+P1 odd numbers op 13: calls, refused: 1951
+P1 odd numbers op 140: calls, refused: 61
+P1 odd numbers op 141: calls, refused: 71
+P1 odd numbers op 142: calls, refused: 59
+P1 odd numbers op 143: calls, refused: 52
+P1 odd numbers op 144: calls, refused: 94
+P1 odd numbers op 145: calls, refused: 50
+P1 odd numbers op 146: calls, refused: 60
+P1 odd numbers op 147: calls, refused: 57
+P1 odd numbers op 148: calls, refused: 56
+P1 odd numbers op 149: calls, refused: 49
+P1 odd numbers op 14: calls, ok: 2307
+P1 odd numbers op 14: calls, refused: 350
+P1 odd numbers op 150: calls, refused: 48
+P1 odd numbers op 151: calls, refused: 52
+P1 odd numbers op 152: calls, refused: 71
+P1 odd numbers op 153: calls, refused: 66
+P1 odd numbers op 154: calls, refused: 59
+P1 odd numbers op 155: calls, refused: 49
+P1 odd numbers op 156: calls, refused: 68
+P1 odd numbers op 157: calls, refused: 56
+P1 odd numbers op 158: calls, refused: 75
+P1 odd numbers op 159: calls, refused: 71
+P1 odd numbers op 15: calls, ok: 5
+P1 odd numbers op 15: calls, refused: 1722
+P1 odd numbers op 160: calls, refused: 7060
+P1 odd numbers op 161: calls, refused: 67
+P1 odd numbers op 162: calls, refused: 68
+P1 odd numbers op 163: calls, refused: 59
+P1 odd numbers op 164: calls, refused: 65
+P1 odd numbers op 165: calls, refused: 62
+P1 odd numbers op 166: calls, refused: 48
+P1 odd numbers op 167: calls, refused: 50
+P1 odd numbers op 168: calls, refused: 58
+P1 odd numbers op 169: calls, refused: 63
+P1 odd numbers op 16: calls, ok: 1738
+P1 odd numbers op 16: calls, refused: 1634
+P1 odd numbers op 170: calls, refused: 39
+P1 odd numbers op 171: calls, refused: 54
+P1 odd numbers op 172: calls, refused: 70
+P1 odd numbers op 173: calls, refused: 56
+P1 odd numbers op 174: calls, refused: 53
+P1 odd numbers op 175: calls, refused: 64
+P1 odd numbers op 176: calls, refused: 90
+P1 odd numbers op 177: calls, refused: 48
+P1 odd numbers op 178: calls, refused: 58
+P1 odd numbers op 179: calls, refused: 62
+P1 odd numbers op 17: calls, ok: 1109
+P1 odd numbers op 17: calls, refused: 711
+P1 odd numbers op 180: calls, refused: 65
+P1 odd numbers op 181: calls, refused: 55
+P1 odd numbers op 182: calls, refused: 63
+P1 odd numbers op 183: calls, refused: 50
+P1 odd numbers op 184: calls, refused: 72
+P1 odd numbers op 185: calls, refused: 59
+P1 odd numbers op 186: calls, refused: 66
+P1 odd numbers op 187: calls, refused: 51
+P1 odd numbers op 188: calls, refused: 78
+P1 odd numbers op 189: calls, refused: 53
+P1 odd numbers op 18: calls, refused: 78
+P1 odd numbers op 190: calls, refused: 69
+P1 odd numbers op 191: calls, refused: 63
+P1 odd numbers op 192: calls, refused: 121
+P1 odd numbers op 193: calls, refused: 121
+P1 odd numbers op 194: calls, refused: 69
+P1 odd numbers op 195: calls, refused: 71
+P1 odd numbers op 196: calls, refused: 61
+P1 odd numbers op 197: calls, refused: 60
+P1 odd numbers op 198: calls, refused: 60
+P1 odd numbers op 199: calls, refused: 67
+P1 odd numbers op 19: calls, ok: 603
+P1 odd numbers op 19: calls, refused: 2924
+P1 odd numbers op 200: calls, refused: 88
+P1 odd numbers op 201: calls, refused: 74
+P1 odd numbers op 202: calls, refused: 64
+P1 odd numbers op 203: calls, refused: 45
+P1 odd numbers op 204: calls, refused: 55
+P1 odd numbers op 205: calls, refused: 57
+P1 odd numbers op 206: calls, refused: 52
+P1 odd numbers op 207: calls, refused: 51
+P1 odd numbers op 208: calls, refused: 83
+P1 odd numbers op 209: calls, refused: 59
+P1 odd numbers op 20: calls, refused: 195
+P1 odd numbers op 210: calls, refused: 61
+P1 odd numbers op 211: calls, refused: 47
+P1 odd numbers op 212: calls, refused: 69
+P1 odd numbers op 213: calls, refused: 47
+P1 odd numbers op 214: calls, refused: 71
+P1 odd numbers op 215: calls, refused: 54
+P1 odd numbers op 216: calls, refused: 75
+P1 odd numbers op 217: calls, refused: 62
+P1 odd numbers op 218: calls, refused: 49
+P1 odd numbers op 219: calls, refused: 59
+P1 odd numbers op 21: calls, ok: 228
+P1 odd numbers op 21: calls, refused: 1066
+P1 odd numbers op 220: calls, refused: 64
+P1 odd numbers op 221: calls, refused: 57
+P1 odd numbers op 222: calls, refused: 52
+P1 odd numbers op 223: calls, refused: 48
+P1 odd numbers op 224: calls, refused: 125
+P1 odd numbers op 225: calls, refused: 57
+P1 odd numbers op 226: calls, refused: 64
+P1 odd numbers op 227: calls, refused: 46
+P1 odd numbers op 228: calls, refused: 54
+P1 odd numbers op 229: calls, refused: 74
+P1 odd numbers op 22: calls, ok: 407
+P1 odd numbers op 22: calls, refused: 106
+P1 odd numbers op 230: calls, refused: 51
+P1 odd numbers op 231: calls, refused: 52
+P1 odd numbers op 232: calls, refused: 81
+P1 odd numbers op 233: calls, refused: 66
+P1 odd numbers op 234: calls, refused: 48
+P1 odd numbers op 235: calls, refused: 74
+P1 odd numbers op 236: calls, refused: 70
+P1 odd numbers op 237: calls, refused: 46
+P1 odd numbers op 238: calls, refused: 72
+P1 odd numbers op 239: calls, refused: 64
+P1 odd numbers op 23: calls, ok: 170
+P1 odd numbers op 23: calls, refused: 2871
+P1 odd numbers op 240: calls, refused: 80
+P1 odd numbers op 241: calls, refused: 58
+P1 odd numbers op 242: calls, refused: 61
+P1 odd numbers op 243: calls, refused: 69
+P1 odd numbers op 244: calls, refused: 65
+P1 odd numbers op 245: calls, refused: 52
+P1 odd numbers op 246: calls, refused: 54
+P1 odd numbers op 247: calls, refused: 72
+P1 odd numbers op 248: calls, refused: 80
+P1 odd numbers op 249: calls, refused: 54
+P1 odd numbers op 24: calls, ok: 57
+P1 odd numbers op 24: calls, refused: 556
+P1 odd numbers op 250: calls, refused: 56
+P1 odd numbers op 251: calls, refused: 52
+P1 odd numbers op 252: calls, refused: 68
+P1 odd numbers op 253: calls, refused: 74
+P1 odd numbers op 254: calls, refused: 88
+P1 odd numbers op 255: calls, refused: 14157
+P1 odd numbers op 25: calls, ok: 106
+P1 odd numbers op 25: calls, refused: 640
+P1 odd numbers op 26: calls, ok: 1794
+P1 odd numbers op 26: calls, refused: 1002
+P1 odd numbers op 27: calls, refused: 56
+P1 odd numbers op 28: calls, refused: 71
+P1 odd numbers op 29: calls, refused: 44
+P1 odd numbers op 30: calls, refused: 57
+P1 odd numbers op 31: calls, refused: 182
+P1 odd numbers op 32: calls, refused: 714
+P1 odd numbers op 33: calls, refused: 72
+P1 odd numbers op 34: calls, refused: 61
+P1 odd numbers op 35: calls, refused: 64
+P1 odd numbers op 36: calls, refused: 170
+P1 odd numbers op 37: calls, refused: 64
+P1 odd numbers op 38: calls, refused: 63
+P1 odd numbers op 39: calls, refused: 74
+P1 odd numbers op 40: calls, refused: 78
+P1 odd numbers op 41: calls, refused: 51
+P1 odd numbers op 42: calls, refused: 40
+P1 odd numbers op 43: calls, refused: 65
+P1 odd numbers op 44: calls, refused: 70
+P1 odd numbers op 45: calls, refused: 65
+P1 odd numbers op 46: calls, refused: 77
+P1 odd numbers op 47: calls, refused: 67
+P1 odd numbers op 48: calls, refused: 87
+P1 odd numbers op 49: calls, refused: 72
+P1 odd numbers op 50: calls, refused: 83
+P1 odd numbers op 51: calls, refused: 56
+P1 odd numbers op 52: calls, refused: 64
+P1 odd numbers op 53: calls, refused: 56
+P1 odd numbers op 54: calls, refused: 62
+P1 odd numbers op 55: calls, refused: 58
+P1 odd numbers op 56: calls, refused: 82
+P1 odd numbers op 57: calls, refused: 66
+P1 odd numbers op 58: calls, refused: 63
+P1 odd numbers op 59: calls, refused: 59
+P1 odd numbers op 60: calls, refused: 56
+P1 odd numbers op 61: calls, refused: 62
+P1 odd numbers op 62: calls, refused: 66
+P1 odd numbers op 63: calls, refused: 176
+P1 odd numbers op 64: calls, refused: 575
+P1 odd numbers op 65: calls, refused: 196
+P1 odd numbers op 66: calls, refused: 69
+P1 odd numbers op 67: calls, refused: 59
+P1 odd numbers op 68: calls, refused: 187
+P1 odd numbers op 69: calls, refused: 57
+P1 odd numbers op 70: calls, refused: 76
+P1 odd numbers op 71: calls, refused: 63
+P1 odd numbers op 72: calls, refused: 64
+P1 odd numbers op 73: calls, refused: 51
+P1 odd numbers op 74: calls, refused: 66
+P1 odd numbers op 75: calls, refused: 66
+P1 odd numbers op 76: calls, refused: 74
+P1 odd numbers op 77: calls, refused: 67
+P1 odd numbers op 78: calls, refused: 56
+P1 odd numbers op 79: calls, refused: 65
+P1 odd numbers op 80: calls, refused: 89
+P1 odd numbers op 81: calls, refused: 61
+P1 odd numbers op 82: calls, refused: 65
+P1 odd numbers op 83: calls, refused: 60
+P1 odd numbers op 84: calls, refused: 65
+P1 odd numbers op 85: calls, refused: 52
+P1 odd numbers op 86: calls, refused: 57
+P1 odd numbers op 87: calls, refused: 64
+P1 odd numbers op 88: calls, refused: 92
+P1 odd numbers op 89: calls, refused: 45
+P1 odd numbers op 90: calls, refused: 60
+P1 odd numbers op 91: calls, refused: 54
+P1 odd numbers op 92: calls, refused: 54
+P1 odd numbers op 93: calls, refused: 78
+P1 odd numbers op 94: calls, refused: 58
+P1 odd numbers op 95: calls, refused: 46
+P1 odd numbers op 96: calls, refused: 129
+P1 odd numbers op 97: calls, refused: 64
+P1 odd numbers op 98: calls, refused: 64
+P1 odd numbers op 99: calls, refused: 63
+P1 odd numbers other programs: calls, refused: 894
+P1 odd: a market that cannot exist, result InstructionError(0, Custom(104)) against InstructionError(0, ArithmeticOverflow): 140
+P1 odd: a market that cannot exist, result InstructionError(0, Custom(114)) against InstructionError(0, ArithmeticOverflow): 26
+P1 odd: a market that cannot exist, result ok against InstructionError(0, ArithmeticOverflow): 2359
+P1 op 04 histories: funding 0, side 0, ok: 715976
+P1 op 04 histories: funding 0, side 0, refused: 432
+P1 op 04 histories: funding 0, side 1, ok: 15
+P1 op 04 histories: funding 0, side 1, refused: 1003
+P1 op 04 histories: funding 0, side 2, refused: 998
+P1 op 04 histories: funding above 0, side 0, ok: 21331
+P1 op 04 histories: funding above 0, side 0, refused: 189
+P1 op 04 histories: funding above 0, side 0, refused, times 10,000 does not fit: 186
+P1 op 04 histories: funding above 0, side 1, ok: 21629
+P1 op 04 histories: funding above 0, side 1, refused: 336
+P1 op 04 histories: funding above 0, side 1, refused, times 10,000 does not fit: 322
+P1 op 04 histories: funding above 0, side 2, refused: 351
+P1 op 04 histories: funding above 0, side 2, refused, times 10,000 does not fit: 328
+P1 op 04 odd numbers: funding 0, side 0, ok: 1708550
+P1 op 04 odd numbers: funding 0, side 0, refused: 503130
+P1 op 04 odd numbers: funding 0, side 1, ok: 2073
+P1 op 04 odd numbers: funding 0, side 1, refused: 15334
+P1 op 04 odd numbers: funding 0, side 2, refused: 41149
+P1 op 04 odd numbers: funding above 0, side 0, ok: 40911
+P1 op 04 odd numbers: funding above 0, side 0, refused: 110242
+P1 op 04 odd numbers: funding above 0, side 0, refused, times 10,000 does not fit: 9579
+P1 op 04 odd numbers: funding above 0, side 1, ok: 40742
+P1 op 04 odd numbers: funding above 0, side 1, refused: 18483
+P1 op 04 odd numbers: funding above 0, side 1, refused, times 10,000 does not fit: 897
+P1 op 04 odd numbers: funding above 0, side 2, refused: 140957
+P1 op 04 odd numbers: funding above 0, side 2, refused, times 10,000 does not fit: 21856
+P1 units op 00 ok: new - old = +0: 1456
+P1 units op 00 refused: new - old = +0: 31016
+P1 units op 01 refused: new - old = +0: 7941
+P1 units op 02 ok: new - old = +0: 7747
+P1 units op 02 refused: new - old = +0: 1500
+P1 units op 03 refused: new - old = +0: 7318
+P1 units op 04 refused: new - old = +0: 60696
+P1 units op 04 through the stretch, ok: new - old = +141: 32
+P1 units op 04 through the stretch, ok: new - old = +142: 1
+P1 units op 04 through the stretch, ok: new - old = +143: 1
+P1 units op 04 through the stretch, ok: new - old = +144: 38
+P1 units op 04 through the stretch, ok: new - old = +145: 5015
+P1 units op 04 through the stretch, ok: new - old = +146: 5190
+P1 units op 04 through the stretch, ok: new - old = +147: 140
+P1 units op 04 through the stretch, ok: new - old = +148: 3
+P1 units op 04 through the stretch, ok: new - old = +149: 672
+P1 units op 04 through the stretch, ok: new - old = +150: 1
+P1 units op 04 through the stretch, ok: new - old = +151: 105
+P1 units op 04 through the stretch, ok: new - old = +152: 707
+P1 units op 04 through the stretch, ok: new - old = +153: 8992
+P1 units op 04 through the stretch, ok: new - old = +154: 6795
+P1 units op 04 through the stretch, ok: new - old = +155: 527
+P1 units op 04 through the stretch, ok: new - old = +156: 618
+P1 units op 04 through the stretch, ok: new - old = +157: 151
+P1 units op 04 through the stretch, ok: new - old = +158: 392
+P1 units op 04 through the stretch, ok: new - old = +159: 1177
+P1 units op 04 through the stretch, ok: new - old = +160: 14
+P1 units op 04 through the stretch, ok: new - old = +162: 84
+P1 units op 04 through the stretch, ok: new - old = +195: 9
+P1 units op 04 through the stretch, ok: new - old = +196: 762
+P1 units op 04 through the stretch, ok: new - old = +197: 750
+P1 units op 04 through the stretch, ok: new - old = +198: 13
+P1 units op 04 through the stretch, ok: new - old = +20: 1347853
+P1 units op 04 through the stretch, ok: new - old = +200: 91
+P1 units op 04 through the stretch, ok: new - old = +201: 1
+P1 units op 04 through the stretch, ok: new - old = +202: 19
+P1 units op 04 through the stretch, ok: new - old = +203: 201
+P1 units op 04 through the stretch, ok: new - old = +204: 2928
+P1 units op 04 through the stretch, ok: new - old = +205: 1818
+P1 units op 04 through the stretch, ok: new - old = +206: 145
+P1 units op 04 through the stretch, ok: new - old = +207: 185
+P1 units op 04 through the stretch, ok: new - old = +208: 27
+P1 units op 04 through the stretch, ok: new - old = +209: 120
+P1 units op 04 through the stretch, ok: new - old = +21: 39853
+P1 units op 04 through the stretch, ok: new - old = +210: 330
+P1 units op 04 through the stretch, ok: new - old = +211: 3
+P1 units op 04 through the stretch, ok: new - old = +213: 18
+P1 units op 04 through the stretch, ok: new - old = +22: 430673
+P1 units op 04 through the stretch, ok: new - old = +23: 183012
+P1 units op 04 through the stretch, ok: new - old = +24: 11718
+P1 units op 04 through the stretch, ok: new - old = +25: 29380
+P1 units op 04 through the stretch, ok: new - old = +26: 55
+P1 units op 04 through the stretch, ok: new - old = +27: 9190
+P1 units op 04 through the stretch, ok: new - old = +28: 11521
+P1 units op 04 through the stretch, ok: new - old = +29: 100962
+P1 units op 04 through the stretch, ok: new - old = +30: 41588
+P1 units op 04 through the stretch, ok: new - old = +31: 323
+P1 units op 04 through the stretch, ok: new - old = +32: 4281
+P1 units op 04 through the stretch, ok: new - old = +33: 3563
+P1 units op 04 through the stretch, ok: new - old = +34: 42
+P1 units op 04 through the stretch, ok: new - old = +35: 942
+P1 units op 04 through the stretch, ok: new - old = +36: 11077
+P1 units op 04 through the stretch, ok: new - old = +37: 137217
+P1 units op 04 through the stretch, ok: new - old = +38: 85733
+P1 units op 04 through the stretch, ok: new - old = +39: 6131
+P1 units op 04 through the stretch, ok: new - old = +40: 8412
+P1 units op 04 through the stretch, ok: new - old = +41: 650
+P1 units op 04 through the stretch, ok: new - old = +42: 4528
+P1 units op 04 through the stretch, ok: new - old = +43: 8089
+P1 units op 04 through the stretch, ok: new - old = +44: 114
+P1 units op 04 through the stretch, ok: new - old = +45: 10
+P1 units op 04 through the stretch, ok: new - old = +46: 537
+P1 units op 04 through the stretch, ok: new - old = +51: 15
+P1 units op 04 through the stretch, ok: new - old = +54: 2
+P1 units op 04 through the stretch, ok: new - old = +76: 4
+P1 units op 04 through the stretch, ok: new - old = +77: 4
+P1 units op 04 through the stretch, ok: new - old = +78: 43
+P1 units op 04 through the stretch, ok: new - old = +79: 1376
+P1 units op 04 through the stretch, ok: new - old = +80: 8976
+P1 units op 04 through the stretch, ok: new - old = +81: 3016
+P1 units op 04 through the stretch, ok: new - old = +82: 12
+P1 units op 04 through the stretch, ok: new - old = +83: 401
+P1 units op 04 through the stretch, ok: new - old = +84: 199
+P1 units op 04 through the stretch, ok: new - old = +85: 4
+P1 units op 04 through the stretch, ok: new - old = +86: 83
+P1 units op 04 through the stretch, ok: new - old = +87: 1172
+P1 units op 04 through the stretch, ok: new - old = +88: 11100
+P1 units op 04 through the stretch, ok: new - old = +89: 6793
+P1 units op 04 through the stretch, ok: new - old = +90: 590
+P1 units op 04 through the stretch, ok: new - old = +91: 719
+P1 units op 04 through the stretch, ok: new - old = +92: 51
+P1 units op 04 through the stretch, ok: new - old = +93: 386
+P1 units op 04 through the stretch, ok: new - old = +94: 684
+P1 units op 04 through the stretch, ok: new - old = +95: 20
+P1 units op 04 through the stretch, ok: new - old = +97: 48
+P1 units op 04 through the stretch, refused: new - old = +1: 107762
+P1 units op 04 through the stretch, refused: new - old = +10: 3847
+P1 units op 04 through the stretch, refused: new - old = +12: 3921
+P1 units op 04 through the stretch, refused: new - old = +124: 2
+P1 units op 04 through the stretch, refused: new - old = +126: 136
+P1 units op 04 through the stretch, refused: new - old = +13: 3592
+P1 units op 04 through the stretch, refused: new - old = +132: 597
+P1 units op 04 through the stretch, refused: new - old = +134: 869
+P1 units op 04 through the stretch, refused: new - old = +137: 92
+P1 units op 04 through the stretch, refused: new - old = +139: 6
+P1 units op 04 through the stretch, refused: new - old = +14: 110
+P1 units op 04 through the stretch, refused: new - old = +141: 2
+P1 units op 04 through the stretch, refused: new - old = +142: 1
+P1 units op 04 through the stretch, refused: new - old = +143: 32
+P1 units op 04 through the stretch, refused: new - old = +144: 102
+P1 units op 04 through the stretch, refused: new - old = +145: 17
+P1 units op 04 through the stretch, refused: new - old = +146: 9
+P1 units op 04 through the stretch, refused: new - old = +147: 909
+P1 units op 04 through the stretch, refused: new - old = +148: 7
+P1 units op 04 through the stretch, refused: new - old = +149: 2
+P1 units op 04 through the stretch, refused: new - old = +15: 68
+P1 units op 04 through the stretch, refused: new - old = +150: 19
+P1 units op 04 through the stretch, refused: new - old = +151: 56
+P1 units op 04 through the stretch, refused: new - old = +152: 136
+P1 units op 04 through the stretch, refused: new - old = +153: 8
+P1 units op 04 through the stretch, refused: new - old = +155: 626
+P1 units op 04 through the stretch, refused: new - old = +156: 7
+P1 units op 04 through the stretch, refused: new - old = +157: 556
+P1 units op 04 through the stretch, refused: new - old = +159: 1
+P1 units op 04 through the stretch, refused: new - old = +16: 19748
+P1 units op 04 through the stretch, refused: new - old = +17: 2124
+P1 units op 04 through the stretch, refused: new - old = +177: 27
+P1 units op 04 through the stretch, refused: new - old = +18: 12936
+P1 units op 04 through the stretch, refused: new - old = +183: 152
+P1 units op 04 through the stretch, refused: new - old = +185: 227
+P1 units op 04 through the stretch, refused: new - old = +188: 24
+P1 units op 04 through the stretch, refused: new - old = +19: 3760
+P1 units op 04 through the stretch, refused: new - old = +190: 1
+P1 units op 04 through the stretch, refused: new - old = +192: 1
+P1 units op 04 through the stretch, refused: new - old = +194: 6
+P1 units op 04 through the stretch, refused: new - old = +195: 26
+P1 units op 04 through the stretch, refused: new - old = +196: 1
+P1 units op 04 through the stretch, refused: new - old = +197: 1
+P1 units op 04 through the stretch, refused: new - old = +198: 195
+P1 units op 04 through the stretch, refused: new - old = +199: 1
+P1 units op 04 through the stretch, refused: new - old = +2: 54617
+P1 units op 04 through the stretch, refused: new - old = +20: 1097
+P1 units op 04 through the stretch, refused: new - old = +201: 6
+P1 units op 04 through the stretch, refused: new - old = +202: 15
+P1 units op 04 through the stretch, refused: new - old = +203: 36
+P1 units op 04 through the stretch, refused: new - old = +206: 162
+P1 units op 04 through the stretch, refused: new - old = +207: 4
+P1 units op 04 through the stretch, refused: new - old = +208: 125
+P1 units op 04 through the stretch, refused: new - old = +21: 2115
+P1 units op 04 through the stretch, refused: new - old = +22: 122
+P1 units op 04 through the stretch, refused: new - old = +23: 70
+P1 units op 04 through the stretch, refused: new - old = +24: 8473
+P1 units op 04 through the stretch, refused: new - old = +25: 16
+P1 units op 04 through the stretch, refused: new - old = +26: 8056
+P1 units op 04 through the stretch, refused: new - old = +27: 201
+P1 units op 04 through the stretch, refused: new - old = +28: 939
+P1 units op 04 through the stretch, refused: new - old = +29: 118
+P1 units op 04 through the stretch, refused: new - old = +3: 333061
+P1 units op 04 through the stretch, refused: new - old = +30: 38
+P1 units op 04 through the stretch, refused: new - old = +31: 7973
+P1 units op 04 through the stretch, refused: new - old = +32: 30
+P1 units op 04 through the stretch, refused: new - old = +33: 40
+P1 units op 04 through the stretch, refused: new - old = +34: 126
+P1 units op 04 through the stretch, refused: new - old = +35: 566
+P1 units op 04 through the stretch, refused: new - old = +36: 947
+P1 units op 04 through the stretch, refused: new - old = +37: 54
+P1 units op 04 through the stretch, refused: new - old = +39: 4842
+P1 units op 04 through the stretch, refused: new - old = +4: 189282
+P1 units op 04 through the stretch, refused: new - old = +40: 85
+P1 units op 04 through the stretch, refused: new - old = +41: 4585
+P1 units op 04 through the stretch, refused: new - old = +43: 5
+P1 units op 04 through the stretch, refused: new - old = +59: 166
+P1 units op 04 through the stretch, refused: new - old = +61: 334
+P1 units op 04 through the stretch, refused: new - old = +67: 407
+P1 units op 04 through the stretch, refused: new - old = +69: 822
+P1 units op 04 through the stretch, refused: new - old = +72: 33
+P1 units op 04 through the stretch, refused: new - old = +74: 4
+P1 units op 04 through the stretch, refused: new - old = +76: 1
+P1 units op 04 through the stretch, refused: new - old = +78: 6
+P1 units op 04 through the stretch, refused: new - old = +79: 61
+P1 units op 04 through the stretch, refused: new - old = +8: 1471
+P1 units op 04 through the stretch, refused: new - old = +80: 11
+P1 units op 04 through the stretch, refused: new - old = +81: 1
+P1 units op 04 through the stretch, refused: new - old = +82: 579
+P1 units op 04 through the stretch, refused: new - old = +83: 3
+P1 units op 04 through the stretch, refused: new - old = +84: 2
+P1 units op 04 through the stretch, refused: new - old = +85: 7
+P1 units op 04 through the stretch, refused: new - old = +86: 35
+P1 units op 04 through the stretch, refused: new - old = +87: 79
+P1 units op 04 through the stretch, refused: new - old = +88: 4
+P1 units op 04 through the stretch, refused: new - old = +90: 376
+P1 units op 04 through the stretch, refused: new - old = +91: 5
+P1 units op 04 through the stretch, refused: new - old = +92: 370
+P1 units op 04 through the stretch, refused: new - old = -108: 1
+P1 units op 04 through the stretch, refused: new - old = -109: 3
+P1 units op 04 through the stretch, refused: new - old = -111: 1
+P1 units op 04 through the stretch, refused: new - old = -112: 6
+P1 units op 04 through the stretch, refused: new - old = -124: 2
+P1 units op 04 through the stretch, refused: new - old = -125: 2
+P1 units op 04 through the stretch, refused: new - old = -132: 27
+P1 units op 04 through the stretch, refused: new - old = -133: 12
+P1 units op 04 through the stretch, refused: new - old = -135: 1
+P1 units op 04 through the stretch, refused: new - old = -140: 4
+P1 units op 04 through the stretch, refused: new - old = -183: 7
+P1 units op 04 through the stretch, refused: new - old = -184: 1
+P1 units op 04 through the stretch, refused: new - old = -185: 1
+P1 units op 04 through the stretch, refused: new - old = -191: 2
+P1 units op 04 through the stretch, refused: new - old = -194: 1
+P1 units op 04 through the stretch, refused: new - old = -195: 1
+P1 units op 04 through the stretch, refused: new - old = -204: 1
+P1 units op 04 through the stretch, refused: new - old = -219: 1
+P1 units op 04 through the stretch, refused: new - old = -22: 20230
+P1 units op 04 through the stretch, refused: new - old = -235: 3
+P1 units op 04 through the stretch, refused: new - old = -236: 1
+P1 units op 04 through the stretch, refused: new - old = -242: 1
+P1 units op 04 through the stretch, refused: new - old = -247: 1
+P1 units op 04 through the stretch, refused: new - old = -248: 4
+P1 units op 04 through the stretch, refused: new - old = -251: 2
+P1 units op 04 through the stretch, refused: new - old = -255: 1
+P1 units op 04 through the stretch, refused: new - old = -274: 1
+P1 units op 04 through the stretch, refused: new - old = -286: 3
+P1 units op 04 through the stretch, refused: new - old = -287: 6
+P1 units op 04 through the stretch, refused: new - old = -288: 1
+P1 units op 04 through the stretch, refused: new - old = -299: 2
+P1 units op 04 through the stretch, refused: new - old = -302: 5
+P1 units op 04 through the stretch, refused: new - old = -328: 1
+P1 units op 04 through the stretch, refused: new - old = -335: 2
+P1 units op 04 through the stretch, refused: new - old = -338: 1
+P1 units op 04 through the stretch, refused: new - old = -353: 2
+P1 units op 04 through the stretch, refused: new - old = -414: 1
+P1 units op 04 through the stretch, refused: new - old = -418: 1
+P1 units op 04 through the stretch, refused: new - old = -454: 1
+P1 units op 04 through the stretch, refused: new - old = -521: 1
+P1 units op 04 through the stretch, refused: new - old = -524: 1
+P1 units op 04 through the stretch, refused: new - old = -61: 4
+P1 units op 04 through the stretch, refused: new - old = -74: 1
+P1 units op 05 ok: new - old = +0: 10526
+P1 units op 05 refused: new - old = +0: 8394
+P1 units op 06 ok: new - old = +0: 19091
+P1 units op 06 refused: new - old = +0: 10705
+P1 units op 07 ok: new - old = +0: 57740
+P1 units op 07 refused: new - old = +0: 24432
+P1 units op 08 ok: new - old = +0: 2907
+P1 units op 08 refused: new - old = +0: 5037
+P1 units op 09 ok: new - old = +0: 13661
+P1 units op 09 refused: new - old = +0: 5157
+P1 units op 10 ok: new - old = +0: 287362
+P1 units op 10 refused: new - old = +0: 5127
+P1 units op 100 refused: new - old = +0: 91
+P1 units op 101 refused: new - old = +0: 59
+P1 units op 102 refused: new - old = +0: 54
+P1 units op 103 refused: new - old = +0: 55
+P1 units op 104 refused: new - old = +0: 80
+P1 units op 105 refused: new - old = +0: 63
+P1 units op 106 refused: new - old = +0: 52
+P1 units op 107 refused: new - old = +0: 42
+P1 units op 108 refused: new - old = +0: 64
+P1 units op 109 refused: new - old = +0: 63
+P1 units op 11 ok: new - old = +0: 7081
+P1 units op 11 refused: new - old = +0: 65314
+P1 units op 110 refused: new - old = +0: 50
+P1 units op 111 refused: new - old = +0: 73
+P1 units op 112 refused: new - old = +0: 88
+P1 units op 113 refused: new - old = +0: 69
+P1 units op 114 refused: new - old = +0: 63
+P1 units op 115 refused: new - old = +0: 56
+P1 units op 116 refused: new - old = +0: 71
+P1 units op 117 refused: new - old = +0: 34
+P1 units op 118 refused: new - old = +0: 58
+P1 units op 119 refused: new - old = +0: 59
+P1 units op 12 ok: new - old = +0: 1174
+P1 units op 12 refused: new - old = +0: 14225
+P1 units op 120 refused: new - old = +0: 63
+P1 units op 121 refused: new - old = +0: 61
+P1 units op 122 refused: new - old = +0: 53
+P1 units op 123 refused: new - old = +0: 57
+P1 units op 124 refused: new - old = +0: 73
+P1 units op 125 refused: new - old = +0: 47
+P1 units op 126 refused: new - old = +0: 60
+P1 units op 127 refused: new - old = +0: 176
+P1 units op 128 refused: new - old = +0: 650
+P1 units op 129 refused: new - old = +0: 137
+P1 units op 13 ok: new - old = +0: 58367
+P1 units op 13 refused: new - old = +0: 6722
+P1 units op 130 refused: new - old = +0: 251
+P1 units op 131 refused: new - old = +0: 61
+P1 units op 132 refused: new - old = +0: 171
+P1 units op 133 refused: new - old = +0: 51
+P1 units op 134 refused: new - old = +0: 70
+P1 units op 135 refused: new - old = +0: 62
+P1 units op 136 refused: new - old = +0: 80
+P1 units op 137 refused: new - old = +0: 59
+P1 units op 138 refused: new - old = +0: 50
+P1 units op 139 refused: new - old = +0: 48
+P1 units op 14 ok: new - old = +0: 39758
+P1 units op 14 refused: new - old = +0: 2189
+P1 units op 140 refused: new - old = +0: 61
+P1 units op 141 refused: new - old = +0: 71
+P1 units op 142 refused: new - old = +0: 59
+P1 units op 143 refused: new - old = +0: 52
+P1 units op 144 refused: new - old = +0: 94
+P1 units op 145 refused: new - old = +0: 50
+P1 units op 146 refused: new - old = +0: 60
+P1 units op 147 refused: new - old = +0: 57
+P1 units op 148 refused: new - old = +0: 56
+P1 units op 149 refused: new - old = +0: 49
+P1 units op 15 ok: new - old = +0: 618
+P1 units op 15 refused: new - old = +0: 25825
+P1 units op 150 refused: new - old = +0: 48
+P1 units op 151 refused: new - old = +0: 52
+P1 units op 152 refused: new - old = +0: 71
+P1 units op 153 refused: new - old = +0: 66
+P1 units op 154 refused: new - old = +0: 59
+P1 units op 155 refused: new - old = +0: 49
+P1 units op 156 refused: new - old = +0: 68
+P1 units op 157 refused: new - old = +0: 56
+P1 units op 158 refused: new - old = +0: 75
+P1 units op 159 refused: new - old = +0: 71
+P1 units op 16 ok: new - old = +0: 41267
+P1 units op 16 refused: new - old = +0: 7125
+P1 units op 160 refused: new - old = +0: 7060
+P1 units op 161 refused: new - old = +0: 67
+P1 units op 162 refused: new - old = +0: 68
+P1 units op 163 refused: new - old = +0: 59
+P1 units op 164 refused: new - old = +0: 65
+P1 units op 165 refused: new - old = +0: 62
+P1 units op 166 refused: new - old = +0: 48
+P1 units op 167 refused: new - old = +0: 50
+P1 units op 168 refused: new - old = +0: 58
+P1 units op 169 refused: new - old = +0: 63
+P1 units op 17 ok: new - old = +0: 23560
+P1 units op 17 refused: new - old = +0: 4446
+P1 units op 170 refused: new - old = +0: 39
+P1 units op 171 refused: new - old = +0: 54
+P1 units op 172 refused: new - old = +0: 70
+P1 units op 173 refused: new - old = +0: 56
+P1 units op 174 refused: new - old = +0: 53
+P1 units op 175 refused: new - old = +0: 64
+P1 units op 176 refused: new - old = +0: 90
+P1 units op 177 refused: new - old = +0: 48
+P1 units op 178 refused: new - old = +0: 58
+P1 units op 179 refused: new - old = +0: 62
+P1 units op 18 refused: new - old = +0: 78
+P1 units op 180 refused: new - old = +0: 65
+P1 units op 181 refused: new - old = +0: 55
+P1 units op 182 refused: new - old = +0: 63
+P1 units op 183 refused: new - old = +0: 50
+P1 units op 184 refused: new - old = +0: 72
+P1 units op 185 refused: new - old = +0: 59
+P1 units op 186 refused: new - old = +0: 66
+P1 units op 187 refused: new - old = +0: 51
+P1 units op 188 refused: new - old = +0: 78
+P1 units op 189 refused: new - old = +0: 53
+P1 units op 19 ok: new - old = +0: 55558
+P1 units op 19 refused: new - old = +0: 5526
+P1 units op 190 refused: new - old = +0: 69
+P1 units op 191 refused: new - old = +0: 63
+P1 units op 192 refused: new - old = +0: 121
+P1 units op 193 refused: new - old = +0: 121
+P1 units op 194 refused: new - old = +0: 69
+P1 units op 195 refused: new - old = +0: 71
+P1 units op 196 refused: new - old = +0: 61
+P1 units op 197 refused: new - old = +0: 60
+P1 units op 198 refused: new - old = +0: 60
+P1 units op 199 refused: new - old = +0: 67
+P1 units op 20 refused: new - old = +0: 195
+P1 units op 200 refused: new - old = +0: 88
+P1 units op 201 refused: new - old = +0: 74
+P1 units op 202 refused: new - old = +0: 64
+P1 units op 203 refused: new - old = +0: 45
+P1 units op 204 refused: new - old = +0: 55
+P1 units op 205 refused: new - old = +0: 57
+P1 units op 206 refused: new - old = +0: 52
+P1 units op 207 refused: new - old = +0: 51
+P1 units op 208 refused: new - old = +0: 83
+P1 units op 209 refused: new - old = +0: 59
+P1 units op 21 ok: new - old = +0: 18248
+P1 units op 21 refused: new - old = +0: 6861
+P1 units op 210 refused: new - old = +0: 61
+P1 units op 211 refused: new - old = +0: 47
+P1 units op 212 refused: new - old = +0: 69
+P1 units op 213 refused: new - old = +0: 47
+P1 units op 214 refused: new - old = +0: 71
+P1 units op 215 refused: new - old = +0: 54
+P1 units op 216 refused: new - old = +0: 75
+P1 units op 217 refused: new - old = +0: 62
+P1 units op 218 refused: new - old = +0: 49
+P1 units op 219 refused: new - old = +0: 59
+P1 units op 22 ok: new - old = +0: 6221
+P1 units op 22 refused: new - old = +0: 812
+P1 units op 220 refused: new - old = +0: 64
+P1 units op 221 refused: new - old = +0: 57
+P1 units op 222 refused: new - old = +0: 52
+P1 units op 223 refused: new - old = +0: 48
+P1 units op 224 refused: new - old = +0: 125
+P1 units op 225 refused: new - old = +0: 57
+P1 units op 226 refused: new - old = +0: 64
+P1 units op 227 refused: new - old = +0: 46
+P1 units op 228 refused: new - old = +0: 54
+P1 units op 229 refused: new - old = +0: 74
+P1 units op 23 ok: new - old = +0: 5516
+P1 units op 23 refused: new - old = +0: 50490
+P1 units op 230 refused: new - old = +0: 51
+P1 units op 231 refused: new - old = +0: 52
+P1 units op 232 refused: new - old = +0: 81
+P1 units op 233 refused: new - old = +0: 66
+P1 units op 234 refused: new - old = +0: 48
+P1 units op 235 refused: new - old = +0: 74
+P1 units op 236 refused: new - old = +0: 70
+P1 units op 237 refused: new - old = +0: 46
+P1 units op 238 refused: new - old = +0: 72
+P1 units op 239 refused: new - old = +0: 64
+P1 units op 24 ok: new - old = +0: 4022
+P1 units op 24 refused: new - old = +0: 5713
+P1 units op 240 refused: new - old = +0: 80
+P1 units op 241 refused: new - old = +0: 58
+P1 units op 242 refused: new - old = +0: 61
+P1 units op 243 refused: new - old = +0: 69
+P1 units op 244 refused: new - old = +0: 65
+P1 units op 245 refused: new - old = +0: 52
+P1 units op 246 refused: new - old = +0: 54
+P1 units op 247 refused: new - old = +0: 72
+P1 units op 248 refused: new - old = +0: 80
+P1 units op 249 refused: new - old = +0: 54
+P1 units op 25 ok: new - old = +0: 6654
+P1 units op 25 refused: new - old = +0: 3944
+P1 units op 250 refused: new - old = +0: 56
+P1 units op 251 refused: new - old = +0: 52
+P1 units op 252 refused: new - old = +0: 68
+P1 units op 253 refused: new - old = +0: 74
+P1 units op 254 refused: new - old = +0: 88
+P1 units op 255 refused: new - old = +0: 14157
+P1 units op 26 ok: new - old = +0: 46347
+P1 units op 26 refused: new - old = +0: 4443
+P1 units op 27 refused: new - old = +0: 56
+P1 units op 28 refused: new - old = +0: 71
+P1 units op 29 refused: new - old = +0: 44
+P1 units op 30 refused: new - old = +0: 57
+P1 units op 31 refused: new - old = +0: 182
+P1 units op 32 refused: new - old = +0: 714
+P1 units op 33 refused: new - old = +0: 72
+P1 units op 34 refused: new - old = +0: 61
+P1 units op 35 refused: new - old = +0: 64
+P1 units op 36 refused: new - old = +0: 170
+P1 units op 37 refused: new - old = +0: 64
+P1 units op 38 refused: new - old = +0: 63
+P1 units op 39 refused: new - old = +0: 74
+P1 units op 40 refused: new - old = +0: 78
+P1 units op 41 refused: new - old = +0: 51
+P1 units op 42 refused: new - old = +0: 40
+P1 units op 43 refused: new - old = +0: 65
+P1 units op 44 refused: new - old = +0: 70
+P1 units op 45 refused: new - old = +0: 65
+P1 units op 46 refused: new - old = +0: 77
+P1 units op 47 refused: new - old = +0: 67
+P1 units op 48 refused: new - old = +0: 87
+P1 units op 49 refused: new - old = +0: 72
+P1 units op 50 refused: new - old = +0: 83
+P1 units op 51 refused: new - old = +0: 56
+P1 units op 52 refused: new - old = +0: 64
+P1 units op 53 refused: new - old = +0: 56
+P1 units op 54 refused: new - old = +0: 62
+P1 units op 55 refused: new - old = +0: 58
+P1 units op 56 refused: new - old = +0: 82
+P1 units op 57 refused: new - old = +0: 66
+P1 units op 58 refused: new - old = +0: 63
+P1 units op 59 refused: new - old = +0: 59
+P1 units op 60 refused: new - old = +0: 56
+P1 units op 61 refused: new - old = +0: 62
+P1 units op 62 refused: new - old = +0: 66
+P1 units op 63 refused: new - old = +0: 176
+P1 units op 64 refused: new - old = +0: 575
+P1 units op 65 refused: new - old = +0: 196
+P1 units op 66 refused: new - old = +0: 69
+P1 units op 67 refused: new - old = +0: 59
+P1 units op 68 refused: new - old = +0: 187
+P1 units op 69 refused: new - old = +0: 57
+P1 units op 70 refused: new - old = +0: 76
+P1 units op 71 refused: new - old = +0: 63
+P1 units op 72 refused: new - old = +0: 64
+P1 units op 73 refused: new - old = +0: 51
+P1 units op 74 refused: new - old = +0: 66
+P1 units op 75 refused: new - old = +0: 66
+P1 units op 76 refused: new - old = +0: 74
+P1 units op 77 refused: new - old = +0: 67
+P1 units op 78 refused: new - old = +0: 56
+P1 units op 79 refused: new - old = +0: 65
+P1 units op 80 refused: new - old = +0: 89
+P1 units op 81 refused: new - old = +0: 61
+P1 units op 82 refused: new - old = +0: 65
+P1 units op 83 refused: new - old = +0: 60
+P1 units op 84 refused: new - old = +0: 65
+P1 units op 85 refused: new - old = +0: 52
+P1 units op 86 refused: new - old = +0: 57
+P1 units op 87 refused: new - old = +0: 64
+P1 units op 88 refused: new - old = +0: 92
+P1 units op 89 refused: new - old = +0: 45
+P1 units op 90 refused: new - old = +0: 60
+P1 units op 91 refused: new - old = +0: 54
+P1 units op 92 refused: new - old = +0: 54
+P1 units op 93 refused: new - old = +0: 78
+P1 units op 94 refused: new - old = +0: 58
+P1 units op 95 refused: new - old = +0: 46
+P1 units op 96 refused: new - old = +0: 129
+P1 units op 97 refused: new - old = +0: 64
+P1 units op 98 refused: new - old = +0: 64
+P1 units op 99 refused: new - old = +0: 63
+P1 units other programs ok: new - old = +0: 14481
+P1 units other programs refused: new - old = +0: 7549
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 146 filtered out; finished in 101.17s

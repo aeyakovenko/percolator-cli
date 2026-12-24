@@ -1,0 +1,10 @@
+A units Core price alone, funding 0, no position: 577 -> 597 (+20)
+A units Core price alone, funding 0, positions, funding: 746 -> 783 (+37)
+A units Core price alone, funding above 0, positions: 739 -> 776 (+37)
+A units adapter crank with Core inside, no position: 2390 -> 2438 (+48)
+A units adapter crank with Core inside, positions, funding: 2678 -> 2748 (+70)
+A units adapter init: 2374 -> 2394 (+20)
+A units adapter record, no position: 741 -> 741 (+0)
+A units adapter record, positions, funding: 741 -> 741 (+0)
+A units ewma init: 2618 -> 2638 (+20)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 147 filtered out; finished in 0.05s

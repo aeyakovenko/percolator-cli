@@ -1,0 +1,107 @@
+A CU 00: 31353
+A CU 02: 780
+A CU 04: 597
+A CU 05: 1177
+A CU 06: 1926
+A CU 07: 2343
+A CU 10: 4917
+A CU 11: 8289
+A CU 12: 5209
+A CU 13: 776
+A CU 14: 388
+A CU 16: 541
+A CU 17: 977
+A CU 19: 471
+A CU 21: 2058
+A CU 22: 472
+A CU 26: 461
+A books checked: 2283350
+A exit: calls for one market: 6
+A exit: markets closed: 144084
+A exit: markets ended: 144084
+A exit: withdrawals: 185312
+A exit: worlds left empty: 9000
+A fills held against the data, op 11: 212364
+A formats adapter crank: Custom(103): 2
+A formats adapter crank: Custom(104): 1
+A formats adapter crank: Custom(300): 58241
+A formats adapter crank: a wrong bit of the DEX or the number: refused with 110: 21033
+A formats adapter crank: ok: 211713
+A formats adapter crank: old ok, new 104, the step rounds to 0 (end of this world): 1
+A formats adapter record of the quote, format 0: ok: 26117
+A formats adapter record of the quote, format 1: ok: 27420
+A formats adapter record of the quote, format 2: AccountDataTooSmall): 6
+A formats adapter record of the quote, format 2: ok: 27114
+A formats adapter record of the quote, format 3: ok: 27900
+A formats adapter record, format 0: ok: 66497
+A formats adapter record, format 1: ok: 66000
+A formats adapter record, format 2: AccountDataTooSmall): 33
+A formats adapter record, format 2: ok: 68847
+A formats adapter record, format 3: ok: 68580
+A formats ewma crank, format 0: Custom(103): 315
+A formats ewma crank, format 0: Custom(300): 6365
+A formats ewma crank, format 0: Custom(304): 436
+A formats ewma crank, format 0: Custom(700): 20787
+A formats ewma crank, format 0: a wrong bit of the DEX or the number: refused with 110: 3403
+A formats ewma crank, format 0: ok: 34418
+A formats ewma crank, format 1: Custom(103): 50
+A formats ewma crank, format 1: Custom(300): 7414
+A formats ewma crank, format 1: Custom(304): 1071
+A formats ewma crank, format 1: Custom(700): 18600
+A formats ewma crank, format 1: a wrong bit of the DEX or the number: refused with 110: 3373
+A formats ewma crank, format 1: ok: 34848
+A formats ewma crank, format 2: AccountDataTooSmall): 24
+A formats ewma crank, format 2: Custom(103): 91
+A formats ewma crank, format 2: Custom(300): 3010
+A formats ewma crank, format 2: Custom(304): 118
+A formats ewma crank, format 2: Custom(700): 21532
+A formats ewma crank, format 2: a wrong bit of the DEX or the number: refused with 110: 3911
+A formats ewma crank, format 2: ok: 39632
+A formats ewma crank, format 3: Custom(103): 6
+A formats ewma crank, format 3: Custom(300): 4573
+A formats ewma crank, format 3: Custom(304): 8750
+A formats ewma crank, format 3: Custom(700): 19633
+A formats ewma crank, format 3: a wrong bit of the DEX or the number: refused with 110: 3062
+A formats ewma crank, format 3: ok: 30616
+A formats ewma crank, format 4: a wrong bit of the DEX or the number: refused with 110: 1810
+A formats ewma crank, format 4: ok: 17668
+A formats ewma settle, format 0: Custom(103): 7
+A formats ewma settle, format 0: Custom(300): 113
+A formats ewma settle, format 0: Custom(301): 50
+A formats ewma settle, format 0: Custom(304): 5
+A formats ewma settle, format 0: Custom(701): 22462
+A formats ewma settle, format 0: Custom(702): 8574
+A formats ewma settle, format 0: a wrong bit of the DEX or the number: refused with 110: 529
+A formats ewma settle, format 0: ok: 529
+A formats ewma settle, format 1: Custom(103): 1
+A formats ewma settle, format 1: Custom(300): 99
+A formats ewma settle, format 1: Custom(301): 37
+A formats ewma settle, format 1: Custom(304): 17
+A formats ewma settle, format 1: Custom(701): 25827
+A formats ewma settle, format 1: Custom(702): 10008
+A formats ewma settle, format 1: Custom(703): 1
+A formats ewma settle, format 1: a wrong bit of the DEX or the number: refused with 110: 610
+A formats ewma settle, format 1: ok: 610
+A formats ewma settle, format 2: Custom(103): 3
+A formats ewma settle, format 2: Custom(300): 90
+A formats ewma settle, format 2: Custom(304): 1
+A formats ewma settle, format 2: Custom(701): 23948
+A formats ewma settle, format 2: Custom(702): 9057
+A formats ewma settle, format 2: a wrong bit of the DEX or the number: refused with 110: 561
+A formats ewma settle, format 2: ok: 561
+A formats ewma settle, format 3: Custom(300): 119
+A formats ewma settle, format 3: Custom(301): 45
+A formats ewma settle, format 3: Custom(304): 170
+A formats ewma settle, format 3: Custom(701): 23719
+A formats ewma settle, format 3: Custom(702): 9223
+A formats ewma settle, format 3: a wrong bit of the DEX or the number: refused with 110: 564
+A formats ewma settle, format 3: ok: 564
+A op 00 yes: 27000
+A op 02 yes: 126084
+A op 04 yes: 126084
+A op 05 yes: 167312
+A op 06 yes: 167312
+A op 22 yes: 81000
+A seen: resolved with a shortfall: 2
+A wind-downs by op 14: 144084
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 146 filtered out; finished in 56.43s

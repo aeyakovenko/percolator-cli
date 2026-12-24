@@ -1,0 +1,448 @@
+core 29439 | adp28::grid: panicked at src/land1.rs:682:28:
+core 29443 | adp28::grid: panicked at src/land1.rs:682:28:
+core 29437 | adp28::grid: panicked at src/land1.rs:682:28:
+core 29437d | adp28::grid: GRID BAD version 1 real true mark 2526590 bps 1500 rate 1000 dt 0 raw [0, 871235869310] oi [0, 290
+core 29439d | adp28::grid: GRID BAD version 1 real false mark 38107349963 bps 1956983 rate 18932 dt 2 raw [217173183178, 5106
+core 29443d | adp28::grid: GRID BAD version 1 real true mark 999999999997 bps 3 rate 1000 dt 1 raw [45743, 0] oi [0, 0] k [46
+core 29450 | adp28::grid: panicked at src/land1.rs:682:28:
+core 29450d | adp28::grid: panicked at src/land1.rs:682:28:
+core 29447 | adp28::grid: GRID BAD version 1 real true mark 952 bps 1 rate 1 dt 2 raw [8224778762814, 121095471319481] oi [8
+core 29456 | adp28::grid: GRID BAD version 1 real true mark 115840 bps 1 rate 1 dt 1 raw [0, 7] oi [0, 7] k [461168601842738
+core 29459 | adp28::grid: panicked at src/land1.rs:682:28:
+core 29459d | adp28::grid: panicked at src/land1.rs:682:28:
+core 29465 | adp28::grid: GRID BAD version 1 real true mark 491197288134 bps 75 rate 1000 dt 1 raw [602128467575, 0] oi [0, 
+core 29468 | adp28::grid: panicked at src/land1.rs:682:28:
+core 29468d | adp28::grid: panicked at src/land1.rs:682:28:
+core 29473 | adp28::grid: GRID BAD version 1 real true mark 100000000 bps 1500 rate 999 dt 2 raw [0, 1] oi [0, 0] k [4611686
+core 29479 | adp28::grid: panicked at src/land1.rs:682:28:
+core 29479d | adp28::grid: panicked at src/land1.rs:682:28:
+core 29473d | adp28::grid: GRID BAD version 1 real true mark 1634457078 bps 75 rate 1 dt 1 raw [0, 0] oi [0, 0] k [1058774198
+core 29485 | adp28::grid: GRID BAD version 1 real true mark 127 bps 1499 rate 100 dt 3667 raw [0, 181392270128974595] oi [1,
+core 29485d | adp28::grid: GRID BAD version 1 real true mark 11243757 bps 1500 rate 999 dt 1 raw [322039737402, 784729652274]
+core 29488 | adp28::grid: GRID BAD version 1 real true mark 115840 bps 1 rate 1 dt 1 raw [0, 7] oi [0, 7] k [461168601842738
+core 29488d | adp28::grid: GRID BAD version 1 real true mark 11243757 bps 1500 rate 999 dt 1 raw [322039737402, 784729652274]
+core 29499 | adp28::grid: GRID BAD version 1 real true mark 127 bps 1499 rate 100 dt 3667 raw [0, 181392270128974595] oi [1,
+core 29503 | adp28::grid: GRID BAD version 1 real true mark 127 bps 1499 rate 100 dt 3667 raw [0, 181392270128974595] oi [1,
+core 29499d | adp28::grid: GRID BAD version 1 real false mark 465847931394 bps 3164386301380 rate 55703 dt 720001 raw [0, 5] 
+core 29503d | adp28::grid: GRID BAD version 1 real true mark 17919 bps 1499 rate 1 dt 2 raw [18233, 800070] oi [0, 0] k [4611
+core 29514 | adp28::grid: GRID BAD version 1 real true mark 127 bps 1499 rate 100 dt 3667 raw [0, 181392270128974595] oi [1,
+core 29514d | adp28::grid: GRID BAD version 1 real true mark 4514 bps 75 rate 999 dt 1512000 raw [107834, 727745] oi [107834,
+core 29516 | adp28::grid: GRID BAD version 1 real true mark 127 bps 1499 rate 100 dt 3667 raw [0, 181392270128974595] oi [1,
+core 29516d | adp28::grid: GRID BAD version 1 real true mark 6556 bps 1499 rate 0 dt 1 raw [564312664739, 0] oi [0, 0] k [184
+core 29517 | adp28::grid: GRID BAD version 1 real true mark 952 bps 1 rate 1 dt 2 raw [8224778762814, 121095471319481] oi [8
+core 29517d | adp28::grid: GRID BAD version 1 real true mark 952 bps 1 rate 1 dt 2 raw [8224778762814, 121095471319481] oi [8
+core 29520 | adp28::grid: GRID BAD version 1 real true mark 127 bps 1499 rate 100 dt 3667 raw [0, 181392270128974595] oi [1,
+core 29524 | adp28::grid: GRID BAD version 1 real true mark 127 bps 1499 rate 100 dt 3667 raw [0, 181392270128974595] oi [1,
+core 29524d | adp28::grid: GRID BAD version 1 real false mark 125456220060 bps 605347504 rate 8575 dt 1512000 raw [481949, 0]
+core 29540 | adp28::grid: GRID BAD version 1 real true mark 150178113639 bps 2 rate 100 dt 2 raw [265129867141, 220070354735
+core 29540d | adp28::grid: GRID BAD version 1 real true mark 150178113639 bps 2 rate 100 dt 2 raw [265129867141, 220070354735
+core 29553 | adp28::grid: GRID BAD version 1 real true mark 127 bps 1499 rate 100 dt 3667 raw [0, 181392270128974595] oi [1,
+core 29556 | adp28::grid: GRID BAD version 1 real true mark 127 bps 1499 rate 100 dt 3667 raw [0, 181392270128974595] oi [1,
+core 29556d | adp28::grid: GRID BAD version 1 real true mark 3796725754 bps 1499 rate 100 dt 3591 raw [939816117597, 98590991
+core 29563 | adp28::grid: GRID BAD version 1 real true mark 4 bps 1500 rate 1 dt 720000 raw [7912, 506] oi [2637, 168] k [46
+core 29563d | adp28::grid: GRID BAD version 1 real true mark 150178113639 bps 2 rate 100 dt 2 raw [265129867141, 220070354735
+core 29566 | adp28::grid: GRID BAD version 1 real true mark 127 bps 1499 rate 100 dt 3667 raw [0, 181392270128974595] oi [1,
+core 29566d | adp28::grid: GRID BAD version 1 real true mark 48480028562 bps 75 rate 999 dt 1512000 raw [552931052962, 771340
+core 29581 | adp28::grid: GRID BAD version 1 real true mark 6556 bps 1499 rate 0 dt 1 raw [564312664739, 0] oi [0, 0] k [184
+core 29581d | adp28::grid: GRID BAD version 1 real true mark 6556 bps 1499 rate 0 dt 1 raw [564312664739, 0] oi [0, 0] k [184
+core 29582 | adp28::grid: GRID BAD version 1 real true mark 17651 bps 75 rate 0 dt 1512000 raw [15, 16] oi [15, 17] k [30004
+core 29582d | adp28::grid: GRID BAD version 1 real true mark 17651 bps 75 rate 0 dt 1512000 raw [15, 16] oi [15, 17] k [30004
+core 29600 | adp28::grid: panicked at src/land1.rs:682:28:
+core 29600d | adp28::grid: GRID BAD version 1 real true mark 1 bps 3 rate 0 dt 1512000 raw [0, 0] oi [0, 0] k [46116860184273
+core 29601 | adp28::grid: panicked at src/land1.rs:682:28:
+core 29601d | adp28::grid: GRID BAD version 1 real true mark 100000000 bps 2 rate 10 dt 2 raw [0, 0] oi [0, 0] k [46116860184
+core 29606 | adp28::grid: GRID BAD version 1 real true mark 127 bps 1499 rate 100 dt 3667 raw [0, 181392270128974595] oi [1,
+core 29606d | adp28::grid: GRID BAD version 1 real true mark 100000000 bps 2 rate 1000 dt 2652 raw [791502310714, 68930395252
+core 29613 | adp28::grid: panicked at src/land1.rs:682:28:
+core 29613d | adp28::grid: panicked at src/land1.rs:682:28:
+core 29621 | adp28::grid: panicked at src/land1.rs:242:9:
+core 29621d | adp28::grid: GRID BAD version 1 real true mark 952 bps 1 rate 1 dt 2 raw [8224778762814, 121095471319481] oi [8
+core 29624 | adp28::grid: panicked at src/land1.rs:682:28:
+core 29456d | nothing
+core 29628 | adp28::grid: panicked at src/land1.rs:682:28:
+core 29465d | nothing
+core 29639 | adp28::grid: GRID BAD version 1 real true mark 12586769380 bps 1500 rate 10 dt 720000 raw [556804503520619, 183
+core 29639d | adp28::grid: GRID BAD version 1 real true mark 12586769380 bps 1500 rate 10 dt 720000 raw [556804503520619, 183
+core 29649 | adp28::grid: panicked at src/land1.rs:682:28:
+core 29649d | adp28::grid: GRID BAD version 1 real true mark 16686179892 bps 1499 rate 1 dt 2 raw [6605812665148277, 29742600
+core 29653 | adp28::grid: panicked at src/land1.rs:682:28:
+core 29653d | adp28::grid: GRID BAD version 1 real true mark 12586769380 bps 1500 rate 10 dt 720000 raw [556804503520619, 183
+core 29655 | adp28::grid: GRID BAD version 1 real true mark 127 bps 1499 rate 100 dt 3667 raw [0, 181392270128974595] oi [1,
+core 29655d | adp28::grid: GRID BAD version 1 real true mark 75783301901 bps 1499 rate 10 dt 535 raw [0, 312568048045] oi [0,
+core 29658 | adp28::grid: GRID BAD version 1 real true mark 127 bps 1499 rate 100 dt 3667 raw [0, 181392270128974595] oi [1,
+core 29447d | nothing
+core 29658d | adp28::grid: GRID BAD version 1 real true mark 603 bps 75 rate 999 dt 719999 raw [910645241941, 535291059269] o
+core 29660 | adp28::grid: GRID BAD version 1 real true mark 127 bps 1499 rate 100 dt 3667 raw [0, 181392270128974595] oi [1,
+core 29660d | adp28::grid: GRID BAD version 1 real true mark 3047361 bps 1500 rate 999 dt 1512000 raw [40963527672, 112061340
+core 29670 | adp28::grid: panicked at src/land1.rs:242:9:
+core 29520d | nothing
+core 29675 | adp28::grid: panicked at src/land1.rs:242:9:
+core 29670d | adp28::grid: panicked at src/land1.rs:242:9:
+core 29675d | adp28::grid: panicked at src/land1.rs:242:9:
+core 29679d | adp28::grid: panicked at src/land1.rs:242:9:
+core 29679 | adp28::grid: panicked at src/land1.rs:242:9:
+core 29683 | adp28::grid: GRID BAD version 1 real true mark 127 bps 1499 rate 100 dt 3667 raw [0, 181392270128974595] oi [1,
+core 29685 | adp28::grid: GRID BAD version 1 real true mark 48480028562 bps 75 rate 999 dt 1512000 raw [552931052962, 771340
+core 29683d | adp28::grid: GRID BAD version 1 real true mark 127 bps 1499 rate 100 dt 3667 raw [0, 181392270128974595] oi [1,
+core 29685d | adp28::grid: GRID BAD version 1 real true mark 48480028562 bps 75 rate 999 dt 1512000 raw [552931052962, 771340
+core 29686 | adp28::grid: GRID BAD version 1 real true mark 2351541 bps 1499 rate 1000 dt 2 raw [107594481, 46395530] oi [1,
+core 29686d | adp28::grid: GRID BAD version 1 real true mark 2351541 bps 1499 rate 1000 dt 2 raw [107594481, 46395530] oi [1,
+core 29553d | nothing
+core 29695 | adp28::grid: GRID BAD version 1 real true mark 4579428538 bps 3 rate 100 dt 2 raw [23522046248, 0] oi [78406820
+core 29712 | adp28::grid: GRID BAD version 1 real true mark 2351541 bps 1499 rate 1000 dt 2 raw [107594481, 46395530] oi [1,
+core 29729 | adp28::grid: GRID BAD version 1 real true mark 48480028562 bps 75 rate 999 dt 1512000 raw [552931052962, 771340
+core 29737 | adp28::grid: GRID BAD version 1 real true mark 2351541 bps 1499 rate 1000 dt 2 raw [107594481, 46395530] oi [1,
+core 29624d | nothing
+core 29743 | adp28::grid: GRID BAD version 1 real true mark 127 bps 1499 rate 100 dt 3667 raw [0, 181392270128974595] oi [1,
+core 29743d | adp28::grid: GRID BAD version 1 real true mark 478255784466 bps 1500 rate 100 dt 1543 raw [0, 1] oi [0, 1] k [1
+core 29744 | adp28::grid: GRID BAD version 1 real true mark 127 bps 1499 rate 100 dt 3667 raw [0, 181392270128974595] oi [1,
+core 29744d | adp28::grid: GRID BAD version 1 real true mark 127 bps 1499 rate 100 dt 3667 raw [0, 181392270128974595] oi [1,
+core 29757 | adp28::grid: GRID BAD version 1 real true mark 127 bps 1499 rate 100 dt 3667 raw [0, 181392270128974595] oi [1,
+core 29757d | adp28::grid: GRID BAD version 1 real true mark 10734 bps 75 rate 0 dt 720001 raw [249587316196, 380243292728] o
+core 29762 | adp28::grid: GRID BAD version 1 real true mark 127 bps 1499 rate 100 dt 3667 raw [0, 181392270128974595] oi [1,
+core 29628d | nothing
+core 29765 | adp28::grid: GRID BAD version 1 real true mark 127 bps 1499 rate 100 dt 3667 raw [0, 181392270128974595] oi [1,
+core 29765d | adp28::grid: GRID BAD version 1 real true mark 508990 bps 3 rate 1000 dt 1 raw [342, 6] oi [343, 7] k [46116860
+core 29767 | adp28::grid: GRID BAD version 1 real true mark 127 bps 1499 rate 100 dt 3667 raw [0, 181392270128974595] oi [1,
+core 29767d | adp28::grid: GRID BAD version 1 real true mark 48480028562 bps 75 rate 999 dt 1512000 raw [552931052962, 771340
+core 29768 | adp28::grid: GRID BAD version 1 real true mark 127 bps 1499 rate 100 dt 3667 raw [0, 181392270128974595] oi [1,
+core 29768d | adp28::grid: GRID BAD version 1 real true mark 127 bps 1499 rate 100 dt 3667 raw [0, 181392270128974595] oi [1,
+core 29777 | adp28::grid: GRID BAD version 1 real true mark 100000000 bps 3 rate 999 dt 719999 raw [2353, 1731] oi [1531, 15
+core 29695d | nothing
+core 29794 | adp28::grid: GRID BAD version 1 real true mark 127 bps 1499 rate 100 dt 3667 raw [0, 181392270128974595] oi [1,
+core 29737d | nothing
+core 29712d | nothing
+core 29811 | adp28::grid: GRID BAD version 1 real true mark 48480028562 bps 75 rate 999 dt 1512000 raw [552931052962, 771340
+core 29819 | adp28::grid: GRID BAD version 1 real true mark 127 bps 1499 rate 100 dt 3667 raw [0, 181392270128974595] oi [1,
+core 29729d | nothing
+core 29825 | adp28::grid: GRID BAD version 1 real true mark 7959528172 bps 3 rate 100 dt 4453 raw [631025985547, 0] oi [0, 1
+core 29825d | adp28::grid: GRID BAD version 1 real true mark 7959528172 bps 3 rate 100 dt 4453 raw [631025985547, 0] oi [0, 1
+core 29826 | adp28::grid: GRID BAD version 1 real true mark 100000000 bps 1 rate 1 dt 720001 raw [9797616981524, 0] oi [0, 0
+core 29826d | adp28::grid: GRID BAD version 1 real true mark 100000000 bps 1 rate 1 dt 720001 raw [9797616981524, 0] oi [0, 0
+core 29841 | adp28::grid: GRID BAD version 1 real true mark 127 bps 1499 rate 100 dt 3667 raw [0, 181392270128974595] oi [1,
+core 29841d | adp28::grid: GRID BAD version 1 real true mark 100000000 bps 1500 rate 999 dt 1 raw [380563991618, 505541898856
+core 29843 | adp28::grid: GRID BAD version 1 real true mark 48480028562 bps 75 rate 999 dt 1512000 raw [552931052962, 771340
+core 29843d | adp28::grid: GRID BAD version 1 real true mark 9015 bps 1499 rate 1000 dt 720001 raw [0, 0] oi [0, 0] k [114201
+core 29846 | adp28::grid: GRID BAD version 1 real true mark 2351541 bps 1499 rate 1000 dt 2 raw [107594481, 46395530] oi [1,
+core 29846d | adp28::grid: GRID BAD version 1 real true mark 48480028562 bps 75 rate 999 dt 1512000 raw [552931052962, 771340
+core 29850 | adp28::grid: GRID BAD version 1 real true mark 2351541 bps 1499 rate 1000 dt 2 raw [107594481, 46395530] oi [1,
+core 29762d | nothing
+core 29851 | adp28::grid: GRID BAD version 1 real true mark 150178113639 bps 2 rate 100 dt 2 raw [265129867141, 220070354735
+core 29851d | adp28::grid: GRID BAD version 1 real true mark 10423 bps 3 rate 100 dt 720000 raw [488678523245, 136234983069] 
+core 29853 | adp28::grid: GRID BAD version 1 real true mark 2351541 bps 1499 rate 1000 dt 2 raw [107594481, 46395530] oi [1,
+core 29853d | adp28::grid: GRID BAD version 1 real true mark 2351541 bps 1499 rate 1000 dt 2 raw [107594481, 46395530] oi [1,
+core 29857 | adp28::grid: GRID BAD version 1 real true mark 150178113639 bps 2 rate 100 dt 2 raw [265129867141, 220070354735
+core 29857d | adp28::grid: GRID BAD version 1 real true mark 1761697389 bps 75 rate 10 dt 2863 raw [809881, 2072646] oi [8098
+core 29865 | adp28::grid: GRID BAD version 1 real true mark 150178113639 bps 2 rate 100 dt 2 raw [265129867141, 220070354735
+core 29777d | nothing
+core 29885 | adp28::grid: GRID BAD version 1 real true mark 1761697389 bps 75 rate 10 dt 2863 raw [809881, 2072646] oi [8098
+core 29794d | nothing
+core 29931 | adp28::grid: GRID BAD version 1 real true mark 17919 bps 1499 rate 1 dt 2 raw [18233, 800070] oi [0, 0] k [4611
+core 29811d | nothing
+core 29934 | adp28::grid: GRID BAD version 1 real true mark 17919 bps 1499 rate 1 dt 2 raw [18233, 800070] oi [0, 0] k [4611
+core 29934d | adp28::grid: GRID BAD version 1 real true mark 553957248 bps 1499 rate 1 dt 720000 raw [138015066253, 818376710
+core 29936 | adp28::grid: GRID BAD version 1 real true mark 196 bps 1499 rate 100 dt 720000 raw [186468396792489089, 1600397
+core 29819d | nothing
+core 29936d | adp28::grid: GRID BAD version 1 real true mark 196 bps 1499 rate 100 dt 720000 raw [186468396792489089, 1600397
+core 29937 | adp28::grid: GRID BAD version 1 real true mark 221 bps 75 rate 100 dt 3291 raw [206866356731, 765223059843] oi 
+core 29937d | adp28::grid: GRID BAD version 1 real true mark 221 bps 75 rate 100 dt 3291 raw [206866356731, 765223059843] oi 
+core 29946 | adp28::grid: GRID BAD version 1 real true mark 3047361 bps 1500 rate 999 dt 1512000 raw [40963527672, 112061340
+core 29963 | adp28::grid: GRID BAD version 1 real true mark 952 bps 1 rate 1 dt 2 raw [8224778762814, 121095471319481] oi [8
+core 29850d | nothing
+core 29980 | adp28::grid: GRID BAD version 1 real true mark 17919 bps 1499 rate 1 dt 2 raw [18233, 800070] oi [0, 0] k [4611
+core 29865d | nothing
+core 29988 | adp28::grid: GRID BAD version 1 real true mark 952 bps 1 rate 1 dt 2 raw [8224778762814, 121095471319481] oi [8
+core 29885d | nothing
+core 29994 | adp28::grid: GRID BAD version 1 real true mark 75783301901 bps 1499 rate 10 dt 535 raw [0, 312568048045] oi [0,
+core 29994d | adp28::grid: GRID BAD version 1 real true mark 100000000 bps 2 rate 1000 dt 2652 raw [791502310714, 68930395252
+core 29995 | adp28::grid: panicked at src/land1.rs:682:28:
+core 29995d | adp28::grid: panicked at src/land1.rs:682:28:
+core 30012 | adp28::grid: panicked at src/land1.rs:682:28:
+core 30012d | adp28::grid: GRID BAD version 1 real true mark 100000000 bps 1499 rate 100 dt 719999 raw [382239640446, 5990284
+core 30014 | adp28::grid: panicked at src/land1.rs:682:28:
+core 30014d | adp28::grid: panicked at src/land1.rs:682:28:
+core 30016 | adp28::grid: GRID BAD version 1 real true mark 100000000 bps 2 rate 1000 dt 2652 raw [791502310714, 68930395252
+core 30016d | adp28::grid: GRID BAD version 1 real true mark 100000000 bps 2 rate 1000 dt 2652 raw [791502310714, 68930395252
+core 30017 | adp28::grid: GRID BAD version 1 real true mark 50151 bps 1499 rate 100 dt 720000 raw [38888699423938138, 135637
+core 29931d | nothing
+core 30017d | adp28::grid: GRID BAD version 1 real true mark 50151 bps 1499 rate 100 dt 720000 raw [38888699423938138, 135637
+core 30026 | adp28::grid: GRID BAD version 1 real true mark 3047361 bps 1500 rate 999 dt 1512000 raw [40963527672, 112061340
+core 30043 | adp28::grid: GRID BAD version 1 real true mark 952 bps 1 rate 1 dt 2 raw [8224778762814, 121095471319481] oi [8
+core 29946d | nothing
+core 30060 | adp28::grid: GRID BAD version 1 real true mark 17919 bps 1499 rate 1 dt 2 raw [18233, 800070] oi [0, 0] k [4611
+core 29963d | nothing
+core 30068 | adp28::grid: GRID BAD version 1 real true mark 952 bps 1 rate 1 dt 2 raw [8224778762814, 121095471319481] oi [8
+core 29980d | nothing
+core 30074 | adp28::grid: GRID BAD version 1 real true mark 100000000 bps 1500 rate 1 dt 1449 raw [907551290664, 0] oi [9075
+core 30074d | adp28::grid: GRID BAD version 1 real true mark 1909823 bps 1499 rate 100 dt 720000 raw [4, 0] oi [4, 0] k [4611
+core 30075 | adp28::grid: panicked at src/land1.rs:682:28:
+core 30075d | adp28::grid: panicked at src/land1.rs:682:28:
+core 30087 | adp28::grid: panicked at src/land1.rs:682:28:
+core 30087d | adp28::grid: GRID BAD version 1 real true mark 19248 bps 1 rate 0 dt 720001 raw [908719717902, 0] oi [0, 0] k [
+core 30091 | adp28::grid: GRID BAD version 1 real true mark 952 bps 1 rate 1 dt 2 raw [8224778762814, 121095471319481] oi [8
+core 30091d | adp28::grid: GRID BAD version 1 real true mark 1634457078 bps 75 rate 1 dt 1 raw [0, 0] oi [0, 0] k [1058774198
+core 30094 | adp28::grid: GRID BAD version 1 real true mark 952 bps 1 rate 1 dt 2 raw [8224778762814, 121095471319481] oi [8
+core 30094d | adp28::grid: GRID BAD version 1 real true mark 115840 bps 1 rate 1 dt 1 raw [0, 7] oi [0, 7] k [461168601842738
+core 30098 | adp28::grid: GRID BAD version 1 real true mark 952 bps 1 rate 1 dt 2 raw [8224778762814, 121095471319481] oi [8
+core 29988d | nothing
+core 30099 | adp28::grid: GRID BAD version 1 real true mark 952 bps 1 rate 1 dt 2 raw [8224778762814, 121095471319481] oi [8
+core 30099d | adp28::grid: GRID BAD version 1 real true mark 100000000 bps 2 rate 10 dt 719999 raw [0, 310866735569] oi [0, 0
+core 30101 | adp28::grid: GRID BAD version 1 real true mark 952 bps 1 rate 1 dt 2 raw [8224778762814, 121095471319481] oi [8
+core 30101d | adp28::grid: GRID BAD version 1 real true mark 15766 bps 2 rate 1000 dt 1 raw [23617546465386555, 1397403089776
+core 30105 | adp28::grid: GRID BAD version 1 real true mark 952 bps 1 rate 1 dt 2 raw [8224778762814, 121095471319481] oi [8
+core 30105d | adp28::grid: GRID BAD version 1 real true mark 952 bps 1 rate 1 dt 2 raw [8224778762814, 121095471319481] oi [8
+core 30113 | adp28::grid: GRID BAD version 1 real true mark 59814 bps 75 rate 999 dt 1 raw [126838337490, 162351302503] oi [
+core 30026d | nothing
+core 30133 | adp28::grid: GRID BAD version 1 real true mark 952 bps 1 rate 1 dt 2 raw [8224778762814, 121095471319481] oi [8
+core 30043d | nothing
+adapter 6783 | adp28::odd: CRANK core new adapter new: mark 0 last 1001 step 500 cfg 1000500
+core 30060d | nothing
+adapter 6785 | adp28::odd: CRANK core new adapter new: mark 0 last 1001 step 500 cfg 1000500
+core 30068d | nothing
+adapter 6787 | adp28::odd: CRANK core new adapter new: mark 0 last 1001 step 500 cfg 1000500
+core 30098d | nothing
+adapter 6789 | adp28::odd: CRANK core new adapter new: mark 0 last 1001 step 500 cfg 1000500
+core 30113d | nothing
+adapter 6791 | adp28::odd: CRANK core new adapter new: mark 0 last 1001 step 500 cfg 1000500
+adapter 6783d | adp28::record: panicked at src/adp28.rs:506:170:
+adapter 6793 | adp28::odd: CRANK core new adapter new: mark 0 last 1001 step 500 cfg 1000500
+adapter 6789d | adp28::record: panicked at src/adp28.rs:506:170:
+adapter 6802 | adp28::odd: CRANK core new adapter new: mark 0 last 1001 step 500 cfg 1000500
+adapter 6791d | adp28::record: panicked at src/adp28.rs:502:52:
+adapter 6806 | adp28::odd: ODD BAD version 1 flags 0 kinds [0, 3] words [(true, 280, 11038), (true, 240, 1300), (true, 288, 
+core 30133d | nothing
+adapter 6809 | adp28::odd: CRANK core new adapter new: mark 0 last 1001 step 500 cfg 1000500
+adapter 6785d | nothing
+adapter 6811 | adp28::odd: CRANK core new adapter new: mark 0 last 1001 step 500 cfg 1000500
+adapter 6787d | nothing
+adapter 6813 | adp28::odd: CRANK core new adapter new: mark 0 last 1001 step 500 cfg 1000500
+adapter 6793d | nothing
+adapter 6815 | adp28::odd: CRANK core new adapter new: mark 0 last 1001 step 500 cfg 1000500
+adapter 6802d | nothing
+adapter 6821 | adp28::odd: CRANK core new adapter new: mark 0 last 1001 step 500 cfg 1000500
+adapter 6806d | nothing
+adapter 6828 | adp28::odd: CRANK core new adapter new: mark 0 last 1001 step 500 cfg 1000500
+adapter 6828d | adp28::record: panicked at src/adp28.rs:506:170:
+adapter 6835 | adp28::odd: CRANK core new adapter new: mark 0 last 1001 step 500 cfg 1000500
+adapter 6835d | adp28::record: panicked at src/adp28.rs:477:25:
+adapter 6839 | adp28::odd: CRANK core new adapter new: mark 0 last 1001 step 500 cfg 1000500
+adapter 6839d | adp28::odd: CRANK core new adapter new: mark 0 last 1001 step 500 cfg 1000500
+adapter 6842 | adp28::odd: CRANK core new adapter new: mark 0 last 1001 step 500 cfg 1000500
+adapter 6809d | nothing
+adapter 6862 | adp28::odd: CRANK core new adapter new: mark 0 last 1001 step 500 cfg 1000500
+adapter 6862d | adp28::odd: ODD BAD version 1 flags 0 kinds [3, 3] words [(true, 280, 9873), (true, 240, 3), (true, 288, 2000
+adapter 6879 | adp28::odd: CRANK core new adapter new: mark 0 last 1004 step 75 cfg 64000500
+adapter 6879d | adp28::odd: ODD BAD version 1 flags 1 kinds [1, 2] words [(true, 280, 6479728698), (true, 240, 3), (true, 288
+adapter 6916 | adp28::odd: ODD BAD version 1 flags 8 kinds [0, 0] words [(true, 280, 30980522891), (true, 240, 1), (true, 28
+adapter 6842d | adp28::record: panicked at src/adp28.rs:477:25:
+adapter 6922 | adp28::odd: ODD BAD version 1 flags 0 kinds [0, 3] words [(true, 280, 11038), (true, 240, 1300), (true, 288, 
+adapter 6922d | adp28::odd: ODD BAD version 1 flags 0 kinds [0, 3] words [(true, 280, 11038), (true, 240, 1300), (true, 288, 
+adapter 6928 | adp28::odd: ODD BAD version 1 flags 9 kinds [2, 2] words [(true, 280, 999999999999), (true, 240, 1300), (true
+adapter 6811d | nothing
+adapter 6934 | adp28::odd: ODD BAD version 1 flags 0 kinds [0, 3] words [(true, 280, 11038), (true, 240, 1300), (true, 288, 
+adapter 6934d | adp28::odd: ODD BAD version 1 flags 0 kinds [0, 3] words [(true, 280, 11038), (true, 240, 1300), (true, 288, 
+adapter 6938 | adp28::odd: ODD BAD version 1 flags 0 kinds [0, 3] words [(true, 280, 11038), (true, 240, 1300), (true, 288, 
+adapter 6813d | nothing
+adapter 6944 | adp28::odd: ODD BAD version 1 flags 0 kinds [0, 3] words [(true, 280, 11038), (true, 240, 1300), (true, 288, 
+adapter 6944d | adp28::odd: ODD BAD version 1 flags 8 kinds [1, 3] words [(true, 280, 47307540285), (true, 240, 1300), (true,
+adapter 6950 | adp28::odd: CRANK core new adapter new: mark 0 last 1001 step 500 cfg 1000500
+adapter 6950d | adp28::odd: CRANK core new adapter new: mark 0 last 1001 step 500 cfg 1000500
+adapter 6958 | adp28::odd: ODD BAD version 1 flags 0 kinds [0, 3] words [(true, 280, 11038), (true, 240, 1300), (true, 288, 
+adapter 6958d | adp28::odd: ODD BAD version 1 flags 0 kinds [0, 3] words [(true, 280, 11038), (true, 240, 1300), (true, 288, 
+adapter 6964 | adp28::odd: ODD BAD version 1 flags 0 kinds [0, 3] words [(true, 280, 11038), (true, 240, 1300), (true, 288, 
+adapter 6964d | adp28::odd: ODD BAD version 1 flags 0 kinds [0, 3] words [(true, 280, 11038), (true, 240, 1300), (true, 288, 
+adapter 6972 | adp28::odd: ODD BAD version 1 flags 8 kinds [2, 0] words [(true, 280, 313764), (true, 240, 2), (true, 288, 19
+adapter 6972d | adp28::odd: ODD BAD version 1 flags 0 kinds [0, 3] words [(true, 280, 11038), (true, 240, 1300), (true, 288, 
+adapter 6974 | adp28::odd: CRANK core new adapter new: mark 0 last 1006 step 1 cfg 320001000
+adapter 6974d | adp28::odd: ODD BAD version 1 flags 8 kinds [0, 3] words [(true, 280, 24648966), (true, 240, 1500), (true, 28
+adapter 6976 | adp28::odd: CRANK core new adapter new: mark 0 last 1006 step 1 cfg 320001000
+adapter 6815d | nothing
+adapter 6978 | adp28::odd: CRANK core new adapter new: mark 0 last 1006 step 1 cfg 320001000
+adapter 6821d | nothing
+adapter 6985 | adp28::odd: CRANK core new adapter new: mark 0 last 1006 step 1 cfg 320001000
+adapter 6985d | adp28::odd: ODD BAD version 1 flags 9 kinds [3, 2] words [(true, 280, 497607), (true, 240, 1), (true, 288, 20
+adapter 6992 | adp28::odd: CRANK core new adapter new: mark 0 last 1001 step 500 cfg 1000500
+adapter 6992d | adp28::odd: ODD BAD version 1 flags 0 kinds [2, 2] words [(true, 280, 8026), (true, 240, 1), (true, 288, 2001
+adapter 6994 | adp28::odd: CRANK core new adapter new: mark 0 last 1001 step 500 cfg 1000500
+adapter 6994d | adp28::odd: ODD BAD version 1 flags 0 kinds [3, 3] words [(true, 280, 9873), (true, 240, 3), (true, 288, 2000
+adapter 6996 | adp28::odd: CRANK core new adapter new: mark 0 last 1001 step 500 cfg 1000500
+adapter 6996d | adp28::odd: ODD BAD version 1 flags 0 kinds [1, 2] words [(true, 280, 999999999998), (true, 240, 1300), (true
+adapter 6997 | adp28::odd: CRANK core new adapter new: mark 0 last 1001 step 500 cfg 1000500
+adapter 6916d | nothing
+adapter 7003 | adp28::odd: CRANK core new adapter new: mark 0 last 1001 step 500 cfg 1000500
+adapter 7003d | adp28::odd: ODD BAD version 1 flags 0 kinds [0, 1] words [(true, 280, 1446368535), (true, 240, 75), (true, 28
+adapter 7006 | adp28::odd: ODD BAD version 1 flags 0 kinds [1, 3] words [(true, 280, 5953), (true, 240, 3), (true, 288, 1996
+adapter 7006d | adp28::odd: ODD BAD version 1 flags 0 kinds [1, 3] words [(true, 280, 5953), (true, 240, 3), (true, 288, 1996
+adapter 7015 | adp28::odd: ODD BAD version 1 flags 0 kinds [1, 2] words [(true, 280, 999999999998), (true, 240, 1300), (true
+adapter 7015d | adp28::odd: ODD BAD version 1 flags 0 kinds [1, 1] words [(true, 280, 1100918), (true, 240, 1500), (true, 288
+adapter 7018 | adp28::odd: ODD BAD version 1 flags 0 kinds [1, 2] words [(true, 280, 999999999998), (true, 240, 1300), (true
+adapter 7018d | adp28::odd: ODD BAD version 1 flags 1 kinds [1, 2] words [(true, 280, 41179064), (true, 240, 1300), (true, 28
+adapter 7019 | adp28::odd: CRANK core new adapter new: mark 0 last 1001 step 500 cfg 1000500
+adapter 6928d | nothing
+adapter 7022 | adp28::odd: CRANK core new adapter new: mark 0 last 1001 step 500 cfg 1000500
+adapter 6938d | nothing
+adapter 7024 | adp28::odd: CRANK core new adapter new: mark 0 last 1001 step 500 cfg 1000500
+adapter 7024d | adp28::odd: ODD BAD version 1 flags 0 kinds [0, 1] words [(true, 280, 999999999998), (true, 240, 3), (true, 2
+adapter 7030 | adp28::odd: CRANK core new adapter new: mark 0 last 1001 step 500 cfg 1000500
+adapter 7030d | adp28::odd: ODD BAD version 1 flags 0 kinds [1, 2] words [(true, 280, 5079), (true, 240, 1300), (true, 288, 1
+adapter 7032 | adp28::odd: ODD BAD version 1 flags 0 kinds [0, 3] words [(true, 280, 11038), (true, 240, 1300), (true, 288, 
+adapter 7032d | adp28::odd: ODD BAD version 1 flags 0 kinds [0, 3] words [(true, 280, 13803024), (true, 240, 3), (true, 288, 
+adapter 7036 | adp28::odd: CRANK core new adapter new: mark 0 last 1001 step 500 cfg 1000500
+adapter 7036d | adp28::odd: ODD BAD version 1 flags 0 kinds [0, 3] words [(true, 280, 13803024), (true, 240, 3), (true, 288, 
+adapter 6976d | nothing
+adapter 7039 | adp28::odd: CRANK core new adapter new: mark 0 last 1001 step 500 cfg 1000500
+adapter 7042 | adp28::odd: CRANK core new adapter new: mark 0 last 1001 step 500 cfg 1000500
+adapter 7042d | adp28::odd: CRANK core new adapter new: mark 0 last 1001 step 500 cfg 1000500
+adapter 7039d | adp28::odd: ODD BAD version 1 flags 8 kinds [2, 3] words [(true, 280, 8426), (true, 240, 1300), (true, 288, 2
+adapter 7044 | adp28::odd: CRANK core new adapter new: mark 0 last 1004 step 75 cfg 64000500
+adapter 7046 | adp28::odd: CRANK core new adapter new: mark 0 last 1004 step 75 cfg 64000500
+adapter 7044d | adp28::odd: ODD BAD version 1 flags 1 kinds [1, 0] words [(true, 280, 484), (true, 240, 75), (true, 288, 2001
+adapter 7048 | adp28::odd: CRANK core new adapter new: mark 0 last 1004 step 75 cfg 64000500
+adapter 7046d | adp28::odd: ODD BAD version 1 flags 1 kinds [1, 2] words [(true, 280, 6479728698), (true, 240, 3), (true, 288
+adapter 7049 | adp28::odd: CRANK core new adapter new: mark 0 last 1004 step 75 cfg 64000500
+adapter 7048d | adp28::odd: ODD BAD version 1 flags 9 kinds [0, 1] words [(true, 280, 2138), (true, 240, 1), (true, 288, 2001
+adapter 7053 | adp28::odd: CRANK core new adapter new: mark 0 last 1004 step 75 cfg 64000500
+adapter 7053d | adp28::odd: ODD BAD version 1 flags 1 kinds [2, 3] words [(true, 280, 7861), (true, 240, 3), (true, 288, 1281
+adapter 7056 | adp28::odd: ODD BAD version 1 flags 9 kinds [0, 1] words [(true, 280, 2138), (true, 240, 1), (true, 288, 2001
+adapter 7056d | adp28::odd: ODD BAD version 1 flags 9 kinds [0, 1] words [(true, 280, 2138), (true, 240, 1), (true, 288, 2001
+adapter 7066 | adp28::odd: ODD BAD version 1 flags 9 kinds [0, 1] words [(true, 280, 2138), (true, 240, 1), (true, 288, 2001
+adapter 7066d | adp28::odd: ODD BAD version 1 flags 1 kinds [1, 1] words [(true, 280, 576871115), (true, 240, 3), (true, 288,
+adapter 7068 | adp28::odd: ODD BAD version 1 flags 9 kinds [0, 1] words [(true, 280, 2138), (true, 240, 1), (true, 288, 2001
+adapter 7068d | adp28::odd: ODD BAD version 1 flags 9 kinds [1, 1] words [(true, 280, 12746), (true, 240, 75), (true, 288, 20
+adapter 7069 | adp28::odd: CRANK core new adapter new: mark 0 last 1004 step 75 cfg 64000500
+adapter 6978d | nothing
+adapter 7072 | adp28::odd: CRANK core new adapter new: mark 0 last 1004 step 75 cfg 64000500
+adapter 6997d | nothing
+adapter 7074 | adp28::odd: CRANK core new adapter new: mark 0 last 1004 step 75 cfg 64000500
+adapter 7074d | adp28::odd: ODD BAD version 1 flags 9 kinds [3, 2] words [(true, 280, 11012), (true, 240, 2), (true, 288, 200
+adapter 7080 | adp28::odd: CRANK core new adapter new: mark 0 last 1004 step 75 cfg 64000500
+adapter 7080d | adp28::odd: ODD BAD version 1 flags 9 kinds [2, 1] words [(true, 280, 17273), (true, 240, 1300), (true, 288, 
+adapter 7083 | adp28::odd: CRANK core new adapter new: mark 0 last 1004 step 75 cfg 64000500
+adapter 7019d | nothing
+adapter 7087 | adp28::odd: CRANK core new adapter new: mark 0 last 1004 step 75 cfg 64000500
+adapter 7087d | adp28::odd: ODD BAD version 1 flags 9 kinds [0, 0] words [(true, 280, 7365), (true, 240, 1500), (true, 288, 1
+adapter 7090 | adp28::odd: CRANK core new adapter new: mark 0 last 1004 step 75 cfg 64000500
+adapter 7090d | adp28::odd: ODD BAD version 1 flags 1 kinds [1, 3] words [(true, 280, 22534769), (true, 240, 2), (true, 288, 
+adapter 7103 | adp28::odd: ODD BAD version 1 flags 8 kinds [0, 0] words [(true, 280, 30980522891), (true, 240, 1), (true, 28
+adapter 7103d | adp28::odd: ODD BAD version 1 flags 0 kinds [2, 3] words [(true, 280, 0), (true, 240, 1300), (true, 288, 2001
+adapter 7105 | adp28::odd: ODD BAD version 1 flags 8 kinds [0, 0] words [(true, 280, 30980522891), (true, 240, 1), (true, 28
+adapter 7105d | adp28::odd: ODD BAD version 1 flags 8 kinds [1, 0] words [(true, 280, 6038), (true, 240, 1500), (true, 288, 1
+adapter 7108 | adp28::odd: ODD BAD version 1 flags 8 kinds [3, 2] words [(true, 280, 61562713613), (true, 240, 75), (true, 2
+adapter 7108d | adp28::odd: ODD BAD version 1 flags 0 kinds [2, 1] words [(true, 280, 3558691183), (true, 240, 3), (true, 288
+adapter 7112 | adp28::odd: ODD BAD version 1 flags 8 kinds [0, 0] words [(true, 280, 30980522891), (true, 240, 1), (true, 28
+adapter 7112d | adp28::odd: ODD BAD version 1 flags 0 kinds [2, 1] words [(true, 280, 3558691183), (true, 240, 3), (true, 288
+adapter 7022d | nothing
+adapter 7124 | adp28::odd: ODD BAD version 1 flags 8 kinds [0, 0] words [(true, 280, 30980522891), (true, 240, 1), (true, 28
+adapter 7129 | adp28::odd: ODD BAD version 1 flags 8 kinds [0, 0] words [(true, 280, 30980522891), (true, 240, 1), (true, 28
+adapter 7129d | adp28::odd: ODD BAD version 1 flags 0 kinds [0, 3] words [(true, 280, 11038), (true, 240, 1300), (true, 288, 
+adapter 7133 | adp28::odd: ODD BAD version 1 flags 0 kinds [0, 3] words [(true, 280, 11038), (true, 240, 1300), (true, 288, 
+adapter 7133d | adp28::odd: ODD BAD version 1 flags 0 kinds [0, 3] words [(true, 280, 11038), (true, 240, 1300), (true, 288, 
+adapter 7049d | nothing
+adapter 7069d | nothing
+adapter 7148 | adp28::odd: ODD BAD version 1 flags 0 kinds [0, 3] words [(true, 280, 11038), (true, 240, 1300), (true, 288, 
+adapter 7148d | adp28::odd: ODD BAD version 1 flags 8 kinds [1, 2] words [(true, 280, 5170), (true, 240, 1), (true, 288, 2001
+adapter 7150 | adp28::odd: ODD BAD version 1 flags 8 kinds [0, 0] words [(true, 280, 30980522891), (true, 240, 1), (true, 28
+adapter 7150d | adp28::odd: ODD BAD version 1 flags 0 kinds [1, 2] words [(true, 280, 3054), (true, 240, 2), (true, 288, 1996
+adapter 7157 | adp28::odd: ODD BAD version 1 flags 0 kinds [0, 3] words [(true, 280, 11038), (true, 240, 1300), (true, 288, 
+adapter 7072d | nothing
+adapter 7158 | adp28::odd: ODD BAD version 1 flags 0 kinds [0, 3] words [(true, 280, 11038), (true, 240, 1300), (true, 288, 
+adapter 7083d | nothing
+adapter 7124d | nothing
+adapter 7145 | nothing
+adapter 7145d | nothing
+adapter 7157d | nothing
+adapter 7166 | adp28::odd: ODD BAD version 1 flags 0 kinds [0, 3] words [(true, 280, 11038), (true, 240, 1300), (true, 288, 
+adapter 7158d | nothing
+adapter 7168 | adp28::odd: ODD BAD version 1 flags 0 kinds [0, 3] words [(true, 280, 11038), (true, 240, 1300), (true, 288, 
+adapter 7168d | adp28::odd: ODD BAD version 1 flags 0 kinds [0, 3] words [(true, 280, 11038), (true, 240, 1300), (true, 288, 
+adapter 7170 | adp28::odd: ODD BAD version 1 flags 0 kinds [2, 1] words [(true, 280, 19082466376), (true, 240, 3), (true, 28
+adapter 7170d | adp28::odd: ODD BAD version 1 flags 0 kinds [2, 1] words [(true, 280, 19082466376), (true, 240, 3), (true, 28
+adapter 7173 | adp28::odd: ODD BAD version 1 flags 0 kinds [0, 3] words [(true, 280, 11038), (true, 240, 1300), (true, 288, 
+adapter 7173d | adp28::odd: ODD BAD version 1 flags 0 kinds [0, 3] words [(true, 280, 11038), (true, 240, 1300), (true, 288, 
+adapter 7181 | adp28::odd: ODD BAD version 1 flags 0 kinds [0, 3] words [(true, 280, 11038), (true, 240, 1300), (true, 288, 
+adapter 7181d | adp28::odd: ODD BAD version 1 flags 0 kinds [0, 3] words [(true, 280, 11038), (true, 240, 1300), (true, 288, 
+adapter 7183 | adp28::odd: ODD BAD version 1 flags 8 kinds [0, 0] words [(true, 280, 30980522891), (true, 240, 1), (true, 28
+adapter 7183d | adp28::odd: ODD BAD version 1 flags 0 kinds [0, 0] words [(true, 280, 300005033), (true, 240, 75), (true, 288
+adapter 7186 | adp28::odd: ODD BAD version 1 flags 8 kinds [0, 0] words [(true, 280, 30980522891), (true, 240, 1), (true, 28
+adapter 7186d | adp28::odd: ODD BAD version 1 flags 0 kinds [3, 1] words [(true, 280, 12840), (true, 240, 1300), (true, 288, 
+adapter 7199 | adp28::odd: ODD BAD version 1 flags 8 kinds [2, 0] words [(true, 280, 313764), (true, 240, 2), (true, 288, 19
+adapter 7199d | adp28::odd: ODD BAD version 1 flags 8 kinds [2, 0] words [(true, 280, 313764), (true, 240, 2), (true, 288, 19
+adapter 7209 | adp28::odd: ODD BAD version 1 flags 0 kinds [0, 3] words [(true, 280, 11038), (true, 240, 1300), (true, 288, 
+adapter 7209d | adp28::odd: ODD BAD version 1 flags 0 kinds [0, 3] words [(true, 280, 11038), (true, 240, 1300), (true, 288, 
+adapter 7215 | adp28::odd: ODD BAD version 1 flags 0 kinds [1, 2] words [(true, 280, 999999999998), (true, 240, 1300), (true
+adapter 7215d | adp28::odd: ODD BAD version 1 flags 0 kinds [1, 2] words [(true, 280, 999999999998), (true, 240, 1300), (true
+adapter 7218 | adp28::odd: ODD BAD version 1 flags 0 kinds [0, 3] words [(true, 280, 11038), (true, 240, 1300), (true, 288, 
+adapter 7161 | nothing
+adapter 7232 | adp28::odd: ODD BAD version 1 flags 0 kinds [0, 3] words [(true, 280, 11038), (true, 240, 1300), (true, 288, 
+adapter 7161d | nothing
+adapter 7242 | adp28::odd: ODD BAD version 1 flags 0 kinds [0, 3] words [(true, 280, 11038), (true, 240, 1300), (true, 288, 
+adapter 7242d | adp28::odd: ODD BAD version 1 flags 0 kinds [0, 3] words [(true, 280, 11038), (true, 240, 1300), (true, 288, 
+adapter 7248 | adp28::odd: ODD BAD version 1 flags 0 kinds [0, 3] words [(true, 280, 11038), (true, 240, 1300), (true, 288, 
+adapter 7163 | nothing
+adapter 7251 | adp28::odd: ODD BAD version 1 flags 0 kinds [0, 3] words [(true, 280, 11038), (true, 240, 1300), (true, 288, 
+adapter 7163d | nothing
+adapter 7255 | adp28::odd: ODD BAD version 1 flags 0 kinds [0, 3] words [(true, 280, 11038), (true, 240, 1300), (true, 288, 
+adapter 7166d | nothing
+adapter 7263 | adp28::odd: ODD BAD version 1 flags 0 kinds [0, 3] words [(true, 280, 11038), (true, 240, 1300), (true, 288, 
+adapter 7218d | nothing
+adapter 7267 | adp28::odd: ODD BAD version 1 flags 0 kinds [0, 3] words [(true, 280, 11038), (true, 240, 1300), (true, 288, 
+adapter 7232d | nothing
+adapter 7275 | adp28::odd: ODD BAD version 1 flags 0 kinds [0, 3] words [(true, 280, 11038), (true, 240, 1300), (true, 288, 
+adapter 7248d | nothing
+adapter 7284 | adp28::odd: ODD BAD version 1 flags 0 kinds [0, 3] words [(true, 280, 11038), (true, 240, 1300), (true, 288, 
+adapter 7284d | adp28::odd: ODD BAD version 1 flags 0 kinds [0, 3] words [(true, 280, 11038), (true, 240, 1300), (true, 288, 
+adapter 7290 | adp28::odd: ODD BAD version 1 flags 0 kinds [1, 2] words [(true, 280, 999999999998), (true, 240, 1300), (true
+adapter 7251d | nothing
+adapter 7290d | adp28::odd: ODD BAD version 1 flags 0 kinds [1, 2] words [(true, 280, 999999999998), (true, 240, 1300), (true
+adapter 7293 | adp28::odd: ODD BAD version 1 flags 0 kinds [0, 3] words [(true, 280, 11038), (true, 240, 1300), (true, 288, 
+adapter 7293d | adp28::odd: ODD BAD version 1 flags 0 kinds [0, 3] words [(true, 280, 11038), (true, 240, 1300), (true, 288, 
+adapter 7296 | adp28::odd: ODD BAD version 1 flags 0 kinds [0, 3] words [(true, 280, 11038), (true, 240, 1300), (true, 288, 
+adapter 7298 | adp28::odd: ODD BAD version 1 flags 0 kinds [0, 3] words [(true, 280, 11038), (true, 240, 1300), (true, 288, 
+adapter 7298d | adp28::odd: ODD BAD version 1 flags 0 kinds [1, 2] words [(true, 280, 999999999998), (true, 240, 1300), (true
+adapter 7320 | adp28::odd: CRANK core new adapter new: mark 0 last 1001 step 500 cfg 1000500
+adapter 7255d | nothing
+adapter 7322 | adp28::odd: CRANK core new adapter new: mark 0 last 1001 step 500 cfg 1000500
+adapter 7322d | adp28::odd: ODD BAD version 1 flags 0 kinds [2, 3] words [(true, 280, 0), (true, 240, 1300), (true, 288, 2001
+adapter 7340 | adp28::odd: CRANK core new adapter new: mark 0 last 1001 step 500 cfg 1000500
+adapter 7263d | nothing
+ewma 1457 | adp28::formats: FORMATS BAD old against new: ewma settle, format 3 Custom(702) / Custom(110)
+ewma 1457d | adp28::formats: FORMATS BAD ewma settle, format 3 bit 229: ok
+ewma 1460 | adp28::formats: FORMATS BAD old against new: ewma settle, format 3 Custom(702) / Custom(110)
+adapter 7267d | nothing
+ewma 1968 | adp28::formats: FORMATS BAD old against new: ewma settle, format 2 Custom(702) / Custom(110)
+adapter 7275d | nothing
+ewma 1968d | adp28::formats: FORMATS BAD ewma settle, format 2 bit 132: ok
+ewma 1971 | adp28::formats: FORMATS BAD old against new: ewma settle, format 2 Custom(702) / Custom(110)
+ewma 2716 | adp28::formats: FORMATS BAD old against new: ewma settle, format 1 Custom(702) / Custom(110)
+ewma 2716d | adp28::formats: FORMATS BAD ewma settle, format 1 bit 175: ok
+ewma 2719 | adp28::formats: FORMATS BAD old against new: ewma settle, format 1 Custom(702) / Custom(110)
+ewma 1460d | nothing
+ewma 3357 | adp28::record: panicked at src/adp28.rs:477:25:
+ewma 3357d | adp28::record: panicked at src/adp28.rs:477:25:
+ewma 3360 | adp28::record: panicked at src/adp28.rs:477:25:
+ewma 3360d | adp28::record: panicked at src/adp28.rs:477:25:
+ewma 1971d | adp28::formats: FORMATS BAD ewma settle, format 2 bit 274: ok
+ewma 3837 | adp28::record: panicked at src/adp28.rs:492:166:
+ewma 3840 | adp28::record: panicked at src/adp28.rs:492:166:
+ewma 3837d | adp28::formats: FORMATS BAD ewma crank, format 4 bit 200: ok
+ewma 4321 | adp28::formats: FORMATS BAD old against new: ewma crank, format 3 ok / Custom(110)
+ewma 3840d | adp28::formats: FORMATS BAD ewma crank, format 4 bit 317: ok
+ewma 4321d | adp28::formats: FORMATS BAD ewma crank, format 3 bit 13: ok
+ewma 4324 | adp28::formats: FORMATS BAD old against new: ewma crank, format 3 ok / Custom(110)
+ewma 2719d | adp28::formats: FORMATS BAD ewma settle, format 1 bit 305: ok
+ewma 4324d | adp28::formats: FORMATS BAD ewma crank, format 3 bit 315: ok
+ewma 5278 | adp28::formats: FORMATS BAD old against new: ewma crank, format 2 ok / Custom(110)
+ewma 5278d | adp28::formats: FORMATS BAD ewma crank, format 2 bit 232: ok
+ewma 5281 | adp28::formats: FORMATS BAD old against new: ewma crank, format 2 ok / Custom(110)
+ewma 6291 | adp28::formats: FORMATS BAD old against new: ewma crank, format 1 ok / Custom(110)
+ewma 5281d | adp28::formats: FORMATS BAD ewma crank, format 2 bit 303: ok
+ewma 6291d | adp28::formats: FORMATS BAD ewma crank, format 1 bit 247: ok
+ewma 7374 | adp28::record: panicked at src/adp28.rs:458:122:
+ewma 7374d | adp28::record: panicked at src/adp28.rs:477:25:
+ewma 6294 | adp28::formats: FORMATS BAD old against new: ewma crank, format 1 ok / Custom(110)
+ewma 7377 | adp28::record: panicked at src/adp28.rs:458:122:
+ewma 7377d | adp28::record: panicked at src/adp28.rs:477:25:
+ewma 6294d | adp28::formats: FORMATS BAD ewma crank, format 1 bit 277: ok
+adapter 7296d | nothing
+adapter 7320d | nothing
+adapter 7340d | nothing

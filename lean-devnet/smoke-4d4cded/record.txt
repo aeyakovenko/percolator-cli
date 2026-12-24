@@ -1,0 +1,176 @@
+A record old adapter | the market is closed, another one at the same address, the same DEX, another number | ok
+A record old adapter | the market is closed, another one at the same address, another DEX, the same number | ok
+A record old ewma | the market is closed, another one at the same address, the same DEX, another number | ok
+A record old ewma settle | the market is closed, another one at the same address, the same DEX, another number | ok
+A record old ewma | the market is closed, another one at the same address, another DEX, the same number | ok
+A record old ewma settle | the market is closed, another one at the same address, another DEX, the same number | ok
+A record old adapter crank | as it is | ok, 2410 units
+A record old adapter crank | the record belongs to another program | IllegalOwner)
+A record old adapter crank | a copy of the record at another address | PrivilegeEscalation)
+A record old adapter crank | the record without its mark | InvalidAccountData)
+A record old adapter crank | the market belongs to another program | IllegalOwner)
+A record old adapter crank | a copy of the market at another address | Custom(110)
+A record old adapter crank | the market without its mark | InvalidAccountData)
+A record old adapter crank | the market one word longer | InvalidAccountData)
+A record old adapter crank | the market one word shorter | InvalidAccountData)
+A record old adapter crank | another Core, the market belongs to it | Custom(303)
+A record old adapter crank | another Core | IllegalOwner)
+A record old adapter crank | the market is not writable | InvalidAccountData)
+A record old adapter crank | another signing address | PrivilegeEscalation)
+A record old adapter crank | one account missing | NotEnoughAccountKeys)
+A record old adapter crank | an account in two places: refused | 12 cases
+A record old ewma crank | as it is | ok, 2692 units
+A record old ewma crank | the record belongs to another program | IllegalOwner)
+A record old ewma crank | a copy of the record at another address | PrivilegeEscalation)
+A record old ewma crank | the record without its mark | InvalidAccountData)
+A record old ewma crank | the market belongs to another program | IllegalOwner)
+A record old ewma crank | a copy of the market at another address | Custom(110)
+A record old ewma crank | the market without its mark | InvalidAccountData)
+A record old ewma crank | the market one word longer | InvalidAccountData)
+A record old ewma crank | the market one word shorter | InvalidAccountData)
+A record old ewma crank | another Core, the market belongs to it | Custom(303)
+A record old ewma crank | another Core | IllegalOwner)
+A record old ewma crank | the market is not writable | PrivilegeEscalation)
+A record old ewma crank | another signing address | PrivilegeEscalation)
+A record old ewma crank | one account missing | NotEnoughAccountKeys)
+A record old ewma crank | an account in two places: refused | 20 cases
+A record old ewma settle | as it is | ok, 749 units
+A record old ewma settle | the record belongs to another program | IllegalOwner)
+A record old ewma settle | the record without its mark | InvalidAccountData)
+A record old ewma settle | the market belongs to another program | IllegalOwner)
+A record old ewma settle | a copy of the market at another address | Custom(110)
+A record old ewma settle | the market without its mark | InvalidAccountData)
+A record old ewma settle | the market one word longer | InvalidAccountData)
+A record old ewma settle | the market one word shorter | InvalidAccountData)
+A record old ewma settle | another Core, the market belongs to it | Custom(303)
+A record old ewma settle | another Core | IllegalOwner)
+A record old ewma settle | one account missing | NotEnoughAccountKeys)
+A record old ewma settle | an account in two places: refused | 12 cases
+A record old ewma settling crank | as it is | ok, 2570 units
+A record old ewma settling crank | the record belongs to another program | IllegalOwner)
+A record old ewma settling crank | a copy of the record at another address | PrivilegeEscalation)
+A record old ewma settling crank | the record without its mark | InvalidAccountData)
+A record old ewma settling crank | the market belongs to another program | IllegalOwner)
+A record old ewma settling crank | a copy of the market at another address | Custom(110)
+A record old ewma settling crank | the market without its mark | InvalidAccountData)
+A record old ewma settling crank | the market one word longer | InvalidAccountData)
+A record old ewma settling crank | the market one word shorter | InvalidAccountData)
+A record old ewma settling crank | another Core, the market belongs to it | Custom(303)
+A record old ewma settling crank | another Core | IllegalOwner)
+A record old ewma settling crank | the market is not writable | PrivilegeEscalation)
+A record old ewma settling crank | another signing address | PrivilegeEscalation)
+A record old ewma settling crank | one account missing | NotEnoughAccountKeys)
+A record old ewma settling crank | an account in two places: refused | 20 cases
+A record new adapter | the market is closed, another one at the same address, the same DEX, another number | Custom(110)
+A record new adapter | the market is closed, another one at the same address, another DEX, the same number | Custom(110)
+A record new ewma | the market is closed, another one at the same address, the same DEX, another number | Custom(110)
+A record new ewma settle | the market is closed, another one at the same address, the same DEX, another number | Custom(110)
+A record new ewma | the market is closed, another one at the same address, another DEX, the same number | Custom(110)
+A record new ewma settle | the market is closed, another one at the same address, another DEX, the same number | Custom(110)
+A record new adapter crank | as it is | ok, 2438 units
+A record new adapter crank | the record belongs to another program | IllegalOwner)
+A record new adapter crank | a copy of the record at another address | PrivilegeEscalation)
+A record new adapter crank | the record without its mark | InvalidAccountData)
+A record new adapter crank | the market belongs to another program | IllegalOwner)
+A record new adapter crank | a copy of the market at another address | Custom(110)
+A record new adapter crank | the market without its mark | InvalidAccountData)
+A record new adapter crank | the market one word longer | InvalidAccountData)
+A record new adapter crank | the market one word shorter | InvalidAccountData)
+A record new adapter crank | another Core, the market belongs to it | Custom(303)
+A record new adapter crank | another Core | IllegalOwner)
+A record new adapter crank | the market is not writable | InvalidAccountData)
+A record new adapter crank | another signing address | PrivilegeEscalation)
+A record new adapter crank | one account missing | NotEnoughAccountKeys)
+A record new adapter crank | a record of empty: InvalidAccountData) | 1 cases
+A record new adapter crank | a record of one byte long: InvalidAccountData) | 1 cases
+A record new adapter crank | a record of one byte short: InvalidAccountData) | 1 cases
+A record new adapter crank | a record of one word long: InvalidAccountData) | 1 cases
+A record new adapter crank | a record of the old length and 40 zero bytes: Custom(110) | 1 cases
+A record new adapter crank | a record of the old length: InvalidAccountData) | 1 cases
+A record new adapter crank | an account in two places: refused | 12 cases
+A record new adapter crank | one bit of the DEX wrong in the market: Custom(110) | 64 cases
+A record new adapter crank | one bit of the DEX wrong in the record: Custom(110) | 64 cases
+A record new adapter crank | one bit of the number wrong in the market: Custom(110) | 16 cases
+A record new adapter crank | one bit of the number wrong in the record: Custom(110) | 16 cases
+A record new ewma crank | as it is | ok, 2720 units
+A record new ewma crank | the record belongs to another program | IllegalOwner)
+A record new ewma crank | a copy of the record at another address | PrivilegeEscalation)
+A record new ewma crank | the record without its mark | InvalidAccountData)
+A record new ewma crank | the market belongs to another program | IllegalOwner)
+A record new ewma crank | a copy of the market at another address | Custom(110)
+A record new ewma crank | the market without its mark | InvalidAccountData)
+A record new ewma crank | the market one word longer | InvalidAccountData)
+A record new ewma crank | the market one word shorter | InvalidAccountData)
+A record new ewma crank | another Core, the market belongs to it | Custom(303)
+A record new ewma crank | another Core | IllegalOwner)
+A record new ewma crank | the market is not writable | PrivilegeEscalation)
+A record new ewma crank | another signing address | PrivilegeEscalation)
+A record new ewma crank | one account missing | NotEnoughAccountKeys)
+A record new ewma crank | a record of empty: InvalidAccountData) | 1 cases
+A record new ewma crank | a record of one byte long: InvalidAccountData) | 1 cases
+A record new ewma crank | a record of one byte short: InvalidAccountData) | 1 cases
+A record new ewma crank | a record of one word long: InvalidAccountData) | 1 cases
+A record new ewma crank | a record of the old length and 40 zero bytes: Custom(110) | 1 cases
+A record new ewma crank | a record of the old length: InvalidAccountData) | 1 cases
+A record new ewma crank | an account in two places: refused | 20 cases
+A record new ewma crank | one bit of the DEX wrong in the market: Custom(110) | 64 cases
+A record new ewma crank | one bit of the DEX wrong in the record: Custom(110) | 64 cases
+A record new ewma crank | one bit of the number wrong in the market: Custom(110) | 16 cases
+A record new ewma crank | one bit of the number wrong in the record: Custom(110) | 16 cases
+A record new ewma settle | as it is | ok, 777 units
+A record new ewma settle | the record belongs to another program | IllegalOwner)
+A record new ewma settle | the record without its mark | InvalidAccountData)
+A record new ewma settle | the market belongs to another program | IllegalOwner)
+A record new ewma settle | a copy of the market at another address | Custom(110)
+A record new ewma settle | the market without its mark | InvalidAccountData)
+A record new ewma settle | the market one word longer | InvalidAccountData)
+A record new ewma settle | the market one word shorter | InvalidAccountData)
+A record new ewma settle | another Core, the market belongs to it | Custom(303)
+A record new ewma settle | another Core | IllegalOwner)
+A record new ewma settle | one account missing | NotEnoughAccountKeys)
+A record new ewma settle | a record of empty: InvalidAccountData) | 1 cases
+A record new ewma settle | a record of one byte long: InvalidAccountData) | 1 cases
+A record new ewma settle | a record of one byte short: InvalidAccountData) | 1 cases
+A record new ewma settle | a record of one word long: InvalidAccountData) | 1 cases
+A record new ewma settle | a record of the old length and 40 zero bytes: Custom(110) | 1 cases
+A record new ewma settle | a record of the old length: InvalidAccountData) | 1 cases
+A record new ewma settle | an account in two places: refused | 12 cases
+A record new ewma settle | one bit of the DEX wrong in the market: Custom(110) | 64 cases
+A record new ewma settle | one bit of the DEX wrong in the record: Custom(110) | 64 cases
+A record new ewma settle | one bit of the number wrong in the market: Custom(110) | 16 cases
+A record new ewma settle | one bit of the number wrong in the record: Custom(110) | 16 cases
+A record new ewma settling crank | as it is | ok, 2598 units
+A record new ewma settling crank | the record belongs to another program | IllegalOwner)
+A record new ewma settling crank | a copy of the record at another address | PrivilegeEscalation)
+A record new ewma settling crank | the record without its mark | InvalidAccountData)
+A record new ewma settling crank | the market belongs to another program | IllegalOwner)
+A record new ewma settling crank | a copy of the market at another address | Custom(110)
+A record new ewma settling crank | the market without its mark | InvalidAccountData)
+A record new ewma settling crank | the market one word longer | InvalidAccountData)
+A record new ewma settling crank | the market one word shorter | InvalidAccountData)
+A record new ewma settling crank | another Core, the market belongs to it | Custom(303)
+A record new ewma settling crank | another Core | IllegalOwner)
+A record new ewma settling crank | the market is not writable | PrivilegeEscalation)
+A record new ewma settling crank | another signing address | PrivilegeEscalation)
+A record new ewma settling crank | one account missing | NotEnoughAccountKeys)
+A record new ewma settling crank | a record of empty: InvalidAccountData) | 1 cases
+A record new ewma settling crank | a record of one byte long: InvalidAccountData) | 1 cases
+A record new ewma settling crank | a record of one byte short: InvalidAccountData) | 1 cases
+A record new ewma settling crank | a record of one word long: InvalidAccountData) | 1 cases
+A record new ewma settling crank | a record of the old length and 40 zero bytes: Custom(110) | 1 cases
+A record new ewma settling crank | a record of the old length: InvalidAccountData) | 1 cases
+A record new ewma settling crank | an account in two places: refused | 20 cases
+A record new ewma settling crank | one bit of the DEX wrong in the market: Custom(110) | 64 cases
+A record new ewma settling crank | one bit of the DEX wrong in the record: Custom(110) | 64 cases
+A record new ewma settling crank | one bit of the number wrong in the market: Custom(110) | 16 cases
+A record new ewma settling crank | one bit of the number wrong in the record: Custom(110) | 16 cases
+A record new adapter record side | a record of the old length | InvalidAccountData)
+A record new ewma init | an account of the old length | InvalidAccountData)
+A record new adapter init | an account of 432 bytes | InvalidAccountData)
+A record new adapter init | an account of 471 bytes | InvalidAccountData)
+A record new adapter init | an account of 473 bytes | InvalidAccountData)
+A record new adapter init | an account of 472 bytes | ok
+A record new adapter init | a second time | InvalidAccountData)
+A record the new adapter in place of the old one, a market with positions | record InvalidAccountData), crank InvalidAccountData), init again InvalidAccountData) | after its maxStaleness: wound down by anybody, everybody took his money
+A record the new ewma in place of the old one, a market with positions at 100 dollars, settle feed at 120 | crank InvalidAccountData), settle InvalidAccountData) | after its maxStaleness: wound down by anybody at the last mark, not at the settle price: [9999500000, 9999500000] of 10000000000 each, less the trading fee
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 147 filtered out; finished in 0.16s

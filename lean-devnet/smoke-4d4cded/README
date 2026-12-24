@@ -1,0 +1,72 @@
+percolator-lean, the programs of 4d4cded against those of add6949: Core 9b903920 (old 0a338223), oracle_adapter 51208560 (old 33c35f68), ewma_oracle a43378a8 (old 8baac0bf). The other six files are identical and were skipped.
+LiteSVM only, nothing sent to a network.
+
+RESULT
+  No wrong booking, no money lost or stuck, no price refused that must get through. Four things to know:
+  1. Funding depends on who cranks when. Not new, old and new do the same (#412). Medium for traders in a market that is cranked seldom, no danger for the vault: it only moves money between longs and shorts. Anybody may crank. Size under POINT 2.
+  2. The oracle programs cannot be replaced in place under a market that is in use: its records keep the old length and are refused by every operation, and no operation makes them longer. Such a market can only be wound down at its last mark. A dated EWMA market then ends at that mark and not at its settle price. High where such markets exist, else none. I did not look whether any exist.
+  3. Core and the adapter have to change together. No loss of principal in either mixture, but wrong or no prices (POINT 5).
+  4. A market with maxStaleness 1 whose half step rounds to 0 can now be wound down two slots after a price, before the next crank. Low, a strange setup.
+
+POINT 1, CORE
+  Machine code (code.txt): the two files differ only in one function, instructions 29,406 to 29,896 of the old file, 30,174 of the new. Everything else is the same word by word, also every jump. So no reordering elsewhere. Only op 4 enters that function.
+  pair.txt: 4,503,452 transactions to both files in 450 worlds, all operations, op 4 with 10,000 times the funding in the new file: the same results, accounts, logs. The other operations also need exactly the same units.
+  grid.txt: op 4 alone, 12.5 million markets with numbers of every size, each result compared with a second calculation from the audit page. New (10,000 times) and old agree in every market that can exist. 675,840 (old) and 1,100,545 (new) were accepted with funding exactly at the limit. Among them: no contract left on a side, no units, dt from 0 to 1,512,000 slots, price at 1 and at 10^12, index near 0 and near 2^64, funding up to 2^64 - 1.
+  Old and new differ only for numbers that no market can hold (price above 10^12, step above 1500 bps, rate above 1000 bps): there the new file refuses earlier, because 10,000 times the step does not fit.
+  Funding that is not a multiple of 10,000: alone.txt (1,500 worlds of 600 steps, judge of the books, everybody gets out) and grid.txt. Nothing wrong.
+
+POINT 2, FUNDING AND TIME (timing.txt, bound.txt)
+  "Constant gap" is not possible as such: a crank with the price inside the step moves the mark onto it, and the next one takes no funding; a price farther away than the step takes none either. So the price here moves by one millionth of a dollar per slot. 3,000 slots, funding as a share of the exact amount:
+                                      every slot   every 10    every 100   once
+    $100, 1 bps per 8 h      old      0            72%         93.6%       99.84%
+                             new      99.94%       99.99%      99.998%     100%
+    $100, 100 bps            old      93.6%        99.4%       99.94%      99.998%
+                             new      99.998%      99.998%     99.999%     100%
+    $1, 100 bps              old      0            72%         93.6%       99.84%
+                             new      99.8%        99.8%       99.9%       100%
+  (price going down; the rest of the small gap at $1 is the moving price itself). Rounding: at most one index unit (10^-10 dollars a coin) per crank, in favour of the side that pays. Then per position at most one millionth of a dollar, which stays in the market.
+  Left over: if price in dollars times rate in bps is below 0.072, a crank in every slot still rounds the funding to 0 ($0.01 at 7 bps, $0.05 at 1 bps). Low: at $0.05 and 1 bps it is 0.01% in eight hours.
+  Second reason for a difference: the adapter's own rate is a limit per crank, not per time. With 1 bps in the adapter and 1000 bps in the market, once in 3,000 slots takes 2.4% of what every slot takes. Old the same.
+  Bound for one crank: the least of the market's rate for the time since the last one (at most 80 hours), the adapter's rate, and the step less the price change. So never more than one step of the position's value, and the margin covers five. Measured with the price only one unit off at the end: 0.75% of the value in a market with 75 bps steps, 13.0% in one with 1300 bps (about the largest step the rules allow).
+  The other way: if the price is at the mark at the crank, the whole time before is free. A crank one slot earlier made 0.7499% into 0.0001% or less.
+
+POINT 3, THE NEW REFUSAL (stuck.txt, 23 marks from $0.000001 to $100, 7 steps, 3 waits, 7 gaps)
+  Refused for good: mark (in millionths) times maxMoveBps below 10,000 and the price not exactly at the mark. With 75 bps that is below $0.000134, with 1 bps below $0.01. Old: the crank was accepted, did not move, and kept the old price young for ever. 1,326 cases.
+  Refused in the very next slot only: the half step rounds to 0 and the full one does not. One slot later it is accepted and moves. 84 cases. With a price at the mark nothing is ever refused.
+  Out of it, in each of the 1,326: the price comes back to the mark: accepted. The traders close together at the old mark, also when it is too old: then the empty market jumps to the price. After maxStaleness anybody winds it down and everybody takes his money out, at the last mark. That mark can be far above the real price; it was so before too.
+  Only units without a contract left (hand-made): also refused, the same way out.
+
+POINT 4, DEX AND NUMBER (record.txt, formats.txt)
+  A market closed and another one made at the same address, in the same DEX (other number) or in another DEX (same number): old accepts, new refuses with 110, for the adapter crank, EWMA crank and settle. The new market has no price then and can be ended by anybody.
+  Every byte of DEX and number wrong, in the record or in the market: refused with 110. In all four feed formats and the settling crank (formats.txt, about 39,000 cases).
+  Records of the old length: refused by every operation. The same filled up with 40 zero bytes: 110. Init takes 472 and 416 bytes only, once.
+  Accounts in two places, foreign owners, other programs, missing marks: refused, in the old file too.
+  Everything else of the oracles: formats.txt (4,500 worlds, 8 readers, good and damaged feeds), ewma.txt (4,500 worlds with positions and settlement): old and new the same.
+
+POINT 5, MIXED (histories-*.txt, 1,200 worlds of 600 steps each, books checked at every step, everybody gets out)
+  New Core, old adapter: accepted, the funding is 10,000 times too small. Prices right.
+  Old Core, new adapter: every crank that sends funding is refused by Core (104), none was booked. Cranks without funding go through. So the mark stops as soon as the price is within one step, and the market can become too old. It can be wound down.
+  New Core, new adapter: 178,225 cranks with funding, each exactly as calculated. 177,922 of them at Core's limit.
+  EWMA oracle: sends no funding. It ran on the new Core only, old and new; Core's op 4 with funding 0 is the same in both (POINT 1).
+
+POINT 6, COMPUTE UNITS (units.txt, pair.txt)
+                                              old     new
+    Core op 4, no position                    577     597
+    Core op 4, positions, funding             739     776    (over all calls +20 to +213)
+    adapter crank with Core, no position      2,390   2,438
+    adapter crank with Core, funding          2,678   2,748
+    adapter init                              2,374   2,394
+    adapter record                            741     741
+    EWMA crank, settling crank, settle        +28 each (at most 3,044)
+    EWMA init                                 2,618   2,638
+
+THE ADAPTER'S STEP: odd.txt, one crank on records and markets with hand-made numbers, 12,000,000 pairs, old and new each against a second calculation of price, freshness, step and funding.
+
+WOULD THE TESTS NOTICE (plant28.sh, planted.txt)
+  Conditional jumps in Core's changed function (101), in the adapter's crank (105) and in the nine new DEX and number checks of the EWMA oracle (18 jumps), one at a time, short runs. Turned round: 221 of 224 noticed. Left out: 152 of 224 noticed. The unbroken files: nothing.
+  The three that were not noticed turned round are choices in the adapter's crank between ways that lead to the same place. Of the 72 left out: I looked at the instructions, not at a proof. Most lead to an overflow error that these numbers cannot reach, or repeat a check that is made again later (length, owner). One is the number check for the settle feed of format 3; the longer run finds it.
+
+NOT COVERED
+  An index that runs out after years of funding in one direction (only as single prices near the edge). Real feeds, only accounts built like them. How often anybody cranks. The upgrade of a real deployment. The other six programs. Devnet. One copy of an EWMA record at another address would be accepted by settle; only Init writes records, so no chain can hold one.
+
+RUN AGAIN   KIT with ../smoke-80c727b in place, add the files of this folder; ./build28.sh; ./all28.sh; ./plant28.sh <core|adapter|ewma> <n or nd>; python3 ../smoke-add6949/code27.py <old> <new>

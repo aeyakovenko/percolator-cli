@@ -1,0 +1,52 @@
+A CU 00: 28353
+A CU 02: 780
+A CU 04: 597
+A CU 05: 1177
+A CU 06: 1926
+A CU 07: 2343
+A CU 10: 2564
+A CU 11: 6225
+A CU 13: 772
+A CU 14: 388
+A CU 16: 541
+A CU 17: 810
+A CU 19: 471
+A CU 21: 2058
+A CU 22: 472
+A CU 26: 461
+A books checked: 4514510
+A ewma crank: Custom(103): 5716
+A ewma crank: Custom(300): 75633
+A ewma crank: Custom(700): 455398
+A ewma crank: ok: 527682
+A ewma settle: Custom(300): 90
+A ewma settle: Custom(701): 50884
+A ewma settle: Custom(702): 2105
+A ewma settle: ok: 2223
+A ewma settling crank: Custom(300): 307
+A ewma settling crank: ok: 4166
+A ewma trade: Custom(106): 88148
+A ewma trade: ok: 136506
+A ewma units crank: most, new: 3044
+A ewma units crank: most, old: 3016
+A ewma units crank: new - old +28: 527682
+A ewma units settle: most, new: 777
+A ewma units settle: most, old: 749
+A ewma units settle: new - old +28: 2223
+A ewma units settling crank: most, new: 2924
+A ewma units settling crank: most, old: 2896
+A ewma units settling crank: new - old +28: 4166
+A exit: calls for one market: 6
+A exit: markets closed: 135016
+A exit: markets ended: 135016
+A exit: withdrawals: 185220
+A exit: worlds left empty: 9000
+A fills held against the data, op 11: 546024
+A op 00 yes: 27000
+A op 02 yes: 126016
+A op 04 yes: 126016
+A op 05 yes: 167220
+A op 06 yes: 167220
+A op 22 yes: 81000
+A wind-downs by op 14: 135016
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 146 filtered out; finished in 60.20s
