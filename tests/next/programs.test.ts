@@ -37,20 +37,11 @@ test("a receipt signs only its first deposit, a bid's receipt only its first bid
   }
 });
 
-test("wrapped SOL is burned through a new account of the incinerator, closed in the same transaction", () => {
-  const k = { program: key(20), config: key(21), market: key(7), quoteVault: key(22), targetMint: NATIVE_MINT, escrow: key(24) };
-  const a = { epoch: key(25), payer: key(8), burnTo: key(26), rent: 2_039_280 };
-  const [create, owner, settle, close] = reward.settleInSol(k, a);
-  assert.deepEqual(signers(create), [0, 1]);
-  // the token program's InitializeAccount3 names the owner in its data
-  assert.equal(owner.data[0], 18);
-  assert.ok(owner.data.subarray(1).equals(reward.INCINERATOR.toBuffer()));
-  assert.deepEqual([settle.data[0], settle.keys.length, settle.keys[4].pubkey.equals(a.burnTo), settle.keys[4].isWritable],
-    [3, 6, true, true]);
-  assert.equal(close.data[0], 9);
-  assert.ok(close.keys[0].pubkey.equals(a.burnTo) && close.keys[1].pubkey.equals(reward.INCINERATOR));
-  assert.throws(() => reward.settleInSol({ ...k, targetMint: key(23) }, a));
-  assert.ok(reward.settleEpoch(k, a.epoch).keys[4].pubkey.equals(NATIVE_MINT));
+test("bids are burned at their mint, and wrapped SOL at the incinerator", () => {
+  const k = { program: key(20), config: key(21), market: key(7), quoteVault: key(22), targetMint: key(23), escrow: key(24) };
+  const burnedAt = (targetMint: PublicKey) => reward.settleEpoch({ ...k, targetMint }, key(25)).keys[4];
+  assert.ok(burnedAt(key(23)).pubkey.equals(key(23)) && burnedAt(key(23)).isWritable);
+  assert.ok(burnedAt(NATIVE_MINT).pubkey.equals(reward.INCINERATOR) && burnedAt(NATIVE_MINT).isWritable);
 });
 
 test("a Pyth adapter has 101 bytes of data and refuses to be set up without a feed id", () => {

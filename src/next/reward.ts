@@ -1,6 +1,6 @@
 /** The reward program: it sells a market's fees for a token and burns the token. Pages: `Percolator/Reward/Audit`. */
-import { PublicKey, SystemProgram, type TransactionInstruction } from "@solana/web3.js";
-import { NATIVE_MINT, createCloseAccountInstruction, createInitializeAccount3Instruction } from "@solana/spl-token";
+import { PublicKey } from "@solana/web3.js";
+import { NATIVE_MINT } from "@solana/spl-token";
 import type { DexKeys } from "./core.js";
 import { TOKEN_PROGRAM, addressOf, call, read, signs, u64, u8, write } from "./wire.js";
 
@@ -37,31 +37,13 @@ export function submitBid(k: RewardKeys, a: {
       write(k.escrow), read(TOKEN_PROGRAM)],
     u8(2), u64(a.amount));
 }
-/** `burnTo` is the target mint. For wrapped SOL that was bid it is an account as in `settleInSol`. */
-export const settleEpoch = (k: RewardKeys, epoch: PublicKey, burnTo = k.targetMint) => call(k.program,
-  [write(k.config), write(epoch), authority(k), write(k.escrow), write(burnTo), read(TOKEN_PROGRAM)], u8(3));
-
-/** Nobody has this key. What an account of it holds is destroyed. */
+/** Nobody has this key, and Solana destroys the SOL that arrives there. */
 export const INCINERATOR = new PublicKey("1nc1nerator11111111111111111111111111111111");
-const TOKEN_ACCOUNT_SIZE = 165;
 
-/**
- * Settles an epoch with bids in wrapped SOL, which cannot be burned: the bids go to a new wrapped SOL account of the
- * incinerator, and closing that destroys the SOL. All in one transaction, because anybody may close the account.
- * `burnTo` is a new key and signs. Its rent, `rent` lamports, is destroyed too.
- */
-export function settleInSol(k: RewardKeys, a: {
-  epoch: PublicKey; payer: PublicKey; burnTo: PublicKey; rent: number;
-}): TransactionInstruction[] {
-  if (!k.targetMint.equals(NATIVE_MINT)) throw new Error("settleInSol: this reward does not buy wrapped SOL");
-  return [
-    SystemProgram.createAccount({ fromPubkey: a.payer, newAccountPubkey: a.burnTo, lamports: a.rent,
-      space: TOKEN_ACCOUNT_SIZE, programId: TOKEN_PROGRAM }),
-    createInitializeAccount3Instruction(a.burnTo, NATIVE_MINT, INCINERATOR, TOKEN_PROGRAM),
-    settleEpoch(k, a.epoch, a.burnTo),
-    createCloseAccountInstruction(a.burnTo, INCINERATOR, a.payer, [], TOKEN_PROGRAM),
-  ];
-}
+/** The bids are burned: a token by its mint. Wrapped SOL has no burn, so it is unwrapped to the incinerator. */
+export const settleEpoch = (k: RewardKeys, epoch: PublicKey) => call(k.program,
+  [write(k.config), write(epoch), authority(k), write(k.escrow),
+    write(k.targetMint.equals(NATIVE_MINT) ? INCINERATOR : k.targetMint), read(TOKEN_PROGRAM)], u8(3));
 
 export const claimQuote = (k: RewardKeys, quoteMint: PublicKey, a: {
   epoch: PublicKey; receipt: PublicKey; bidder: PublicKey; tokens: PublicKey;
