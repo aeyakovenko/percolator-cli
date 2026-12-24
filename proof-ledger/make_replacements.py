@@ -5347,6 +5347,13 @@ _now("TypedCertifiedEwmaOracle.certified_ewmaOracle_crank_sound", ["Percolator.V
 # last good price is the mark that the market got (#432), and without a good feed the mark drifts for at most `maxDrift` slots (#435).
 # OracleAdapter: only the hash of its file changed (same source, same size, certified anew).
 
+# --- 7d9ae0f: 39 rows read again, no verdict changed.
+# Core: Trade, TradeWithMatcher and Takeover run their step with lean-svm's `inPlace` (new hash and size in the certificate rows); the second-pass
+# proofs that went were about the hand-written copies. `Replied`, `Ran` and `Works` stand in another file of lean-svm, word for word the same.
+# HistoryKit, HistoryEffect and ChecksInside moved to lean-svm: the statements are the same; only helpers for examples are gone. No page's words use them.
+# Insurance: the payout of a withdrawal is a function of its own (`payoutOf`), the same formula; `ShareValue` has two more sentences (8 and 9).
+# Reward: a new page (`EveryBidderPaid`, #437). It replaces no row yet.
+
 R = list({r[0]: r for r in R}.values())  # a later add() for the same row overrides an earlier one (re-reviews)
 # The theorems that each row named so far. A row that names fewer now is printed: when a sentence moves, a citation by page and line finds
 # nothing, and the row would stand without its theorem.
