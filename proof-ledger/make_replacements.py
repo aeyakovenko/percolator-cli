@@ -5288,6 +5288,18 @@ for _n, _news in {
 # --- 10cc481 (our build: 36/36 certified, PROOF-EXIT=0, no sorryAx, every pin equal): 12 rows flagged, all read, no verdict changed. One hangs on
 # the corrected hash of EwmaOracle, the others on Core's words that got one name (`marketAt`, `OnlySums`, `CountsFollow`).
 
+# --- 743f549 (our build: 36/36 certified, PROOF-EXIT=0, no sorryAx, every pin equal): 49 rows flagged, all read, no verdict changed. Headline and Never kept their words; most rows hang on Core's program (funding in
+# index units) or on `CoversFiveMoves`. The rows of both oracles got stricter: the market is held by its DEX and number too. Four rows name another
+# theorem, because sentences that follow from others left the pages.
+_CR = "Percolator.Core.Audit.Resolve."
+for _n in ["TypedTradeAndLiqSpecs.handleClaimResolved_spec", "TypedWindDownAndLiveness.op17_claimResolved_constructive"]:
+    _now(_n, [_CR + "claim_onlyIf", _CR + "claim_works", _CR + "claim_effect"], None,
+         "743f549: paid once follows: a claim empties the place (claim_effect) and needs a taken one (claim_onlyIf)")
+_now("TypedVaultSpecs.handleDepositCollateral_spec", ["Percolator.Core.Audit.PayIn.goalGetsIt", "Percolator.Core.Audit.PayIn.theMoneyIsThere"], None,
+     "743f549: the same sentence, now a lemma in Proofs")
+_now("TypedMarketSumsTrace.programAgaveTrace_preserves_fullInv", ["Percolator.Core.Proofs.Never.staysSane", "Percolator.Core.Proofs.Never.countsAreExact",
+     "Percolator.Core.Audit.PotPayout.staysSane"], None, "743f549: Op 21 is now the third pot of PotPayout")
+
 R = list({r[0]: r for r in R}.values())  # a later add() for the same row overrides an earlier one (re-reviews)
 # The theorems that each row named so far. A row that names fewer now is printed: when a sentence moves, a citation by page and line finds
 # nothing, and the row would stand without its theorem.
