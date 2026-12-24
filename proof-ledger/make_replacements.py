@@ -5375,6 +5375,10 @@ _now("TypedCertifiedEwmaOracle.certified_ewmaOracle_crank_sound", ["Percolator.V
 # `Positions.UpToDate` is stricter: a gain is unpaid only if nothing of it can be paid now (it implies the old one). As a premise (Takeover, Trade,
 # 4g) that asks more, but a refresh, which anybody may do, still reaches it (`upToDateAfterwards`). Oracle rows: only the shared Core changed.
 
+# --- 288d479: 3 rows read again, no verdict changed.
+# `HistorySentences` has one more, 4h `OneStepPerUpdate` (#444): each price update costs the buffer at most one step of the market's larger side.
+# The sentence that a refresh every 3 updates keeps the buffer whole was only in a page's text, and it is gone. No program has a new hash.
+
 R = list({r[0]: r for r in R}.values())  # a later add() for the same row overrides an earlier one (re-reviews)
 # The theorems that each row named so far. A row that names fewer now is printed: when a sentence moves, a citation by page and line finds
 # nothing, and the row would stand without its theorem.
