@@ -5369,6 +5369,12 @@ _now("TypedCertifiedEwmaOracle.certified_ewmaOracle_crank_sound", ["Percolator.V
 # Core `Headline` 1a and 2a hold for a portfolio with a matcher too, in every call but its own matcher's trade (`CallWithout`, #446): stronger.
 # `HistorySentences` has two more: 4g `AllUpToDateOwesNoGain` (#444, first half) and 1b `CoveredByGains` (#445). No program has a new hash.
 
+# --- 9a52d72: 42 rows read again, no verdict changed.
+# Core pays a gain in part when the market cannot pay all that it owes (#398), so Core has a new hash and `PortfolioText.GainsPaidOrKept` pays more
+# than before, never less; insurance is still lent only to pay in full. All history rows of Core, Insurance and Reward speak of that Core.
+# `Positions.UpToDate` is stricter: a gain is unpaid only if nothing of it can be paid now (it implies the old one). As a premise (Takeover, Trade,
+# 4g) that asks more, but a refresh, which anybody may do, still reaches it (`upToDateAfterwards`). Oracle rows: only the shared Core changed.
+
 R = list({r[0]: r for r in R}.values())  # a later add() for the same row overrides an earlier one (re-reviews)
 # The theorems that each row named so far. A row that names fewer now is printed: when a sentence moves, a citation by page and line finds
 # nothing, and the row would stand without its theorem.
