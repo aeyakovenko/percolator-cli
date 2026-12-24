@@ -5225,8 +5225,8 @@ _now("TypedIncentivesSpecs.incentives_claimEpoch_strictly_bounded", ["Percolator
      None, "the theorem was exactly these two sentences")
 _now("TypedCompanionStrengthened.limitMatcher_oco_sync_reduces_sibling", ["def:Percolator.LimitBook.Audit.filled"], None,
      "the wrapper is gone; `filled` is the page's own rule: the linked order of the same market loses min(fill, its size), and at 0 it is inactive")
-_now("TypedGovernanceSpecs.gov_escrow_solvency_trace", ["theVaultHoldsEveryStake"], "EQUIVALENT",
-     "TheVaultHoldsEveryStake: on every reached chain the one vault of a realm holds at least the coins of all its escrows, and only the realm's authority moves them")
+add(V + "TypedGovernanceSpecs.gov_escrow_solvency_trace", ["theVaultHoldsEveryStake"], "EQUIVALENT",
+     "cc5af0b review: the old wrapper is gone; TheVaultHoldsEveryStake: on every reached chain the one vault of a realm holds at least the coins of all its escrows, and only the realm's authority moves them")
 _now("TypedRewardOpenWitnessFull.openRewardDbTrace_full_lifecycle_witness", ["Percolator.Reward.Proofs.HistoryWitness.premisesTogether", "Percolator.Reward.Proofs.ClaimArrivesWitness.premisesHold"],
      "WEAKER", "one connected example now goes from nothing over the bids and the settlement to two paid claims; still gone: the same row with fees that come from trades in the real Core")
 _IV = [_I + "ShareInsurance.insuranceNeverFalls", _I + "ShareInsurance.resolvedNeverFalls", _I + "ShareLoan.resolvingLosesTheLoan"]
