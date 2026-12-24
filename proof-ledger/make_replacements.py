@@ -5285,6 +5285,9 @@ for _n, _news in {
 }.items():
     _now(_n, _news, None, "69c40ab: the same theorems; their sentences moved to another page or into Proofs")
 
+# --- 10cc481 (our build: 36/36 certified, PROOF-EXIT=0, no sorryAx, every pin equal): 12 rows flagged, all read, no verdict changed. One hangs on
+# the corrected hash of EwmaOracle, the others on Core's words that got one name (`marketAt`, `OnlySums`, `CountsFollow`).
+
 R = list({r[0]: r for r in R}.values())  # a later add() for the same row overrides an earlier one (re-reviews)
 # The theorems that each row named so far. A row that names fewer now is printed: when a sentence moves, a citation by page and line finds
 # nothing, and the row would stand without its theorem.
