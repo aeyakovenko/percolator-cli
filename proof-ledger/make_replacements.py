@@ -5360,6 +5360,11 @@ _now("TypedCertifiedEwmaOracle.certified_ewmaOracle_crank_sound", ["Percolator.V
 # TradeWithMatcher rows. New hashes of Core, Reward and the order book.
 # Core `Exit` has `EverybodyLeavesADeadMarket` (#429) and Insurance `ShareValue` has 10, `EverybodyLeavesThePool` (#443): new sentences, no row replaced.
 
+# --- 243446e: 44 rows read again, no verdict changed. No row's own statement text changed.
+# Core Op 4 keeps the remainder of a price step for each side (`remLong`, `remShort`), so a move and the same move back cancel (#440): a new
+# sentence, `Price.DownAndUpCancel`. The market record has 440 bytes, so all that reads it has a new hash: Core, both oracles, Insurance,
+# Reward and the order book. `OnlyMarketCounters` lists the two new counters. Takeover shares the trade's parts, same behaviour.
+
 R = list({r[0]: r for r in R}.values())  # a later add() for the same row overrides an earlier one (re-reviews)
 # The theorems that each row named so far. A row that names fewer now is printed: when a sentence moves, a citation by page and line finds
 # nothing, and the row would stand without its theorem.
