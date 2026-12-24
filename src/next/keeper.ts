@@ -1,0 +1,145 @@
+/**
+ * What a keeper does on a visit, decided from the accounts alone: refresh everybody who is not up to date, close what
+ * is broke, take over what is at risk. No network and no keys here.
+ *
+ * It copies little of Core's arithmetic. A refresh settles a whole portfolio, so whether a position can be taken over is
+ * read from the portfolio after its refresh, with the numbers that Core compares. How much is taken Core decides itself:
+ * never more than needed. Pages: `Positions.UpToDate`, `Portfolio`, `Takeover.CanBeTaken`.
+ */
+import { PublicKey, TransactionInstruction } from "@solana/web3.js";
+import * as core from "./core.js";
+import type { Leg, Market, Portfolio } from "./records.js";
+import { U64_MAX } from "./wire.js";
+
+export interface At<T> { key: PublicKey; value: T }
+export type Markets = ReadonlyMap<string, Market>;
+
+const ACTIVE = 0;
+const FLAT = 0, LONG = 1;
+const COIN = 1_000_000n, BPS = 10_000n;
+const divUp = (a: bigint, d: bigint) => (a + d - 1n) / d;
+const max = (a: bigint, b: bigint) => (a > b ? a : b);
+const min = (a: bigint, b: bigint) => (a < b ? a : b);
+
+export function marketOf(markets: Markets, l: Leg): Market {
+  const m = markets.get(l.market.toBase58());
+  if (!m) throw new Error(`market ${l.market.toBase58()} was not read`);
+  return m;
+}
+export const isYoung = (m: Market, slot: bigint) => m.markPrice !== 0n && slot <= m.lastOracleSlot + m.maxStaleness;
+
+// ---- is a portfolio up to date? ----
+
+/** `Positions.index` */
+const indexOf = (l: Leg, m: Market) => (l.side === LONG ? m.kLong : m.kShort);
+
+/** `Accounts.marginNeeded` */
+export function marginNeeded(l: Leg, m: Market, bps: bigint): bigint {
+  if (l.rawBasis === 0n) return 0n;
+  const [all, units] = l.side === LONG ? [m.oiLong, m.rawBasisLong] : [m.oiShort, m.rawBasisShort];
+  const isCut = units > all;
+  const contracts = isCut ? divUp(l.rawBasis * all, units) : l.rawBasis;
+  const cushion = isCut ? divUp(contracts, 2_000_000n) : 0n;
+  return max(divUp(divUp(contracts * m.markPrice, COIN) * bps, BPS) + cushion, m.minMm);
+}
+
+/** `Positions.payable`: what a refresh pays now of a gain that is booked. */
+export function payable(m: Market, gain: bigint): bigint {
+  if (m.status !== ACTIVE) return 0n;
+  const mayLend = (min(m.insurance + m.insFronted, U64_MAX) * BigInt(m.maxFrontBps)) / BPS;
+  const funds = m.realizedPool + min(m.insurance, max(mayLend - m.insFronted, 0n));
+  return m.totalPosPnl <= funds ? gain : max(m.realizedPool - (m.totalPosPnl - gain), 0n);
+}
+
+/** `Positions.UpToDate`: a refresh now would change nothing. */
+export function isUpToDate(p: Portfolio, markets: Markets): boolean {
+  return p.legs.every((l) => {
+    const m = marketOf(markets, l);
+    const isSettled = l.side === FLAT || (l.entryK === indexOf(l, m) &&
+      l.cachedMm === marginNeeded(l, m, m.mmBps) && l.cachedIm === marginNeeded(l, m, m.imBps));
+    return isSettled && payable(m, l.posPnl) === 0n && l.lockedMm <= l.cachedMm &&
+      (p.capital === 0n || l.lockedMm === l.cachedMm);
+  });
+}
+
+/** What the positions won or lost since they were settled, about: only the order of the refreshes depends on it. */
+const unsettled = (p: Portfolio, markets: Markets) => p.legs.reduce((sum, l) => {
+  const m = marketOf(markets, l);
+  return l.side === FLAT ? sum : sum + (l.rawBasis * (indexOf(l, m) - l.entryK)) / (COIN * BPS);
+}, 0n);
+
+/**
+ * Everybody to refresh, the largest losers first: what they pay is what the winners are paid from. A winner can still
+ * miss money that a later loser pays, so a visit asks again with the new accounts until nobody is left.
+ */
+export function toRefresh(portfolios: At<Portfolio>[], markets: Markets): At<Portfolio>[] {
+  return portfolios.filter((p) => !isUpToDate(p.value, markets))
+    .map((p) => ({ p, result: unsettled(p.value, markets) }))
+    .sort((a, b) => (a.result < b.result ? -1 : a.result > b.result ? 1 : 0))
+    .map(({ p }) => p);
+}
+
+/**
+ * The two calls of a visit to one portfolio. The refresh is refused if a position is broke, and then the second one closes
+ * all that are broke (`Portfolio.OneOfThemWorks`). So the caller simulates the first, and the second only if it is refused.
+ */
+export const visit = (d: core.DexKeys, p: At<Portfolio>) => ({
+  refresh: core.refresh(d, p.key, p.value),
+  closeBroke: core.closeBroke(d, p.key, p.value),
+});
+
+// ---- who can be taken over? ----
+
+/** `Takeover.CanBeTaken`, for a portfolio that is up to date. The positions that lack most of their margin come first. */
+export function takeable(p: Portfolio, markets: Markets, slot: bigint): Leg[] {
+  const counts = (l: Leg) => {
+    const m = marketOf(markets, l);
+    return m.status === ACTIVE && isYoung(m, slot);
+  };
+  const gains = p.legs.reduce((sum, l) => (counts(l) ? sum + l.posPnl : sum), 0n);
+  const isShort = p.capital + p.totalLockedMm + gains < p.totalMm;
+  const lacks = (l: Leg) => l.cachedMm - l.lockedMm;
+  return p.legs
+    .filter((l) => l.side !== FLAT && counts(l) && l.lockedMm < l.cachedMm &&
+      (isShort || p.capital + l.lockedMm + l.posPnl < (l.cachedMm * 3n) / 5n))
+    // lacks / margin, without a division
+    .sort((a, b) => {
+      const [x, y] = [lacks(a) * b.cachedMm, lacks(b) * a.cachedMm];
+      return x > y ? -1 : x < y ? 1 : 0;
+    });
+}
+
+/** Money that `p` can put into new positions: what its initial margins leave. Unpaid gains are not counted. */
+export const spare = (p: Portfolio) => max(p.capital + p.totalLockedMm - p.totalIm, 0n);
+
+/** About how many contracts this money carries at the market's initial margin. Asking for more than needed is fine. */
+export function affordable(money: bigint, m: Market): bigint {
+  if (m.markPrice === 0n || money <= m.minMm) return 0n;
+  return (money * BPS * COIN) / (m.imBps * m.markPrice);
+}
+
+/**
+ * Which of the keeper's portfolios takes this position: one that has a free place, or is flat or on the same side in
+ * this market, and of those the one that can carry most. None if they are all on the other side or have no money.
+ */
+export function takerFor(takers: At<Portfolio>[], l: Leg, m: Market): { taker: At<Portfolio>; contracts: bigint } | null {
+  const fitting = takers.filter(({ value }) => {
+    const own = value.legs.find((x) => x.market.equals(l.market));
+    return own ? own.side === FLAT || own.side === l.side : value.legs.length < 8;
+  }).map((taker) => ({ taker, contracts: affordable(spare(taker.value), m) }))
+    .filter((t) => t.contracts > 0n)
+    .sort((a, b) => (a.contracts > b.contracts ? -1 : a.contracts < b.contracts ? 1 : 0));
+  return fitting[0] ?? null;
+}
+
+/** Both have to be up to date in the same transaction, so both are refreshed in it. */
+export function takeoverSteps(d: core.DexKeys, a: {
+  market: PublicKey; loser: At<Portfolio>; taker: At<Portfolio>; contracts: bigint;
+}): TransactionInstruction[] {
+  return [
+    core.refresh(d, a.loser.key, a.loser.value),
+    core.refresh(d, a.taker.key, a.taker.value),
+    core.takeover(d, { market: a.market, loserKey: a.loser.key, loser: a.loser.value, takerKey: a.taker.key,
+      taker: a.taker.value, contracts: a.contracts }),
+  ];
+}
