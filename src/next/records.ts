@@ -112,7 +112,7 @@ export const readReceipt = reader("INSR", RECEIPT);
 // ---- the reward program ----
 
 export const REWARD = {
-  pdaBump: ["u8", 4], reserved: ["u8", 5], quoteDecimals: ["u8", 6], targetDecimals: ["u8", 7],
+  pdaBump: ["u8", 4], reserved: ["u8", 5], quoteDecimals: ["u8", 6], reserved2: ["u8", 7],
   percProg: ["pubkey", 8], dex: ["pubkey", 40], market: ["pubkey", 72], quoteMint: ["pubkey", 104],
   quoteVault: ["pubkey", 136], targetMint: ["pubkey", 168], targetEscrow: ["pubkey", 200],
   targetTokProg: ["pubkey", 232], activeEpochAcc: ["pubkey", 264], epochSlots: ["u64", 296], minBatch: ["u64", 304],
