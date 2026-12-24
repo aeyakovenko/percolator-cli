@@ -5354,6 +5354,12 @@ _now("TypedCertifiedEwmaOracle.certified_ewmaOracle_crank_sound", ["Percolator.V
 # Insurance: the payout of a withdrawal is a function of its own (`payoutOf`), the same formula; `ShareValue` has two more sentences (8 and 9).
 # Reward: a new page (`EveryBidderPaid`, #437). It replaces no row yet.
 
+# --- fd09670: 49 rows read again, no verdict changed.
+# Core and Reward: Op 21 has its accounts in the order of Ops 9 and 25, so `PotPayout` says one list for the three; the checks are the same.
+# Core's request to a matcher has no `cut` flag any more (no matcher read it), and the maker's side is one byte earlier: order book, PropAmm and
+# TradeWithMatcher rows. New hashes of Core, Reward and the order book.
+# Core `Exit` has `EverybodyLeavesADeadMarket` (#429) and Insurance `ShareValue` has 10, `EverybodyLeavesThePool` (#443): new sentences, no row replaced.
+
 R = list({r[0]: r for r in R}.values())  # a later add() for the same row overrides an earlier one (re-reviews)
 # The theorems that each row named so far. A row that names fewer now is printed: when a sentence moves, a citation by page and line finds
 # nothing, and the row would stand without its theorem.
