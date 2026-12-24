@@ -5192,6 +5192,69 @@ def _port_rows():
 
 
 _port_rows()
+
+# ---------------- cc5af0b (builds of 8c7f36a and cc5af0b: 36/36 certified, PROOF-EXIT=0, no sorryAx). 56 rows were flagged, all read.
+# 1. Most hang on a definition that says the same: `Book`, which nothing used, is gone; the records of Reward and of the oracle adapter lost
+#    fields that nothing read; new bytes. Read with the commits: the trade page (exact premium average, trades in cut markets, stronger), the
+#    crank pages (what a crank asks of Core, who can sign, stronger), ClaimNeverStuck (one assumption less). No verdict changed: pinned again.
+# 2. Theorems that only wrapped sentences of the pages were deleted (38db3c4, ad29c40): the rows name the sentences now.
+# 3. Restored: the value of a share over histories of both programs (ShareValue), and that an allowed withdrawal succeeds with the real Core.
+# The pin of EwmaOracle in TypedCertifiedIndex is old at this commit (49a28e5a; the source gives 8baac0bf, certified, twice the same).
+_G, _I = "Percolator.Governance.Proofs.", "Percolator.Insurance.Proofs."
+_now = lambda old, news, verdict, why: _again(old, news, verdict, why, "cc5af0b")
+_now("TypedCertifiedLimitMatcher.certified_limitMatcher_cancel_clears_slot", ["def:Percolator.LimitBook.Audit.Cancel.Effect", V + "TypedCertifiedLimitBook.entry_ok_iff"],
+     None, "the wrapper is gone; Cancel.Effect says what a cancel does to the book")
+_now("TypedCertifiedMatcher.certified_matcher_config_requires_authority", ["Percolator.PropAmm.Proofs.exactlyWhenAllowed"], None,
+     "the wrapper is gone; UpdateExactlyWhenAllowed says it for every real transaction")
+_now("TypedCertifiedMatcher.certified_matcher_quote_bounds", ["Percolator.PropAmm.Proofs.quoteEffect", "def:Percolator.PropAmm.Audit.Quote.price"], None,
+     "the wrapper is gone; QuoteEffect gives the exact price and quantity")
+_now("TypedCertifiedLimitMatcher.entry_ok_iff", [V + "TypedCertifiedLimitBook.entry_ok_iff"], None, "glue, now in TypedCertifiedLimitBook")
+_now("TypedCertifiedMatcher.entry_ok_iff", [V + "TypedCertifiedPropAmm.entry_ok_iff"], None, "glue, now in TypedCertifiedPropAmm")
+_now("TypedCertifiedOracleAdapter.certified_oracleAdapter_crank_sound", [V + "TypedCertifiedOracleAdapter.certified_oracleAdapter_crank_sound",
+     "Percolator.Oracles.Proofs.AdapterCrankProgram.cranked"], None,
+     "AdapterOldPromises is gone; Cranked itself says that the accounts are this adapter, the market it names and that market's program")
+_now("TypedCertifiedOracleAdapter.certified_oracleAdapter_init_sound", [V + "TypedCertifiedOracleAdapter.certified_oracleAdapter_init_sound",
+     "Percolator.Oracles.Proofs.AdapterInit.effect"], None,
+     "AdapterOldPromises is gone; AdapterInit.Effect gives the whole record, with the feed and the market. The record no longer stores the authority, only its bump")
+_now("TypedModuleMathAndIns.first_ins_deposit_locks_donation", [_I + "DepositPromises.only_rounding", _I + "DepositArrives.moneyArrives"], None,
+     "InsFirstDeposit is gone; Deposit.OnlyRoundingIsLost says it of the program: the first deposit is worth 1000 less than was paid, whatever cash was there before")
+_now("TypedGovernanceSpecs.gov_participation_risk_free", [_G + "OpenRealm.whoCan", _G + "OpenRealm.effect", _G + "Propose.whoCan", _G + "Propose.effect",
+     _G + "Vote.vote_onlyIf", _G + "Vote.vote_effect", _G + "Decide.finalize_whoCan", _G + "Decide.finalize_effect", _G + "Lock.lock_effect", _G + "Lock.unlock_effect"],
+     None, "the theorem was exactly these ten sentences")
+_now("TypedIncentivesSpecs.incentives_claimEpoch_strictly_bounded", ["Percolator.Incentives.claim_onlyIf", "Percolator.Incentives.claim_effect"],
+     None, "the theorem was exactly these two sentences")
+_now("TypedCompanionStrengthened.limitMatcher_oco_sync_reduces_sibling", ["def:Percolator.LimitBook.Audit.filled"], None,
+     "the wrapper is gone; `filled` is the page's own rule: the linked order of the same market loses min(fill, its size), and at 0 it is inactive")
+_now("TypedGovernanceSpecs.gov_escrow_solvency_trace", ["theVaultHoldsEveryStake"], "EQUIVALENT",
+     "TheVaultHoldsEveryStake: on every reached chain the one vault of a realm holds at least the coins of all its escrows, and only the realm's authority moves them")
+_now("TypedRewardOpenWitnessFull.openRewardDbTrace_full_lifecycle_witness", ["Percolator.Reward.Proofs.HistoryWitness.premisesTogether", "Percolator.Reward.Proofs.ClaimArrivesWitness.premisesHold"],
+     "WEAKER", "one connected example now goes from nothing over the bids and the settlement to two paid claims; still gone: the same row with fees that come from trades in the real Core")
+_IV = [_I + "ShareInsurance.insuranceNeverFalls", _I + "ShareInsurance.resolvedNeverFalls", _I + "ShareLoan.resolvingLosesTheLoan"]
+_BV = [_I + "ShareBuffer.bufferFallsOnlyByLosses", _I + "ShareBuffer.bufferNeverFallsOtherwise"]
+_ST = [_I + "WithdrawPromises.othersDoNotLose", _I + "DepositPromises.only_rounding"]
+_now("TypedBufferNavAndBounty.insPoolTrace_nav_nondecreasing", _IV, "EQUIVALENT",
+     "InsPoolNav, about a model, is gone; InsuranceNeverFalls says it of the two real programs, over any history while the market is not resolved")
+_now("TypedWithdrawQueueNi.protected_payout_never_shrinks", _ST + _IV + _BV, "EQUIVALENT",
+     "InsPoolRuns, about a model, is gone. Of the real program: no deposit and no withdrawal of others lowers the cash of one share, step by step, and requests and cancels change neither. "
+     "As before, lending and losses can lower a payout")
+_now("TypedInsuranceSpecs.combinedInsTrace_refines_insPoolTrace", _IV + _ST, "EQUIVALENT",
+     "RESTORED: the value of an insurance share over histories in which both real programs run (ShareValue 1 to 3)")
+_now("TypedCorePoolNavComplete.compiled_core_and_pool_trace_nav", _IV + _BV + _ST, "EQUIVALENT",
+     "RESTORED: ShareValue 1 to 5 over joint histories, for both kinds of pool. The old running sums of what went in and out of the buffer were counters of the model; now each step is bounded by "
+     "what broke positions lost")
+_now("TypedBufferNavAndBounty.combinedBufTrace_refines_bufferTrace", _BV + _ST, "EQUIVALENT",
+     "RESTORED: a buffer share falls in a step only by what broke positions lost, and over a history without such a payment never")
+_now("TypedInsNoDilutionTrace.lp_no_dilution_over_full_interleaved_trace", _IV + _BV + [_I + "History.myReceiptStaysMine", _I + "History.sharesAreCovered"], "EQUIVALENT",
+     "RESTORED: my receipt stays, all receipts are covered, and the value of a share does not fall over a joint history. The bound with the lending limit follows from "
+     "InsuranceNeverFalls and LendsOnlyUpToTheLimit and is not written out")
+for _n in ("TypedCertifiedInsuranceModule.certified_insuranceModule_withdraw_buffer_payment_exists", "TypedCertifiedInsuranceModule.certified_insuranceModule_withdraw_insurance_payment_exists",
+           "TypedCoreCpiDischarge.handleWithdrawBuffer_end_to_end", "TypedCoreCpiDischarge.handleWithdrawInsurance_end_to_end", "TypedInsDelayedExitBridge.ins_withdraw_dispatch_end_to_end",
+           "TypedInsWithdrawPayment.handleWithdrawK_payment_exists", "TypedInsWithdrawExists.handleWithdrawK_exists",
+           "TypedEntrypointDispatch.insurance_withdraw_buffer_payment_exists", "TypedEntrypointDispatch.insurance_withdraw_insurance_payment_exists"):
+    _now(_n, [_I + "WithdrawRealCore.succeeds", _I + "WithdrawArrives.payoutArrives", _I + "WithdrawPromises.othersDoNotLose"], "EQUIVALENT",
+         "RESTORED: Withdraw.SucceedsWithTheRealCore: facts about the accounts are enough again (CoreWouldPay). ASSUMED about Solana: a call of the real Core that would succeed does succeed; compute "
+         "units and call depth are not covered. By design a withdrawal of a payout of 0 is refused (Forfeit)")
+
 R = list({r[0]: r for r in R}.values())  # a later add() for the same row overrides an earlier one (re-reviews)
 with open(os.path.join(HERE, "replacements.tsv"), "w", encoding="utf-8") as fh:
     sha = pl.git("rev-parse", "--short=7", REV).decode().strip()
