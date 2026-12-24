@@ -5255,6 +5255,11 @@ for _n in ("TypedCertifiedInsuranceModule.certified_insuranceModule_withdraw_buf
          "RESTORED: Withdraw.SucceedsWithTheRealCore: facts about the accounts are enough again (CoreWouldPay). ASSUMED about Solana: a call of the real Core that would succeed does succeed; compute "
          "units and call depth are not covered. By design a withdrawal of a payout of 0 is refused (Forfeit)")
 
+# --- 63a198e: OnlyItSigns has one definition for all pages, the reward record holds its lowest rate, trade 11b says more; the sentences pinned above are otherwise the same
+_now("TypedInsNoDilutionTrace.lp_no_dilution_over_full_interleaved_trace", _IV + _BV + [_I + "History.myReceiptStaysMine", _I + "History.sharesAreCovered", _I + "ShareFloor.cashStaysAboveTheLimit"], "EQUIVALENT",
+     "RESTORED: my receipt stays, all receipts are covered, and the value of a share does not fall over a joint history. The bound with the lending limit is now a sentence of its own (63a198e): "
+     "the cash behind a share falls only down to the part that the market may not lend")
+
 R = list({r[0]: r for r in R}.values())  # a later add() for the same row overrides an earlier one (re-reviews)
 with open(os.path.join(HERE, "replacements.tsv"), "w", encoding="utf-8") as fh:
     sha = pl.git("rev-parse", "--short=7", REV).decode().strip()
