@@ -1,0 +1,31 @@
+A old_books | limit sell, condition not met, stored flags no extra flag | OLD: fills, flags then 0 | NEW: fills, flags then 0
+A old_books | limit sell, condition not met, stored flags 16, the user's old flag | OLD: fills, flags then 16 | NEW: fills, flags then 16
+A old_books | limit sell, condition not met, stored flags 32, fired under OLD | OLD: fills, flags then 32 | NEW: fills, flags then 32
+A old_books | limit buy, condition not met, stored flags no extra flag | OLD: fills, flags then 0 | NEW: fills, flags then 0
+A old_books | limit buy, condition not met, stored flags 16, the user's old flag | OLD: fills, flags then 16 | NEW: fills, flags then 16
+A old_books | limit buy, condition not met, stored flags 32, fired under OLD | OLD: fills, flags then 32 | NEW: fills, flags then 32
+A old_books | stop sell, condition not met, stored flags no extra flag | OLD: Custom(301) | NEW: Custom(301)
+A old_books | stop sell, condition not met, stored flags 16, the user's old flag | OLD: Custom(301) | NEW: fills, flags then 16
+A old_books | stop sell, condition not met, stored flags 32, fired under OLD | OLD: fills, flags then 32 | NEW: Custom(301)
+A old_books | stop buy, condition not met, stored flags no extra flag | OLD: Custom(301) | NEW: Custom(301)
+A old_books | stop buy, condition not met, stored flags 16, the user's old flag | OLD: Custom(301) | NEW: fills, flags then 16
+A old_books | stop buy, condition not met, stored flags 32, fired under OLD | OLD: fills, flags then 32 | NEW: Custom(301)
+A old_books | take-profit sell, condition not met, stored flags no extra flag | OLD: Custom(301) | NEW: Custom(301)
+A old_books | take-profit sell, condition not met, stored flags 16, the user's old flag | OLD: Custom(301) | NEW: fills, flags then 16
+A old_books | take-profit sell, condition not met, stored flags 32, fired under OLD | OLD: fills, flags then 32 | NEW: Custom(301)
+A old_books | take-profit buy, condition not met, stored flags no extra flag | OLD: Custom(301) | NEW: Custom(301)
+A old_books | take-profit buy, condition not met, stored flags 16, the user's old flag | OLD: Custom(301) | NEW: fills, flags then 16
+A old_books | take-profit buy, condition not met, stored flags 32, fired under OLD | OLD: fills, flags then 32 | NEW: Custom(301)
+A old_books | trailing sell, condition not met, stored flags no extra flag | OLD: Custom(301), trailing crank ok | NEW: Custom(301), trailing crank ok
+A old_books | trailing sell, condition not met, stored flags 16, the user's old flag | OLD: Custom(301), trailing crank ok | NEW: fills, flags then 16, trailing crank Custom(305)
+A old_books | trailing sell, condition not met, stored flags 32, fired under OLD | OLD: fills, flags then 32, trailing crank Custom(305) | NEW: Custom(301), trailing crank ok
+A old_books | trailing buy, condition not met, stored flags no extra flag | OLD: Custom(301), trailing crank ok | NEW: Custom(301), trailing crank ok
+A old_books | trailing buy, condition not met, stored flags 16, the user's old flag | OLD: Custom(301), trailing crank ok | NEW: fills, flags then 16, trailing crank Custom(305)
+A old_books | trailing buy, condition not met, stored flags 32, fired under OLD | OLD: fills, flags then 32, trailing crank Custom(305) | NEW: Custom(301), trailing crank ok
+A old_books | TWAP sell, condition not met, stored flags no extra flag | OLD: fills, flags then 0 | NEW: fills, flags then 0
+A old_books | TWAP sell, condition not met, stored flags 16, the user's old flag | OLD: fills, flags then 16 | NEW: fills, flags then 16
+A old_books | TWAP sell, condition not met, stored flags 32, fired under OLD | OLD: fills, flags then 32 | NEW: fills, flags then 32
+A old_books | TWAP buy, condition not met, stored flags no extra flag | OLD: fills, flags then 0 | NEW: fills, flags then 0
+A old_books | TWAP buy, condition not met, stored flags 16, the user's old flag | OLD: fills, flags then 16 | NEW: fills, flags then 16
+A old_books | TWAP buy, condition not met, stored flags 32, fired under OLD | OLD: fills, flags then 32 | NEW: fills, flags then 32
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.02s

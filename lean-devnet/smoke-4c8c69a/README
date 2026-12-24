@@ -1,0 +1,48 @@
+percolator-lean, the limit book of 4c8c69a (NEW, 4051cc8a) against that of 4d4cded (OLD, d3285536), both with Core 9b903920. The question: does the fix of #430 close the hole, and does it break anything else?
+LiteSVM only, nothing sent to a network.
+
+RESULT
+  The new check works: no quote at a price that Core calls old or in a market that winds down, for any order, flag or side. For young prices nothing else changed. But the loss that #430 describes can still happen once the price is young again and the mark still lags behind the feed.
+  1. MEDIUM (a maker's gain, not the vault), not new, OLD and NEW do the same: the check looks at the age of the price, not at how far the mark is from the feed. The mark moves one step per crank (0.75% here), and one crank makes the price young.
+     Condition: the feed is live again, and the oracle is an adapter, which anybody can crank. With a price key only that key can do it. Measured (back_in_the_same_transaction), feed from $100 to $50, 10 contracts, the loser has $100:
+       after a silence: the trade alone is refused. After one crank a limit order at $100 fills, she leaves with $100 and the maker has gained nothing, the same end as in #430. Orders at the mark: she leaves with $92.50. Post-only at $100 is refused then, and so is a limit at $60.
+       without a silence, before anybody cranks: the trade alone fills, post-only too.
+       nobody fills her: her $100 are gone after 93 cranks.
+     PropAmm in place of the book: the same shape, she leaves with $77.61 (its spread). So it comes from Core's mark, which lags, and not from the book. The vault matched the books each time; after the limit book cases everybody also got out.
+  2. MEDIUM only if the program is replaced under books that exist, else none: OLD's user flag 16 is NEW's FIRED. A stop, take-profit or trailing order stored with it trades at once, without its condition, and its trailing crank is refused. The other way: an order that fired under OLD (32) and has a rest has to meet its condition again. Limit and TWAP orders are not touched. The owner can cancel or place again; Place cleans the flags. (old_books_under_the_new_program)
+  3. LOW, OLD the same without its flag 16, which is gone: in a cut market each fill is at most one smallest unit off, as the page says, but this adds up. 50 fills of one unit took up to 100 units from the maker. No money moves by it. (cut_sides)
+  4. LOW, OLD the same: after a cut, an order "only reduce" and "all or nothing" for the size that was opened never fills. 3,487 of 3,487. For the size that is left: 3,487 of 3,487 fill. (cut_sides)
+  5. INFO, OLD the same: on a side that has units but no contract left, a fill that opens there ends with ArithmeticOverflow. Core does it, not the book: both signing Op 11 gives the same, 1,244 of 1,244. Everybody still gets out. (cut_sides)
+
+MACHINE CODE (code.txt)
+  3,188 instructions are the same. Different: FIRED 32 to 16 in three places, the mask 31 to 15 in Place, and the check in the gate. Nothing else.
+
+1. YOUNG PRICE (OLD and NEW side by side)
+  any_bytes: 5,000,000 requests to books of every shape, a stand-in program in Core's place. Both files also against a model written from the audit pages: no difference. 1,496,046 of them had the same meaning, young prices and nothing cut or no old flag: the same answers and bytes, 347,539 with fills.
+  histories_alone: 7,500 histories of 400 calls (place, cancel, trailing crank, quote): the same.
+  histories: 2,500 worlds of 400 steps with the real Core, three markets, two books, linked orders, expiry, liquidations. 332,395 trades through a book at young prices, 38,497 filled: the same results, books and Core accounts. At the end everybody got out, all 2,500 times.
+  They differ where they should: a cut market and OLD's flag 16.
+2. OLD PRICE
+  old_price_every_order: 5 kinds, all flags, both sides, also fired orders, one slot too old and winding down: 416 of 416 filled on OLD, 416 refused with 301 on NEW. At the limit itself all fill.
+  winding_down_stranger: OLD the stranger wins $40 from the maker, NEW refused.
+  one_old_among_many: 112 calls with 2 to 8 markets, one old: OLD fills, NEW refuses the whole call. Without the old market the call goes through.
+  the_boundary: maxStaleness 1, 2, 50, 200: the book, the trailing crank, the withdrawal and the wind-down change in the same slot, maxStaleness + 1.
+  histories: 1,002 trades at an old price that OLD filled, 0 on NEW.
+3. OTHER WAYS ROUND
+  every_old_byte: oldPrice 1 to 255: 65,280 of 65,280 refused.
+  not_from_core: the book called directly, by another program, or Core's trade called by another program: 302, OLD too. Trailing crank at an old price: 106.
+  not_used_up_without_a_trade: Core refuses after the answer (limit, only reduce, margin): the book's bytes stay.
+4. CUT MARKETS (cut_sides): 5,377 cut markets, 59,958 fills. Position 0 or 1 unit off, never more. "Only reduce" never turned a position. The maker's money within one millionth of a dollar. OLD and NEW the same (without flag 16).
+5. FLAGS (every_flag_byte): NEW stores flags & 15 for every byte, also over a fired order. Nobody can place a fired order.
+6. AFTER THE REFUSAL (after_the_refusal, old_price_every_order): the same order fills when the price is back; both can sign Op 11 at the old mark; the owner can cancel; wind-down, claims and withdrawals empty the vault. 416 of 416.
+COMPUTE UNITS (units.txt), the book's own part: one order 1,620 to 1,618 (limit), 1,816 to 1,814 (trailing); eight orders 2,691 to 2,682; eight markets 7,682 to 7,666.
+
+WOULD THE TESTS NOTICE (planted.txt)
+  376 conditional jumps of the NEW book, one at a time, short runs of six of the tests. Turned round: 328 of 376 noticed. Left out: 165 of 376. The unbroken file: nothing. The new oldPrice check (jump 1526) is noticed in both ways.
+  I did not go through the 259 cases that were not noticed one by one. The tests send hardly any wrong accounts (owner, signer, size, marker) and no wrong InitBook, so faults there are not seen. That code is the same in OLD and NEW (code.txt).
+
+NOT COVERED
+  Wrong accounts in the book's own calls, and InitBook with wrong ones. Upgrade of a real deployment, and whether books exist that OLD wrote. PropAmm apart from the one case above. Pyth and Switchboard feeds. Old prices of markets that are not traded in the call, apart from the random histories. Devnet.
+  any_bytes and the other tests of lb29.rs show what the book does with bytes, not that Core sends them.
+
+RUN AGAIN   KIT is a build directory: k/build (percolator.so, propamm.so, oracle_adapter.so of 4c8c69a, book-old.so, book-new.so, fwd.so), k/Percolator/Records.lean, k/litesvm and k/svm-runner/Cargo.* as in the kit of ../smoke-4d4cded, k/svm-runner/src with upstream's amm.rs, new_market.rs, world.rs and lib.rs (its test modules replaced by "mod lb29; mod lbreal;"), and fault8.py. Then ./build29.sh; ./all29.sh; ./plants29.sh

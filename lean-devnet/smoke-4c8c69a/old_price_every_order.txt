@@ -1,0 +1,20 @@
+A old_price_every_order | 416 | after the refusal both sign Op 11 and are out
+A old_price_every_order | 416 | after the refusal the market ends and everybody takes everything out
+A old_price_every_order | 32 | one slot too old, TWAP: OLD ok and the taker leaves with all her money, NEW Custom(301)
+A old_price_every_order | 32 | one slot too old, limit: OLD ok and the taker leaves with all her money, NEW Custom(301)
+A old_price_every_order | 16 | one slot too old, stop (fired): OLD ok, NEW Custom(301)
+A old_price_every_order | 32 | one slot too old, stop: OLD ok and the taker leaves with all her money, NEW Custom(301)
+A old_price_every_order | 16 | one slot too old, take-profit (fired): OLD ok, NEW Custom(301)
+A old_price_every_order | 32 | one slot too old, take-profit: OLD ok and the taker leaves with all her money, NEW Custom(301)
+A old_price_every_order | 16 | one slot too old, trailing (fired): OLD ok, NEW Custom(301)
+A old_price_every_order | 32 | one slot too old, trailing: OLD ok and the taker leaves with all her money, NEW Custom(301)
+A old_price_every_order | 32 | winding down, TWAP: OLD ok and the taker leaves with all her money, NEW Custom(301)
+A old_price_every_order | 32 | winding down, limit: OLD ok and the taker leaves with all her money, NEW Custom(301)
+A old_price_every_order | 16 | winding down, stop (fired): OLD ok, NEW Custom(301)
+A old_price_every_order | 32 | winding down, stop: OLD ok and the taker leaves with all her money, NEW Custom(301)
+A old_price_every_order | 16 | winding down, take-profit (fired): OLD ok, NEW Custom(301)
+A old_price_every_order | 32 | winding down, take-profit: OLD ok and the taker leaves with all her money, NEW Custom(301)
+A old_price_every_order | 16 | winding down, trailing (fired): OLD ok, NEW Custom(301)
+A old_price_every_order | 32 | winding down, trailing: OLD ok and the taker leaves with all her money, NEW Custom(301)
+A old_price_every_order | wrong: 0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 1.66s

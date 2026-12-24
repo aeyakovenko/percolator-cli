@@ -1,0 +1,94 @@
+A cut_sides | 473 | NEW: 50 fills of one smallest unit (50 done): the maker's position is +0 units from the quoted sum
+A cut_sides | 51 | NEW: 50 fills of one smallest unit (50 done): the maker's position is -1 units from the quoted sum
+A cut_sides | 18 | NEW: 50 fills of one smallest unit (50 done): the maker's position is -10 units from the quoted sum
+A cut_sides | 14 | NEW: 50 fills of one smallest unit (50 done): the maker's position is -11 units from the quoted sum
+A cut_sides | 11 | NEW: 50 fills of one smallest unit (50 done): the maker's position is -12 units from the quoted sum
+A cut_sides | 19 | NEW: 50 fills of one smallest unit (50 done): the maker's position is -14 units from the quoted sum
+A cut_sides | 12 | NEW: 50 fills of one smallest unit (50 done): the maker's position is -15 units from the quoted sum
+A cut_sides | 10 | NEW: 50 fills of one smallest unit (50 done): the maker's position is -16 units from the quoted sum
+A cut_sides | 15 | NEW: 50 fills of one smallest unit (50 done): the maker's position is -19 units from the quoted sum
+A cut_sides | 18 | NEW: 50 fills of one smallest unit (50 done): the maker's position is -2 units from the quoted sum
+A cut_sides | 7 | NEW: 50 fills of one smallest unit (50 done): the maker's position is -22 units from the quoted sum
+A cut_sides | 5 | NEW: 50 fills of one smallest unit (50 done): the maker's position is -23 units from the quoted sum
+A cut_sides | 6 | NEW: 50 fills of one smallest unit (50 done): the maker's position is -24 units from the quoted sum
+A cut_sides | 10 | NEW: 50 fills of one smallest unit (50 done): the maker's position is -25 units from the quoted sum
+A cut_sides | 24 | NEW: 50 fills of one smallest unit (50 done): the maker's position is -3 units from the quoted sum
+A cut_sides | 8 | NEW: 50 fills of one smallest unit (50 done): the maker's position is -31 units from the quoted sum
+A cut_sides | 5 | NEW: 50 fills of one smallest unit (50 done): the maker's position is -36 units from the quoted sum
+A cut_sides | 10 | NEW: 50 fills of one smallest unit (50 done): the maker's position is -38 units from the quoted sum
+A cut_sides | 9 | NEW: 50 fills of one smallest unit (50 done): the maker's position is -4 units from the quoted sum
+A cut_sides | 3 | NEW: 50 fills of one smallest unit (50 done): the maker's position is -40 units from the quoted sum
+A cut_sides | 8 | NEW: 50 fills of one smallest unit (50 done): the maker's position is -45 units from the quoted sum
+A cut_sides | 9 | NEW: 50 fills of one smallest unit (50 done): the maker's position is -49 units from the quoted sum
+A cut_sides | 8 | NEW: 50 fills of one smallest unit (50 done): the maker's position is -50 units from the quoted sum
+A cut_sides | 4 | NEW: 50 fills of one smallest unit (50 done): the maker's position is -6 units from the quoted sum
+A cut_sides | 6 | NEW: 50 fills of one smallest unit (50 done): the maker's position is -8 units from the quoted sum
+A cut_sides | 3487 | NEW: all or nothing and only reduce, for what he has now: ok
+A cut_sides | 3487 | NEW: all or nothing and only reduce, for what he opened: Custom(301)
+A cut_sides | 473 | OLD: 50 fills of one smallest unit (50 done): the maker's position is +0 units from the quoted sum
+A cut_sides | 51 | OLD: 50 fills of one smallest unit (50 done): the maker's position is -1 units from the quoted sum
+A cut_sides | 18 | OLD: 50 fills of one smallest unit (50 done): the maker's position is -10 units from the quoted sum
+A cut_sides | 14 | OLD: 50 fills of one smallest unit (50 done): the maker's position is -11 units from the quoted sum
+A cut_sides | 11 | OLD: 50 fills of one smallest unit (50 done): the maker's position is -12 units from the quoted sum
+A cut_sides | 19 | OLD: 50 fills of one smallest unit (50 done): the maker's position is -14 units from the quoted sum
+A cut_sides | 12 | OLD: 50 fills of one smallest unit (50 done): the maker's position is -15 units from the quoted sum
+A cut_sides | 10 | OLD: 50 fills of one smallest unit (50 done): the maker's position is -16 units from the quoted sum
+A cut_sides | 15 | OLD: 50 fills of one smallest unit (50 done): the maker's position is -19 units from the quoted sum
+A cut_sides | 18 | OLD: 50 fills of one smallest unit (50 done): the maker's position is -2 units from the quoted sum
+A cut_sides | 7 | OLD: 50 fills of one smallest unit (50 done): the maker's position is -22 units from the quoted sum
+A cut_sides | 5 | OLD: 50 fills of one smallest unit (50 done): the maker's position is -23 units from the quoted sum
+A cut_sides | 6 | OLD: 50 fills of one smallest unit (50 done): the maker's position is -24 units from the quoted sum
+A cut_sides | 10 | OLD: 50 fills of one smallest unit (50 done): the maker's position is -25 units from the quoted sum
+A cut_sides | 24 | OLD: 50 fills of one smallest unit (50 done): the maker's position is -3 units from the quoted sum
+A cut_sides | 8 | OLD: 50 fills of one smallest unit (50 done): the maker's position is -31 units from the quoted sum
+A cut_sides | 5 | OLD: 50 fills of one smallest unit (50 done): the maker's position is -36 units from the quoted sum
+A cut_sides | 10 | OLD: 50 fills of one smallest unit (50 done): the maker's position is -38 units from the quoted sum
+A cut_sides | 9 | OLD: 50 fills of one smallest unit (50 done): the maker's position is -4 units from the quoted sum
+A cut_sides | 3 | OLD: 50 fills of one smallest unit (50 done): the maker's position is -40 units from the quoted sum
+A cut_sides | 8 | OLD: 50 fills of one smallest unit (50 done): the maker's position is -45 units from the quoted sum
+A cut_sides | 9 | OLD: 50 fills of one smallest unit (50 done): the maker's position is -49 units from the quoted sum
+A cut_sides | 8 | OLD: 50 fills of one smallest unit (50 done): the maker's position is -50 units from the quoted sum
+A cut_sides | 4 | OLD: 50 fills of one smallest unit (50 done): the maker's position is -6 units from the quoted sum
+A cut_sides | 6 | OLD: 50 fills of one smallest unit (50 done): the maker's position is -8 units from the quoted sum
+A cut_sides | 3487 | OLD: all or nothing and only reduce, for what he has now: ok
+A cut_sides | 3487 | OLD: all or nothing and only reduce, for what he opened: Custom(301)
+A cut_sides | 2066 | a fill in a cut market, all or nothing: ArithmeticOverflow
+A cut_sides | 521 | a fill in a cut market, all or nothing: Custom(107)
+A cut_sides | 17 | a fill in a cut market, all or nothing: Custom(108)
+A cut_sides | 5859 | a fill in a cut market, all or nothing: Custom(301)
+A cut_sides | 5618 | a fill in a cut market, all or nothing: ok, maker +0, taker +0 smallest units off
+A cut_sides | 11 | a fill in a cut market, all or nothing: ok, maker +0, taker +1 smallest units off
+A cut_sides | 10 | a fill in a cut market, all or nothing: ok, maker +0, taker -1 smallest units off
+A cut_sides | 165 | a fill in a cut market, all or nothing: ok, maker +1, taker +0 smallest units off
+A cut_sides | 166 | a fill in a cut market, all or nothing: ok, maker -1, taker +0 smallest units off
+A cut_sides | 29267 | a fill in a cut market, only reduce, all or nothing: Custom(301)
+A cut_sides | 4063 | a fill in a cut market, only reduce, all or nothing: ok, maker +0, taker +0 smallest units off
+A cut_sides | 196 | a fill in a cut market, only reduce, all or nothing: ok, maker +1, taker +0 smallest units off
+A cut_sides | 229 | a fill in a cut market, only reduce, all or nothing: ok, maker -1, taker +0 smallest units off
+A cut_sides | 39531 | a fill in a cut market, only reduce: Custom(301)
+A cut_sides | 18875 | a fill in a cut market, only reduce: ok, maker +0, taker +0 smallest units off
+A cut_sides | 667 | a fill in a cut market, only reduce: ok, maker +1, taker +0 smallest units off
+A cut_sides | 787 | a fill in a cut market, only reduce: ok, maker -1, taker +0 smallest units off
+A cut_sides | 9600 | a fill in a cut market: ArithmeticOverflow
+A cut_sides | 1964 | a fill in a cut market: Custom(107)
+A cut_sides | 109 | a fill in a cut market: Custom(108)
+A cut_sides | 12418 | a fill in a cut market: Custom(301)
+A cut_sides | 26995 | a fill in a cut market: ok, maker +0, taker +0 smallest units off
+A cut_sides | 47 | a fill in a cut market: ok, maker +0, taker +1 smallest units off
+A cut_sides | 54 | a fill in a cut market: ok, maker +0, taker -1 smallest units off
+A cut_sides | 969 | a fill in a cut market: ok, maker +1, taker +0 smallest units off
+A cut_sides | 1106 | a fill in a cut market: ok, maker -1, taker +0 smallest units off
+A cut_sides | 1498 | cut worlds, contracts left of the units: 1 to 50%
+A cut_sides | 2374 | cut worlds, contracts left of the units: 50 to 100%
+A cut_sides | 1244 | cut worlds, contracts left of the units: none
+A cut_sides | 261 | cut worlds, contracts left of the units: under 1%
+A cut_sides | 5377 | everybody gets out of the cut market
+A cut_sides | 1244 | no contracts left on the side, both sign Op 11 to open there: ArithmeticOverflow
+A cut_sides | 1389 | no cut came out at price 10000
+A cut_sides | 2184 | no cut came out at price 100000000
+A cut_sides | 409 | no cut came out at price 100000000000
+A cut_sides | 55483 | the maker's money after a fill in a cut market: +0 millionths from the exact amount
+A cut_sides | 1552 | the maker's money after a fill in a cut market: +1 millionths from the exact amount
+A cut_sides | 2923 | the maker's money after a fill in a cut market: -1 millionths from the exact amount
+A cut_sides | wrong: 0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 61.22s

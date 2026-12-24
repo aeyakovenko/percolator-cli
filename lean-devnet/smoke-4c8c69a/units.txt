@@ -1,0 +1,11 @@
+A units | one limit order, one market | the book: OLD 1620 NEW 1618 (-2) | whole trade: OLD 9892 NEW 9890
+A units | one stop order, one market | the book: OLD 1762 NEW 1760 (-2) | whole trade: OLD 10034 NEW 10032
+A units | one take-profit order, one market | the book: OLD 1774 NEW 1772 (-2) | whole trade: OLD 10046 NEW 10044
+A units | one trailing order, one market | the book: OLD 1816 NEW 1814 (-2) | whole trade: OLD 10088 NEW 10086
+A units | one TWAP order, one market | the book: OLD 1685 NEW 1683 (-2) | whole trade: OLD 9957 NEW 9955
+A units | one limit order with all four flags off, seven empty places | the book: OLD 1620 NEW 1618 (-2) | whole trade: OLD 9892 NEW 9890
+A units | eight limit orders, one market | the book: OLD 2691 NEW 2682 (-9) | whole trade: OLD 10963 NEW 10954
+A units | eight stop orders, one market | the book: OLD 3330 NEW 3321 (-9) | whole trade: OLD 11602 NEW 11593
+A units | eight trailing orders, one market | the book: OLD 3573 NEW 3564 (-9) | whole trade: OLD 11845 NEW 11836
+A units | eight limit orders for eight markets, eight markets | the book: OLD 7682 NEW 7666 (-16) | whole trade: OLD 47316 NEW 47300
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.03s

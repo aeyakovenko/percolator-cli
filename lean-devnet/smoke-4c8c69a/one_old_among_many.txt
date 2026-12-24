@@ -1,0 +1,5 @@
+A one_old_among_many | 112 | NEW: the call without the old market goes through
+A one_old_among_many | 112 | no market of the call is old: OLD ok, NEW ok
+A one_old_among_many | 112 | one market of the call is old: OLD ok, NEW Custom(301)
+A one_old_among_many | wrong: 0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.54s

@@ -1,0 +1,13 @@
+289-290 | 289-290 | 57 r2 r0 off 0 imm 32  =>  57 r2 r0 off 0 imm 16
+1216-1217 | 1216-1217 | 57 r1 r0 off 0 imm 32  =>  57 r1 r0 off 0 imm 16
+1525-1528 | 1525-1525 | bf r4 r1 off 0 imm 0 ; 57 r4 r0 off 0 imm 16 ; 15 r4 r0 imm 0  =>  
+1530-1538 | 1527-1527 | 71 r4 r7 off 2 imm 0 ; 15 r4 r0 imm 0 ; 7a r8 r0 off 0 imm 0 ; b7 r0 r0 off 0 imm 0 ; 95 r0 r0 imm 0 ; 7a r8 r0 off 0 imm 0 ; b7 r0 r0 off 0 imm 0 ; 95 r0 r0 imm 0  =>  
+1617-1617 | 1606-1609 |   =>  95 r0 r0 imm 0 ; 7a r8 r0 off 0 imm 0 ; b7 r0 r0 off 0 imm 0
+1797-1798 | 1789-1790 | 47 r9 r0 off 0 imm 32  =>  47 r9 r0 off 0 imm 16
+2491-2492 | 2483-2484 | 57 r0 r0 off 0 imm 31  =>  57 r0 r0 off 0 imm 15
+the same: 3188 of 3203 and 3195
+jump 1515 -> 1525 ; new 1515 -> 1525 ; expected None
+jump 1521 -> 1525 ; new 1521 -> 1525 ; expected None
+jump 1529 -> 1535 ; new 1526 -> 1607 ; expected None
+jumps and calls: 550, of them to another place: 3
+constant data: [] [] the same

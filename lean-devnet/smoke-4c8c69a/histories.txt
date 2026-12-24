@@ -1,0 +1,110 @@
+A histories | 1810 | NEW fills, TWAP buy
+A histories | 2327 | NEW fills, TWAP buy, a part
+A histories | 925 | NEW fills, TWAP buy, linked
+A histories | 1286 | NEW fills, TWAP buy, linked, a part
+A histories | 1844 | NEW fills, TWAP sell
+A histories | 2334 | NEW fills, TWAP sell, a part
+A histories | 969 | NEW fills, TWAP sell, linked
+A histories | 1386 | NEW fills, TWAP sell, linked, a part
+A histories | 3286 | NEW fills, limit buy
+A histories | 1580 | NEW fills, limit buy, a part
+A histories | 1378 | NEW fills, limit buy, linked
+A histories | 1035 | NEW fills, limit buy, linked, a part
+A histories | 3216 | NEW fills, limit sell
+A histories | 1633 | NEW fills, limit sell, a part
+A histories | 1333 | NEW fills, limit sell, linked
+A histories | 1043 | NEW fills, limit sell, linked, a part
+A histories | 1545 | NEW fills, stop buy
+A histories | 863 | NEW fills, stop buy, a part
+A histories | 897 | NEW fills, stop buy, linked
+A histories | 872 | NEW fills, stop buy, linked, a part
+A histories | 1606 | NEW fills, stop sell
+A histories | 862 | NEW fills, stop sell, a part
+A histories | 907 | NEW fills, stop sell, linked
+A histories | 826 | NEW fills, stop sell, linked, a part
+A histories | 1707 | NEW fills, take-profit buy
+A histories | 891 | NEW fills, take-profit buy, a part
+A histories | 910 | NEW fills, take-profit buy, linked
+A histories | 805 | NEW fills, take-profit buy, linked, a part
+A histories | 1689 | NEW fills, take-profit sell
+A histories | 932 | NEW fills, take-profit sell, a part
+A histories | 871 | NEW fills, take-profit sell, linked
+A histories | 887 | NEW fills, take-profit sell, linked, a part
+A histories | 924 | NEW fills, trailing buy
+A histories | 542 | NEW fills, trailing buy, a part
+A histories | 710 | NEW fills, trailing buy, linked
+A histories | 794 | NEW fills, trailing buy, linked, a part
+A histories | 878 | NEW fills, trailing sell
+A histories | 475 | NEW fills, trailing sell, a part
+A histories | 698 | NEW fills, trailing sell, linked
+A histories | 814 | NEW fills, trailing sell, linked, a part
+A histories | 2500 | a history ends: everybody is out
+A histories | 4 | a trade through a book, a market is cut and the old flag is there: OLD ArithmeticOverflow NEW ArithmeticOverflow
+A histories | 13 | a trade through a book, a market is cut and the old flag is there: OLD Custom(106) NEW Custom(106)
+A histories | 1 | a trade through a book, a market is cut and the old flag is there: OLD Custom(106) NEW Custom(107)
+A histories | 67 | a trade through a book, a market is cut and the old flag is there: OLD Custom(107) NEW Custom(107)
+A histories | 1 | a trade through a book, a market is cut and the old flag is there: OLD Custom(107) NEW Custom(108)
+A histories | 2 | a trade through a book, a market is cut and the old flag is there: OLD Custom(107) NEW ok
+A histories | 27 | a trade through a book, a market is cut and the old flag is there: OLD Custom(108) NEW Custom(108)
+A histories | 3 | a trade through a book, a market is cut and the old flag is there: OLD Custom(301) NEW ArithmeticOverflow
+A histories | 6 | a trade through a book, a market is cut and the old flag is there: OLD Custom(301) NEW Custom(106)
+A histories | 15 | a trade through a book, a market is cut and the old flag is there: OLD Custom(301) NEW Custom(107)
+A histories | 3 | a trade through a book, a market is cut and the old flag is there: OLD Custom(301) NEW Custom(108)
+A histories | 1211 | a trade through a book, a market is cut and the old flag is there: OLD Custom(301) NEW Custom(301)
+A histories | 10 | a trade through a book, a market is cut and the old flag is there: OLD Custom(301) NEW InvalidArgument
+A histories | 31 | a trade through a book, a market is cut and the old flag is there: OLD Custom(301) NEW ok
+A histories | 108 | a trade through a book, a market is cut and the old flag is there: OLD InvalidAccountData NEW InvalidAccountData
+A histories | 44 | a trade through a book, a market is cut and the old flag is there: OLD InvalidArgument NEW InvalidArgument
+A histories | 108 | a trade through a book, a market is cut and the old flag is there: OLD ok NEW ok
+A histories | 1 | a trade through a book, a price is old: OLD ArithmeticOverflow NEW Custom(301)
+A histories | 609 | a trade through a book, a price is old: OLD Custom(101) NEW Custom(301)
+A histories | 7391 | a trade through a book, a price is old: OLD Custom(106) NEW Custom(301)
+A histories | 146 | a trade through a book, a price is old: OLD Custom(107) NEW Custom(301)
+A histories | 223 | a trade through a book, a price is old: OLD Custom(108) NEW Custom(301)
+A histories | 32426 | a trade through a book, a price is old: OLD Custom(301) NEW Custom(301)
+A histories | 2824 | a trade through a book, a price is old: OLD InvalidAccountData NEW InvalidAccountData
+A histories | 1606 | a trade through a book, a price is old: OLD InvalidArgument NEW Custom(301)
+A histories | 1002 | a trade through a book, a price is old: OLD ok NEW Custom(301)
+A histories | 67 | a trade through a book, young, a market is cut: the same, ArithmeticOverflow
+A histories | 293 | a trade through a book, young, a market is cut: the same, Custom(106)
+A histories | 596 | a trade through a book, young, a market is cut: the same, Custom(107)
+A histories | 248 | a trade through a book, young, a market is cut: the same, Custom(108)
+A histories | 10536 | a trade through a book, young, a market is cut: the same, Custom(301)
+A histories | 777 | a trade through a book, young, a market is cut: the same, InvalidAccountData
+A histories | 401 | a trade through a book, young, a market is cut: the same, InvalidArgument
+A histories | 1114 | a trade through a book, young, a market is cut: the same, ok
+A histories | 7009 | a trade through a book, young: the same, Custom(106)
+A histories | 8824 | a trade through a book, young: the same, Custom(107)
+A histories | 1342 | a trade through a book, young: the same, Custom(108)
+A histories | 234402 | a trade through a book, young: the same, Custom(301)
+A histories | 19916 | a trade through a book, young: the same, InvalidAccountData
+A histories | 9487 | a trade through a book, young: the same, InvalidArgument
+A histories | 37383 | a trade through a book, young: the same, ok
+A histories | 11 | both sign Op 11: the same, ArithmeticOverflow
+A histories | 72 | both sign Op 11: the same, Custom(101)
+A histories | 2592 | both sign Op 11: the same, Custom(106)
+A histories | 2768 | both sign Op 11: the same, Custom(107)
+A histories | 509 | both sign Op 11: the same, Custom(108)
+A histories | 4730 | both sign Op 11: the same, InvalidAccountData
+A histories | 9258 | both sign Op 11: the same, ok
+A histories | 20058 | cancel: the same, ok
+A histories | 48 | closing the broke: the same, Custom(106)
+A histories | 29144 | closing the broke: the same, Custom(116)
+A histories | 698 | closing the broke: the same, ok
+A histories | 7166 | place: the same, Custom(304)
+A histories | 212327 | place: the same, ok
+A histories | 200147 | prices
+A histories | 713 | refresh: the same, Custom(107)
+A histories | 29207 | refresh: the same, ok
+A histories | 439 | trailing crank: the same, Custom(101)
+A histories | 4062 | trailing crank: the same, Custom(106)
+A histories | 632 | trailing crank: the same, Custom(305)
+A histories | 36281 | trailing crank: the same, ok
+A histories | 93 | wind down: the same, Custom(101)
+A histories | 2869 | wind down: the same, Custom(105)
+A histories | 361 | wind down: the same, ok
+A histories | 876 | withdraw: the same, Custom(107)
+A histories | 5591 | withdraw: the same, Custom(122)
+A histories | 11326 | withdraw: the same, ok
+A histories | wrong: 0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 159.46s

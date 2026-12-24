@@ -1,0 +1,51 @@
+A any_bytes | 74848 | NEW: a TWAP order gave a part
+A any_bytes | 81359 | NEW: a TWAP order gave a part, linked
+A any_bytes | 42924 | NEW: a TWAP order gave all
+A any_bytes | 51082 | NEW: a TWAP order gave all, linked
+A any_bytes | 46221 | NEW: a limit order gave a part
+A any_bytes | 62866 | NEW: a limit order gave a part, linked
+A any_bytes | 107604 | NEW: a limit order gave all
+A any_bytes | 88013 | NEW: a limit order gave all, linked
+A any_bytes | 36967 | NEW: a stop order gave a part
+A any_bytes | 57144 | NEW: a stop order gave a part, linked
+A any_bytes | 81384 | NEW: a stop order gave all
+A any_bytes | 74790 | NEW: a stop order gave all, linked
+A any_bytes | 36730 | NEW: a take-profit order gave a part
+A any_bytes | 57408 | NEW: a take-profit order gave a part, linked
+A any_bytes | 81650 | NEW: a take-profit order gave all
+A any_bytes | 74708 | NEW: a take-profit order gave all, linked
+A any_bytes | 20599 | NEW: a trailing order gave a part
+A any_bytes | 50660 | NEW: a trailing order gave a part, linked
+A any_bytes | 45356 | NEW: a trailing order gave all
+A any_bytes | 54778 | NEW: a trailing order gave all, linked
+A any_bytes | 745 | same bytes, a row is old: OLD ArithmeticOverflow NEW ArithmeticOverflow
+A any_bytes | 689 | same bytes, a row is old: OLD ArithmeticOverflow NEW Custom(301)
+A any_bytes | 1 | same bytes, a row is old: OLD Custom(103) NEW ArithmeticOverflow
+A any_bytes | 10375 | same bytes, a row is old: OLD Custom(103) NEW Custom(103)
+A any_bytes | 312 | same bytes, a row is old: OLD Custom(103) NEW Custom(301)
+A any_bytes | 114 | same bytes, a row is old: OLD Custom(301) NEW ArithmeticOverflow
+A any_bytes | 118 | same bytes, a row is old: OLD Custom(301) NEW Custom(103)
+A any_bytes | 404969 | same bytes, a row is old: OLD Custom(301) NEW Custom(301)
+A any_bytes | 37723 | same bytes, a row is old: OLD ok NEW Custom(301)
+A any_bytes | 8947 | same bytes, young: OLD ArithmeticOverflow NEW ArithmeticOverflow
+A any_bytes | 24 | same bytes, young: OLD ArithmeticOverflow NEW Custom(301)
+A any_bytes | 2 | same bytes, young: OLD Custom(103) NEW ArithmeticOverflow
+A any_bytes | 57773 | same bytes, young: OLD Custom(103) NEW Custom(103)
+A any_bytes | 14 | same bytes, young: OLD Custom(103) NEW Custom(301)
+A any_bytes | 1320 | same bytes, young: OLD Custom(301) NEW ArithmeticOverflow
+A any_bytes | 323 | same bytes, young: OLD Custom(301) NEW Custom(103)
+A any_bytes | 2069142 | same bytes, young: OLD Custom(301) NEW Custom(301)
+A any_bytes | 60460 | same bytes, young: OLD Custom(301) NEW ok
+A any_bytes | 106 | same bytes, young: OLD ok NEW ArithmeticOverflow
+A any_bytes | 1003 | same bytes, young: OLD ok NEW Custom(301)
+A any_bytes | 471416 | same bytes, young: OLD ok NEW ok
+A any_bytes | 244539 | same meaning, a row is old: OLD Custom(301) NEW Custom(301)
+A any_bytes | 28692 | same meaning, a row is old: OLD ok NEW Custom(301)
+A any_bytes | 88748 | same meaning, young, a row is cut and an order has the old flag: OLD Custom(301) NEW Custom(301), the same
+A any_bytes | 6077 | same meaning, young, a row is cut and an order has the old flag: OLD Custom(301) NEW ok, differs
+A any_bytes | 630 | same meaning, young, a row is cut and an order has the old flag: OLD ok NEW ok, differs
+A any_bytes | 9692 | same meaning, young, a row is cut and an order has the old flag: OLD ok NEW ok, the same
+A any_bytes | 1148507 | same meaning, young, nothing cut or no old flag: OLD Custom(301) NEW Custom(301), the same
+A any_bytes | 347539 | same meaning, young, nothing cut or no old flag: OLD ok NEW ok, the same
+A any_bytes | wrong: 0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 248.61s

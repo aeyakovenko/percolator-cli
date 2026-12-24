@@ -1,0 +1,23 @@
+A histories_alone | 29756 | cancel all, the same in both: ok
+A histories_alone | 13242 | cancel, the same in both: Custom(304)
+A histories_alone | 106986 | cancel, the same in both: ok
+A histories_alone | 255364 | place, the same in both: Custom(304)
+A histories_alone | 645365 | place, the same in both: ok
+A histories_alone | 41967 | quote, a row is cut and the old flag is there: OLD false NEW false
+A histories_alone | 462 | quote, a row is cut and the old flag is there: OLD false NEW true
+A histories_alone | 4075 | quote, a row is cut and the old flag is there: OLD true NEW true
+A histories_alone | 71596 | quote, a row is old: OLD false NEW false
+A histories_alone | 5481 | quote, a row is old: OLD true NEW false
+A histories_alone | 1257183 | quote, the same in both: Custom(301)
+A histories_alone | 178696 | quote, the same in both: ok
+A histories_alone | 11437 | trailing crank, price 50 slots old of 50: NEW ok
+A histories_alone | 32533 | trailing crank, price 50 slots old of 50: NEW refused
+A histories_alone | 45811 | trailing crank, price fewer slots old of 50: NEW ok
+A histories_alone | 129754 | trailing crank, price fewer slots old of 50: NEW refused
+A histories_alone | 38987 | trailing crank, the same in both: Custom(101)
+A histories_alone | 34136 | trailing crank, the same in both: Custom(106)
+A histories_alone | 166790 | trailing crank, the same in both: Custom(305)
+A histories_alone | 92666 | trailing crank, the same in both: Custom(306)
+A histories_alone | 57248 | trailing crank, the same in both: ok
+A histories_alone | wrong: 0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 156.95s

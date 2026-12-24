@@ -1,0 +1,9 @@
+A after_the_refusal | OLD | trade at the old price: ok | the owner cancels at an old price: ok | the price comes back at 100: the same order fills, ok | the end: Ann $100.00, Bob $1000.00, Cat $500.00, left in the vault 0 millionths
+A after_the_refusal | OLD | trade at the old price: ok | the owner cancels at an old price: ok | the price comes back at 97: the same order fills, ok | the end: Ann $85.00, Bob $1030.00, Cat $485.00, left in the vault 0 millionths
+A after_the_refusal | OLD | trade at the old price: ok | the owner cancels at an old price: ok | the price comes back at 103: the same order fills, ok | the end: Ann $115.00, Bob $970.00, Cat $515.00, left in the vault 0 millionths
+A after_the_refusal | OLD | trade at the old price: ok | the owner cancels at an old price: ok | the price never comes back | the end: Ann $100.00, Bob $1000.00, Cat $500.00, left in the vault 0 millionths
+A after_the_refusal | NEW | trade at the old price: Custom(301) | the owner cancels at an old price: ok | the price comes back at 100: the same order fills, ok | the end: Ann $100.00, Bob $1000.00, Cat $500.00, left in the vault 0 millionths
+A after_the_refusal | NEW | trade at the old price: Custom(301) | the owner cancels at an old price: ok | the price comes back at 97: the same order fills, ok | the end: Ann $85.00, Bob $1030.00, Cat $485.00, left in the vault 0 millionths
+A after_the_refusal | NEW | trade at the old price: Custom(301) | the owner cancels at an old price: ok | the price comes back at 103: the same order fills, ok | the end: Ann $115.00, Bob $970.00, Cat $515.00, left in the vault 0 millionths
+A after_the_refusal | NEW | trade at the old price: Custom(301) | the owner cancels at an old price: ok | the price never comes back | the end: Ann $100.00, Bob $1000.00, Cat $500.00, left in the vault 0 millionths
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.10s

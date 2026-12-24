@@ -1,0 +1,41 @@
+A not_used_up | OLD | limit | worse than the taker's limit: InvalidArgument, the book was asked, its bytes stay
+A not_used_up | OLD | limit | only reduce, and it would open: InvalidArgument, the book was asked, its bytes stay
+A not_used_up | OLD | limit | the taker has no margin: Custom(107), the book was asked, its bytes stay
+A not_used_up | OLD | limit | the maker has no margin: Custom(107), the book was asked, its bytes stay
+A not_used_up | OLD | stop | worse than the taker's limit: InvalidArgument, the book was asked, its bytes stay
+A not_used_up | OLD | stop | only reduce, and it would open: InvalidArgument, the book was asked, its bytes stay
+A not_used_up | OLD | stop | the taker has no margin: Custom(107), the book was asked, its bytes stay
+A not_used_up | OLD | stop | the maker has no margin: Custom(107), the book was asked, its bytes stay
+A not_used_up | OLD | take-profit | worse than the taker's limit: InvalidArgument, the book was asked, its bytes stay
+A not_used_up | OLD | take-profit | only reduce, and it would open: InvalidArgument, the book was asked, its bytes stay
+A not_used_up | OLD | take-profit | the taker has no margin: Custom(107), the book was asked, its bytes stay
+A not_used_up | OLD | take-profit | the maker has no margin: Custom(107), the book was asked, its bytes stay
+A not_used_up | OLD | trailing | worse than the taker's limit: InvalidArgument, the book was asked, its bytes stay
+A not_used_up | OLD | trailing | only reduce, and it would open: InvalidArgument, the book was asked, its bytes stay
+A not_used_up | OLD | trailing | the taker has no margin: Custom(107), the book was asked, its bytes stay
+A not_used_up | OLD | trailing | the maker has no margin: Custom(107), the book was asked, its bytes stay
+A not_used_up | OLD | TWAP | worse than the taker's limit: InvalidArgument, the book was asked, its bytes stay
+A not_used_up | OLD | TWAP | only reduce, and it would open: InvalidArgument, the book was asked, its bytes stay
+A not_used_up | OLD | TWAP | the taker has no margin: Custom(107), the book was asked, its bytes stay
+A not_used_up | OLD | TWAP | the maker has no margin: Custom(107), the book was asked, its bytes stay
+A not_used_up | NEW | limit | worse than the taker's limit: InvalidArgument, the book was asked, its bytes stay
+A not_used_up | NEW | limit | only reduce, and it would open: InvalidArgument, the book was asked, its bytes stay
+A not_used_up | NEW | limit | the taker has no margin: Custom(107), the book was asked, its bytes stay
+A not_used_up | NEW | limit | the maker has no margin: Custom(107), the book was asked, its bytes stay
+A not_used_up | NEW | stop | worse than the taker's limit: InvalidArgument, the book was asked, its bytes stay
+A not_used_up | NEW | stop | only reduce, and it would open: InvalidArgument, the book was asked, its bytes stay
+A not_used_up | NEW | stop | the taker has no margin: Custom(107), the book was asked, its bytes stay
+A not_used_up | NEW | stop | the maker has no margin: Custom(107), the book was asked, its bytes stay
+A not_used_up | NEW | take-profit | worse than the taker's limit: InvalidArgument, the book was asked, its bytes stay
+A not_used_up | NEW | take-profit | only reduce, and it would open: InvalidArgument, the book was asked, its bytes stay
+A not_used_up | NEW | take-profit | the taker has no margin: Custom(107), the book was asked, its bytes stay
+A not_used_up | NEW | take-profit | the maker has no margin: Custom(107), the book was asked, its bytes stay
+A not_used_up | NEW | trailing | worse than the taker's limit: InvalidArgument, the book was asked, its bytes stay
+A not_used_up | NEW | trailing | only reduce, and it would open: InvalidArgument, the book was asked, its bytes stay
+A not_used_up | NEW | trailing | the taker has no margin: Custom(107), the book was asked, its bytes stay
+A not_used_up | NEW | trailing | the maker has no margin: Custom(107), the book was asked, its bytes stay
+A not_used_up | NEW | TWAP | worse than the taker's limit: InvalidArgument, the book was asked, its bytes stay
+A not_used_up | NEW | TWAP | only reduce, and it would open: InvalidArgument, the book was asked, its bytes stay
+A not_used_up | NEW | TWAP | the taker has no margin: Custom(107), the book was asked, its bytes stay
+A not_used_up | NEW | TWAP | the maker has no margin: Custom(107), the book was asked, its bytes stay
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.04s
