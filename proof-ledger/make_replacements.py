@@ -5139,6 +5139,10 @@ _again("TypedCertifiedEwmaOracle.certified_ewmaOracle_init_pins_authorities", [_
        "Init is a declared handler: WhoCan says exactly when it succeeds, Effect gives the whole record, SettingsFixed holds over any history. "
        "Left out on purpose (percolator-lean#409): the account named as Core need not be executable; the market must be owned by it", "ab09741")
 # Build at 5b6d71e: 36/36 certified (9 programs), PROOF-EXIT=0, no sorryAx.
+# Pinned again at 4f880d8 (builds of 8971b0b, 2f48b51 and 4f880d8: 36/36, PROOF-EXIT=0, no sorryAx). 13 rows were flagged, all read, no verdict
+# changed: 6 are the oracle programs (one feed reader for both, new bytes; the sentences say the same per format, and the freshness of a Pyth
+# price is in AdapterRead.Pyth and AdapterCrank.Age now); 3 hang on Insurance bundles where Works is called SomeCallSucceeds; 4 hang on the
+# example of a matcher trade, which has one more part (f167a178). The one name that changed is changed in rows-5b6d71e.tsv, too.
 # ---------------- The declared-handler port on main (5b6d71e): 147 rows whose theorem is gone or changed. Review: REVIEW-5b6d71e.md; one
 # line per row in rows-5b6d71e.tsv (old name, old file, finding, sentences of the new pages with file:line at 5b6d71e, why).
 # A sentence of a page is a definition, so its pin is the theorem that proves it: `theorem x : Sentence`, or the bundle that has it.
