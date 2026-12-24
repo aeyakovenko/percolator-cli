@@ -5260,7 +5260,36 @@ _now("TypedInsNoDilutionTrace.lp_no_dilution_over_full_interleaved_trace", _IV +
      "RESTORED: my receipt stays, all receipts are covered, and the value of a share does not fall over a joint history. The bound with the lending limit is now a sentence of its own (63a198e): "
      "the cash behind a share falls only down to the part that the market may not lend")
 
+# --- 69c40ab (our build: 36/36 certified, PROOF-EXIT=0, no sorryAx): the Audit pages of Reward, Incentives and Insurance say each thing once; 24 rows flagged, all read, no verdict changed.
+# 22 hang on Insurance sentences with the same content in fewer words (`Shown`, `Untouched`, OthersDoNotLose is a theorem in Proofs, Cancel is on
+# the page of Request). 2 hang on MintsAreUsable of Reward, which is now the field `mints` of the one condition `Allowed`.
+_now("TypedShareLedgerOps.ins_cancel_effect", [_I + "CancelPromises.request_is_gone", _I + "CancelPromises.nothing_else"], "EQUIVALENT",
+     "The exact result of a cancellation: Cancel.RequestIsGone and Cancel.NothingElse, now in Audit/InsuranceRequest.lean")
+for _n in ("TypedRewardSinkReachable.completeRewardDbTrace_settleEpoch_liveness_wsol_sink", "TypedRewardAccountDbOpPres.verifiedRewardDbTrace_settleEpoch_liveness_wsol_sink"):
+    _now(_n, ["Percolator.Reward.Proofs.SettleEpoch.burnsTheBids", "Percolator.Reward.Proofs.InitReward.onlyIf"], "WEAKER",
+         "CHANGED-DESIGN: bids are always burned; the way of sending wrapped SOL bids to a sink is gone, and such a reward cannot be set up (InitReward.OnlyIf, field `mints`)")
+
+# These rows found their theorems through the place of a sentence on its page. The sentences moved, the theorems are the same.
+_CX, _WO = [_I + "CancelPromises.request_is_gone"], [_I + "WithdrawPromises.othersDoNotLose"]
+for _n, _news in {
+    "TypedInsDelayedExitEndToEnd.ins_delayed_exit_end_to_end": [_I + "WithdrawAfterRequest.leadsOut", "def:Percolator.Insurance.Audit.Withdraw.CoreAccepts", _I + "WithdrawArrives.payoutArrives"],
+    "TypedInsSlippageAndNoSat.compiled_cancelWithdraw_resets_start_slot": _CX,
+    "TypedInsuranceSpecs.compiled_cancelWithdraw_resets_start_slot": _CX,
+    "TypedInsuranceSpecs.compiled_insWithdraw_refines_insPoolStep": [_I + "WithdrawPromises.poolHasFewer"] + _WO + [_I + "WithdrawArrives.payoutArrives"],
+    "TypedInsuranceSpecs.withdraw_cash_only_preserves_both": _WO,
+    "TypedInsuranceSpecs.compiled_requestWithdraw_requires_delay": [_I + "RequestPromises.only_and_always", "def:Percolator.Insurance.Audit.Request.Allowed"],
+    "TypedInsuranceSpecs.insuranceModule_requestWithdraw_mismatched_marketId_zero_cap": [_I + "RequestPromises.only_and_always", _I + "ExitExamples.forfeit_promises", _I + "ForfeitPromises.request_or_forfeit"],
+    "TypedCancelRequeue.ins_cancel_request_exists": [_I + "CancelPromises.only_and_always", _I + "RequestPromises.only_and_always"],
+    "TypedInsCancelExists.ins_cancel_dispatch_exists": [_I + "CancelPromises.only_and_always"] + _CX,
+    "TypedCancelRequeue.ins_cancel_requeue_cap_growth": [_I + "RequestPromises.is_queued"] + _CX,
+}.items():
+    _now(_n, _news, None, "69c40ab: the same theorems; their sentences moved to another page or into Proofs")
+
 R = list({r[0]: r for r in R}.values())  # a later add() for the same row overrides an earlier one (re-reviews)
+# The theorems that each row named so far. A row that names fewer now is printed: when a sentence moves, a citation by page and line finds
+# nothing, and the row would stand without its theorem.
+with open(os.path.join(HERE, "replacements.tsv"), encoding="utf-8") as fh:
+    NAMED = {c[0]: {n.split("@")[0] for n in c[1].split(",") if n != "-"} for c in (l.split("\t") for l in fh) if len(c) > 2}
 with open(os.path.join(HERE, "replacements.tsv"), "w", encoding="utf-8") as fh:
     sha = pl.git("rev-parse", "--short=7", REV).decode().strip()
     fh.write(f"# reviewed replacements for non-SAME ledger rows; fingerprints pinned at {sha} by proof-ledger/make_replacements.py\n")
@@ -5273,6 +5302,9 @@ with open(os.path.join(HERE, "replacements.tsv"), "w", encoding="utf-8") as fh:
                 continue
             d = ix.dfull[n[4:]] if n.startswith("def:") else resolve(n)
             pins.append(f"{'def:' if n.startswith('def:') else ''}{d['name']}@{pl.fingerprint(ix, d)}")
+        gone = NAMED.get(old, set()) - {p.split("@")[0] for p in pins}
+        if gone:
+            print("NAMES FEWER", old, "without", ", ".join(sorted(gone)))
         cur = ix.full.get(old)
         if cur is None:
             d, how, _ = pl.lookup(ix, old)
