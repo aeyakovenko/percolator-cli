@@ -5379,6 +5379,15 @@ _now("TypedCertifiedEwmaOracle.certified_ewmaOracle_crank_sound", ["Percolator.V
 # `HistorySentences` has one more, 4h `OneStepPerUpdate` (#444): each price update costs the buffer at most one step of the market's larger side.
 # The sentence that a refresh every 3 updates keeps the buffer whole was only in a page's text, and it is gone. No program has a new hash.
 
+# --- 0228730: 53 rows read again, no verdict changed.
+# Core computes the funding itself, from the premium of its trades (#412): Op 4 carries only the price, the market record has 456 bytes
+# (`premiumSlot`, `fundingOwed`) and the adapter's 464, so all that reads them has a new hash. `Price.Works` and `Price.Effect` now assume that the
+# market is within `Positions.Limits`; every market that Core made is (`staysSane`), so nothing is lost for a market that can exist.
+# New is `Price.UpdatesAddUp`. The sentences of Insurance and Reward are the same.
+# One row found a theorem by its line, and another one every time the page moved. It names its own now.
+_now("TypedResolveWinnerHaircut.resolve_winner_haircut_bound", ["Percolator.Core.Audit.Resolve.resolve_effect",
+     "def:Percolator.Core.Audit.Resolve.ResolveCall.resolved"], None, "0228730: the payout ratio is given exactly: the pool, at most all gains")
+
 R = list({r[0]: r for r in R}.values())  # a later add() for the same row overrides an earlier one (re-reviews)
 # The theorems that each row named so far. A row that names fewer now is printed: when a sentence moves, a citation by page and line finds
 # nothing, and the row would stand without its theorem.
