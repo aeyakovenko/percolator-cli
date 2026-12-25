@@ -14,7 +14,7 @@ mkdir -p "$STATE" "$KEYS"; chmod 700 "$KEYS"
 RPC_URL="https://devnet.helius-rpc.com/?api-key=$(tr -d '[:space:]' < "$HOME/.helius")"; export RPC_URL
 SOLANA="$HOME/.local/agave-latest/bin/solana"
 ROUND="$STATE/round.json"; DEP="$STATE/round.deployment.json"
-PROGRAMS="core:percolator insurance:insurance_module reward:reward_module oracleAdapter:oracle_adapter propAmm:propamm"
+PROGRAMS=${PROGRAMS:-"core:percolator insurance:insurance_module reward:reward_module oracleAdapter:oracle_adapter propAmm:propamm"}
 mask() { sed -u -E 's/api-key=[^ &"]+/api-key=***/g; s/Bearer [A-Za-z0-9._-]+/Bearer ***/g' | grep --line-buffered -v 'npm warn' || true; }
 run() { nice npx tsx "$@" 2>&1 | mask | tee -a "$STATE/log.txt"; }
 newkey() { [ -f "$1" ] || (umask 077; node -e 'const {Keypair}=require("@solana/web3.js");require("fs").writeFileSync(process.argv[1],JSON.stringify([...Keypair.generate().secretKey]),{mode:0o600,flag:"wx"})' "$1"); }
