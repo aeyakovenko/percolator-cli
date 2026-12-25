@@ -23,9 +23,9 @@ import { coinbaseSource, krakenSource } from "../src/lean/spot-source.js";
 import * as adapter from "../src/next/adapter.js";
 import { attempt, findAll, readAll, type Outcome, type Seen } from "../src/next/chain.js";
 import type { DexKeys } from "../src/next/core.js";
-import * as keeper from "../src/next/keeper.js";
 import { POLICY, gapBps, wanted } from "../src/next/prices.js";
 import { readAdapter, type Adapter } from "../src/next/records.js";
+import { tending } from "../src/next/tend.js";
 
 const file = process.argv[2];
 if (!file || file.startsWith("--")) throw new Error("usage: next-keeper.ts <deployment.json> [--live] [--once]");
@@ -38,11 +38,7 @@ const env = (name: string, otherwise?: string): string => {
 const HOME = os.homedir();
 const TICK_MS = Number(env("TICK_MS", "2000")), MIN_LAMPORTS = Number(env("MIN_SOL", "0.05")) * 1e9;
 const FIND_EVERY_MS = 30_000, SAY_EVERY_MS = 300_000;
-/** A refresh can pay a winner from what a loser paid just before, so one round is seldom enough. */
-const ROUNDS = 4;
 const MAX_TX_BYTES = 1232;
-/** How far from the mark a position is sold at worst. */
-const SELL_WORST_BPS = 100n;
 
 const log = (l: string) => console.log(`${new Date().toISOString()} ${maskSecrets(l)}`);
 const short = (k: PublicKey | string) => k.toString().slice(0, 6);
@@ -77,7 +73,7 @@ async function pricedMarkets(): Promise<Priced[]> {
     if (!account?.owner.equals(oracle)) throw new Error(`${m.symbol}: no adapter at ${m.adapter}`);
     const settings = readAdapter(account.data);
     const fits = settings.feedType === adapter.FEED.pyth && settings.feedAccount.equals(feed) &&
-      settings.market.equals(pub(m.market)) && settings.feedId.toBuffer().equals(feedId) && settings.flags === 0;
+      settings.market.equals(pub(m.market)) && settings.feedId.toBuffer().equals(feedId) && settings.flags === adapter.ONE_FEED;
     if (!fits) throw new Error(`${m.symbol}: the adapter is not this market's plain Pyth adapter`);
     const venues = [coinbaseSource({ symbol: m.symbol }), krakenSource({ symbol: m.symbol })];
     const source = pythCheckedSource({ feedId, hermes: { apiKey }, exchanges: venues, maxConfBps: settings.maxConfBps, log });
@@ -125,67 +121,7 @@ async function givePrice(p: Priced, why: string): Promise<void> {
   await send(`${p.symbol} price (${why})`, step);
 }
 
-/** Refreshes everybody who is not up to date. Who cannot be refreshed is broke, and is closed. */
-async function visitAll(seen: Seen, read: () => Promise<Seen>): Promise<Seen> {
-  for (let round = 0; round < ROUNDS; round++) {
-    const left = keeper.toRefresh(seen.portfolios, seen.markets);
-    if (left.length === 0) return seen;
-    for (const p of left) {
-      const { refresh, closeBroke } = keeper.visit(d, p);
-      try {
-        const o = await send(`refresh ${short(p.key)}`, [refresh]);
-        if (o.kind === "refused") await send(`close the broke positions of ${short(p.key)}`, [closeBroke]);
-      } catch (e) { log(`WARNING: ${short(p.key)} was not visited: ${errText(e)}`); } // the others still are
-    }
-    if (!LIVE) return seen;
-    seen = await read();
-  }
-  return seen;
-}
-
-async function takeOver(seen: Seen): Promise<void> {
-  const own = seen.portfolios.filter((p) => takers.has(p.key.toBase58()));
-  for (const loser of seen.portfolios) {
-    if (takers.has(loser.key.toBase58())) continue;
-    // one position for each visit: afterwards the rest may be fine
-    const [l] = keeper.takeable(loser.value, seen.markets, seen.slot);
-    if (!l) continue;
-    const found = keeper.takerFor(own, l, keeper.marketOf(seen.markets, l));
-    if (!found) { log(`ALARM: nobody of ours can take ${short(loser.key)}'s position in ${short(l.market)}`); continue; }
-    try {
-      await send(`take over from ${short(loser.key)} in ${short(l.market)}`,
-        keeper.takeoverSteps(d, { market: l.market, loser, taker: found.taker, contracts: found.contracts }));
-    } catch (e) { log(`WARNING: takeover from ${short(loser.key)} failed: ${errText(e)}`); }
-  }
-}
-
-/** The program that quotes for the maker: the owner of the account that its portfolio names. */
-async function matcherOf(seen: Seen): Promise<PublicKey> {
-  const p = seen.portfolios.find((x) => x.key.equals(maker));
-  if (!p) throw new Error(`the maker ${maker.toBase58()} is not a portfolio of this DEX`);
-  if (p.value.owner.equals(payer.publicKey)) throw new Error("the maker belongs to this key, so nothing could be sold to it");
-  const context = await conn.getAccountInfo(p.value.matcherCtx);
-  if (!context) throw new Error("the maker names no matcher");
-  return context.owner;
-}
-
-/** Sells what the taking portfolios hold. The next visit sells what is left. */
-async function sellOff(seen: Seen): Promise<void> {
-  const holding = seen.portfolios.filter((p) => takers.has(p.key.toBase58()))
-    .map((seller) => ({ seller, sales: keeper.sales(seller.value, seen.markets, seen.slot, SELL_WORST_BPS) }))
-    .filter((x) => x.sales.length > 0);
-  if (holding.length === 0) return;
-  const matcherProgram = await matcherOf(seen), buyer = seen.portfolios.find((p) => p.key.equals(maker))!;
-  for (const { seller, sales } of holding) for (const sale of sales) {
-    try {
-      for (const qty of keeper.smaller(sale.maxQty)) {
-        const o = await send(`sell ${qty} of ${short(seller.key)}'s position in ${short(sale.market)}`,
-          keeper.saleSteps(d, { seller, maker: buyer, matcherProgram, sale, qty }));
-        if (o.kind !== "refused") break;
-      }
-    } catch (e) { log(`WARNING: ${short(seller.key)} did not sell in ${short(sale.market)}: ${errText(e)}`); }
-  }
-}
+const { visitAll, takeOver, matcherOf, sellOff } = tending({ conn, d, live: LIVE, self: payer.publicKey, takers, maker, send, log });
 
 async function main() {
   await assertCluster(conn, manifestCluster(plan) ?? "mainnet");

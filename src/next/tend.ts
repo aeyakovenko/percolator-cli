@@ -1,0 +1,82 @@
+/** What a keeper does with everybody's portfolios, beside giving prices. Anybody can do all of it. */
+import type { Connection, PublicKey, TransactionInstruction } from "@solana/web3.js";
+import { errText } from "../lean/mask.js";
+import type { Outcome, Seen } from "./chain.js";
+import type { DexKeys } from "./core.js";
+import * as keeper from "./keeper.js";
+
+/** A refresh can pay a winner from what a loser paid just before, so one round is seldom enough. */
+const ROUNDS = 4;
+/** How far from the mark a position is sold at worst. */
+const SELL_WORST_BPS = 100n;
+const short = (k: PublicKey | string) => k.toString().slice(0, 6);
+
+/** `takers` are the portfolios of the key `self` that take positions over; `maker` is the one that buys them. */
+export function tending({ conn, d, live, self, takers, maker, send, log }: {
+  conn: Connection; d: DexKeys; live: boolean; self: PublicKey; takers: ReadonlySet<string>; maker: PublicKey;
+  send: (what: string, steps: TransactionInstruction[]) => Promise<Outcome>; log: (line: string) => void;
+}) {
+  /** Refreshes everybody who is not up to date. Who cannot be refreshed is broke, and is closed. */
+  async function visitAll(seen: Seen, read: () => Promise<Seen>): Promise<Seen> {
+    for (let round = 0; round < ROUNDS; round++) {
+      const left = keeper.toRefresh(seen.portfolios, seen.markets);
+      if (left.length === 0) return seen;
+      for (const p of left) {
+        const { refresh, closeBroke } = keeper.visit(d, p);
+        try {
+          const o = await send(`refresh ${short(p.key)}`, [refresh]);
+          if (o.kind === "refused") await send(`close the broke positions of ${short(p.key)}`, [closeBroke]);
+        } catch (e) { log(`WARNING: ${short(p.key)} was not visited: ${errText(e)}`); } // the others still are
+      }
+      if (!live) return seen;
+      seen = await read();
+    }
+    return seen;
+  }
+
+  async function takeOver(seen: Seen): Promise<void> {
+    const own = seen.portfolios.filter((p) => takers.has(p.key.toBase58()));
+    for (const loser of seen.portfolios) {
+      if (takers.has(loser.key.toBase58())) continue;
+      // one position for each visit: afterwards the rest may be fine
+      const [l] = keeper.takeable(loser.value, seen.markets, seen.slot);
+      if (!l) continue;
+      const found = keeper.takerFor(own, l, keeper.marketOf(seen.markets, l));
+      if (!found) { log(`ALARM: nobody of ours can take ${short(loser.key)}'s position in ${short(l.market)}`); continue; }
+      try {
+        await send(`take over from ${short(loser.key)} in ${short(l.market)}`,
+          keeper.takeoverSteps(d, { market: l.market, loser, taker: found.taker, contracts: found.contracts }));
+      } catch (e) { log(`WARNING: takeover from ${short(loser.key)} failed: ${errText(e)}`); }
+    }
+  }
+
+  /** The program that quotes for the maker: the owner of the account that its portfolio names. */
+  async function matcherOf(seen: Seen): Promise<PublicKey> {
+    const p = seen.portfolios.find((x) => x.key.equals(maker));
+    if (!p) throw new Error(`the maker ${maker.toBase58()} is not a portfolio of this DEX`);
+    if (p.value.owner.equals(self)) throw new Error("the maker belongs to this key, so nothing could be sold to it");
+    const context = await conn.getAccountInfo(p.value.matcherCtx);
+    if (!context) throw new Error("the maker names no matcher");
+    return context.owner;
+  }
+
+  /** Sells what the taking portfolios hold. The next visit sells what is left. */
+  async function sellOff(seen: Seen): Promise<void> {
+    const holding = seen.portfolios.filter((p) => takers.has(p.key.toBase58()))
+      .map((seller) => ({ seller, sales: keeper.sales(seller.value, seen.markets, seen.slot, SELL_WORST_BPS) }))
+      .filter((x) => x.sales.length > 0);
+    if (holding.length === 0) return;
+    const matcherProgram = await matcherOf(seen), buyer = seen.portfolios.find((p) => p.key.equals(maker))!;
+    for (const { seller, sales } of holding) for (const sale of sales) {
+      try {
+        for (const qty of keeper.smaller(sale.maxQty)) {
+          const o = await send(`sell ${qty} of ${short(seller.key)}'s position in ${short(sale.market)}`,
+            keeper.saleSteps(d, { seller, maker: buyer, matcherProgram, sale, qty }));
+          if (o.kind !== "refused") break;
+        }
+      } catch (e) { log(`WARNING: ${short(seller.key)} did not sell in ${short(sale.market)}: ${errText(e)}`); }
+    }
+  }
+
+  return { visitAll, takeOver, matcherOf, sellOff };
+}

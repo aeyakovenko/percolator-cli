@@ -3,6 +3,8 @@ import { PublicKey } from "@solana/web3.js";
 import { addressOf, call, read, signs, u64, u8, write } from "./wire.js";
 
 export const FEED = { custom: 0, pyth: 1, chainlink: 2, switchboard: 3 } as const;
+/** The flag of an adapter that takes only the one feed it names. With no other flag it has one source and no second rule. */
+export const ONE_FEED = 2;
 
 /** The market names this address as its `oracleAuth`, so the adapter's key is chosen before the market is made. */
 export const authorityOf = (program: PublicKey, adapter: PublicKey) =>

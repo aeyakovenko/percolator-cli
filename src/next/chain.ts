@@ -37,6 +37,16 @@ export async function readAll(conn: Connection, program: PublicKey, keys: Public
   return seen;
 }
 
+/** Asks again while the node that answers is behind the slot that was asked for: behind one address there are many. */
+export async function caughtUp<T>(ask: () => Promise<T>, tries = 20, pauseMs = 300): Promise<T> {
+  for (let n = 1; ; n++) {
+    try { return await ask(); } catch (e) {
+      if (n >= tries || !/minimum context slot/i.test(String(e))) throw e;
+      await new Promise((done) => setTimeout(done, pauseMs));
+    }
+  }
+}
+
 /** `refused` is the program's own error number, or -1 for any other failure. */
 export type Outcome =
   | { kind: "sent"; signature: string; slot: number }
@@ -66,7 +76,8 @@ export async function attempt(conn: Connection, payer: Keypair, steps: Transacti
     return tx;
   };
   const minContextSlot = Math.max(context.slot, o.minContextSlot ?? 0);
-  const { value: tried } = await conn.simulateTransaction(built(MOST_UNITS), { commitment: "confirmed", minContextSlot });
+  const { value: tried } = await caughtUp(() =>
+    conn.simulateTransaction(built(MOST_UNITS), { commitment: "confirmed", minContextSlot }));
   if (tried.err) return { kind: "refused", ...refusal(tried.err) };
   if (!o.live) return { kind: "would work" };
   // a fifth more than it took: a transaction that asks for little lands sooner

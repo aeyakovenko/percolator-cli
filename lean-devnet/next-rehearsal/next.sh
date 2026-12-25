@@ -3,6 +3,7 @@
 #   next.sh deploy             the five programs, checked against the certified hashes
 #   next.sh prepare            a test token and the plan (round.json)
 #   next.sh setup|trade|exit|auction [args]   the scripts of the round (without --live: a dry run)
+#   next.sh late               a late keeper and the end of two markets, in a DEX of its own
 #   next.sh keeper start|stop|once
 #   next.sh burn               removes the upgrade keys, for ever, after the bytes on the chain are checked again
 # The output is masked and kept in the state directory. The RPC is always Helius devnet, made here from ~/.helius.
@@ -44,6 +45,7 @@ case "$CMD" in
   setup) run scripts/next-setup.ts "$ROUND" "$@" ;;
   trade) TRADER_KEY="$KEYS/trader-owner.json" run scripts/next-trade.ts "$DEP" "$@" ;;
   exit) run scripts/next-exit.ts "$DEP" "$@" ;;
+  late) run lean-devnet/next-rehearsal/late-keeper.ts "$STATE/programs.json" ;;
   auction) run scripts/next-auction.ts "$DEP" "$@" ;;
   keeper)
     export KEEPER_KEY="$KEYS/keeper.json"
