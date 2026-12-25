@@ -5445,6 +5445,9 @@ _now("TypedCompanionStrengthened.matcher_match_binds_allowed_and_notional_spread
 # proved along the history. In return Reward's `Backed` starts, as `Reached` does, on a chain where every account has lamports, as on Solana.
 # --- 5bf0b33: 3 rows read again, no verdict changed. They name the list of Core's sentences over histories, which has one more: Headline 4i,
 # AQuickKeeperSavesTheBuffer (#450). No other sentence and no program changed.
+# --- 20aab80: 5 rows read again, verdicts kept (lean-svm f047c161). The certified ELF theorems of Core, governance, insurance and incentives take
+# one premise more, `EndAccepted`: Solana accepts the owners and lengths that the run leaves (lean-svm#180, #209). The model's steps now ask it,
+# and these theorems start from a run of the program alone. Each statement is otherwise unchanged. No run that lands on chain is excluded.
 R = list({r[0]: r for r in R}.values())  # a later add() for the same row overrides an earlier one (re-reviews)
 # The theorems that each row named so far. A row that names fewer now is printed: when a sentence moves, a citation by page and line finds
 # nothing, and the row would stand without its theorem.
