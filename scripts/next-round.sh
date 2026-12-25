@@ -46,7 +46,8 @@ case "$CMD" in
         "$SOLANA" program deploy -u "$RPC_URL" -k "$PAYER_KEY" --program-id "$key" --upgrade-authority "$PAYER_KEY" --use-rpc \
           --max-len "$(stat -c %s "$so")" "$so" 2>&1 | mask | tail -1
       fi
-      same "$id" "$so" && echo "$name $id is the certified file"
+      same "$id" "$so" || { echo "$name $id is NOT the certified file"; exit 1; }
+      echo "$name $id is the certified file"
     done ;;
   prepare)
     ids=()
