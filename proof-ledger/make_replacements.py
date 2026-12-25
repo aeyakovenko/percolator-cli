@@ -5435,6 +5435,8 @@ _now("TypedCompanionStrengthened.matcher_match_binds_allowed_and_notional_spread
 # --- 5c18ef8: rows of the PropAMM, the limit book and the two oracles read again, no verdict changed. 5ff47fa, 6a0c65f and 5c18ef8 (lean-svm#251)
 # move the code to read into Impl and the compiled steps apart; compared line by line, the same code. PropAMM and limit book clear unused fields
 # with the SDK's `putZeroWords`. New bytes: PropAMM, limit book, oracle adapter, EWMA oracle. Round 17 runs the bytes of 8b22ba2.
+# --- f6b6e92: rows of the reward program read again, no verdict changed. The entries moved to Percolator.RewardModule (lean-svm#251), compared line
+# by line; `wrappedSol` is the SDK's `nativeMintPubkey`, made of the same four words. New bytes for the reward program only.
 R = list({r[0]: r for r in R}.values())  # a later add() for the same row overrides an earlier one (re-reviews)
 # The theorems that each row named so far. A row that names fewer now is printed: when a sentence moves, a citation by page and line finds
 # nothing, and the row would stand without its theorem.
