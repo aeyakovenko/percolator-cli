@@ -5418,6 +5418,12 @@ for _n in ("TypedRewardSinkReachable.completeRewardDbTrace_settleEpoch_liveness_
 # --- 46d7d24: 13 rows read again, no verdict changed. Reward `StartEpoch` and `SettleEpoch` are one declared handler each with their call as `after`
 # (lean-svm#210): the same checks, amounts and calls, no page changed, and our build gives the same file.
 
+# 54c7ebe (#454): the PropAMM also takes the real price. Four rows read again, verdicts kept: an update still needs the
+# owner's signature, and QuoteEffect still gives the exact price and quantity. The price is now the worse of mark and noted
+# price for the taker, moved by the spread and the age part, and it is refused outside the band instead of cut to it.
+_now("TypedCompanionStrengthened.matcher_match_binds_allowed_and_notional_spread", ["Percolator.PropAmm.Proofs.quoteExactlyWhenAllowed",
+     "Percolator.PropAmm.Proofs.quoteEffect", "def:Percolator.PropAmm.Audit.Quote.half", "def:Percolator.PropAmm.Audit.Quote.distance",
+     "def:Percolator.PropAmm.Audit.Quote.price"], None, "the exact price with the exact discount; now also never better than the real price")
 R = list({r[0]: r for r in R}.values())  # a later add() for the same row overrides an earlier one (re-reviews)
 # The theorems that each row named so far. A row that names fewer now is printed: when a sentence moves, a citation by page and line finds
 # nothing, and the row would stand without its theorem.
