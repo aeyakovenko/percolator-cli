@@ -27,10 +27,10 @@ const payer = Keypair.fromSecretKey(Uint8Array.from(JSON.parse(fs.readFileSync(p
 const log = (l: string) => console.log(`${new Date().toISOString()} ${maskSecrets(l)}`);
 const P = new PublicKey(programs.core), AMM = new PublicKey(programs.propAmm), ORACLE = new PublicKey(programs.oracleAdapter);
 const FEEDS = { X: "e62df6c8b4a85fe1a67db44dc12de5db330f7ac66b72dc658afedf0f4a415b43", Y: "ff61491a931112ddf1bd8147cd1b641375f79f5825126d665480874634fd0ace" };
-const K = Object.fromEntries(["mint", "dex", "X", "Y", "context", "makerOwner", "trader", "maker", "taker", "risky", "broke", "stays", "dex2", "X2", "Y2", "adapterX", "adapterY"].map((n) => [n, Keypair.generate()]));
+const K = Object.fromEntries(["mint", "dex", "X", "Y", "context", "makerOwner", "trader", "maker", "taker", "risky", "broke", "stays", "thin", "borrower", "dex2", "X2", "Y2", "adapterX", "adapterY"].map((n) => [n, Keypair.generate()]));
 const d: core.DexKeys = { program: P, dex: K.dex.publicKey, mint: K.mint.publicKey, vault: core.vaultOf(P, K.dex.publicKey) };
 const tokens = getAssociatedTokenAddressSync(d.mint, me), ALL = 10_000n * USD;
-const keys = ["X", "Y", "maker", "taker", "risky", "broke", "stays"].map((n) => K[n].publicKey);
+const keys = ["X", "Y", "maker", "taker", "risky", "broke", "stays", "thin", "borrower"].map((n) => K[n].publicKey);
 
 let ours = 0;
 async function send(what: string, steps: TransactionInstruction[], signers: Keypair[] = []) {
@@ -92,6 +92,25 @@ async function position(who: Keypair, market: Keypair, wanted: bigint) {
   }
   throw new Error("the position was not reached");
 }
+/** A keeper without any money: in one transaction it borrows, takes a position over, sells it and pays the loan back. */
+async function withBorrowedMoney() {
+  const LOAN = 200n * USD, real = await shown(K.X.publicKey), before = await read();
+  const [thin, empty, maker] = [K.thin, K.borrower, K.maker].map((k) => place(before, k)), m = marketIn(before, K.X);
+  assert.equal(empty.value.capital, 0n);
+  const x = { market: K.X.publicKey, marketId: m.marketId }, holds = { ...empty.value, legs: [{ ...thin.value.legs[0], ...x }] };
+  const contracts = thin.value.legs[0].rawBasis / 10n; // less than what may be taken, so exactly this is sold
+  const had = BigInt((await conn.getTokenAccountBalance(tokens, "confirmed")).value.amount);
+  await must("borrow, take over, sell and pay back", [...real, core.depositCollateral(d, empty.key, me, tokens, LOAN),
+    core.refresh(d, thin.key, thin.value), core.takeover(d, { market: x.market, loserKey: thin.key, loser: thin.value, takerKey: empty.key, taker: empty.value, contracts }),
+    core.refresh(d, maker.key, maker.value),
+    core.tradeWithMatcher(d, { takerKey: empty.key, taker: holds, makerKey: maker.key, maker: maker.value, matcherProgram: AMM,
+      orders: [{ ...x, takerBuys: false, maxQty: contracts, limit: (m.markPrice * 9_750n) / 10_000n, onlyReduce: true }] }),
+    core.withdrawCollateral(d, empty.key, empty.value, tokens, LOAN)]);
+  const seen = await read(), left = place(seen, K.borrower).value, now = BigInt((await conn.getTokenAccountBalance(tokens, "confirmed")).value.amount);
+  assert.equal(now, had, "the loan is paid back");
+  assert.ok(left.capital > 0n && left.legs.every((l) => l.side === 0), "it keeps the fee and no position");
+  log(`earned with borrowed money: ${left.capital}; the loser's position went from ${thin.value.legs[0].rawBasis} to ${place(seen, K.thin).value.legs[0]?.rawBasis ?? 0n}`);
+}
 const pots = (m: rec.Market) => `buffer ${m.buffer}, insurance ${m.insurance}, lent ${m.insFronted}`;
 
 async function main() {
@@ -121,11 +140,11 @@ async function main() {
   await must("AMM", [await empty(K.context, rec.PROP_AMM_SIZE, AMM), initPropAmm(AMM, K.context.publicKey, K.makerOwner.publicKey,
     { paused: false, halfSpreadBps: SPREAD, impactBps: 2n, maxFillQty: FILL, maxAge: 15n, maxConfBps: 100n, staleCentiBps: STALE }, ORACLE,
       [1n, 2n].map((id, i) => ({ id, adapter: [K.adapterX, K.adapterY][i].publicKey })))], [K.context, K.makerOwner]);
-  const owners = { maker: K.makerOwner, taker: payer, risky: K.trader, broke: K.trader, stays: K.trader };
-  const money = { maker: 3_000n, taker: 2_000n, risky: 100n, broke: 100n, stays: 100n };
+  const owners = { maker: K.makerOwner, taker: payer, risky: K.trader, broke: K.trader, stays: K.trader, thin: K.trader, borrower: payer };
+  const money = { maker: 3_000n, taker: 2_000n, risky: 100n, broke: 100n, stays: 100n, thin: 100n, borrower: 0n };
   for (const [n, owner] of Object.entries(owners)) await must(`portfolio ${n}`, [await empty(K[n], rec.PORTFOLIO_SIZE, P), core.initPortfolio(d, K[n].publicKey, owner.publicKey),
     ...(n === "maker" ? [core.setMatcher(P, K.maker.publicKey, owner.publicKey, K.context.publicKey)] : []),
-    core.depositCollateral(d, K[n].publicKey, me, tokens, money[n as keyof typeof money] * USD)], [K[n], owner]);
+    ...(money[n as keyof typeof money] > 0n ? [core.depositCollateral(d, K[n].publicKey, me, tokens, money[n as keyof typeof money] * USD)] : [])], [K[n], owner]);
 
   log("== the mark lags behind the real price");
   const refused = async (what: string, steps: TransactionInstruction[]) =>
@@ -153,9 +172,11 @@ async function main() {
 
   await position(K.risky, K.X, inCoins(900n, btc));
   await position(K.broke, K.Y, inCoins(900n, eth));
+  await position(K.thin, K.X, inCoins(900n, btc));
 
   log("== X falls 7%, Y falls 13%, and no keeper comes");
   await pricesTo(new Map([[K.X, (btc * 93n) / 100n], [K.Y, (eth * 87n) / 100n]]));
+  await withBorrowedMoney();
   const tend = tending({ conn, d, live: true, self: me, takers: new Set([K.taker.publicKey.toBase58()]), ours: new Set([K.X, K.Y].map((k) => k.publicKey.toBase58())), maker: K.maker.publicKey, show: (m) => shown(m), send, log });
   for (let n = 0; n < 4; n++) {
     await tend.takeOver(await tend.visitAll(await read(), read));
@@ -163,7 +184,7 @@ async function main() {
   }
   let seen = await read();
   for (const [n, k] of [["X", K.X], ["Y", K.Y]] as const) log(`${n}: status ${marketIn(seen, k).status}, ${pots(marketIn(seen, k))}`);
-  for (const n of ["maker", "taker", "risky", "broke", "stays"]) {
+  for (const n of Object.keys(owners)) {
     const p = place(seen, K[n]).value;
     log(`${n}: money ${p.capital + p.totalLockedMm}, positions ${p.legs.map((l) => `${seen.markets.get(l.market.toBase58())!.marketId}/${l.side}/${l.rawBasis}`).join(" ") || "none"}`);
   }
