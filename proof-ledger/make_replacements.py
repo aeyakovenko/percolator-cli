@@ -5437,6 +5437,9 @@ _now("TypedCompanionStrengthened.matcher_match_binds_allowed_and_notional_spread
 # with the SDK's `putZeroWords`. New bytes: PropAMM, limit book, oracle adapter, EWMA oracle. Round 17 runs the bytes of 8b22ba2.
 # --- f6b6e92: rows of the reward program read again, no verdict changed. The entries moved to Percolator.RewardModule (lean-svm#251), compared line
 # by line; `wrappedSol` is the SDK's `nativeMintPubkey`, made of the same four words. New bytes for the reward program only.
+# --- 86ecaae: 40 rows read again, no verdict changed. The entries of governance, incentives and Core moved to their Program modules (lean-svm#251),
+# compared line by line; the eight places are asked through the SDK's `Query.shared` and the unused words of a new portfolio are cleared with
+# `putZeroWords`. No handler and no promise changed. New bytes for Core: round 17 runs the bytes of 8b22ba2.
 R = list({r[0]: r for r in R}.values())  # a later add() for the same row overrides an earlier one (re-reviews)
 # The theorems that each row named so far. A row that names fewer now is printed: when a sentence moves, a citation by page and line finds
 # nothing, and the row would stand without its theorem.
