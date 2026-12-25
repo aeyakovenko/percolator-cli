@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { Connection, Keypair, SystemProgram } from "@solana/web3.js";
+import { Connection, Keypair, SystemProgram, type VersionedTransaction } from "@solana/web3.js";
 import { attempt, readAll, refusal } from "../../src/next/chain.js";
 import { MARKET_SIZE, PORTFOLIO_SIZE } from "../../src/next/records.js";
 import { key } from "./world.js";
@@ -46,4 +46,31 @@ test("nothing is sent that the simulation refuses, nor in a dry run", async () =
   assert.deepEqual(await attempt(conn(null), payer, steps, { live: true }), { kind: "sent", signature: "sig", slot: 6 });
   assert.equal(sent, 1);
   assert.deepEqual([refusal(refused).refused, refusal("BlockhashNotFound").refused], [116, -1]);
+});
+
+for (const end of ["confirmed", "expired"]) test(`the same transaction is sent again until it is ${end}, then no more`, async () => {
+  const sent: string[] = [];
+  const pause = (ms: number) => new Promise((done) => setTimeout(done, ms));
+  const conn = {
+    getLatestBlockhashAndContext: async () => ({ context: { slot: 5 }, value: { blockhash: key(1).toBase58(), lastValidBlockHeight: 9 } }),
+    simulateTransaction: async () => ({ value: { err: null, unitsConsumed: 100 } }),
+    sendTransaction: async (tx: VersionedTransaction) => {
+      sent.push(Buffer.from(tx.serialize()).toString("hex"));
+      if (sent.length === 2) throw new Error("the network is away"); // a failed repeat changes nothing
+      return "sig";
+    },
+    confirmTransaction: async () => {
+      while (sent.length < 4) await pause(1);
+      if (end === "expired") throw new Error("block height exceeded");
+      return { context: { slot: 6 }, value: { err: null } };
+    },
+  } as unknown as Connection;
+  const payer = Keypair.generate();
+  const step = SystemProgram.transfer({ fromPubkey: payer.publicKey, toPubkey: key(2), lamports: 1 });
+  const going = attempt(conn, payer, [step], { live: true, resendMs: 2 });
+  if (end === "expired") await assert.rejects(going, /block height exceeded/);
+  else assert.deepEqual(await going, { kind: "sent", signature: "sig", slot: 6 });
+  const n = sent.length;
+  await pause(20);
+  assert.deepEqual([sent.length, new Set(sent).size], [n, 1]);
 });

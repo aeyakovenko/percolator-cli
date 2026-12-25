@@ -63,7 +63,7 @@ const MOST_UNITS = 1_400_000;
 
 /** Simulates, and with `live` sends and waits. An error of the network is thrown; then it is unknown whether it landed. */
 export async function attempt(conn: Connection, payer: Keypair, steps: TransactionInstruction[], o: {
-  live: boolean; signers?: Keypair[]; minContextSlot?: number;
+  live: boolean; signers?: Keypair[]; minContextSlot?: number; resendMs?: number;
 }): Promise<Outcome> {
   const { value: block, context } = await conn.getLatestBlockhashAndContext("confirmed");
   const signers = [...new Map([payer, ...(o.signers ?? [])].map((k) => [k.publicKey.toBase58(), k])).values()];
@@ -82,7 +82,13 @@ export async function attempt(conn: Connection, payer: Keypair, steps: Transacti
   if (!o.live) return { kind: "would work" };
   // a fifth more than it took: a transaction that asks for little lands sooner
   const units = Math.min(MOST_UNITS, Math.ceil((tried.unitsConsumed ?? MOST_UNITS) * 1.2) + 1_000);
-  const signature = await conn.sendTransaction(built(units), { skipPreflight: true, maxRetries: 5 });
-  const { value: done, context: at } = await conn.confirmTransaction({ signature, ...block }, "confirmed");
+  const tx = built(units);
+  const send = () => conn.sendTransaction(tx, { skipPreflight: true, maxRetries: 5 });
+  const signature = await send();
+  // The same signed transaction again until it is confirmed or expires: it can land only once, and one that got lost
+  // would hold up everything after it.
+  const again = setInterval(() => { send().catch(() => {}); }, o.resendMs ?? 2_000);
+  const { value: done, context: at } = await conn.confirmTransaction({ signature, ...block }, "confirmed")
+    .finally(() => clearInterval(again));
   return done.err ? { kind: "refused", ...refusal(done.err) } : { kind: "sent", signature, slot: at.slot };
 }
