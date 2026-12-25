@@ -7,13 +7,15 @@ import * as keeper from "./keeper.js";
 
 /** A refresh can pay a winner from what a loser paid just before, so one round is seldom enough. */
 const ROUNDS = 4;
-/** How far from the mark a position is sold at worst. */
-const SELL_WORST_BPS = 100n;
+/** How far from the mark a position is sold at worst: as far as Core takes a price. The PropAMM sells at the real one. */
+const SELL_WORST_BPS = 250n;
 const short = (k: PublicKey | string) => k.toString().slice(0, 6);
 
 /** `takers` are the portfolios of the key `self` that take positions over; `maker` is the one that buys them. */
-export function tending({ conn, d, live, self, takers, maker, send, log }: {
+export function tending({ conn, d, live, self, takers, maker, show, send, log }: {
   conn: Connection; d: DexKeys; live: boolean; self: PublicKey; takers: ReadonlySet<string>; maker: PublicKey;
+  /** The steps that show the maker's matcher the real price of a market, or null if there is none. */
+  show: (market: PublicKey, matcher: { program: PublicKey; context: PublicKey }) => Promise<TransactionInstruction[] | null>;
   send: (what: string, steps: TransactionInstruction[]) => Promise<Outcome>; log: (line: string) => void;
 }) {
   /** Refreshes everybody who is not up to date. Who cannot be refreshed is broke, and is closed. */
@@ -70,8 +72,10 @@ export function tending({ conn, d, live, self, takers, maker, send, log }: {
     for (const { seller, sales } of holding) for (const sale of sales) {
       try {
         for (const qty of keeper.smaller(sale.maxQty)) {
+          const real = await show(sale.market, { program: matcherProgram, context: buyer.value.matcherCtx });
+          if (!real) { log(`WARNING: no real price of ${short(sale.market)}, so nothing is sold there`); break; }
           const o = await send(`sell ${qty} of ${short(seller.key)}'s position in ${short(sale.market)}`,
-            keeper.saleSteps(d, { seller, maker: buyer, matcherProgram, sale, qty }));
+            [...real, ...keeper.saleSteps(d, { seller, maker: buyer, matcherProgram, sale, qty })]);
           if (o.kind !== "refused") break;
         }
       } catch (e) { log(`WARNING: ${short(seller.key)} did not sell in ${short(sale.market)}: ${errText(e)}`); }

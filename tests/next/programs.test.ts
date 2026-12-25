@@ -54,12 +54,18 @@ test("a Pyth adapter has 101 bytes of data and refuses to be set up without a fe
   assert.throws(() => adapter.initPyth(key(32), d.program, { ...a, feedId: Buffer.alloc(32) }));
 });
 
-test("a PropAMM names its markets, and its spread has to be twice the fee", () => {
-  const q = { paused: false, halfSpreadBps: 4n, impactBps: 2n, maxFillQty: 10n };
-  const ix = amm.initPropAmm(key(40), key(41), key(8), q, [1n, 2n]);
-  assert.deepEqual([ix.data.length, ix.data[2], ix.data.readBigUInt64LE(36), ix.data.readBigUInt64LE(44)], [92, 2, 2n, 0n]);
-  assert.equal(amm.updatePropAmm(key(40), key(41), key(8), q).data.length, 28);
-  assert.throws(() => amm.initPropAmm(key(40), key(41), key(8), q, []));
+test("a PropAMM names its markets and their adapters, and its spread has to be twice the fee", () => {
+  const q = { paused: false, halfSpreadBps: 4n, impactBps: 2n, maxFillQty: 10n, maxAge: 15n, maxConfBps: 50n };
+  const init = (...ids: bigint[]) => amm.initPropAmm(key(40), key(41), key(8), q, key(42), ids.map((id) => ({ id, adapter: key(50 + Number(id)) })));
+  const { data } = init(1n, 2n), at = (o: number) => data.readBigUInt64LE(o);
+  assert.deepEqual([data.length, data[2], at(28), at(36), at(44), at(92), at(100)], [396, 2, 1n, 2n, 0n, 15n, 50n]);
+  for (const [o, k] of [[108, key(42)], [140, key(51)], [172, key(52)]] as const) assert.ok(data.subarray(o, o + 32).equals(k.toBuffer()));
+  assert.ok(data.subarray(204).every((b) => b === 0));
+  assert.throws(() => init());
+  assert.throws(() => init(1n, 1n));
+  const update = amm.updatePropAmm(key(40), key(41), key(8), q).data;
+  assert.deepEqual([update.length, update.readBigUInt64LE(28), update.readBigUInt64LE(36)], [44, 15n, 50n]);
+  assert.deepEqual([...amm.note(key(40), key(41), key(51), 1).data], [3, 1]);
   const market = { tradeFeeBps: 2n, mmBps: 250n, imBps: 500n };
   assert.ok(amm.spreadCoversTheFee(q, market));
   assert.ok(!amm.spreadCoversTheFee({ ...q, halfSpreadBps: 3n }, market));

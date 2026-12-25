@@ -4,7 +4,7 @@
 #   next-round.sh prepare            the plan (round.json); on devnet a test token too, on mainnet BUDGET_USD says how much
 #   next-round.sh setup|trade|exit|auction [args]   the scripts of the round (without --live: a dry run)
 #   next-round.sh late               devnet: a late keeper and the end of two markets, in a DEX of its own
-#   next-round.sh fund <SOL>         SOL for the keeper
+#   next-round.sh fund keeper|trader-owner <SOL>   SOL for a key that pays fees
 #   next-round.sh keeper start|stop|once
 #   next-round.sh burn               removes the upgrade keys, for ever, after the bytes on the chain are checked again
 # On mainnet nothing is sent without CONFIRM_MAINNET=yes. The output is masked and kept in the state directory.
@@ -60,7 +60,7 @@ case "$CMD" in
   exit) run scripts/next-exit.ts "$DEP" "$@" ;;
   late) [ "$CLUSTER" = devnet ] || { echo "devnet only"; exit 1; }
     run lean-devnet/next-rehearsal/late-keeper.ts "$STATE/programs.json" ;;
-  fund) "$SOLANA" transfer -u "$RPC_URL" -k "$PAYER_KEY" --allow-unfunded-recipient "$(address "$KEYS/keeper.json")" "$1" 2>&1 | mask ;;
+  fund) "$SOLANA" transfer -u "$RPC_URL" -k "$PAYER_KEY" --allow-unfunded-recipient "$(address "$KEYS/$1.json")" "$2" 2>&1 | mask ;;
   auction) run scripts/next-auction.ts "$DEP" "$@" ;;
   keeper)
     export KEEPER_KEY="$KEYS/keeper.json"

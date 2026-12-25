@@ -34,6 +34,7 @@ export function faults({ terms: t, pools, feed, reward: r, amm }: Settings): str
   need(pull <= 144_000 * Number(t.tradeFeeBps), "the funding pays for moving the premium by trading with oneself");
   need(spreadCoversTheFee(amm, t), "the AMM's spread does not cover twice the trading fee");
   need(!amm.paused && amm.maxFillQty > 0n && amm.maxFillQty * amm.impactBps + amm.halfSpreadBps < 1n << 64n, "the AMM cannot quote");
+  need(amm.maxAge >= 1n && amm.maxAge <= 60n && amm.maxConfBps >= 1n && amm.maxConfBps <= 10_000n, "the AMM takes no real price, or an old one");
   for (const [kind, w] of Object.entries(pools))
     need(w.delay >= 1n && w.delay <= 1_512_000n && w.cooldown <= 1_512_000n, `the ${kind} pool has no waiting time, or one above 7 days`);
   need(feed.maxFeedAge >= 1n && feed.maxConfBps >= 1n && feed.maxConfBps <= 10_000n, "the feed's limits take no price");

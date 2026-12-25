@@ -91,7 +91,7 @@ async function main() {
   const d: core.DexKeys = { program: P.core, dex: dex.publicKey, mint, vault: core.vaultOf(P.core, dex.publicKey) };
   await step("dex", d.dex, async () => [await empty(d.dex, rec.DEX_SIZE, P.core), core.initDex(d, me, plan.allowFreeze)], [dex]);
 
-  const markets: object[] = [], ids: bigint[] = [];
+  const markets: object[] = [], listed: { id: bigint; adapter: PublicKey }[] = [];
   for (const { symbol, feedId: id } of plan.markets as { symbol: string; feedId: string }[]) {
     const [market, oracle, config, quoteVault, escrow] = ["market", "adapter", "reward", "quote-vault", "escrow"].map((n) => key(`${symbol}.${n}`));
     const feedId = Buffer.from(id.replace(/^0x/, ""), "hex"), feed = derivePythPriceFeedAccount(0, feedId);
@@ -131,7 +131,7 @@ async function main() {
     ], [config, quoteVault, escrow]);
 
     const { value: made } = await conn.getAccountInfoAndContext(market.publicKey, { commitment: "confirmed", minContextSlot: ours });
-    if (made) ids.push(rec.readMarket(made.data).marketId);
+    if (made) listed.push({ id: rec.readMarket(made.data).marketId, adapter: oracle.publicKey });
     else if (LIVE) throw new Error(`${symbol}: its market was not found`); // the AMM's list of markets is for ever
     markets.push({ symbol, market: market.publicKey, adapter: oracle.publicKey, feedId: id, reward: r.config, quoteVault: r.quoteVault,
       escrow: r.escrow, insurancePool: pools.insurance.pool, bufferPool: pools.buffer.pool });
@@ -143,7 +143,7 @@ async function main() {
   const portfolios = [{ who: "maker", owner: owners.maker, amount: money.maker }, { who: "keeper", owner: owners.keeper, amount: money.keeper },
     ...traders.map((t) => ({ who: t.name, owner: owners.trader, amount: t.money }))];
   await step("AMM", context.publicKey, async () => [await empty(context.publicKey, rec.PROP_AMM_SIZE, P.amm),
-    initPropAmm(P.amm, context.publicKey, owners.maker.publicKey, amm, ids)], [context, owners.maker]);
+    initPropAmm(P.amm, context.publicKey, owners.maker.publicKey, amm, P.oracle, listed)], [context, owners.maker]);
   for (const { who, owner, amount } of portfolios) {
     const p = key(`${who}-portfolio`), matcher = who === "maker" ? [core.setMatcher(P.core, p.publicKey, owner.publicKey, context.publicKey)] : [];
     places[who] = p.publicKey;

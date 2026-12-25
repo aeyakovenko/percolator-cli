@@ -3,15 +3,17 @@
  *
  *   npx tsx scripts/next-trade.ts <deployment.json> [--flat] [--live]
  *
- * Environment: RPC_URL; TRADER_KEY, the file of the key that owns the traders' portfolios and pays. Without `--live` the
+ * Environment: RPC_URL; PYTH_KEY_FILE (default ~/.pyth); TRADER_KEY, the file of the key that owns the traders' portfolios
+ * and pays. Without `--live` the
  * first trade of each is simulated. It can be started again at any time.
  */
-import { Connection, Keypair, PublicKey } from "@solana/web3.js";
+import { Connection, Keypair, PublicKey, type TransactionInstruction } from "@solana/web3.js";
 import * as fs from "fs";
 import { assertCluster, manifestCluster } from "../src/lean/cluster.js";
 import { errText, maskSecrets } from "../src/lean/mask.js";
 import { attempt, findAll, readAll } from "../src/next/chain.js";
 import * as core from "../src/next/core.js";
+import { feedsOf } from "../src/next/feed.js";
 import { towards } from "../src/next/positions.js";
 import { isRecord, PROP_AMM_SIZE, readPropAmm } from "../src/next/records.js";
 
@@ -24,7 +26,7 @@ const env = (name: string): string => {
   return v;
 };
 /** Every fill is at most the AMM's limit, so many can be needed; this many without an end is a mistake. */
-const MOST_TRADES = 200, WORST_BPS = 100n;
+const MOST_TRADES = 200, WORST_BPS = 250n;
 const log = (l: string) => console.log(`${new Date().toISOString()} ${maskSecrets(l)}`);
 const pub = (v: string) => new PublicKey(v);
 const plan = JSON.parse(fs.readFileSync(file, "utf8"));
@@ -37,6 +39,13 @@ async function main() {
   await assertCluster(conn, manifestCluster(plan) ?? "mainnet");
   const keys = await findAll(conn, d.program, d.dex), makerKey = pub(plan.maker);
   let ours = 0;
+  const send = async (what: string, steps: TransactionInstruction[]) => {
+    const o = await attempt(conn, me, steps, { live: LIVE, minContextSlot: ours });
+    if (o.kind === "sent") ours = Math.max(ours, o.slot); else if (o.kind === "refused") log(`${what}: ${o.text}`);
+    return o;
+  };
+  const prices = feedsOf({ conn, payer: me, oracle: pub(plan.oracleAdapter), live: LIVE, send, log });
+  const feeds = await prices.open(plan.markets);
   for (const t of plan.traders as { portfolio: string; positions: Record<string, string> }[]) {
     const wanted = new Map(Object.entries(t.positions).map(([symbol, q]) => {
       const market = marketOf.get(symbol);
@@ -55,9 +64,13 @@ async function main() {
       if (!taker.value.owner.equals(me.publicKey)) throw new Error(`${t.portfolio} is not a portfolio of this key`);
       const context = await conn.getAccountInfo(maker.value.matcherCtx);
       if (!context || !isRecord(context.data, PROP_AMM_SIZE, "MRET")) throw new Error("the maker names no PropAMM");
-      const orders = towards(taker.value, seen.markets, wanted, readPropAmm(context.data).maxFillQty, WORST_BPS);
+      const amm = readPropAmm(context.data);
+      const orders = towards(taker.value, seen.markets, wanted, amm.maxFillQty, WORST_BPS);
       if (orders.length === 0) { log(`${t.portfolio}: there, after ${n} trades`); break; }
-      const o = await attempt(conn, me, [core.refresh(d, taker.key, taker.value), core.refresh(d, maker.key, maker.value),
+      const real = await prices.show(feeds, orders.map((x) => x.market),
+        { program: context.owner, context: maker.value.matcherCtx, maxAge: amm.maxAge });
+      if (!real) { log(`${t.portfolio}: no good price to show${LIVE ? ", again" : " in a dry run"}`); if (LIVE) continue; break; }
+      const o = await attempt(conn, me, [...real, core.refresh(d, taker.key, taker.value), core.refresh(d, maker.key, maker.value),
         core.tradeWithMatcher(d, { takerKey: taker.key, taker: taker.value, makerKey, maker: maker.value,
           matcherProgram: context.owner, orders })], { live: LIVE, minContextSlot: ours });
       if (o.kind === "refused") throw new Error(`${t.portfolio}: ${o.text}`);

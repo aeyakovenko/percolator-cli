@@ -163,7 +163,9 @@ export const PROP_AMM = {
   maxFillQty: ["u64", 192], paused: ["u8", 200], allowedCount: ["u8", 201], unused1: ["u8", 202],
   unused2: ["u8", 203], unused3: ["u32", 204], market0: ["u64", 208], market1: ["u64", 216], market2: ["u64", 224],
   market3: ["u64", 232], market4: ["u64", 240], market5: ["u64", 248], market6: ["u64", 256], market7: ["u64", 264],
+  maxAge: ["u64", 272], maxConfBps: ["u64", 280], adapterProg: ["pubkey", 288],
 } as const satisfies Table;
 export type PropAmm = Decoded<typeof PROP_AMM>;
-export const PROP_AMM_SIZE = sizeOf(PROP_AMM);
+/** Behind the table: for each of the eight places its adapter, the noted price and the slot of that. */
+export const PROP_AMM_SIZE = 704;
 export const readPropAmm = reader("MRET", PROP_AMM);

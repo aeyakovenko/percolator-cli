@@ -1,7 +1,8 @@
 /**
  * DEVNET ONLY. A DEX of its own on the rehearsal's programs, whose prices this script signs, to see what the real feeds do
  * not show on demand: a keeper that comes late to a position at risk (X) and to a broke one (Y), and then the end of both
- * markets, until every token is back. It uses the keeper's own steps. Environment: RPC_URL, PAYER_KEY; argument: programs.json.
+ * markets, until every token is back. Before that, what the PropAMM asks while the mark lags behind the real price: its real
+ * prices are Pyth's, from adapters of a second DEX, whose markets have the same numbers. It uses the keeper's own steps. Environment: RPC_URL, PAYER_KEY; argument: programs.json.
  */
 import { createAssociatedTokenAccountIdempotentInstruction, createInitializeMint2Instruction, createMintToInstruction, getAssociatedTokenAddressSync } from "@solana/spl-token";
 import { Connection, Keypair, PublicKey, SystemProgram, type TransactionInstruction } from "@solana/web3.js";
@@ -10,20 +11,24 @@ import * as fs from "fs";
 import { assertCluster } from "../../src/lean/cluster.js";
 import { errText, maskSecrets } from "../../src/lean/mask.js";
 import { attempt, caughtUp, readAll, type Seen } from "../../src/next/chain.js";
+import { derivePythPriceFeedAccount } from "../../src/lean/pyth.js";
+import * as adapter from "../../src/next/adapter.js";
 import * as core from "../../src/next/core.js";
+import { feedsOf, type Feed } from "../../src/next/feed.js";
 import { towards } from "../../src/next/positions.js";
 import { initPropAmm } from "../../src/next/prop-amm.js";
 import * as rec from "../../src/next/records.js";
 import { tending } from "../../src/next/tend.js";
 import { TOKEN_PROGRAM, call, read as reads, signs, u64, u8, write } from "../../src/next/wire.js";
 
-const USD = 1_000_000n, COIN = 1_000_000n, STEP = 75n, POT = 100n * USD;
+const USD = 1_000_000n, COIN = 1_000_000n, SPREAD = 4n, FILL = 300_000n, STEP = 75n, POT = 100n * USD;
 const programs = JSON.parse(fs.readFileSync(process.argv[2], "utf8")) as Record<string, string>;
 const conn = new Connection(process.env.RPC_URL!, "confirmed");
 const payer = Keypair.fromSecretKey(Uint8Array.from(JSON.parse(fs.readFileSync(process.env.PAYER_KEY!, "utf8")))), me = payer.publicKey;
 const log = (l: string) => console.log(`${new Date().toISOString()} ${maskSecrets(l)}`);
-const P = new PublicKey(programs.core), AMM = new PublicKey(programs.propAmm);
-const K = Object.fromEntries(["mint", "dex", "X", "Y", "context", "makerOwner", "trader", "maker", "taker", "risky", "broke", "stays"].map((n) => [n, Keypair.generate()]));
+const P = new PublicKey(programs.core), AMM = new PublicKey(programs.propAmm), ORACLE = new PublicKey(programs.oracleAdapter);
+const FEEDS = { X: "e62df6c8b4a85fe1a67db44dc12de5db330f7ac66b72dc658afedf0f4a415b43", Y: "ff61491a931112ddf1bd8147cd1b641375f79f5825126d665480874634fd0ace" };
+const K = Object.fromEntries(["mint", "dex", "X", "Y", "context", "makerOwner", "trader", "maker", "taker", "risky", "broke", "stays", "dex2", "X2", "Y2", "adapterX", "adapterY"].map((n) => [n, Keypair.generate()]));
 const d: core.DexKeys = { program: P, dex: K.dex.publicKey, mint: K.mint.publicKey, vault: core.vaultOf(P, K.dex.publicKey) };
 const tokens = getAssociatedTokenAddressSync(d.mint, me), ALL = 10_000n * USD;
 const keys = ["X", "Y", "maker", "taker", "risky", "broke", "stays"].map((n) => K[n].publicKey);
@@ -61,12 +66,29 @@ async function pricesTo(targets: Map<Keypair, bigint>) {
     await new Promise((r) => setTimeout(r, 900));
   }
 }
+let feeds: Feed[] = [];
+const pyth = feedsOf({ conn, payer, oracle: ORACLE, live: true, send: (what, steps) => send(what, steps), log });
+/** Shows the PropAMM the real prices; tried again while the feeds are being written. */
+async function shown(...markets: PublicKey[]): Promise<TransactionInstruction[]> {
+  for (let n = 0; n < 10; n++) {
+    const steps = await pyth.show(feeds, markets, { program: AMM, context: K.context.publicKey, maxAge: 15n });
+    if (steps) return steps;
+  }
+  throw new Error("there is no real price");
+}
+const inCoins = (dollars: bigint, price: bigint) => (dollars * USD * COIN) / price;
+async function order(who: Keypair, market: Keypair, takerBuys: boolean, real: TransactionInstruction[], limitBps = 250n) {
+  const seen = await read(), t = place(seen, who), m = place(seen, K.maker), x = marketIn(seen, market), off = (x.markPrice * limitBps) / 10_000n;
+  return { mark: x.markPrice, steps: [...real, core.refresh(d, t.key, t.value), core.refresh(d, m.key, m.value),
+    core.tradeWithMatcher(d, { takerKey: t.key, taker: t.value, makerKey: m.key, maker: m.value, matcherProgram: AMM, orders: [
+      { market: market.publicKey, marketId: x.marketId, takerBuys, maxQty: 100n, limit: takerBuys ? x.markPrice + off : x.markPrice - off }] })] };
+}
 async function position(who: Keypair, market: Keypair, wanted: bigint) {
   for (let n = 0; n < 20; n++) {
     const seen = await read(), t = place(seen, who), m = place(seen, K.maker);
-    const orders = towards(t.value, seen.markets, new Map([[market.publicKey.toBase58(), wanted]]), 3n * COIN, 100n);
+    const orders = towards(t.value, seen.markets, new Map([[market.publicKey.toBase58(), wanted]]), FILL, 100n);
     if (orders.length === 0) return;
-    await must("trade", [core.refresh(d, t.key, t.value), core.refresh(d, m.key, m.value),
+    await must("trade", [...await shown(market.publicKey), core.refresh(d, t.key, t.value), core.refresh(d, m.key, m.value),
       core.tradeWithMatcher(d, { takerKey: t.key, taker: t.value, makerKey: m.key, maker: m.value, matcherProgram: AMM, orders })], [K.trader]);
   }
   throw new Error("the position was not reached");
@@ -83,23 +105,55 @@ async function main() {
   for (const k of [K.X, K.Y]) await must("market", [await empty(k, rec.MARKET_SIZE, P), core.createMarket(d, k.publicKey, me, terms),
     core.depositInsurance(d, k.publicKey, me, tokens, POT), core.depositBuffer(d, k.publicKey, me, tokens, POT)], [k]);
   await new Promise((r) => setTimeout(r, 1_000));
-  await must("first prices", [price(K.X, 100n * USD), price(K.Y, 100n * USD)]);
-  const ids = [K.X, K.Y].map((k) => k.publicKey.toBase58()), first = await read();
+  const d2: core.DexKeys = { ...d, dex: K.dex2.publicKey, vault: core.vaultOf(P, K.dex2.publicKey) };
+  await must("dex 2", [await empty(K.dex2, rec.DEX_SIZE, P), core.initDex(d2, me, false)], [K.dex2]);
+  for (const n of ["X", "Y"] as const) {
+    const [market, at] = [K[`${n}2`], K[`adapter${n}`]], feedId = Buffer.from(FEEDS[n], "hex");
+    await must("adapter", [await empty(market, rec.MARKET_SIZE, P), await empty(at, rec.ADAPTER_SIZE, ORACLE),
+      core.createMarket(d2, market.publicKey, adapter.authorityOf(ORACLE, at.publicKey), terms),
+      adapter.initPyth(ORACLE, P, { adapter: at.publicKey, market: market.publicKey, feed: derivePythPriceFeedAccount(0, feedId), feedId, maxFeedAge: 60n, maxConfBps: 100n })], [market, at]);
+  }
+  const plans = (["X", "Y"] as const).map((n) => ({ symbol: { X: "BTC", Y: "ETH" }[n], market: K[`${n}2`].publicKey.toBase58(), adapter: K[`adapter${n}`].publicKey.toBase58(), feedId: FEEDS[n] }));
+  await new Promise((r) => setTimeout(r, 1_000));
+  feeds = (await pyth.open(plans)).map((f, i) => ({ ...f, market: [K.X, K.Y][i].publicKey }));
+  await Promise.all(feeds.map((f) => f.source.read(Date.now())));
+  const [btc, eth] = feeds.map((f) => f.source.latest()!.priceE6);
+  await must("first prices", [price(K.X, btc), price(K.Y, eth)]);
   await must("AMM", [await empty(K.context, rec.PROP_AMM_SIZE, AMM), initPropAmm(AMM, K.context.publicKey, K.makerOwner.publicKey,
-    { paused: false, halfSpreadBps: 4n, impactBps: 2n, maxFillQty: 3n * COIN }, ids.map((k) => first.markets.get(k)!.marketId))], [K.context, K.makerOwner]);
+    { paused: false, halfSpreadBps: SPREAD, impactBps: 2n, maxFillQty: FILL, maxAge: 15n, maxConfBps: 100n }, ORACLE,
+      [1n, 2n].map((id, i) => ({ id, adapter: [K.adapterX, K.adapterY][i].publicKey })))], [K.context, K.makerOwner]);
   const owners = { maker: K.makerOwner, taker: payer, risky: K.trader, broke: K.trader, stays: K.trader };
   const money = { maker: 3_000n, taker: 2_000n, risky: 100n, broke: 100n, stays: 100n };
   for (const [n, owner] of Object.entries(owners)) await must(`portfolio ${n}`, [await empty(K[n], rec.PORTFOLIO_SIZE, P), core.initPortfolio(d, K[n].publicKey, owner.publicKey),
     ...(n === "maker" ? [core.setMatcher(P, K.maker.publicKey, owner.publicKey, K.context.publicKey)] : []),
     core.depositCollateral(d, K[n].publicKey, me, tokens, money[n as keyof typeof money] * USD)], [K[n], owner]);
 
-  await position(K.risky, K.X, 9n * COIN);
-  await position(K.broke, K.Y, 9n * COIN);
-  await position(K.stays, K.X, COIN);
+  log("== the mark lags behind the real price");
+  await position(K.stays, K.X, inCoins(100n, btc));
+  await pricesTo(new Map([[K.X, (btc * 99n) / 100n]]));
+  for (const takerBuys of [true, false]) {
+    const o = await order(K.stays, K.X, takerBuys, await shown(K.X.publicKey));
+    await must(takerBuys ? "buys" : "sells", o.steps, [K.trader]);
+    const context = (await conn.getAccountInfo(K.context.publicKey, "confirmed"))!.data;
+    const paid = context.readBigUInt64LE(16), real = context.readBigUInt64LE(576);
+    log(`mark ${o.mark}, real ${real}, ${takerBuys ? "bought" : "sold"} at ${paid}`);
+    assert.equal(paid, takerBuys ? real + (o.mark * SPREAD) / 10_000n : o.mark - (o.mark * SPREAD) / 10_000n);
+  }
+  const refused = async (what: string, steps: TransactionInstruction[]) =>
+    assert.equal((await send(what, steps, [K.trader])).kind, "refused", `${what} has to be refused`);
+  await refused("without a real price", (await order(K.stays, K.X, true, [])).steps);
+  await refused("with the price of the other market", (await order(K.stays, K.X, true, await shown(K.Y.publicKey))).steps);
+  await pricesTo(new Map([[K.X, (btc * 97n) / 100n]]));
+  await refused("a buy while the real price is outside the band", (await order(K.stays, K.X, true, await shown(K.X.publicKey))).steps);
+  await must("a sale there", (await order(K.stays, K.X, false, await shown(K.X.publicKey))).steps, [K.trader]);
+  await pricesTo(new Map([[K.X, btc]]));
+
+  await position(K.risky, K.X, inCoins(900n, btc));
+  await position(K.broke, K.Y, inCoins(900n, eth));
 
   log("== X falls 7%, Y falls 13%, and no keeper comes");
-  await pricesTo(new Map([[K.X, 93n * USD], [K.Y, 87n * USD]]));
-  const tend = tending({ conn, d, live: true, self: me, takers: new Set([K.taker.publicKey.toBase58()]), maker: K.maker.publicKey, send, log });
+  await pricesTo(new Map([[K.X, (btc * 93n) / 100n], [K.Y, (eth * 87n) / 100n]]));
+  const tend = tending({ conn, d, live: true, self: me, takers: new Set([K.taker.publicKey.toBase58()]), maker: K.maker.publicKey, show: (m) => shown(m), send, log });
   for (let n = 0; n < 4; n++) {
     await tend.takeOver(await tend.visitAll(await read(), read));
     await tend.sellOff(await read());

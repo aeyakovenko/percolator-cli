@@ -8,7 +8,7 @@ const good = (): Settings => ({
   pools: { insurance: { cooldown: 2_800n, delay: 2_800n }, buffer: { cooldown: 0n, delay: 2_800n } },
   feed: { maxFeedAge: 60n, maxConfBps: 100n },
   reward: { epochSlots: 54_000n, minBatch: 1n, rate: 100n, lowestRate: 1n },
-  amm: { paused: false, halfSpreadBps: 4n, impactBps: 2n, maxFillQty: 10n ** 8n },
+  amm: { paused: false, halfSpreadBps: 4n, impactBps: 2n, maxFillQty: 10n ** 8n, maxAge: 15n, maxConfBps: 50n },
 });
 type Change = (s: Settings) => void;
 
@@ -26,6 +26,7 @@ test("sound settings have no fault, and each wrong one has its own", () => {
     [(s) => { s.terms.fundFadeSlots = 0; }, /never fades/],
     [(s) => { s.terms.fundFadeSlots = 57_600; }, /never fades/],
     [(s) => { s.amm.halfSpreadBps = 3n; }, /twice the trading fee/],
+    [(s) => { s.amm.maxAge = 61n; }, /no real price, or an old one/],
     [(s) => { s.pools.buffer.delay = 0n; }, /buffer pool/],
     [(s) => { s.reward.lowestRate = 101n; }, /lowest rate/],
     [(s) => { s.reward.epochSlots = 31n; }, /epoch/],

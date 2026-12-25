@@ -65,7 +65,7 @@ async function main() {
       pools: { insurance: { cooldown: wait, delay: wait }, buffer: { cooldown: wait, delay: wait } },
       feed: { maxFeedAge: "60", maxConfBps: "100" },
       reward: { epochSlots, minBatch, rate: String(rate), lowestRate: String(Math.round(rate / 100)) },
-      amm: { paused: false, halfSpreadBps: "4", impactBps: "2", maxFillQty: live ? "100000" : "10000" },
+      amm: { paused: false, halfSpreadBps: "4", impactBps: "2", maxFillQty: live ? "100000" : "10000", maxAge: "15", maxConfBps: "50" },
     },
     markets: Object.entries(FEEDS).map(([symbol, feedId]) => ({ symbol, feedId })),
     money: { maker: usd(a.maker), keeper: usd(a.keeper), insurance: usd(a.part), buffer: usd(a.part) },
