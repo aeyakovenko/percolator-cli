@@ -5424,6 +5424,14 @@ for _n in ("TypedRewardSinkReachable.completeRewardDbTrace_settleEpoch_liveness_
 _now("TypedCompanionStrengthened.matcher_match_binds_allowed_and_notional_spread", ["Percolator.PropAmm.Proofs.quoteExactlyWhenAllowed",
      "Percolator.PropAmm.Proofs.quoteEffect", "def:Percolator.PropAmm.Audit.Quote.half", "def:Percolator.PropAmm.Audit.Quote.distance",
      "def:Percolator.PropAmm.Audit.Quote.price"], None, "the exact price with the exact discount; now also never better than the real price")
+# --- 8b22ba2: 48 rows read again, no verdict changed. All changes come from lean-svm e90914b, whose model now says more:
+# * a token account can be frozen. `VaultUsable` is `VaultIsThere`, so that the vault covers what is owed also holds for a frozen vault; the
+#   sentences that money arrives ask that it is not frozen now (before, the model had no freezing at all).
+# * `OnlyItSigns` also says that the address is neither the System program nor the incinerator; true of every derived address.
+# * a history starts on a chain without accounts that have no lamports (`StartsNew`); a callee sees its caller's clock and rent.
+# * Reward: what was silent in the model is now assumed by name: no multisig at the authority address (`AuthorityAlone`), and for wrapped SOL
+#   a rent minimum that does not rise above the one at the setup (`SolRent`).
+# New on the page: `PropAmmWithCore.NeverWorseThanTheRealPrice` (#454).
 R = list({r[0]: r for r in R}.values())  # a later add() for the same row overrides an earlier one (re-reviews)
 # The theorems that each row named so far. A row that names fewer now is printed: when a sentence moves, a citation by page and line finds
 # nothing, and the row would stand without its theorem.
