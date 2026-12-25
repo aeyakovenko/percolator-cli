@@ -5401,6 +5401,23 @@ _now("TypedResolveWinnerHaircut.resolve_winner_haircut_bound", ["Percolator.Core
 
 # --- 4bad343: 1 row read again, no verdict changed. The same for Incentives `Claim` with its mint.
 
+# --- c3a8d75: 15 rows read again. A reward can take its bids in wrapped SOL (#451): `SettleEpoch` unwraps them to the incinerator, where the other
+# bid tokens are burned as before. For those the sentences say the same, `EscrowHoldsBids` more. The two rows about the old sink have their promise back.
+_RH = "Percolator.Reward.Proofs.History."
+for _n in ("TypedRewardSinkReachable.completeRewardDbTrace_settleEpoch_liveness_wsol_sink", "TypedRewardAccountDbOpPres.verifiedRewardDbTrace_settleEpoch_liveness_wsol_sink"):
+    _now(_n, [_RH + "neverStuck", _RH + "solBidsLeave", "Percolator.Reward.Proofs.SettleEpoch.tokensAreBurned"], "EQUIVALENT",
+         "c3a8d75: wrapped SOL bids are back, sent to the incinerator. NeverStuck: over every history such an epoch settles; SolBidsLeave: exactly the bids leave the escrow as SOL. "
+         "The place they go to is fixed now, and assumed to have room")
+
+# --- 196887d: 13 rows read again, no verdict changed. The reward's config lost a field that no handler read (the token program is a constant):
+# 336 bytes, the same checks and amounts, and the sentences of History are the same.
+
+# --- a6663ee: 1 row read again, no verdict changed. Incentives: opening a pool makes a planned weight that is due the target's weight and gives back
+# what a cut no longer holds (#411, `OpenPool.Settles`). The claim of the row is the same.
+
+# --- 46d7d24: 13 rows read again, no verdict changed. Reward `StartEpoch` and `SettleEpoch` are one declared handler each with their call as `after`
+# (lean-svm#210): the same checks, amounts and calls, no page changed, and our build gives the same file.
+
 R = list({r[0]: r for r in R}.values())  # a later add() for the same row overrides an earlier one (re-reviews)
 # The theorems that each row named so far. A row that names fewer now is printed: when a sentence moves, a citation by page and line finds
 # nothing, and the row would stand without its theorem.
