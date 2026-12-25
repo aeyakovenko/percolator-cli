@@ -143,3 +143,43 @@ export function takeoverSteps(d: core.DexKeys, a: {
       taker: a.taker.value, contracts: a.contracts }),
   ];
 }
+
+// ---- selling what was taken over ----
+
+/** `Positions.contracts`: fewer than the units on a side that was cut. */
+export function contractsOf(l: Leg, m: Market): bigint {
+  const [all, units] = l.side === LONG ? [m.oiLong, m.rawBasisLong] : [m.oiShort, m.rawBasisShort];
+  return units <= all ? l.rawBasis : (l.rawBasis * all) / units;
+}
+
+export interface Sale { market: PublicKey; marketId: bigint; takerBuys: boolean; maxQty: bigint; limit: bigint }
+
+/**
+ * One order for each position that can be closed now: all of it, no worse than `worstBps` from the mark. The PropAMM
+ * refuses an old price.
+ */
+export function sales(p: Portfolio, markets: Markets, slot: bigint, worstBps: bigint): Sale[] {
+  return p.legs.flatMap((l) => {
+    const m = marketOf(markets, l);
+    const maxQty = l.side === FLAT ? 0n : contractsOf(l, m);
+    if (maxQty === 0n || m.status !== ACTIVE || !isYoung(m, slot)) return [];
+    const takerBuys = l.side !== LONG, off = (m.markPrice * worstBps) / BPS;
+    const limit = takerBuys ? m.markPrice + off : max(m.markPrice - off, 1n);
+    return [{ market: l.market, marketId: l.marketId, takerBuys, maxQty, limit }];
+  });
+}
+
+/** The sizes to try: the maker may have no margin for all of it. */
+export const smaller = (qty: bigint): bigint[] => [qty, qty / 4n, qty / 16n].filter((q) => q > 0n);
+
+/** The seller can only reduce, so nothing is opened if somebody was faster. Both have to be up to date. */
+export function saleSteps(d: core.DexKeys, a: {
+  seller: At<Portfolio>; maker: At<Portfolio>; matcherProgram: PublicKey; sale: Sale; qty: bigint;
+}): TransactionInstruction[] {
+  return [
+    core.refresh(d, a.seller.key, a.seller.value),
+    core.refresh(d, a.maker.key, a.maker.value),
+    core.tradeWithMatcher(d, { takerKey: a.seller.key, taker: a.seller.value, makerKey: a.maker.key, maker: a.maker.value,
+      matcherProgram: a.matcherProgram, orders: [{ ...a.sale, maxQty: a.qty, onlyReduce: true }] }),
+  ];
+}

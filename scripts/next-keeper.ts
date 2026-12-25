@@ -1,6 +1,6 @@
 /**
- * The keeper of the next round: one process that gives prices, refreshes everybody, closes what is broke and takes over
- * what is at risk. Without `--live` it only simulates.
+ * The keeper of the next round: one process that gives prices, refreshes everybody, closes what is broke, takes over
+ * what is at risk and sells that to the PropAMM. Without `--live` it only simulates.
  *
  *   npx tsx scripts/next-keeper.ts <deployment.json> [--live] [--once]
  *
@@ -8,7 +8,8 @@
  * (default ~/.pyth); TICK_MS (default 2000); MIN_SOL (default 0.05), below which it only takes over.
  *
  * Deployment: { cluster, core, oracleAdapter, dex, mint, vault, markets: [{ symbol, market, adapter, feedId }],
- * takers: [portfolio] }
+ * takers: [portfolio], maker: portfolio of the PropAMM }. The maker has to belong to another key: Core refuses a trade
+ * with oneself.
  */
 import { Connection, Keypair, PublicKey, type TransactionInstruction } from "@solana/web3.js";
 import * as fs from "fs";
@@ -40,6 +41,8 @@ const FIND_EVERY_MS = 30_000, SAY_EVERY_MS = 300_000;
 /** A refresh can pay a winner from what a loser paid just before, so one round is seldom enough. */
 const ROUNDS = 4;
 const MAX_TX_BYTES = 1232;
+/** How far from the mark a position is sold at worst. */
+const SELL_WORST_BPS = 100n;
 
 const log = (l: string) => console.log(`${new Date().toISOString()} ${maskSecrets(l)}`);
 const short = (k: PublicKey | string) => k.toString().slice(0, 6);
@@ -49,7 +52,7 @@ const plan = JSON.parse(fs.readFileSync(file, "utf8"));
 const pub = (v: string) => new PublicKey(v);
 const d: DexKeys = { program: pub(plan.core), dex: pub(plan.dex), mint: pub(plan.mint), vault: pub(plan.vault) };
 const oracle = pub(plan.oracleAdapter);
-const takers = new Set<string>(plan.takers);
+const takers = new Set<string>(plan.takers), maker = pub(plan.maker);
 const conn = new Connection(env("RPC_URL"), "confirmed");
 const payer = Keypair.fromSecretKey(Uint8Array.from(JSON.parse(fs.readFileSync(env("KEEPER_KEY"), "utf8"))));
 
@@ -156,6 +159,34 @@ async function takeOver(seen: Seen): Promise<void> {
   }
 }
 
+/** The program that quotes for the maker: the owner of the account that its portfolio names. */
+async function matcherOf(seen: Seen): Promise<PublicKey> {
+  const p = seen.portfolios.find((x) => x.key.equals(maker));
+  if (!p) throw new Error(`the maker ${maker.toBase58()} is not a portfolio of this DEX`);
+  if (p.value.owner.equals(payer.publicKey)) throw new Error("the maker belongs to this key, so nothing could be sold to it");
+  const context = await conn.getAccountInfo(p.value.matcherCtx);
+  if (!context) throw new Error("the maker names no matcher");
+  return context.owner;
+}
+
+/** Sells what the taking portfolios hold. The next visit sells what is left. */
+async function sellOff(seen: Seen): Promise<void> {
+  const holding = seen.portfolios.filter((p) => takers.has(p.key.toBase58()))
+    .map((seller) => ({ seller, sales: keeper.sales(seller.value, seen.markets, seen.slot, SELL_WORST_BPS) }))
+    .filter((x) => x.sales.length > 0);
+  if (holding.length === 0) return;
+  const matcherProgram = await matcherOf(seen), buyer = seen.portfolios.find((p) => p.key.equals(maker))!;
+  for (const { seller, sales } of holding) for (const sale of sales) {
+    try {
+      for (const qty of keeper.smaller(sale.maxQty)) {
+        const o = await send(`sell ${qty} of ${short(seller.key)}'s position in ${short(sale.market)}`,
+          keeper.saleSteps(d, { seller, maker: buyer, matcherProgram, sale, qty }));
+        if (o.kind !== "refused") break;
+      }
+    } catch (e) { log(`WARNING: ${short(seller.key)} did not sell in ${short(sale.market)}: ${errText(e)}`); }
+  }
+}
+
 async function main() {
   await assertCluster(conn, manifestCluster(plan) ?? "mainnet");
   const priced = await pricedMarkets();
@@ -163,6 +194,8 @@ async function main() {
   const following = new Set<string>();
   let keys: PublicKey[] = [], foundAt = 0, saidAt = 0, failures = 0;
   const read = () => readAll(conn, d.program, keys, ours || undefined);
+  keys = await findAll(conn, d.program, d.dex);
+  await matcherOf(await read()); // wrong settings end it here, not when something has to be sold
 
   const visit = async () => {
     if (Date.now() - foundAt > FIND_EVERY_MS) { keys = await findAll(conn, d.program, d.dex); foundAt = Date.now(); }
@@ -197,6 +230,7 @@ async function main() {
       seen = await visitAll(wants.size && LIVE ? await read() : seen, read);
     } else log(`ALARM: only ${(lamports / 1e9).toFixed(4)} SOL left: takeovers only`);
     await takeOver(seen);
+    await sellOff(LIVE ? await read() : seen);
   };
 
   for (;;) {

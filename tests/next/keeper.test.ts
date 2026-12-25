@@ -90,3 +90,25 @@ test("a takeover refreshes both before", () => {
   assert.deepEqual(steps.map((s) => s.data[0]), [10, 10, 15]);
   assert.equal(steps[2].data.readBigUInt64LE(1), 7n);
 });
+
+test("what was taken over is sold: longs under the mark, shorts over it, a cut side by its contracts", () => {
+  const a = market(), b = market({ marketId: 2n, oiShort: 50n * COIN }), flat = market({ marketId: 3n });
+  const p = portfolio(20, 0n, [leg(a, LONG, 10n), leg(b, SHORT, 10n), leg(flat, 0, 0n, { posPnl: USD })]).value;
+  const got = (slot: bigint, ...ms: rec.Market[]) => keeper.sales(p, known(...ms), slot, 100n)
+    .map((x) => [x.marketId, x.takerBuys, x.maxQty, x.limit]);
+  assert.deepEqual(got(0n, a, b, flat), [[1n, false, 10n * COIN, 99n * USD], [2n, true, 5n * COIN, 101n * USD]]);
+  assert.deepEqual(got(101n, a, b, flat), []); // the price is old
+  assert.deepEqual(got(0n, { ...a, status: 1 }, b, flat).map((x) => x[0]), [2n]);
+});
+
+test("a sale refreshes both, only reduces, and gets smaller down to one unit", () => {
+  const m = market(), d = { program: key(80), dex: key(90), mint: key(81), vault: key(82) };
+  const seller = portfolio(20, 0n, [leg(m, LONG, 10n)]), maker = portfolio(30, USD, []);
+  const [sale] = keeper.sales(seller.value, known(m), 0n, 100n);
+  const steps = keeper.saleSteps(d, { seller, maker, matcherProgram: key(70), sale, qty: 7n });
+  assert.deepEqual(steps.map((s) => s.data[0]), [10, 10, 23]);
+  assert.deepEqual([...steps[2].data.subarray(1, 3)], [1, 0]); // only reduce, the taker sells
+  assert.equal(steps[2].data.readBigUInt64LE(3), 7n);
+  assert.ok(steps[2].keys[1].pubkey.equals(seller.key) && steps[2].keys[3].pubkey.equals(maker.key));
+  assert.deepEqual([keeper.smaller(100n), keeper.smaller(3n)], [[100n, 25n, 6n], [3n]]);
+});
