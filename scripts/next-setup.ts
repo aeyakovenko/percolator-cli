@@ -1,6 +1,6 @@
 /**
- * Sets a round up: the DEX, its markets with their adapters, pools and rewards, the PropAMM's portfolio, a trader's and
- * the keeper's. A step whose account exists is left out, so it can be stopped and started again.
+ * Sets a round up: the DEX, its markets with their adapters, pools and rewards, the portfolios of the PropAMM, of our traders
+ * and of the keeper. A step whose account exists is left out, so it can be stopped and started again.
  *
  *   npx tsx scripts/next-setup.ts <round.json> [--live]
  *
@@ -8,8 +8,8 @@
  * directory of the round's keys, made here where they are missing; PAYER_KEY, the file of the key that pays.
  *
  * round.json: { cluster, core, insurance, reward, oracleAdapter, propAmm, mint, targetMint, allowFreeze, settings,
- * markets: [{ symbol, feedId }], money: { maker, trader, keeper, insurance, buffer } }: numbers of `settings` and `money`
- * are strings of smallest units, but for the funding. The addresses are written to <round>.deployment.json, which
+ * markets: [{ symbol, feedId }], money: { maker, keeper, insurance, buffer }, traders: [{ name, money, positions: { BTC:
+ * contracts } }] }: amounts are strings of smallest units, a short has a minus. The addresses are written to <round>.deployment.json, which
  * `next-keeper.ts` reads.
  */
 import { NATIVE_MINT, createAssociatedTokenAccountIdempotentInstruction, createInitializeAccount3Instruction,
@@ -41,8 +41,10 @@ const env = (name: string): string => {
 const log = (l: string) => console.log(`${new Date().toISOString()} ${maskSecrets(l)}`);
 
 /** Strings of digits are amounts. */
-const plan = JSON.parse(fs.readFileSync(file, "utf8"), (_, v) => (typeof v === "string" && /^\d+$/.test(v) ? BigInt(v) : v));
+const plan = JSON.parse(fs.readFileSync(file, "utf8"), (_, v) => (typeof v === "string" && /^-?\d+$/.test(v) ? BigInt(v) : v));
 const settings: Settings = plan.settings, money: Record<string, bigint> = plan.money;
+interface Trader { name: string; money: bigint; positions: Record<string, bigint> }
+const traders: Trader[] = plan.traders;
 const pub = (v: string) => new PublicKey(v);
 const P = { core: pub(plan.core), insurance: pub(plan.insurance), reward: pub(plan.reward), oracle: pub(plan.oracleAdapter), amm: pub(plan.propAmm) };
 const mint = pub(plan.mint), targetMint = pub(plan.targetMint);
@@ -135,18 +137,20 @@ async function main() {
       escrow: r.escrow, insurancePool: pools.insurance.pool, bufferPool: pools.buffer.pool });
   }
 
-  // three owners: Core refuses a trade of a portfolio with another one of the same owner
+  // the maker has an owner of its own: Core refuses a trade of a portfolio with another one of the same owner
   const context = key("amm-context"), amm = settings.amm, places: Record<string, PublicKey> = {};
   const owners = { maker: key("maker-owner"), trader: key("trader-owner"), keeper: key("keeper") };
+  const portfolios = [{ who: "maker", owner: owners.maker, amount: money.maker }, { who: "keeper", owner: owners.keeper, amount: money.keeper },
+    ...traders.map((t) => ({ who: t.name, owner: owners.trader, amount: t.money }))];
   await step("AMM", context.publicKey, async () => [await empty(context.publicKey, rec.PROP_AMM_SIZE, P.amm),
     initPropAmm(P.amm, context.publicKey, owners.maker.publicKey, amm, ids)], [context, owners.maker]);
-  for (const [who, owner] of Object.entries(owners)) {
+  for (const { who, owner, amount } of portfolios) {
     const p = key(`${who}-portfolio`), matcher = who === "maker" ? [core.setMatcher(P.core, p.publicKey, owner.publicKey, context.publicKey)] : [];
     places[who] = p.publicKey;
     await step(`${who}'s portfolio`, p.publicKey, async () => [
       await empty(p.publicKey, rec.PORTFOLIO_SIZE, P.core), core.initPortfolio(d, p.publicKey, owner.publicKey), ...matcher,
       createAssociatedTokenAccountIdempotentInstruction(me, getAssociatedTokenAddressSync(mint, owner.publicKey), owner.publicKey, mint),
-      core.depositCollateral(d, p.publicKey, me, tokens, money[who]),
+      core.depositCollateral(d, p.publicKey, me, tokens, amount),
     ], [p, owner]);
   }
 
@@ -154,7 +158,9 @@ async function main() {
   const out = file.replace(/\.json$/, "") + ".deployment.json";
   fs.writeFileSync(out, JSON.stringify({ cluster: plan.cluster, core: P.core, insurance: P.insurance, reward: P.reward, oracleAdapter: P.oracle,
     propAmm: P.amm, dex: d.dex, mint, vault: d.vault, targetMint, isWrappedSol: targetMint.equals(NATIVE_MINT), markets, ammContext: context.publicKey,
-    maker: places.maker, trader: places.trader, takers: [places.keeper], owner: me }, null, 2) + "\n");
+    maker: places.maker, takers: [places.keeper], owner: me,
+    traders: traders.map((t) => ({ portfolio: places[t.name], positions: Object.fromEntries(Object.entries(t.positions).map(([k, v]) => [k, `${v}`])) })),
+  }, null, 2) + "\n");
   log(`written: ${out}`);
 }
 main().catch((e) => { log(`FAILED: ${errText(e)}`); process.exit(1); });
