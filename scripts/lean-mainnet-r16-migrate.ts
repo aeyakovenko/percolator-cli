@@ -86,7 +86,7 @@
  *  loses its keepers), shares of another owner in the round-15 vault, a leg on any portfolio that is not ours on the
  *  round-15 Dex (the liquidator's takeover portfolio included), an account of the three programs this script does not
  *  understand. NOT a stop: collateral without a leg (its owner withdraws it whenever: the core is untouched).
- *  R16_EXIT_PROOF=yes (--devnet only): steps 0, 2, 3 on a ROUND-16 manifest (after its upgrade keys were burned): the
+ *  R16_EXIT_PROOF=yes (devnet, or mainnet to end round 16): steps 0, 2, 3 on a ROUND-16 manifest (after its upgrade keys were burned): the
  *  burn-verifiable proof that every round-16 fund type of ours exits with user signatures only.
  *
  *  Env: R16_MANIFEST, R16_NEW_MANIFEST, R16_KEY_DIR (NEW program keys; never the round-15 key dir), R16_STATE, R16_BUILD_DIR,
@@ -137,7 +137,8 @@ const CLUSTER: ClusterName = DEVNET ? "devnet" : "mainnet";
 if (LIVE && process.env.CONFIRM_MAINNET !== "yes") throw new Error("--live sends MAINNET transactions: set CONFIRM_MAINNET=yes");
 /** the burn-verifiable exit proof: the close-out of THIS script run on a round-16 manifest (devnet only, steps 0-3) */
 const EXIT_PROOF = process.env.R16_EXIT_PROOF === "yes";
-if (EXIT_PROOF && (!DEVNET || UNTIL > 3)) throw new Error("R16_EXIT_PROOF=yes is a --devnet proof of steps 0-3 (--until=3 or less)");
+if (EXIT_PROOF && UNTIL > 3) throw new Error("R16_EXIT_PROOF=yes is steps 0-3 only (--until=3 or less)");
+if (EXIT_PROOF && !DEVNET && (!process.env.R16_MANIFEST || !process.env.R16_STATE)) throw new Error("R16_EXIT_PROOF=yes on mainnet closes round 16: it needs R16_MANIFEST (lean-mainnet-v13.json) and R16_STATE (a file of its own)");
 if (DEVNET && (!process.env.R16_MANIFEST || !process.env.R16_KEY_DIR || !process.env.R16_NEW_MANIFEST)) throw new Error("--devnet needs R16_MANIFEST (the mirror's manifest), R16_KEY_DIR (the NEW program keys) and R16_NEW_MANIFEST");
 const MANI_PATH = path.resolve(process.env.R16_MANIFEST ?? `${REPO}/lean-mainnet-v12.json`);
 const NEW_MANI_PATH = path.resolve(process.env.R16_NEW_MANIFEST ?? `${REPO}/lean-mainnet-v13.json`);
@@ -1195,7 +1196,7 @@ async function smoke(bed: SmokeBed, only: "multileg" | null = null): Promise<voi
   await conserve("the withdrawals");
   if (EXIT_PROOF) {
     const recovered = BigInt(st.steps.withdrawn.funderUsdc) - funder0;
-    say(`\nR16-MIGRATE DEVNET EXIT-PROOF: ${ck.pass} ok, ${ck.fails.length} failed — with every upgrade key of the round-16 programs burned, the cross${OLD_CANARY ? ", the canary" : ""}, the four pool receipts and the vault LP shares of the funder all came back through user-signed / permissionless instructions: $${U(recovered)} recovered`);
+    say(`\nR16-MIGRATE ${MODE.toUpperCase()} EXIT-PROOF: ${ck.pass} ok, ${ck.fails.length} failed — with every upgrade key of the round-16 programs burned, the cross${OLD_CANARY ? ", the canary" : ""}, the four pool receipts and the vault LP shares of the funder all came back through user-signed / permissionless instructions: $${U(recovered)} recovered`);
     process.exit(ck.fails.length ? 1 : 0);
   }
   stopAfter(3);
