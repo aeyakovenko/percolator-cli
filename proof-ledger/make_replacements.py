@@ -5369,6 +5369,61 @@ _now("TypedCertifiedEwmaOracle.certified_ewmaOracle_crank_sound", ["Percolator.V
 # Core `Headline` 1a and 2a hold for a portfolio with a matcher too, in every call but its own matcher's trade (`CallWithout`, #446): stronger.
 # `HistorySentences` has two more: 4g `AllUpToDateOwesNoGain` (#444, first half) and 1b `CoveredByGains` (#445). No program has a new hash.
 
+# --- 9a52d72: 42 rows read again, no verdict changed.
+# Core pays a gain in part when the market cannot pay all that it owes (#398), so Core has a new hash and `PortfolioText.GainsPaidOrKept` pays more
+# than before, never less; insurance is still lent only to pay in full. All history rows of Core, Insurance and Reward speak of that Core.
+# `Positions.UpToDate` is stricter: a gain is unpaid only if nothing of it can be paid now (it implies the old one). As a premise (Takeover, Trade,
+# 4g) that asks more, but a refresh, which anybody may do, still reaches it (`upToDateAfterwards`). Oracle rows: only the shared Core changed.
+
+# --- 288d479: 3 rows read again, no verdict changed.
+# `HistorySentences` has one more, 4h `OneStepPerUpdate` (#444): each price update costs the buffer at most one step of the market's larger side.
+# The sentence that a refresh every 3 updates keeps the buffer whole was only in a page's text, and it is gone. No program has a new hash.
+
+# --- 0228730: 53 rows read again, no verdict changed.
+# Core computes the funding itself, from the premium of its trades (#412): Op 4 carries only the price, the market record has 456 bytes
+# (`premiumSlot`, `fundingOwed`) and the adapter's 464, so all that reads them has a new hash. `Price.Works` and `Price.Effect` now assume that the
+# market is within `Positions.Limits`; every market that Core made is (`staysSane`), so nothing is lost for a market that can exist.
+# New is `Price.UpdatesAddUp`. The sentences of Insurance and Reward are the same.
+# One row found a theorem by its line, and another one every time the page moved. It names its own now.
+_now("TypedResolveWinnerHaircut.resolve_winner_haircut_bound", ["Percolator.Core.Audit.Resolve.resolve_effect",
+     "def:Percolator.Core.Audit.Resolve.ResolveCall.resolved"], None, "0228730: the payout ratio is given exactly: the pool, at most all gains")
+
+# --- a7c2357: 3 rows read again, no verdict changed. All are about the EWMA oracle (#449).
+# A crank with a good feed moves the last good price only as far as it must to lie between the new mark and the feed, so outages with a flat feed
+# between them keep the same band (`FlatFeedStays`, new). Our build of that program is reproducible but not the pinned file (53,920 bytes, pinned
+# 53,728); the other eight are the pinned ones.
+
+# --- d78e2db: 9 rows read again, no verdict changed. The pin of lean-svm moved to f50fefdb (one handler form, lean-svm#210), so Core, the oracle
+# adapter and the EWMA oracle have new files, sizes and hashes; no sentence and no program text changed. Our build gives all nine pinned files.
+
+# --- 0db9803: 8 rows read again, no verdict changed. Insurance `Withdraw` is one declared handler with its call to Core as `after` (lean-svm#210):
+# the same checks, amounts and writes in the same order, and no page of promises changed. The pinned files are the same.
+
+# --- 4bad343: 1 row read again, no verdict changed. The same for Incentives `Claim` with its mint.
+
+# --- c3a8d75: 15 rows read again. A reward can take its bids in wrapped SOL (#451): `SettleEpoch` unwraps them to the incinerator, where the other
+# bid tokens are burned as before. For those the sentences say the same, `EscrowHoldsBids` more. The two rows about the old sink have their promise back.
+_RH = "Percolator.Reward.Proofs.History."
+for _n in ("TypedRewardSinkReachable.completeRewardDbTrace_settleEpoch_liveness_wsol_sink", "TypedRewardAccountDbOpPres.verifiedRewardDbTrace_settleEpoch_liveness_wsol_sink"):
+    _now(_n, [_RH + "neverStuck", _RH + "solBidsLeave", "Percolator.Reward.Proofs.SettleEpoch.tokensAreBurned"], "EQUIVALENT",
+         "c3a8d75: wrapped SOL bids are back, sent to the incinerator. NeverStuck: over every history such an epoch settles; SolBidsLeave: exactly the bids leave the escrow as SOL. "
+         "The place they go to is fixed now, and assumed to have room")
+
+# --- 196887d: 13 rows read again, no verdict changed. The reward's config lost a field that no handler read (the token program is a constant):
+# 336 bytes, the same checks and amounts, and the sentences of History are the same.
+
+# --- a6663ee: 1 row read again, no verdict changed. Incentives: opening a pool makes a planned weight that is due the target's weight and gives back
+# what a cut no longer holds (#411, `OpenPool.Settles`). The claim of the row is the same.
+
+# --- 46d7d24: 13 rows read again, no verdict changed. Reward `StartEpoch` and `SettleEpoch` are one declared handler each with their call as `after`
+# (lean-svm#210): the same checks, amounts and calls, no page changed, and our build gives the same file.
+
+# 54c7ebe (#454): the PropAMM also takes the real price. Four rows read again, verdicts kept: an update still needs the
+# owner's signature, and QuoteEffect still gives the exact price and quantity. The price is now the worse of mark and noted
+# price for the taker, moved by the spread and the age part, and it is refused outside the band instead of cut to it.
+_now("TypedCompanionStrengthened.matcher_match_binds_allowed_and_notional_spread", ["Percolator.PropAmm.Proofs.quoteExactlyWhenAllowed",
+     "Percolator.PropAmm.Proofs.quoteEffect", "def:Percolator.PropAmm.Audit.Quote.half", "def:Percolator.PropAmm.Audit.Quote.distance",
+     "def:Percolator.PropAmm.Audit.Quote.price"], None, "the exact price with the exact discount; now also never better than the real price")
 R = list({r[0]: r for r in R}.values())  # a later add() for the same row overrides an earlier one (re-reviews)
 # The theorems that each row named so far. A row that names fewer now is printed: when a sentence moves, a citation by page and line finds
 # nothing, and the row would stand without its theorem.
