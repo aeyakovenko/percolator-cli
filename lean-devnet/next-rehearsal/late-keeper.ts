@@ -157,7 +157,7 @@ async function main() {
 
   log("== X falls 7%, Y falls 13%, and no keeper comes");
   await pricesTo(new Map([[K.X, (btc * 93n) / 100n], [K.Y, (eth * 87n) / 100n]]));
-  const tend = tending({ conn, d, live: true, self: me, takers: new Set([K.taker.publicKey.toBase58()]), maker: K.maker.publicKey, show: (m) => shown(m), send, log });
+  const tend = tending({ conn, d, live: true, self: me, takers: new Set([K.taker.publicKey.toBase58()]), ours: new Set([K.X, K.Y].map((k) => k.publicKey.toBase58())), maker: K.maker.publicKey, show: (m) => shown(m), send, log });
   for (let n = 0; n < 4; n++) {
     await tend.takeOver(await tend.visitAll(await read(), read));
     await tend.sellOff(await read());

@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { coversFiveMoves, faults, type Settings } from "../../src/next/round.js";
+import { coversFiveMoves, faults, maxOiAt, type Settings } from "../../src/next/round.js";
 
 const good = (): Settings => ({
-  terms: { imBps: 500n, mmBps: 250n, liqFeeBps: 50n, tradeFeeBps: 2n, maxMoveBps: 5n, maxOi: 10n ** 12n, maxStaleness: 9_000n,
+  terms: { imBps: 500n, mmBps: 250n, liqFeeBps: 50n, tradeFeeBps: 2n, maxMoveBps: 5n, maxStaleness: 9_000n,
     minMm: 1_000_000n, maxFrontBps: 5_000n, fundCapBps: 5, fundFadeSlots: 18_000 },
   pools: { insurance: { cooldown: 2_800n, delay: 2_800n }, buffer: { cooldown: 0n, delay: 2_800n } },
   feed: { maxFeedAge: 60n, maxConfBps: 100n },
@@ -36,4 +36,9 @@ test("sound settings have no fault, and each wrong one has its own", () => {
     change(s);
     assert.match(faults(s).join("\n"), says);
   }
+});
+
+test("at most 25,000 dollars may be open on each side", () => {
+  assert.equal(maxOiAt(100_000n * 1_000_000n), 250_000n); // a quarter of a coin of 100,000 dollars
+  assert.equal(maxOiAt(2_500n * 1_000_000n), 10_000_000n);
 });

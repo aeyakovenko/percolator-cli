@@ -3,12 +3,22 @@ import type { Terms } from "./core.js";
 import { spreadCoversTheFee, type Quoting } from "./prop-amm.js";
 
 export interface Settings {
-  terms: Omit<Terms, "rewardRecipient" | "insuranceAuth" | "bufferAuth" | "rentTo" | "fundingCfg"> & { fundCapBps: number; fundFadeSlots: number };
+  terms: Omit<Terms, "rewardRecipient" | "insuranceAuth" | "bufferAuth" | "rentTo" | "fundingCfg" | "maxOi"> & { fundCapBps: number; fundFadeSlots: number };
   pools: { insurance: Waits; buffer: Waits };
   feed: { maxFeedAge: bigint; maxConfBps: bigint };
   reward: { epochSlots: bigint; minBatch: bigint; rate: bigint; lowestRate: bigint };
   amm: Quoting;
 }
+/**
+ * How many dollars may be open on each side of a market, for ever. A position that is too large for the keeper to take over
+ * runs until it is broke, and the buffer pays the last step. Somebody who holds both sides gains that step, so without a
+ * limit a pair with a million dollars open can take the buffer. With this one the buffer lost nothing in our tests, also
+ * with a keeper with 440 dollars that comes only every tenth price.
+ */
+export const MOST_OPEN = 25_000n;
+/** The limit in contracts, 10^6 for one coin, at a price in 10^-6 dollars. */
+export const maxOiAt = (price: bigint) => (MOST_OPEN * 10n ** 12n) / price;
+
 export interface Waits { cooldown: bigint; delay: bigint }
 
 const divUp = (a: bigint, d: bigint) => (a + d - 1n) / d;
@@ -25,7 +35,7 @@ export function faults({ terms: t, pools, feed, reward: r, amm }: Settings): str
   need(coversFiveMoves(t.maxMoveBps, t.liqFeeBps, t.mmBps), "the maintenance margin does not cover five price moves and the fee");
   need(t.mmBps + t.maxMoveBps <= t.imBps && t.imBps <= 10_000n, "the initial margin does not cover one move more");
   need(t.maxMoveBps >= 1n && t.maxMoveBps <= 1_500n, "maxMoveBps is not 1 to 1500");
-  need(t.maxStaleness >= 1n && t.minMm > 0n && t.maxOi > 0n, "maxStaleness, minMm or maxOi is 0");
+  need(t.maxStaleness >= 1n && t.minMm > 0n, "maxStaleness or minMm is 0");
   need(t.tradeFeeBps <= 1_000n && t.maxFrontBps <= 10_000n, "tradeFeeBps or maxFrontBps is too large");
   need(t.fundCapBps >= 1 && t.fundCapBps <= 1_000, "no funding, or a cap above 10%");
   need(t.fundFadeSlots >= 1 && t.fundFadeSlots < 57_600, "the funding premium never fades");

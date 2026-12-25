@@ -8,7 +8,7 @@
  * directory of the round's keys, made here where they are missing; PAYER_KEY, the file of the key that pays.
  *
  * round.json: { cluster, core, insurance, reward, oracleAdapter, propAmm, mint, targetMint, allowFreeze, settings,
- * markets: [{ symbol, feedId }], money: { maker, keeper, insurance, buffer }, traders: [{ name, money, positions: { BTC:
+ * markets: [{ symbol, feedId, price, maxOi }], money: { maker, keeper, insurance, buffer }, traders: [{ name, money, positions: { BTC:
  * contracts } }] }: amounts are strings of smallest units, a short has a minus. The addresses are written to <round>.deployment.json, which
  * `next-keeper.ts` reads.
  */
@@ -27,7 +27,7 @@ import * as insurance from "../src/next/insurance.js";
 import { initPropAmm } from "../src/next/prop-amm.js";
 import * as rec from "../src/next/records.js";
 import * as reward from "../src/next/reward.js";
-import { faults, type Settings, type Waits } from "../src/next/round.js";
+import { faults, maxOiAt, type Settings, type Waits } from "../src/next/round.js";
 import { TOKEN_PROGRAM } from "../src/next/wire.js";
 
 const file = process.argv[2];
@@ -81,6 +81,8 @@ const tokens = getAssociatedTokenAddressSync(mint, payer.publicKey);
 
 async function main() {
   const wrong = faults(settings);
+  for (const m of plan.markets as { symbol: string; price: bigint; maxOi: bigint }[])
+    if (!(m.price > 0n && m.maxOi > 0n && m.maxOi <= maxOiAt(m.price))) wrong.push(`${m.symbol}: no limit of the open positions, or too high a one`);
   if (wrong.length) throw new Error(`these settings are not good:\n  ${wrong.join("\n  ")}`);
   await assertCluster(conn, manifestCluster(plan) ?? "mainnet");
   for (const [name, p] of Object.entries(P))
@@ -92,7 +94,7 @@ async function main() {
   await step("dex", d.dex, async () => [await empty(d.dex, rec.DEX_SIZE, P.core), core.initDex(d, me, plan.allowFreeze)], [dex]);
 
   const markets: object[] = [], listed: { id: bigint; adapter: PublicKey }[] = [];
-  for (const { symbol, feedId: id } of plan.markets as { symbol: string; feedId: string }[]) {
+  for (const { symbol, feedId: id, maxOi } of plan.markets as { symbol: string; feedId: string; maxOi: bigint }[]) {
     const [market, oracle, config, quoteVault, escrow] = ["market", "adapter", "reward", "quote-vault", "escrow"].map((n) => key(`${symbol}.${n}`));
     const feedId = Buffer.from(id.replace(/^0x/, ""), "hex"), feed = derivePythPriceFeedAccount(0, feedId);
     const pool = (kind: insurance.PoolKind, w: Waits): insurance.PoolKeys =>
@@ -106,7 +108,7 @@ async function main() {
     // one transaction: the first price is given by whoever holds the price key, so that is fixed together with the market
     await step(`${symbol} market`, market.publicKey, async () => [
       await empty(market.publicKey, rec.MARKET_SIZE, P.core), await empty(oracle.publicKey, rec.ADAPTER_SIZE, P.oracle),
-      core.createMarket(d, market.publicKey, adapter.authorityOf(P.oracle, oracle.publicKey), { ...terms,
+      core.createMarket(d, market.publicKey, adapter.authorityOf(P.oracle, oracle.publicKey), { ...terms, maxOi,
         fundingCfg: core.fundingCfg(fundCapBps, fundFadeSlots), rewardRecipient: owner,
         insuranceAuth: pools.insurance.pool, bufferAuth: pools.buffer.pool, rentTo: me }),
       adapter.initPyth(P.oracle, P.core, { adapter: oracle.publicKey, market: market.publicKey, feed, feedId, ...settings.feed }),

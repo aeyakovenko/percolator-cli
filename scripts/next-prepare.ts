@@ -4,6 +4,7 @@
  * and two small traders get theirs, and the rest is ten equal parts: four pools, five and a half for the maker, a half for
  * the big trader. Environment: CLUSTER, RPC_URL, PAYER_KEY; arguments: <round.json> <programs.json>.
  */
+import { maxOiAt } from "../src/next/round.js";
 import { NATIVE_MINT, createInitializeMint2Instruction, createAssociatedTokenAccountIdempotentInstruction, createMintToInstruction,
   getAssociatedTokenAddressSync } from "@solana/spl-token";
 import { Connection, Keypair, PublicKey, SystemProgram, Transaction, sendAndConfirmTransaction } from "@solana/web3.js";
@@ -60,14 +61,17 @@ async function main() {
     cluster, ...JSON.parse(fs.readFileSync(programs, "utf8")) as Record<string, string>,
     mint, targetMint: NATIVE_MINT as PublicKey, allowFreeze: true,
     settings: {
-      terms: { imBps: "500", mmBps: "250", liqFeeBps: "50", tradeFeeBps: "2", maxMoveBps: "5", maxOi: "1000000000000", maxStaleness: "9000",
+      terms: { imBps: "500", mmBps: "250", liqFeeBps: "50", tradeFeeBps: "2", maxMoveBps: "5", maxStaleness: "9000",
         minMm: "1000000", maxFrontBps: "5000", fundCapBps: 5, fundFadeSlots: 18000 },
       pools: { insurance: { cooldown: wait, delay: wait }, buffer: { cooldown: wait, delay: wait } },
       feed: { maxFeedAge: "60", maxConfBps: "100" },
       reward: { epochSlots, minBatch, rate: String(rate), lowestRate: String(Math.round(rate / 100)) },
       amm: { paused: false, halfSpreadBps: "4", impactBps: "2", maxFillQty: live ? "100000" : "10000", maxAge: "15", maxConfBps: "50", staleCentiBps: "50" },
     },
-    markets: Object.entries(FEEDS).map(([symbol, feedId]) => ({ symbol, feedId })),
+    markets: Object.entries(FEEDS).map(([symbol, feedId]) => {
+      const price = BigInt(Math.round({ BTC: btc, ETH: eth }[symbol]! * 1e6));
+      return { symbol, feedId, price: String(price), maxOi: String(maxOiAt(price)) };
+    }),
     money: { maker: usd(a.maker), keeper: usd(a.keeper), insurance: usd(a.part), buffer: usd(a.part) },
     traders: [
       { name: "both", money: usd(a.big), positions: { BTC: worth(a.bigEach, btc), ETH: worth(-a.bigEach, eth) } },

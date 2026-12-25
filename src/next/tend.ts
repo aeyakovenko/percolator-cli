@@ -11,17 +11,21 @@ const ROUNDS = 4;
 const SELL_WORST_BPS = 250n;
 const short = (k: PublicKey | string) => k.toString().slice(0, 6);
 
-/** `takers` are the portfolios of the key `self` that take positions over; `maker` is the one that buys them. */
-export function tending({ conn, d, live, self, takers, maker, show, send, log }: {
-  conn: Connection; d: DexKeys; live: boolean; self: PublicKey; takers: ReadonlySet<string>; maker: PublicKey;
+/**
+ * `ours` are the markets that we look after. Anybody can open one in the same DEX and sign its prices, so in any other market
+ * nothing is taken over: its price can take the money of whoever does.
+ * `takers` are the portfolios of the key `self` that take positions over; `maker` is the one that buys them.
+ */
+export function tending({ conn, d, live, self, ours, takers, maker, show, send, log }: {
+  conn: Connection; d: DexKeys; live: boolean; self: PublicKey; ours: ReadonlySet<string>; takers: ReadonlySet<string>; maker: PublicKey;
   /** The steps that show the maker's matcher the real price of a market, or null if there is none. */
   show: (market: PublicKey, matcher: { program: PublicKey; context: PublicKey }) => Promise<TransactionInstruction[] | null>;
   send: (what: string, steps: TransactionInstruction[]) => Promise<Outcome>; log: (line: string) => void;
 }) {
-  /** Refreshes everybody who is not up to date. Who cannot be refreshed is broke, and is closed. */
+  /** Refreshes everybody in our markets who is not up to date. Who cannot be refreshed is broke, and is closed. */
   async function visitAll(seen: Seen, read: () => Promise<Seen>): Promise<Seen> {
     for (let round = 0; round < ROUNDS; round++) {
-      const left = keeper.toRefresh(seen.portfolios, seen.markets);
+      const left = keeper.toRefresh(seen.portfolios.filter((p) => p.value.legs.some((l) => ours.has(l.market.toBase58()))), seen.markets);
       if (left.length === 0) return seen;
       for (const p of left) {
         const { refresh, closeBroke } = keeper.visit(d, p);
@@ -41,7 +45,7 @@ export function tending({ conn, d, live, self, takers, maker, show, send, log }:
     for (const loser of seen.portfolios) {
       if (takers.has(loser.key.toBase58())) continue;
       // one position for each visit: afterwards the rest may be fine
-      const [l] = keeper.takeable(loser.value, seen.markets, seen.slot);
+      const l = keeper.takeable(loser.value, seen.markets, seen.slot).find((x) => ours.has(x.market.toBase58()));
       if (!l) continue;
       const found = keeper.takerFor(own, l, keeper.marketOf(seen.markets, l));
       if (!found) { log(`ALARM: nobody of ours can take ${short(loser.key)}'s position in ${short(l.market)}`); continue; }

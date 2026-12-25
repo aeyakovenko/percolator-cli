@@ -66,7 +66,8 @@ async function show(market: PublicKey, amm: { program: PublicKey; context: Publi
   return feeds.show(priced, [market], { ...amm, maxAge: readPropAmm(account.data).maxAge });
 }
 
-const { visitAll, takeOver, matcherOf, sellOff } = tending({ conn, d, live: LIVE, self: payer.publicKey, takers, maker, show, send, log });
+const { visitAll, takeOver, matcherOf, sellOff } = tending({ conn, d, live: LIVE, self: payer.publicKey,
+  ours: new Set(plan.markets.map((m: { market: string }) => m.market)), takers, maker, show, send, log });
 
 async function main() {
   await assertCluster(conn, manifestCluster(plan) ?? "mainnet");
