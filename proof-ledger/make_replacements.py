@@ -5396,6 +5396,11 @@ _now("TypedResolveWinnerHaircut.resolve_winner_haircut_bound", ["Percolator.Core
 # --- d78e2db: 9 rows read again, no verdict changed. The pin of lean-svm moved to f50fefdb (one handler form, lean-svm#210), so Core, the oracle
 # adapter and the EWMA oracle have new files, sizes and hashes; no sentence and no program text changed. Our build gives all nine pinned files.
 
+# --- 0db9803: 8 rows read again, no verdict changed. Insurance `Withdraw` is one declared handler with its call to Core as `after` (lean-svm#210):
+# the same checks, amounts and writes in the same order, and no page of promises changed. The pinned files are the same.
+
+# --- 4bad343: 1 row read again, no verdict changed. The same for Incentives `Claim` with its mint.
+
 R = list({r[0]: r for r in R}.values())  # a later add() for the same row overrides an earlier one (re-reviews)
 # The theorems that each row named so far. A row that names fewer now is printed: when a sentence moves, a citation by page and line finds
 # nothing, and the row would stand without its theorem.
