@@ -5393,6 +5393,9 @@ _now("TypedResolveWinnerHaircut.resolve_winner_haircut_bound", ["Percolator.Core
 # between them keep the same band (`FlatFeedStays`, new). Our build of that program is reproducible but not the pinned file (53,920 bytes, pinned
 # 53,728); the other eight are the pinned ones.
 
+# --- d78e2db: 9 rows read again, no verdict changed. The pin of lean-svm moved to f50fefdb (one handler form, lean-svm#210), so Core, the oracle
+# adapter and the EWMA oracle have new files, sizes and hashes; no sentence and no program text changed. Our build gives all nine pinned files.
+
 R = list({r[0]: r for r in R}.values())  # a later add() for the same row overrides an earlier one (re-reviews)
 # The theorems that each row named so far. A row that names fewer now is printed: when a sentence moves, a citation by page and line finds
 # nothing, and the row would stand without its theorem.
