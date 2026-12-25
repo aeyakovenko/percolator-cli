@@ -11,10 +11,9 @@ import * as fs from "fs";
 import { assertCluster } from "../../src/lean/cluster.js";
 import { errText, maskSecrets } from "../../src/lean/mask.js";
 import { attempt, caughtUp, readAll, type Seen } from "../../src/next/chain.js";
-import { derivePythPriceFeedAccount } from "../../src/lean/pyth.js";
 import * as adapter from "../../src/next/adapter.js";
 import * as core from "../../src/next/core.js";
-import { feedsOf, type Feed } from "../../src/next/feed.js";
+import { feedAccount, feedsOf, type Feed } from "../../src/next/feed.js";
 import { towards } from "../../src/next/positions.js";
 import { initPropAmm } from "../../src/next/prop-amm.js";
 import * as rec from "../../src/next/records.js";
@@ -111,7 +110,7 @@ async function main() {
     const [market, at] = [K[`${n}2`], K[`adapter${n}`]], feedId = Buffer.from(FEEDS[n], "hex");
     await must("adapter", [await empty(market, rec.MARKET_SIZE, P), await empty(at, rec.ADAPTER_SIZE, ORACLE),
       core.createMarket(d2, market.publicKey, adapter.authorityOf(ORACLE, at.publicKey), terms),
-      adapter.initPyth(ORACLE, P, { adapter: at.publicKey, market: market.publicKey, feed: derivePythPriceFeedAccount(0, feedId), feedId, maxFeedAge: 60n, maxConfBps: 100n })], [market, at]);
+      adapter.initPyth(ORACLE, P, { adapter: at.publicKey, market: market.publicKey, feed: feedAccount(feedId), feedId, maxFeedAge: 60n, maxConfBps: 100n })], [market, at]);
   }
   const plans = (["X", "Y"] as const).map((n) => ({ symbol: { X: "BTC", Y: "ETH" }[n], market: K[`${n}2`].publicKey.toBase58(), adapter: K[`adapter${n}`].publicKey.toBase58(), feedId: FEEDS[n] }));
   await new Promise((r) => setTimeout(r, 1_000));

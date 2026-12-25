@@ -168,4 +168,4 @@ export const PROP_AMM = {
 export type PropAmm = Decoded<typeof PROP_AMM>;
 /** Behind the table: for each of the eight places its adapter, the noted price, its time and its clock. */
 export const PROP_AMM_SIZE = 776;
-export const readPropAmm = reader("MRET", PROP_AMM);
+export const readPropAmm = reader("MRET", PROP_AMM, PROP_AMM_SIZE);

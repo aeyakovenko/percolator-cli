@@ -6,7 +6,8 @@ import { Keypair, PublicKey, type Connection, type TransactionInstruction } from
 import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
-import { classifyPythScratch, derivePythPriceFeedAccount, encodedVaaAddress, parsePriceUpdateV2 } from "../lean/pyth.js";
+import { classifyPythScratch, derivePythPriceFeedAccount, encodedVaaAddress, parsePriceUpdateV2, type PythAccumulatorUpdate,
+  type PythScratchState } from "../lean/pyth.js";
 import { legacyTxSize, pythCheckedSource, pythPostGroups, type PythCheckedSource } from "../lean/pyth-keeper.js";
 import { coinbaseSource, krakenSource } from "../lean/spot-source.js";
 import * as adapter from "./adapter.js";
@@ -15,6 +16,13 @@ import { note } from "./prop-amm.js";
 import { readAdapter } from "./records.js";
 
 const MAX_TX_BYTES = 1232;
+
+/** Pyth has many accounts for each feed. This is the public one, which others write too; ours have to be the same. */
+const SHARD = 0;
+export const feedAccount = (feedId: Buffer) => derivePythPriceFeedAccount(SHARD, feedId);
+/** The transactions that write an update into that account. */
+export const postSteps = async (payer: PublicKey, feedId: Buffer, update: PythAccumulatorUpdate, seed: string, left?: PythScratchState) =>
+  (await pythPostGroups({ payer, update, feeds: [feedId], shardId: SHARD, seed, scratchState: left })).groups;
 
 export interface Feed { symbol: string; market: PublicKey; adapter: PublicKey; feed: PublicKey; feedId: Buffer; maxFeedAge: bigint; source: PythCheckedSource }
 /** What a deployment says about a market. Its place in the list is its place in the PropAMM's. */
@@ -37,7 +45,7 @@ export function feedsOf({ conn, payer, oracle, live, send, log }: {
   const apiKey = pythKey(log);
   /** The feeds of the markets, in their order. Another kind of adapter than ours is refused. */
   const open = (markets: MarketPlan[]): Promise<Feed[]> => Promise.all(markets.map(async (m) => {
-    const feedId = Buffer.from(m.feedId.replace(/^0x/, ""), "hex"), feed = derivePythPriceFeedAccount(0, feedId);
+    const feedId = Buffer.from(m.feedId.replace(/^0x/, ""), "hex"), feed = feedAccount(feedId);
     const market = new PublicKey(m.market), at = new PublicKey(m.adapter), account = await conn.getAccountInfo(at);
     if (!account?.owner.equals(oracle)) throw new Error(`${m.symbol}: no adapter at ${m.adapter}`);
     const a = readAdapter(account.data);
@@ -65,8 +73,7 @@ export function feedsOf({ conn, payer, oracle, live, send, log }: {
     const far = now?.priceE6 != null ? now.priceE6 - reading.priceE6 : null;
     if (far !== null && age * 2n <= maxAge && (far < 0n ? -far : far) * 5_000n <= reading.priceE6)
       return last.length === 0 || (await send(what, last)).kind !== "refused";
-    const { groups } = await pythPostGroups({ payer: payer.publicKey, update: reading.update, feeds: [f.feedId], seed,
-      scratchState: classifyPythScratch(left) });
+    const groups = await postSteps(payer.publicKey, f.feedId, reading.update, seed, classifyPythScratch(left));
     const end = groups[groups.length - 1];
     if (legacyTxSize(payer.publicKey, [...end, ...last]) <= MAX_TX_BYTES) end.push(...last); else groups.push(last);
     if (!live && groups.length > 1) { // the later ones need the first ones on chain

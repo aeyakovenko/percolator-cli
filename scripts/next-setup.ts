@@ -19,7 +19,6 @@ import * as fs from "fs";
 import * as path from "path";
 import { assertCluster, manifestCluster } from "../src/lean/cluster.js";
 import { errText, maskSecrets } from "../src/lean/mask.js";
-import { derivePythPriceFeedAccount } from "../src/lean/pyth.js";
 import * as adapter from "../src/next/adapter.js";
 import { attempt } from "../src/next/chain.js";
 import * as core from "../src/next/core.js";
@@ -27,6 +26,7 @@ import * as insurance from "../src/next/insurance.js";
 import { initPropAmm } from "../src/next/prop-amm.js";
 import * as rec from "../src/next/records.js";
 import * as reward from "../src/next/reward.js";
+import { feedAccount } from "../src/next/feed.js";
 import { faults, maxOiAt, type Settings, type Waits } from "../src/next/round.js";
 import { TOKEN_PROGRAM } from "../src/next/wire.js";
 
@@ -96,7 +96,7 @@ async function main() {
   const markets: object[] = [], listed: { id: bigint; adapter: PublicKey }[] = [];
   for (const { symbol, feedId: id, maxOi } of plan.markets as { symbol: string; feedId: string; maxOi: bigint }[]) {
     const [market, oracle, config, quoteVault, escrow] = ["market", "adapter", "reward", "quote-vault", "escrow"].map((n) => key(`${symbol}.${n}`));
-    const feedId = Buffer.from(id.replace(/^0x/, ""), "hex"), feed = derivePythPriceFeedAccount(0, feedId);
+    const feedId = Buffer.from(id.replace(/^0x/, ""), "hex"), feed = feedAccount(feedId);
     const pool = (kind: insurance.PoolKind, w: Waits): insurance.PoolKeys =>
       ({ program: P.insurance, kind, market: market.publicKey, pool: insurance.poolOf(P.insurance, kind, market.publicKey, w.cooldown, w.delay) });
     const pools = { insurance: pool("insurance", settings.pools.insurance), buffer: pool("buffer", settings.pools.buffer) };
