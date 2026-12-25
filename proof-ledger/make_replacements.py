@@ -5440,6 +5440,9 @@ _now("TypedCompanionStrengthened.matcher_match_binds_allowed_and_notional_spread
 # --- 86ecaae: 40 rows read again, no verdict changed. The entries of governance, incentives and Core moved to their Program modules (lean-svm#251),
 # compared line by line; the eight places are asked through the SDK's `Query.shared` and the unused words of a new portfolio are cleared with
 # `putZeroWords`. No handler and no promise changed. New bytes for Core: round 17 runs the bytes of 8b22ba2.
+# --- 19ed297: 11 rows of the reward program and governance read again, no verdict changed (lean-svm 08d64ff0, #477). Stronger: a realm's vault is
+# never frozen, and NeverStuck and BidsInOrder no longer assume that the escrow is not frozen or that the target mint is live with lamports; it is
+# proved along the history. In return Reward's `Backed` starts, as `Reached` does, on a chain where every account has lamports, as on Solana.
 R = list({r[0]: r for r in R}.values())  # a later add() for the same row overrides an earlier one (re-reviews)
 # The theorems that each row named so far. A row that names fewer now is printed: when a sentence moves, a citation by page and line finds
 # nothing, and the row would stand without its theorem.
