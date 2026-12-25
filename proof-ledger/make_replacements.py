@@ -5443,6 +5443,8 @@ _now("TypedCompanionStrengthened.matcher_match_binds_allowed_and_notional_spread
 # --- 19ed297: 11 rows of the reward program and governance read again, no verdict changed (lean-svm 08d64ff0, #477). Stronger: a realm's vault is
 # never frozen, and NeverStuck and BidsInOrder no longer assume that the escrow is not frozen or that the target mint is live with lamports; it is
 # proved along the history. In return Reward's `Backed` starts, as `Reached` does, on a chain where every account has lamports, as on Solana.
+# --- 5bf0b33: 3 rows read again, no verdict changed. They name the list of Core's sentences over histories, which has one more: Headline 4i,
+# AQuickKeeperSavesTheBuffer (#450). No other sentence and no program changed.
 R = list({r[0]: r for r in R}.values())  # a later add() for the same row overrides an earlier one (re-reviews)
 # The theorems that each row named so far. A row that names fewer now is printed: when a sentence moves, a citation by page and line finds
 # nothing, and the row would stand without its theorem.
