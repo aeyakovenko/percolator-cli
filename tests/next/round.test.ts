@@ -8,7 +8,7 @@ const good = (): Settings => ({
   pools: { insurance: { cooldown: 2_800n, delay: 2_800n }, buffer: { cooldown: 0n, delay: 2_800n } },
   feed: { maxFeedAge: 60n, maxConfBps: 100n },
   reward: { epochSlots: 54_000n, minBatch: 1n, rate: 100n, lowestRate: 1n },
-  amm: { paused: false, halfSpreadBps: 4n, impactBps: 2n, maxFillQty: 10n ** 8n, maxAge: 15n, maxConfBps: 50n },
+  amm: { paused: false, halfSpreadBps: 4n, impactBps: 2n, maxFillQty: 10n ** 8n, maxAge: 15n, maxConfBps: 50n, staleCentiBps: 50n },
 });
 type Change = (s: Settings) => void;
 

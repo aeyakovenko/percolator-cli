@@ -21,7 +21,7 @@ import * as rec from "../../src/next/records.js";
 import { tending } from "../../src/next/tend.js";
 import { TOKEN_PROGRAM, call, read as reads, signs, u64, u8, write } from "../../src/next/wire.js";
 
-const USD = 1_000_000n, COIN = 1_000_000n, SPREAD = 4n, FILL = 300_000n, STEP = 75n, POT = 100n * USD;
+const USD = 1_000_000n, COIN = 1_000_000n, SPREAD = 4n, STALE = 50n, FILL = 300_000n, STEP = 75n, POT = 100n * USD;
 const programs = JSON.parse(fs.readFileSync(process.argv[2], "utf8")) as Record<string, string>;
 const conn = new Connection(process.env.RPC_URL!, "confirmed");
 const payer = Keypair.fromSecretKey(Uint8Array.from(JSON.parse(fs.readFileSync(process.env.PAYER_KEY!, "utf8")))), me = payer.publicKey;
@@ -120,7 +120,7 @@ async function main() {
   const [btc, eth] = feeds.map((f) => f.source.latest()!.priceE6);
   await must("first prices", [price(K.X, btc), price(K.Y, eth)]);
   await must("AMM", [await empty(K.context, rec.PROP_AMM_SIZE, AMM), initPropAmm(AMM, K.context.publicKey, K.makerOwner.publicKey,
-    { paused: false, halfSpreadBps: SPREAD, impactBps: 2n, maxFillQty: FILL, maxAge: 15n, maxConfBps: 100n }, ORACLE,
+    { paused: false, halfSpreadBps: SPREAD, impactBps: 2n, maxFillQty: FILL, maxAge: 15n, maxConfBps: 100n, staleCentiBps: STALE }, ORACLE,
       [1n, 2n].map((id, i) => ({ id, adapter: [K.adapterX, K.adapterY][i].publicKey })))], [K.context, K.makerOwner]);
   const owners = { maker: K.makerOwner, taker: payer, risky: K.trader, broke: K.trader, stays: K.trader };
   const money = { maker: 3_000n, taker: 2_000n, risky: 100n, broke: 100n, stays: 100n };
@@ -129,20 +129,24 @@ async function main() {
     core.depositCollateral(d, K[n].publicKey, me, tokens, money[n as keyof typeof money] * USD)], [K[n], owner]);
 
   log("== the mark lags behind the real price");
+  const refused = async (what: string, steps: TransactionInstruction[]) =>
+    assert.equal((await send(what, steps, [K.trader])).kind, "refused", `${what} has to be refused`);
+  await refused("without a real price", (await order(K.stays, K.X, true, [])).steps);
+  await refused("with the price of the other market", (await order(K.stays, K.X, true, await shown(K.Y.publicKey))).steps);
   await position(K.stays, K.X, inCoins(100n, btc));
   await pricesTo(new Map([[K.X, (btc * 99n) / 100n]]));
   for (const takerBuys of [true, false]) {
     const o = await order(K.stays, K.X, takerBuys, await shown(K.X.publicKey));
     await must(takerBuys ? "buys" : "sells", o.steps, [K.trader]);
     const context = (await conn.getAccountInfo(K.context.publicKey, "confirmed"))!.data;
-    const paid = context.readBigUInt64LE(16), real = context.readBigUInt64LE(576);
+    const paid = context.readBigUInt64LE(16), real = context.readBigUInt64LE(584);
     log(`mark ${o.mark}, real ${real}, ${takerBuys ? "bought" : "sold"} at ${paid}`);
-    assert.equal(paid, takerBuys ? real + (o.mark * SPREAD) / 10_000n : o.mark - (o.mark * SPREAD) / 10_000n);
+    // the age is that of the trade's own slot, so only its limits are known here: 0 to 15 seconds
+    const off = takerBuys ? paid - real : o.mark - paid, at = (age: bigint) => (o.mark * (100n * SPREAD + STALE * age)) / 1_000_000n;
+    assert.ok(off >= at(0n) && off <= at(15n), `${off} is not a spread of a price 0 to 15 seconds old`);
   }
-  const refused = async (what: string, steps: TransactionInstruction[]) =>
-    assert.equal((await send(what, steps, [K.trader])).kind, "refused", `${what} has to be refused`);
-  await refused("without a real price", (await order(K.stays, K.X, true, [])).steps);
-  await refused("with the price of the other market", (await order(K.stays, K.X, true, await shown(K.Y.publicKey))).steps);
+  await new Promise((r) => setTimeout(r, 60_000));
+  await refused("with a real price that is too old", (await order(K.stays, K.X, true, [])).steps);
   await pricesTo(new Map([[K.X, (btc * 97n) / 100n]]));
   await refused("a buy while the real price is outside the band", (await order(K.stays, K.X, true, await shown(K.X.publicKey))).steps);
   await must("a sale there", (await order(K.stays, K.X, false, await shown(K.X.publicKey))).steps, [K.trader]);
