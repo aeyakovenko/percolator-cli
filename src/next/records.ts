@@ -112,12 +112,12 @@ export const readReceipt = reader("INSR", RECEIPT);
 // ---- the reward program ----
 
 export const REWARD = {
-  pdaBump: ["u8", 4], reserved: ["u8", 5], quoteDecimals: ["u8", 6], reserved2: ["u8", 7],
+  pdaBump: ["u8", 4], quoteDecimals: ["u8", 5], reserved: ["u16", 6],
   percProg: ["pubkey", 8], dex: ["pubkey", 40], market: ["pubkey", 72], quoteMint: ["pubkey", 104],
   quoteVault: ["pubkey", 136], targetMint: ["pubkey", 168], targetEscrow: ["pubkey", 200],
-  targetTokProg: ["pubkey", 232], activeEpochAcc: ["pubkey", 264], epochSlots: ["u64", 296], minBatch: ["u64", 304],
-  rate: ["u64", 312], activeEpochId: ["u64", 320], activeQuote: ["u64", 328], rollover: ["u64", 336],
-  pendingClaims: ["u64", 344], marketId: ["u64", 352], minRate: ["u64", 360],
+  activeEpochAcc: ["pubkey", 232], epochSlots: ["u64", 264], minBatch: ["u64", 272],
+  rate: ["u64", 280], activeEpochId: ["u64", 288], activeQuote: ["u64", 296], rollover: ["u64", 304],
+  pendingClaims: ["u64", 312], marketId: ["u64", 320], minRate: ["u64", 328],
 } as const satisfies Table;
 export type Reward = Decoded<typeof REWARD>;
 export const REWARD_SIZE = sizeOf(REWARD);

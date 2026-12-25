@@ -32,5 +32,5 @@ for (const [file, tables] of Object.entries(FILES)) {
 
 test("the sizes that the pages name", () => {
   assert.deepEqual([rec.sizeOf(rec.POOL), rec.RECEIPT_SIZE, rec.REWARD_SIZE, rec.EPOCH_SIZE, rec.BID_SIZE, rec.PROP_AMM_SIZE],
-    [168, 128, 368, 96, 120, 272]);
+    [168, 128, 336, 96, 120, 272]);
 });
