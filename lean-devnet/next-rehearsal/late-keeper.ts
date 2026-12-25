@@ -10,7 +10,7 @@ import assert from "node:assert/strict";
 import * as fs from "fs";
 import { assertCluster } from "../../src/lean/cluster.js";
 import { errText, maskSecrets } from "../../src/lean/mask.js";
-import { attempt, caughtUp, readAll, type Seen } from "../../src/next/chain.js";
+import { attempt, readAll, type Seen } from "../../src/next/chain.js";
 import * as adapter from "../../src/next/adapter.js";
 import * as core from "../../src/next/core.js";
 import { feedAccount, feedsOf, type Feed } from "../../src/next/feed.js";
@@ -43,7 +43,7 @@ async function must(what: string, steps: TransactionInstruction[], signers: Keyp
   const o = await send(what, steps, signers);
   if (o.kind !== "sent") throw new Error(`${what} was refused`);
 }
-const read = () => caughtUp(() => readAll(conn, P, keys, ours || undefined));
+const read = () => readAll(conn, P, keys, ours || undefined);
 const empty = async (k: Keypair, space: number, programId: PublicKey) => SystemProgram.createAccount({
   fromPubkey: me, newAccountPubkey: k.publicKey, space, programId, lamports: await conn.getMinimumBalanceForRentExemption(space) });
 const place = (seen: Seen, k: Keypair) => seen.portfolios.find((p) => p.key.equals(k.publicKey))!;

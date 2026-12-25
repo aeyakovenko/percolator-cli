@@ -1,0 +1,64 @@
+{
+  "cluster": "mainnet",
+  "core": "5wKJyhyfQg7gWXkk6s8pMCCLBAFwzXJgsDNozaDDsGcp",
+  "insurance": "Gd4tR9tp52ytHpZBmFUWQtKpRmBeNvzs6hj1tJfAWEMd",
+  "reward": "9rTjz8B1BMDeppTZprA8NPGUEL5oNWex7D7drwd4XZez",
+  "oracleAdapter": "9Lcm7g1dEnyxr1d2LMoaKiU98tMZfBLhHwAiYfTERn1D",
+  "propAmm": "4WTUSzX5NFGt2v7vwQhrhBCjHSN8C9vWdXFrNQR5NFmR",
+  "dex": "EihABDRHvU5LT32tdUQ1cTHBJAzA7JjwbZpzuX3XZWFn",
+  "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+  "vault": "5fiD8HZDYPCJAzj3uZ4Hqnt4GDV2fGYn4m52GQCj23zz",
+  "targetMint": "So11111111111111111111111111111111111111112",
+  "isWrappedSol": true,
+  "markets": [
+    {
+      "symbol": "BTC",
+      "market": "CxAoBc5mTAE3VcUx5ZryAwkXLX7zf2GBkcBiqyR9Nt8w",
+      "adapter": "6VLPtQZaJqsqMeP1QGwxjhEWXcKgDDVQkL3ZxxLXCpGg",
+      "feedId": "e62df6c8b4a85fe1a67db44dc12de5db330f7ac66b72dc658afedf0f4a415b43",
+      "reward": "EkCaC3X9mJvNvJFZ45wgh1G5FnW8XuCQEQTwWF194agm",
+      "quoteVault": "F8jd2ZudHXVNYFC694UP2WYLnMpA6ojw8JNrGdTL8Meu",
+      "escrow": "7Rt5xHHfJcE2orXGcztgLNfGtGdVPo3jS1UHbhxXM66d",
+      "insurancePool": "J7ZQ9jJCm24LekawJW2Qc4q5js8s59Pf77Qh5bcYjib4",
+      "bufferPool": "2J7cABMLpN1RCB2xk7ZyNU5c7eWN6BLwg8jWGqe2PjXL"
+    },
+    {
+      "symbol": "ETH",
+      "market": "8iK7WHxgPLoRr5w8WvQ3JTBGDYvhTk4L8LDqm7rcsfFk",
+      "adapter": "4UKpMgaaCJR3mSfuK7tbB54vtdW2KsA8YP9nQvx6NdWk",
+      "feedId": "ff61491a931112ddf1bd8147cd1b641375f79f5825126d665480874634fd0ace",
+      "reward": "53gt4ED5EmRhntZ8iZYNvCbi7iJct2A8ZxfsgmuSBxkr",
+      "quoteVault": "EZ9HLFCeZrGFKQFMFovu3rdYKWLrq4aKTXnZRpVY3eKN",
+      "escrow": "9gFXt9isbrbWztwHUFKe4yWmZXVQJC3BKSCgPxM5mEBd",
+      "insurancePool": "Bmf9bGAttVm8mQgoRMpzaN46hwGhtbh6dzvUuDk8mxVY",
+      "bufferPool": "4tykzQeecrd7xAEyK1yNke4jNyqM4aaaAnjCeWhonNhN"
+    }
+  ],
+  "ammContext": "3df1yu6bS8EbKGPo259Sk9uiEmF4jStMmm2uk7cB1Fqu",
+  "maker": "G8oHVXDFBgr4KzJo8xUsCZ8yCK7HKkpGnjPz2Epr4VMD",
+  "takers": [
+    "5cX3B9HVNdiTViB32JpfVoyWpU9v6gn5MhhbUt5qXeCp"
+  ],
+  "owner": "A3Mu2nQdjJXhJkuUDBbF2BdvgDs5KodNE9XsetXNMrCK",
+  "traders": [
+    {
+      "portfolio": "AR4X6d2ixxLVp9uG8juicPkZ22RS3LxkSpeXfzhxaKuY",
+      "positions": {
+        "BTC": "59098",
+        "ETH": "-1864010"
+      }
+    },
+    {
+      "portfolio": "8wbJ6rWi6oNMd4jk33YTLBLzCHRTT3BzqpVYeR8t5aQw",
+      "positions": {
+        "BTC": "-5477"
+      }
+    },
+    {
+      "portfolio": "6v5LYV7jQ5hKASsCjVwUwvrfVuwxTFQRfqSSx2rAVKam",
+      "positions": {
+        "ETH": "172753"
+      }
+    }
+  ]
+}

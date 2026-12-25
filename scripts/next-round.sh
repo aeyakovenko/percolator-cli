@@ -6,6 +6,7 @@
 #   next-round.sh late               devnet: a late keeper and the end of two markets, in a DEX of its own
 #   next-round.sh fund keeper|trader-owner <SOL>   SOL for a key that pays fees
 #   next-round.sh keeper start|stop|once
+#   next-round.sh check              does the money add up, and how do the portfolios stand?
 #   next-round.sh burn               removes the upgrade keys, for ever, after the bytes on the chain are checked again
 # On mainnet nothing is sent without CONFIRM_MAINNET=yes. The output is masked and kept in the state directory.
 # The RPC is always Helius, made here from ~/.helius.
@@ -36,7 +37,7 @@ same() {
   cmp -n "$(stat -c %s "$2")" "$got" "$2" && [ "$(tail -c +$(($(stat -c %s "$2") + 1)) "$got" | tr -d '\0' | wc -c)" = 0 ]
 }
 CMD=$1; shift
-case "$CMD $*" in deploy*|burn*|fund*|*--live*|"keeper start"*) sends ;; esac
+case "$CMD $*" in deploy*|burn*|fund*|*--live*|"keeper start"*|"keeper keep"*) sends ;; esac
 case "$CMD" in
   deploy)
     (cd "$FROZEN" && sha256sum -c CERTIFIED)
@@ -58,6 +59,7 @@ case "$CMD" in
     run scripts/next-prepare.ts "$ROUND" "$STATE/programs.json" ;;
   setup) run scripts/next-setup.ts "$ROUND" "$@" ;;
   trade) TRADER_KEY="$KEYS/trader-owner.json" run scripts/next-trade.ts "$DEP" "$@" ;;
+  check) run scripts/next-check.ts "$DEP" ;;
   exit) run scripts/next-exit.ts "$DEP" "$@" ;;
   late) [ "$CLUSTER" = devnet ] || { echo "devnet only"; exit 1; }
     run lean-devnet/next-rehearsal/late-keeper.ts "$STATE/programs.json" ;;
@@ -67,10 +69,14 @@ case "$CMD" in
     export KEEPER_KEY="$KEYS/keeper.json"
     case "$1" in
       once) run scripts/next-keeper.ts "$DEP" --once "${@:2}" ;;
-      start) [ ! -f "$STATE/keeper.pid" ] || { echo "stop it first"; exit 1; }
+      start|keep) # `keep` is for cron: it starts a keeper that is gone, but not one that was stopped by hand
+        [ "$1" = start ] || [ ! -f "$STATE/keeper.stopped" ] || exit 0
+        if [ -f "$STATE/keeper.pid" ] && grep -qs next-keeper "/proc/$(cat "$STATE/keeper.pid")/cmdline"; then
+          [ "$1" = keep ] || echo "it runs already"; exit 0; fi
+        [ ! -f "$STATE/keeper.stopped" ] || mv "$STATE/keeper.stopped" "$STATE/keeper.last-pid"
         setsid nohup node --import tsx scripts/next-keeper.ts "$DEP" --live >> "$STATE/keeper.log" 2>&1 < /dev/null &
         echo $! > "$STATE/keeper.pid" ;;
-      stop) kill "$(cat "$STATE/keeper.pid")"; mv "$STATE/keeper.pid" "$STATE/keeper.last-pid" ;;
+      stop) kill "$(cat "$STATE/keeper.pid")"; mv "$STATE/keeper.pid" "$STATE/keeper.stopped" ;;
     esac ;;
   burn)
     for p in $PROGRAMS; do

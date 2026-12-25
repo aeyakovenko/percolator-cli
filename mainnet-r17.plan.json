@@ -1,0 +1,98 @@
+{
+  "cluster": "mainnet",
+  "core": "5wKJyhyfQg7gWXkk6s8pMCCLBAFwzXJgsDNozaDDsGcp",
+  "insurance": "Gd4tR9tp52ytHpZBmFUWQtKpRmBeNvzs6hj1tJfAWEMd",
+  "reward": "9rTjz8B1BMDeppTZprA8NPGUEL5oNWex7D7drwd4XZez",
+  "oracleAdapter": "9Lcm7g1dEnyxr1d2LMoaKiU98tMZfBLhHwAiYfTERn1D",
+  "propAmm": "4WTUSzX5NFGt2v7vwQhrhBCjHSN8C9vWdXFrNQR5NFmR",
+  "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+  "targetMint": "So11111111111111111111111111111111111111112",
+  "allowFreeze": true,
+  "settings": {
+    "terms": {
+      "imBps": "500",
+      "mmBps": "250",
+      "liqFeeBps": "50",
+      "tradeFeeBps": "2",
+      "maxMoveBps": "5",
+      "maxStaleness": "9000",
+      "minMm": "1000000",
+      "maxFrontBps": "5000",
+      "fundCapBps": 5,
+      "fundFadeSlots": 18000
+    },
+    "pools": {
+      "insurance": {
+        "cooldown": "2800",
+        "delay": "2800"
+      },
+      "buffer": {
+        "cooldown": "2800",
+        "delay": "2800"
+      }
+    },
+    "feed": {
+      "maxFeedAge": "60",
+      "maxConfBps": "100"
+    },
+    "reward": {
+      "epochSlots": "9000",
+      "minBatch": "1000000",
+      "rate": "16305234",
+      "lowestRate": "163052"
+    },
+    "amm": {
+      "paused": false,
+      "halfSpreadBps": "4",
+      "impactBps": "2",
+      "maxFillQty": "100000",
+      "maxAge": "15",
+      "maxConfBps": "50",
+      "staleCentiBps": "50"
+    }
+  },
+  "markets": [
+    {
+      "symbol": "BTC",
+      "feedId": "e62df6c8b4a85fe1a67db44dc12de5db330f7ac66b72dc658afedf0f4a415b43",
+      "price": "49295750000",
+      "maxOi": "507143"
+    },
+    {
+      "symbol": "ETH",
+      "feedId": "ff61491a931112ddf1bd8147cd1b641375f79f5825126d665480874634fd0ace",
+      "price": "1562920000",
+      "maxOi": "15995700"
+    }
+  ],
+  "money": {
+    "maker": "3560700000",
+    "keeper": "440000000",
+    "insurance": "647400000",
+    "buffer": "647400000"
+  },
+  "traders": [
+    {
+      "name": "both",
+      "money": "323700000",
+      "positions": {
+        "BTC": "59098",
+        "ETH": "-1864010"
+      }
+    },
+    {
+      "name": "btc",
+      "money": "15000000",
+      "positions": {
+        "BTC": "-5477"
+      }
+    },
+    {
+      "name": "eth",
+      "money": "15000000",
+      "positions": {
+        "ETH": "172753"
+      }
+    }
+  ]
+}

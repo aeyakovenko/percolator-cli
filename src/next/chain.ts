@@ -23,7 +23,7 @@ export async function findAll(conn: Connection, program: PublicKey, dex: PublicK
 export async function readAll(conn: Connection, program: PublicKey, keys: PublicKey[], minContextSlot?: number): Promise<Seen> {
   const batches = Array.from({ length: Math.ceil(keys.length / BATCH) }, (_, i) => keys.slice(i * BATCH, (i + 1) * BATCH));
   const answers = await Promise.all(batches.map((b) =>
-    conn.getMultipleAccountsInfoAndContext(b, { commitment: "confirmed", minContextSlot })));
+    caughtUp(() => conn.getMultipleAccountsInfoAndContext(b, { commitment: "confirmed", minContextSlot }))));
   const seen: Seen = { slot: 0n, markets: new Map(), portfolios: [] };
   answers.forEach(({ context, value }, i) => {
     if (BigInt(context.slot) > seen.slot) seen.slot = BigInt(context.slot);

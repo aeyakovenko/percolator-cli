@@ -13,7 +13,7 @@ import * as fs from "fs";
 import * as path from "path";
 import { assertCluster, manifestCluster } from "../src/lean/cluster.js";
 import { errText, maskSecrets } from "../src/lean/mask.js";
-import { attempt, findAll, readAll } from "../src/next/chain.js";
+import { attempt, caughtUp, findAll, readAll } from "../src/next/chain.js";
 import * as core from "../src/next/core.js";
 import { isFlat, receiptStep } from "../src/next/exit.js";
 import * as insurance from "../src/next/insurance.js";
@@ -66,8 +66,8 @@ async function receipt(m: { symbol: string; market: string }, kind: insurance.Po
   const at = key(`${m.symbol}.${kind}-receipt`).publicKey, name = `${m.symbol} ${kind} shares`;
   const p: insurance.PoolKeys = { program: pub(plan.insurance), kind, pool: poolKey, market: pub(m.market) };
   for (;;) {
-    const { context, value: [r, pool, market] } = await conn.getMultipleAccountsInfoAndContext([at, p.pool, p.market],
-      { commitment: "confirmed", minContextSlot: ours });
+    const { context, value: [r, pool, market] } = await caughtUp(() => conn.getMultipleAccountsInfoAndContext([at, p.pool, p.market],
+      { commitment: "confirmed", minContextSlot: ours }));
     if (!r) return; // closed
     if (!pool || !market) throw new Error(`${name}: the pool or the market is not there`);
     const step = receiptStep(rec.readReceipt(r.data), rec.readPool(pool.data), rec.readMarket(market.data), BigInt(context.slot));

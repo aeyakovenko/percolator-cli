@@ -20,7 +20,7 @@ import * as path from "path";
 import { assertCluster, manifestCluster } from "../src/lean/cluster.js";
 import { errText, maskSecrets } from "../src/lean/mask.js";
 import * as adapter from "../src/next/adapter.js";
-import { attempt } from "../src/next/chain.js";
+import { attempt, caughtUp } from "../src/next/chain.js";
 import * as core from "../src/next/core.js";
 import * as insurance from "../src/next/insurance.js";
 import { initPropAmm } from "../src/next/prop-amm.js";
@@ -67,7 +67,7 @@ function key(name: string): Keypair {
 let ours = 0;
 /** Sends the steps, unless `made` is there already. A refusal ends the setup: later steps need this one. */
 async function step(what: string, made: PublicKey, build: () => Promise<TransactionInstruction[]>, signers: Keypair[] = []) {
-  const { value } = await conn.getAccountInfoAndContext(made, { commitment: "confirmed", minContextSlot: ours });
+  const { value } = await caughtUp(() => conn.getAccountInfoAndContext(made, { commitment: "confirmed", minContextSlot: ours }));
   if (value) return;
   if (!LIVE) { log(`missing: ${what}`); return; }
   const o = await attempt(conn, payer, await build(), { live: true, signers, minContextSlot: ours });
@@ -132,7 +132,7 @@ async function main() {
       reward.initReward(r, d, settings.reward),
     ], [config, quoteVault, escrow]);
 
-    const { value: made } = await conn.getAccountInfoAndContext(market.publicKey, { commitment: "confirmed", minContextSlot: ours });
+    const { value: made } = await caughtUp(() => conn.getAccountInfoAndContext(market.publicKey, { commitment: "confirmed", minContextSlot: ours }));
     if (made) listed.push({ id: rec.readMarket(made.data).marketId, adapter: oracle.publicKey });
     else if (LIVE) throw new Error(`${symbol}: its market was not found`); // the AMM's list of markets is for ever
     markets.push({ symbol, market: market.publicKey, adapter: oracle.publicKey, feedId: id, reward: r.config, quoteVault: r.quoteVault,
