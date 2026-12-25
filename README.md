@@ -39,7 +39,7 @@ The amounts are those of the start. The keeper's own portfolio [`5cX3B9HVNdiTViB
 |  |  |
 | --- | --- |
 | Money | USDC [`EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v`](https://explorer.solana.com/address/EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v) |
-| Initial and maintenance margin | 5% and 2.5%, so at most 20 times your money |
+| Initial and maintenance margin | 5% and 2.5%, so at most 20 times your money, or up to 40 times with gains that are not paid yet |
 | Trading fee | 0.02%, all of it to the reward auctions |
 | Liquidation fee | 0.5% |
 | Open positions | at most 0.507 BTC and 15.996 ETH on each side, about $25,000 at the start |
@@ -95,8 +95,8 @@ program's bytes, followed by zeros; without them the hash is the one above. Thes
 - **Gains.** A winner is paid from what losers have paid in. Insurance can lend the rest, up to the market's limit.
 - **At risk.** Whoever is short of the maintenance margin can be taken over by anybody who has the money for the position, and pays the
   liquidation fee. It can be done with borrowed money, in one transaction.
-- **Broke.** If a position is worth less than nothing, the market's buffer pays first, and then the other side of the market. A market whose
-  buffer is used up ends.
+- **Broke.** If a position is worth less than nothing, the market's buffer pays first, and then the other side of the market. A market ends if
+  that uses up its buffer, or if it takes almost all contracts off a side (fewer than one in a thousand are left).
 - **Pools.** Insurance and buffer belong to those who paid in, by shares. Nobody can take out the shares of another.
 - **Funding.** Core computes it from the prices of the trades. Nobody passes it in.
 - **The end of a market.** Without a price for long enough, anybody can end it. Everybody is then paid at the last price.

@@ -40,7 +40,7 @@ const prizes = table(["What", "How much", "Account"],
 
 const conditions = table(["", ""],
   ["Money", `USDC ${key(dep.mint)}`],
-  ["Initial and maintenance margin", `${pct(terms.imBps)} and ${pct(terms.mmBps)}, so at most ${10_000 / Number(terms.imBps)} times your money`],
+  ["Initial and maintenance margin", `${pct(terms.imBps)} and ${pct(terms.mmBps)}, so at most ${10_000 / Number(terms.imBps)} times your money, or up to ${10_000 / Number(terms.mmBps)} times with gains that are not paid yet`],
   ["Trading fee", `${pct(terms.tradeFeeBps)}, all of it to the reward auctions`],
   ["Liquidation fee", pct(terms.liqFeeBps)],
   ["Open positions", `at most ${(plan.markets as { symbol: string; maxOi: string }[]).map((m) => `${(Number(m.maxOi) / 1e6).toFixed(3)} ${m.symbol}`).join(" and ")} on each side, about $25,000 at the start`],
