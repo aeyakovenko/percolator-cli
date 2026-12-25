@@ -54,4 +54,4 @@ async function main() {
   fs.writeFileSync(out, JSON.stringify(plan, null, 2) + "\n");
   console.log(`plan written; BTC ${btc}, ETH ${eth}, SOL ${sol}, starting rate ${rate}`);
 }
-main().catch((e) => { console.error(String(e).replace(/api-key=[^\s"&]+/g, "api-key=***")); process.exit(1); });
+main().then(() => process.exit(0)).catch((e) => { console.error(String(e).replace(/api-key=[^\s"&]+/g, "api-key=***")); process.exit(1); });

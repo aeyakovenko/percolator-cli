@@ -91,4 +91,4 @@ async function main() {
   }
   log(waiting === 0 ? "everything is out" : `${waiting} thing(s) are left: run it again`);
 }
-main().catch((e) => { log(`FAILED: ${errText(e)}`); process.exit(1); });
+main().then(() => process.exit(0)).catch((e) => { log(`FAILED: ${errText(e)}`); process.exit(1); });

@@ -88,4 +88,4 @@ async function main() {
     default: throw new Error(`there is no step ${what}`);
   }
 }
-main().catch((e) => { log(`FAILED: ${errText(e)}`); process.exit(1); });
+main().then(() => process.exit(0)).catch((e) => { log(`FAILED: ${errText(e)}`); process.exit(1); });

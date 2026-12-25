@@ -163,4 +163,4 @@ async function main() {
   }, null, 2) + "\n");
   log(`written: ${out}`);
 }
-main().catch((e) => { log(`FAILED: ${errText(e)}`); process.exit(1); });
+main().then(() => process.exit(0)).catch((e) => { log(`FAILED: ${errText(e)}`); process.exit(1); });
