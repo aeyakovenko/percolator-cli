@@ -5448,6 +5448,27 @@ _now("TypedCompanionStrengthened.matcher_match_binds_allowed_and_notional_spread
 # --- 20aab80: 5 rows read again, verdicts kept (lean-svm f047c161). The certified ELF theorems of Core, governance, insurance and incentives take
 # one premise more, `EndAccepted`: Solana accepts the owners and lengths that the run leaves (lean-svm#180, #209). The model's steps now ask it,
 # and these theorems start from a run of the program alone. Each statement is otherwise unchanged. No run that lands on chain is excluded.
+# --- 8c08a6a: 21 rows read again (6a10bd1 deleted every Percolator/Verify/TypedCertified*.lean: no theorem here ties a promise to the program bytes;
+# that is lean-svm#173, by the owner's decision that the byte proof belongs in lean-svm). The sentences of the Lean programs that stand are named.
+_GONE = "8c08a6a: the theorem about the certified ELF is deleted (6a10bd1); "
+for _o, _n in (
+        ("TypedCertifiedCore.certified_core_chain_step_preserves_globalInv", ["Percolator.Core.Proofs.Never.staysSane", "Percolator.Core.Proofs.Never.recordsFollowTheVault"]),
+        ("TypedCertifiedEwmaOracle.certified_ewmaOracle_crank_sound", ["Percolator.Oracles.Proofs.EwmaCrankReal.promises"]),
+        ("TypedCertifiedEwmaOracle.certified_ewmaOracle_init_pins_authorities", ["Percolator.Oracles.Proofs.EwmaInit.whoCan", "Percolator.Oracles.Proofs.EwmaInit.effect"]),
+        ("TypedCertifiedLimitMatcher.certified_limitMatcher_cancel_clears_slot", ["def:Percolator.LimitBook.Audit.Cancel.Effect", "Percolator.LimitBook.Proofs.cancel_both"]),
+        ("TypedCertifiedOracleAdapter.certified_oracleAdapter_crank_sound", ["Percolator.Oracles.Proofs.AdapterCrankPromises.whoCan"]),
+        ("TypedCertifiedOracleAdapter.certified_oracleAdapter_init_sound", ["Percolator.Oracles.Proofs.AdapterInit.effect"]),
+        ("TypedCertifiedRewardModule.certified_rewardModule_claim_payment_exists", ["Percolator.Reward.Proofs.ClaimQuote.works", "Percolator.Reward.Proofs.ClaimQuote.tokensArrive"])):
+    add(_o, _n, "WEAKER", _GONE + "the sentence holds of the Lean program only")
+for _o in ("TypedCertifiedCore.certified_core_refines_dispatch_ok", "TypedCertifiedCore.certified_core_refines_dispatch_err"):
+    add(_o, [], "LOST", _GONE + "the row was the step from the Lean program to the bytes itself (lean-svm#173)")
+add("TypedEntrypointDispatch.core_entrypoint_protocol", ["Percolator.Core.Proofs.Never.staysSane", "Percolator.Core.Proofs.Never.recordsFollowTheVault"],
+    "EQUIVALENT", "8c08a6a: speaks of the Lean program; the bundle `historySentences` went with the certified file, the sentences it collected stand")
+for _o in ("TypedCertifiedCore.entry_ok_iff", "TypedCertifiedEwmaOracle.entry_ok_iff", "TypedCertifiedGovernanceModule.entry_ok_iff",
+           "TypedCertifiedIncentivesModule.entry_ok_iff", "TypedCertifiedInsuranceModule.entry_ok_iff", "TypedCertifiedLimitMatcher.entry_ok_iff",
+           "TypedCertifiedMatcher.entry_ok_iff", "TypedCertifiedOracleAdapter.entry_ok_iff", "TypedCertifiedRewardModule.entry_ok_iff",
+           "TypedEntrypointDispatch.entry_ok_iff", "TypedChainComposition.typed_of_exec"):
+    add(_o, [], "MODEL-DROPPED", "8c08a6a: internal step between a run and a proof, no user promise; deleted with the certified files (6a10bd1)")
 R = list({r[0]: r for r in R}.values())  # a later add() for the same row overrides an earlier one (re-reviews)
 # The theorems that each row named so far. A row that names fewer now is printed: when a sentence moves, a citation by page and line finds
 # nothing, and the row would stand without its theorem.
