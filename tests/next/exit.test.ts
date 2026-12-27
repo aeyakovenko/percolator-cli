@@ -29,3 +29,15 @@ test("a closed position with an unpaid gain still keeps a portfolio open", () =>
   assert.ok(isFlat(portfolio(1, 5n, []).value));
   assert.ok(!isFlat(portfolio(1, 5n, [leg(market(), LONG, 1n)]).value) && !isFlat(portfolio(1, 5n, [leg(market(), 0, 0n, { posPnl: 1n })]).value));
 });
+
+test("money that comes in after the request does not raise what is asked for, and one unit can be taken", () => {
+  const slow = (over: Partial<rec.Pool> = {}): rec.Pool => ({ ...pool(1), withdrawDelaySlots: 5n, ...over });
+  const step = (buffer: bigint, exitCapPayout: bigint, p = slow()) =>
+    receiptStep(receipt({ ...waiting, exitCapPayout }), p, market({ buffer }), 10n);
+  assert.deepEqual(step(3_000n, 1_000n), { do: "withdraw", shares: 500n, leastPaid: 990n });
+  assert.deepEqual(step(1_000n, 1_000n), { do: "withdraw", shares: 500n, leastPaid: 495n }); // a loss since then
+  assert.deepEqual(step(2n, 1n), { do: "withdraw", shares: 500n, leastPaid: 1n });
+  assert.equal(step(2_000n, 0n).do, "wait");
+  // without a waiting time there was no request that could fix a limit
+  assert.deepEqual(step(2_000n, 0n, slow({ withdrawDelaySlots: 0n })), { do: "withdraw", shares: 500n, leastPaid: 990n });
+});

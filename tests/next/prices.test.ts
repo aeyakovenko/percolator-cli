@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { atPrice, isNearlyShort, wanted } from "../../src/next/prices.js";
-import type { Market, Portfolio } from "../../src/next/records.js";
+import type { Leg, Market, Portfolio } from "../../src/next/records.js";
 import type { At } from "../../src/next/keeper.js";
 import { COIN, K0, LONG, SHORT, USD, key, known, leg, market, portfolio } from "./world.js";
 
@@ -56,4 +56,14 @@ test("a gain in one market carries a loss in another, and both prices are wanted
     new Map([[M, BigInt(x * 1e6)], [M2, BigInt(y * 1e6)]]), 1001n, new Set()).keys()].sort();
   assert.deepEqual(wants(99, 99), []);
   assert.deepEqual(wants(99, 101), [M, M2].sort());
+});
+
+test("a loss in somebody else's market does not make us pay for prices, one that reaches ours does", () => {
+  const [ours, theirs] = [market({ lastOracleSlot: 1000n }), market({ lastOracleSlot: 1000n, marketId: 2n })];
+  const wants = (own: Leg, usd: number, other: Leg) =>
+    [...wanted([portfolio(10, 0n, [own, other])], known(ours, theirs), at(usd), 1001n, new Set()).values()];
+  const lost = leg(theirs, LONG, 10n, { lockedMm: 0n });
+  assert.deepEqual(wants(leg(ours, LONG, 10n), 100.5, lost), []);
+  assert.deepEqual(wants(leg(ours, LONG, 10n), 99.5, lost), ["somebody is short"]);
+  assert.deepEqual(wants(leg(ours, LONG, 10n, { lockedMm: 24n * USD }), 100.5, lost), ["somebody is short"]);
 });

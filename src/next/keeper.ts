@@ -51,9 +51,13 @@ export function payable(m: Market, gain: bigint): bigint {
   return m.totalPosPnl <= funds ? gain : max(m.realizedPool - (m.totalPosPnl - gain), 0n);
 }
 
-/** `Positions.UpToDate`: a refresh now would change nothing. */
-export function isUpToDate(p: Portfolio, markets: Markets): boolean {
+/**
+ * `Positions.UpToDate`: a refresh now would change nothing. With `ours`, nothing in these markets: whoever signs the
+ * prices of another market could otherwise make us refresh, and pay for it, as often as they like.
+ */
+export function isUpToDate(p: Portfolio, markets: Markets, ours?: ReadonlySet<string>): boolean {
   return p.legs.every((l) => {
+    if (ours && !ours.has(l.market.toBase58())) return true;
     const m = marketOf(markets, l);
     const isSettled = l.side === FLAT || (l.entryK === indexOf(l, m) &&
       l.cachedMm === marginNeeded(l, m, m.mmBps) && l.cachedIm === marginNeeded(l, m, m.imBps));
@@ -72,8 +76,8 @@ const unsettled = (p: Portfolio, markets: Markets) => p.legs.reduce((sum, l) => 
  * Everybody to refresh, the largest losers first: what they pay is what the winners are paid from. A winner can still
  * miss money that a later loser pays, so a visit asks again with the new accounts until nobody is left.
  */
-export function toRefresh(portfolios: At<Portfolio>[], markets: Markets): At<Portfolio>[] {
-  return portfolios.filter((p) => !isUpToDate(p.value, markets))
+export function toRefresh(portfolios: At<Portfolio>[], markets: Markets, ours?: ReadonlySet<string>): At<Portfolio>[] {
+  return portfolios.filter((p) => !isUpToDate(p.value, markets, ours))
     .map((p) => ({ p, result: unsettled(p.value, markets) }))
     .sort((a, b) => (a.result < b.result ? -1 : a.result > b.result ? 1 : 0))
     .map(({ p }) => p);

@@ -126,3 +126,11 @@ test("a position worth no contract is cleared after a refresh, and nobody is ask
   assert.deepEqual(steps[1].keys.map((k) => [k.pubkey.toBase58(), k.isWritable, k.isSigner]),
     [[key(1).toBase58(), true, false], [p.key.toBase58(), true, false]]);
 });
+
+test("with our markets named, a price in another one refreshes nobody, and one in ours still does", () => {
+  const [a, b] = [market(), market({ marketId: 2n })], moved = { kLong: K0 + 1n };
+  const both = [portfolio(10, 0n, [leg(a, LONG, 10n), leg(b, LONG, 10n)])], ours = new Set([key(1).toBase58()]);
+  const theirsMoved = known(a, market({ marketId: 2n, ...moved }));
+  assert.deepEqual([keeper.toRefresh(both, theirsMoved).length, keeper.toRefresh(both, theirsMoved, ours).length], [1, 0]);
+  assert.equal(keeper.toRefresh(both, known(market(moved), b), ours).length, 1);
+});

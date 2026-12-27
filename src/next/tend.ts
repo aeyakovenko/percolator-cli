@@ -22,10 +22,10 @@ export function tending({ conn, d, live, self, ours, takers, maker, show, send, 
   show: (market: PublicKey, matcher: { program: PublicKey; context: PublicKey }) => Promise<TransactionInstruction[] | null>;
   send: (what: string, steps: TransactionInstruction[]) => Promise<Outcome>; log: (line: string) => void;
 }) {
-  /** Refreshes everybody in our markets who is not up to date. Who cannot be refreshed is broke, and is closed. */
+  /** Refreshes everybody who is not up to date in our markets, which settles all their positions. Who cannot be refreshed is broke, and is closed. */
   async function visitAll(seen: Seen, read: () => Promise<Seen>): Promise<Seen> {
     for (let round = 0; round < ROUNDS; round++) {
-      const left = keeper.toRefresh(seen.portfolios.filter((p) => p.value.legs.some((l) => ours.has(l.market.toBase58()))), seen.markets);
+      const left = keeper.toRefresh(seen.portfolios, seen.markets, ours);
       if (left.length === 0) return seen;
       for (const p of left) {
         const { refresh, closeBroke } = keeper.visit(d, p);

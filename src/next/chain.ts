@@ -19,21 +19,35 @@ export async function findAll(conn: Connection, program: PublicKey, dex: PublicK
   return [...markets, ...portfolios].map((a) => a.pubkey);
 }
 
-/** Up to 100 accounts are read at one moment. With more, a portfolio can be newer than its market: simulation tells. */
+/**
+ * Up to 100 accounts are read at one moment. With more, a portfolio can be newer than its market: simulation tells.
+ * Anybody can open a market and a position in it after `keys` were found, so markets that a portfolio names and `keys`
+ * lack are read too. A portfolio whose market is still missing is left out: it must not stop the work for all others.
+ */
 export async function readAll(conn: Connection, program: PublicKey, keys: PublicKey[], minContextSlot?: number): Promise<Seen> {
-  const batches = Array.from({ length: Math.ceil(keys.length / BATCH) }, (_, i) => keys.slice(i * BATCH, (i + 1) * BATCH));
-  const answers = await Promise.all(batches.map((b) =>
-    caughtUp(() => conn.getMultipleAccountsInfoAndContext(b, { commitment: "confirmed", minContextSlot }))));
   const seen: Seen = { slot: 0n, markets: new Map(), portfolios: [] };
-  answers.forEach(({ context, value }, i) => {
-    if (BigInt(context.slot) > seen.slot) seen.slot = BigInt(context.slot);
-    value.forEach((a, j) => {
-      if (!a?.owner.equals(program)) return; // closed since it was found
-      const key = batches[i][j];
-      if (isRecord(a.data, MARKET_SIZE, "MKTP")) seen.markets.set(key.toBase58(), readMarket(a.data));
-      else if (isRecord(a.data, PORTFOLIO_SIZE, "PFLO")) seen.portfolios.push({ key, value: readPortfolio(a.data) });
+  const add = async (wanted: PublicKey[], from?: number) => {
+    const batches = Array.from({ length: Math.ceil(wanted.length / BATCH) }, (_, i) => wanted.slice(i * BATCH, (i + 1) * BATCH));
+    const answers = await Promise.all(batches.map((b) =>
+      caughtUp(() => conn.getMultipleAccountsInfoAndContext(b, { commitment: "confirmed", minContextSlot: from }))));
+    answers.forEach(({ context, value }, i) => {
+      if (BigInt(context.slot) > seen.slot) seen.slot = BigInt(context.slot);
+      value.forEach((a, j) => {
+        if (!a?.owner.equals(program)) return; // closed since it was found
+        const key = batches[i][j];
+        if (isRecord(a.data, MARKET_SIZE, "MKTP")) seen.markets.set(key.toBase58(), readMarket(a.data));
+        else if (isRecord(a.data, PORTFOLIO_SIZE, "PFLO")) seen.portfolios.push({ key, value: readPortfolio(a.data) });
+      });
     });
-  });
+  };
+  await add(keys, minContextSlot);
+  const isKnown = (l: { market: PublicKey }) => seen.markets.has(l.market.toBase58());
+  const missing = new Map(seen.portfolios.flatMap(({ value }) => value.legs.filter((l) => !isKnown(l))
+    .map((l) => [l.market.toBase58(), l.market] as const)));
+  if (missing.size > 0) {
+    await add([...missing.values()], Number(seen.slot));
+    seen.portfolios = seen.portfolios.filter(({ value }) => value.legs.every(isKnown));
+  }
   return seen;
 }
 

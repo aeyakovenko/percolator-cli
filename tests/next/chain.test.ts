@@ -4,7 +4,7 @@ import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { Connection, Keypair, SystemProgram, type VersionedTransaction } from "@solana/web3.js";
 import { attempt, connect, readAll, refusal } from "../../src/next/chain.js";
-import { MARKET_SIZE, PORTFOLIO_SIZE } from "../../src/next/records.js";
+import { LEG, MARKET_SIZE, PORTFOLIO, PORTFOLIO_SIZE, sizeOf } from "../../src/next/records.js";
 import { key } from "./world.js";
 
 const account = (magic: string, size: number, owner = key(50)) =>
@@ -87,4 +87,24 @@ test("a request that the RPC never answers ends", async () => {
     server.closeAllConnections();
     server.close();
   }
+});
+
+test("a market opened since the last search is read when a portfolio names it, and one that is gone stops nobody else", async () => {
+  const holder = (market: number) => {
+    const a = account("PFLO", PORTFOLIO_SIZE), at = sizeOf(PORTFOLIO);
+    a.data.writeUInt8(1, at + LEG.active[1]);
+    key(market).toBuffer().copy(a.data, at + LEG.market[1]);
+    return a;
+  };
+  const chain = new Map([[1, account("MKTP", MARKET_SIZE)], [2, account("MKTP", MARKET_SIZE)],
+    [3, holder(1)], [4, holder(2)], [5, holder(2)], [6, holder(7)]].map(([n, a]) => [key(n as number).toBase58(), a]));
+  const asked: [string[], number | undefined][] = [];
+  const conn = { getMultipleAccountsInfoAndContext: async (ks: { toBase58(): string }[], o: { minContextSlot?: number }) => {
+    asked.push([ks.map((k) => k.toBase58()), o.minContextSlot]);
+    return { context: { slot: 7 + asked.length }, value: ks.map((k) => chain.get(k.toBase58()) ?? null) };
+  } } as unknown as Connection;
+  const names = (...ns: number[]) => ns.map((n) => key(n).toBase58());
+  const seen = await readAll(conn, key(50), [1, 3, 4, 5, 6].map(key), 3);
+  assert.deepEqual(asked, [[names(1, 3, 4, 5, 6), 3], [names(2, 7), 8]]);
+  assert.deepEqual([[...seen.markets.keys()], seen.portfolios.map((p) => p.key.toBase58())], [names(1, 2), names(3, 4, 5)]);
 });

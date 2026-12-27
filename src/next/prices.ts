@@ -55,13 +55,29 @@ export function isNearlyShort(p: Portfolio, markets: Markets, prices: ReadonlyMa
   return needed > 0n && money < needed;
 }
 
+/**
+ * Could a price of ours change what happens to `p`? Only if one of its positions in a market with a price can be taken
+ * over now, or its own lock does not cover it at the real price. Otherwise the loss is in a market of somebody else, who
+ * could keep `p` short there for ever and have us pay for a price on every visit.
+ */
+function isOursAtRisk(p: Portfolio, markets: Markets, prices: ReadonlyMap<string, bigint>, slot: bigint): boolean {
+  if (takeable(p, markets, slot).some((l) => prices.has(l.market.toBase58()))) return true;
+  return p.legs.some((l) => {
+    const price = prices.get(l.market.toBase58()), now = marketOf(markets, l);
+    if (price === undefined || now.status !== ACTIVE || now.markPrice === 0n) return false;
+    const then = atPrice(now, price);
+    return l.lockedMm + l.posPnl + unsettled(l, then) < marginNeeded(l, then, then.mmBps);
+  });
+}
+
 export type Why = "first price" | "due" | "far" | "somebody is short";
 
 /** The markets that want a price now, and why. `following` are those that were far away and are not near yet. */
 export function wanted(portfolios: At<Portfolio>[], markets: Markets, prices: ReadonlyMap<string, bigint>, slot: bigint,
   following: ReadonlySet<string>, policy = POLICY): Map<string, Why> {
   const short = new Set(portfolios
-    .filter(({ value }) => isNearlyShort(value, markets, prices, policy) || takeable(value, markets, slot).length > 0)
+    .filter(({ value }) => isOursAtRisk(value, markets, prices, slot) &&
+      (isNearlyShort(value, markets, prices, policy) || takeable(value, markets, slot).length > 0))
     .flatMap(({ value }) => value.legs.map((l) => l.market.toBase58())));
   const out = new Map<string, Why>();
   for (const [key, m] of markets) {
