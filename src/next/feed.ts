@@ -24,7 +24,14 @@ export const feedAccount = (feedId: Buffer) => derivePythPriceFeedAccount(SHARD,
 export const postSteps = async (payer: PublicKey, feedId: Buffer, update: PythAccumulatorUpdate, seed: string, left?: PythScratchState) =>
   (await pythPostGroups({ payer, update, feeds: [feedId], shardId: SHARD, seed, scratchState: left })).groups;
 
-export interface Feed { symbol: string; market: PublicKey; adapter: PublicKey; feed: PublicKey; feedId: Buffer; maxFeedAge: bigint; source: PythCheckedSource }
+/**
+ * What the adapter asks of an update besides its age (`AdapterCrankPlan`): fully verified, and a confidence within its
+ * bound. It passes over anything else without an error, so a transaction built on it would do nothing.
+ */
+export const usable = (u: { full: boolean; priceE6: bigint | null; confE6: bigint | null }, maxConfBps: bigint) =>
+  u.full && u.priceE6 !== null && u.confE6 !== null && u.confE6 <= (u.priceE6 * maxConfBps) / 10_000n;
+
+export interface Feed { symbol: string; market: PublicKey; adapter: PublicKey; feed: PublicKey; feedId: Buffer; maxFeedAge: bigint; maxConfBps: bigint; source: PythCheckedSource }
 /** What a deployment says about a market. Its place in the list is its place in the PropAMM's. */
 export interface MarketPlan { symbol: string; market: string; adapter: string; feedId: string }
 
@@ -54,7 +61,7 @@ export function feedsOf({ conn, payer, oracle, live, send, log }: {
     if (!fits) throw new Error(`${m.symbol}: the adapter is not this market's plain Pyth adapter`);
     const venues = [coinbaseSource({ symbol: m.symbol }), krakenSource({ symbol: m.symbol })];
     const source = pythCheckedSource({ feedId, hermes: { apiKey }, exchanges: venues, maxConfBps: a.maxConfBps, log });
-    return { symbol: m.symbol, market, adapter: at, feed, feedId, maxFeedAge: a.maxFeedAge, source };
+    return { symbol: m.symbol, market, adapter: at, feed, feedId, maxFeedAge: a.maxFeedAge, maxConfBps: a.maxConfBps, source };
   }));
 
   const record = (f: Feed) => adapter.record(oracle, f.adapter, f.feed, adapter.FEED.pyth);
@@ -71,7 +78,7 @@ export function feedsOf({ conn, payer, oracle, live, send, log }: {
     const now = stored ? parsePriceUpdateV2(stored.data) : null;
     const age = now ? BigInt(Math.floor(Date.now() / 1000)) - now.publishTime : 0n;
     const far = now?.priceE6 != null ? now.priceE6 - reading.priceE6 : null;
-    if (far !== null && age * 2n <= maxAge && (far < 0n ? -far : far) * 5_000n <= reading.priceE6)
+    if (now && usable(now, f.maxConfBps) && far !== null && age * 2n <= maxAge && (far < 0n ? -far : far) * 5_000n <= reading.priceE6)
       return last.length === 0 || (await send(what, last)).kind !== "refused";
     const groups = await postSteps(payer.publicKey, f.feedId, reading.update, seed, classifyPythScratch(left));
     const end = groups[groups.length - 1];

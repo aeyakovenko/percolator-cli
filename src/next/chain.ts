@@ -61,6 +61,17 @@ export function refusal(err: unknown): { refused: number; text: string } {
 
 const MOST_UNITS = 1_400_000;
 
+/** How long one request to the RPC may take. Reading every account of the program is the slowest one. */
+const RPC_TIMEOUT_MS = 20_000;
+
+/** A connection whose requests end: one that hangs would otherwise stop the keeper for good. */
+export function connect(url: string, timeoutMs = RPC_TIMEOUT_MS): Connection {
+  return new Connection(url, {
+    commitment: "confirmed",
+    fetch: (input, init) => fetch(input as string, { ...(init as RequestInit), signal: AbortSignal.timeout(timeoutMs) }),
+  });
+}
+
 /** Simulates, and with `live` sends and waits. An error of the network is thrown; then it is unknown whether it landed. */
 export async function attempt(conn: Connection, payer: Keypair, steps: TransactionInstruction[], o: {
   live: boolean; signers?: Keypair[]; minContextSlot?: number; resendMs?: number;

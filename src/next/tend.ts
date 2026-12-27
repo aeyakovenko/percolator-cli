@@ -40,7 +40,25 @@ export function tending({ conn, d, live, self, ours, takers, maker, show, send, 
     return seen;
   }
 
-  async function takeOver(seen: Seen): Promise<void> {
+  /** Closes the positions that are worth nothing, which frees their margin. True if something was sent. */
+  async function clearDead(seen: Seen): Promise<boolean> {
+    let sent = false;
+    for (const p of seen.portfolios) {
+      // one position for each visit: clearing it changes the list that the next refresh has to name
+      const l = keeper.deadLegs(p.value, seen.markets).find((x) => ours.has(x.market.toBase58()));
+      if (!l) continue;
+      try {
+        const o = await send(`clear the dead position of ${short(p.key)} in ${short(l.market)}`,
+          keeper.clearSteps(d, p, l.market));
+        sent ||= o.kind === "sent";
+      } catch (e) { log(`WARNING: ${short(p.key)}'s dead position was not cleared: ${errText(e)}`); }
+    }
+    return sent;
+  }
+
+  /** True if something was sent, so the accounts have changed. */
+  async function takeOver(seen: Seen): Promise<boolean> {
+    let sent = false;
     const own = seen.portfolios.filter((p) => takers.has(p.key.toBase58()));
     for (const loser of seen.portfolios) {
       if (takers.has(loser.key.toBase58())) continue;
@@ -50,10 +68,12 @@ export function tending({ conn, d, live, self, ours, takers, maker, show, send, 
       const found = keeper.takerFor(own, l, keeper.marketOf(seen.markets, l));
       if (!found) { log(`ALARM: nobody of ours can take ${short(loser.key)}'s position in ${short(l.market)}`); continue; }
       try {
-        await send(`take over from ${short(loser.key)} in ${short(l.market)}`,
+        const o = await send(`take over from ${short(loser.key)} in ${short(l.market)}`,
           keeper.takeoverSteps(d, { market: l.market, loser, taker: found.taker, contracts: found.contracts }));
+        sent ||= o.kind === "sent";
       } catch (e) { log(`WARNING: takeover from ${short(loser.key)} failed: ${errText(e)}`); }
     }
+    return sent;
   }
 
   /** The program that quotes for the maker: the owner of the account that its portfolio names. */
@@ -86,5 +106,5 @@ export function tending({ conn, d, live, self, ours, takers, maker, show, send, 
     }
   }
 
-  return { visitAll, takeOver, matcherOf, sellOff };
+  return { visitAll, clearDead, takeOver, matcherOf, sellOff };
 }

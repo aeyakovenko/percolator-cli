@@ -11,12 +11,12 @@
  * takers: [portfolio], maker: portfolio of the PropAMM }. The maker has to belong to another key: Core refuses a trade
  * with oneself.
  */
-import { Connection, Keypair, PublicKey, type TransactionInstruction } from "@solana/web3.js";
+import { Keypair, PublicKey, type TransactionInstruction } from "@solana/web3.js";
 import * as fs from "fs";
 import { assertCluster, manifestCluster } from "../src/lean/cluster.js";
 import { errText, maskSecrets } from "../src/lean/mask.js";
 import * as adapter from "../src/next/adapter.js";
-import { attempt, findAll, readAll, type Outcome, type Seen } from "../src/next/chain.js";
+import { attempt, connect, findAll, readAll, type Outcome, type Seen } from "../src/next/chain.js";
 import type { DexKeys } from "../src/next/core.js";
 import { feedsOf, type Feed } from "../src/next/feed.js";
 import { POLICY, gapBps, wanted } from "../src/next/prices.js";
@@ -43,7 +43,7 @@ const pub = (v: string) => new PublicKey(v);
 const d: DexKeys = { program: pub(plan.core), dex: pub(plan.dex), mint: pub(plan.mint), vault: pub(plan.vault) };
 const oracle = pub(plan.oracleAdapter);
 const takers = new Set<string>(plan.takers), maker = pub(plan.maker);
-const conn = new Connection(env("RPC_URL"), "confirmed");
+const conn = connect(env("RPC_URL"));
 const payer = Keypair.fromSecretKey(Uint8Array.from(JSON.parse(fs.readFileSync(env("KEEPER_KEY"), "utf8"))));
 
 /** The slot of our last transaction: nothing older is read. */
@@ -66,7 +66,7 @@ async function show(market: PublicKey, amm: { program: PublicKey; context: Publi
   return feeds.show(priced, [market], { ...amm, maxAge: readPropAmm(account.data).maxAge });
 }
 
-const { visitAll, takeOver, matcherOf, sellOff } = tending({ conn, d, live: LIVE, self: payer.publicKey,
+const { visitAll, clearDead, takeOver, matcherOf, sellOff } = tending({ conn, d, live: LIVE, self: payer.publicKey,
   ours: new Set(plan.markets.map((m: { market: string }) => m.market)), takers, maker, show, send, log });
 
 async function main() {
@@ -110,9 +110,10 @@ async function main() {
         if (why) await givePrice(p, why).catch((e) => log(`WARNING: ${p.symbol} got no price: ${errText(e)}`));
       }
       seen = await visitAll(wants.size && LIVE ? await read() : seen, read);
+      if (await clearDead(seen) && LIVE) seen = await read();
     } else log(`ALARM: only ${(lamports / 1e9).toFixed(4)} SOL left: takeovers only`);
-    await takeOver(seen);
-    await sellOff(LIVE ? await read() : seen);
+    const took = await takeOver(seen);
+    await sellOff(took && LIVE ? await read() : seen);
   };
 
   for (;;) {

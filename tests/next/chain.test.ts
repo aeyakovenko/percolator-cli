@@ -1,7 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
 import { Connection, Keypair, SystemProgram, type VersionedTransaction } from "@solana/web3.js";
-import { attempt, readAll, refusal } from "../../src/next/chain.js";
+import { attempt, connect, readAll, refusal } from "../../src/next/chain.js";
 import { MARKET_SIZE, PORTFOLIO_SIZE } from "../../src/next/records.js";
 import { key } from "./world.js";
 
@@ -73,4 +75,16 @@ for (const end of ["confirmed", "expired"]) test(`the same transaction is sent a
   const n = sent.length;
   await pause(20);
   assert.deepEqual([sent.length, new Set(sent).size], [n, 1]);
+});
+
+test("a request that the RPC never answers ends", async () => {
+  const server = createServer(() => {});
+  await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
+  const { port } = server.address() as AddressInfo;
+  try {
+    await assert.rejects(connect(`http://127.0.0.1:${port}`, 200).getSlot(), /timeout|abort/i);
+  } finally {
+    server.closeAllConnections();
+    server.close();
+  }
 });

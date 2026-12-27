@@ -112,3 +112,17 @@ test("a sale refreshes both, only reduces, and gets smaller down to one unit", (
   assert.ok(steps[2].keys[1].pubkey.equals(seller.key) && steps[2].keys[3].pubkey.equals(maker.key));
   assert.deepEqual([keeper.smaller(100n), keeper.smaller(3n)], [[100n, 25n, 6n], [3n]]);
 });
+
+test("a position worth no contract is cleared after a refresh, and nobody is asked to take it over", () => {
+  const dead = market({ oiLong: 0n }), alive = market({ marketId: 2n });
+  const p = portfolio(10, 0n, [leg(dead, LONG, 10n, { cachedMm: USD }), leg(alive, LONG, 10n, { lockedMm: 20n * USD })]);
+  assert.deepEqual(keeper.deadLegs(p.value, known(dead, alive)).map((l) => l.marketId), [1n]);
+  assert.deepEqual(keeper.takeable(p.value, known(dead, alive), 0n).map((l) => l.marketId), [2n]);
+  // in a market that winds down it is not the keeper's to close
+  assert.deepEqual(keeper.deadLegs(p.value, known({ ...dead, status: 1 }, alive)), []);
+  const d = { program: key(80), dex: key(90), mint: key(81), vault: key(82) };
+  const steps = keeper.clearSteps(d, p, key(1));
+  assert.deepEqual(steps.map((s) => s.data[0]), [10, 13]);
+  assert.deepEqual(steps[1].keys.map((k) => [k.pubkey.toBase58(), k.isWritable, k.isSigner]),
+    [[key(1).toBase58(), true, false], [p.key.toBase58(), true, false]]);
+});

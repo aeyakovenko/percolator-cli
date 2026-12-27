@@ -100,7 +100,7 @@ export function takeable(p: Portfolio, markets: Markets, slot: bigint): Leg[] {
   const isShort = p.capital + p.totalLockedMm + gains < p.totalMm;
   const lacks = (l: Leg) => l.cachedMm - l.lockedMm;
   return p.legs
-    .filter((l) => l.side !== FLAT && counts(l) && l.lockedMm < l.cachedMm &&
+    .filter((l) => l.side !== FLAT && counts(l) && contractsOf(l, marketOf(markets, l)) > 0n && l.lockedMm < l.cachedMm &&
       (isShort || p.capital + l.lockedMm + l.posPnl < (l.cachedMm * 3n) / 5n))
     // lacks / margin, without a division
     .sort((a, b) => {
@@ -143,6 +143,22 @@ export function takeoverSteps(d: core.DexKeys, a: {
       taker: a.taker.value, contracts: a.contracts }),
   ];
 }
+
+// ---- positions that are worth nothing any more ----
+
+/**
+ * `ClearPosition.OnlyDeadOrWindingDown`, the dead half: the legs of a cut side that are worth no contract. The portfolio
+ * has to be refreshed first, in the same transaction.
+ */
+export function deadLegs(p: Portfolio, markets: Markets): Leg[] {
+  return p.legs.filter((l) => {
+    const m = marketOf(markets, l);
+    return l.side !== FLAT && m.status === ACTIVE && contractsOf(l, m) === 0n;
+  });
+}
+
+export const clearSteps = (d: core.DexKeys, p: At<Portfolio>, market: PublicKey): TransactionInstruction[] =>
+  [core.refresh(d, p.key, p.value), core.clearPosition(d.program, market, p.key)];
 
 // ---- selling what was taken over ----
 
