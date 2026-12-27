@@ -5469,6 +5469,8 @@ for _o in ("TypedCertifiedCore.entry_ok_iff", "TypedCertifiedEwmaOracle.entry_ok
            "TypedCertifiedMatcher.entry_ok_iff", "TypedCertifiedOracleAdapter.entry_ok_iff", "TypedCertifiedRewardModule.entry_ok_iff",
            "TypedEntrypointDispatch.entry_ok_iff", "TypedChainComposition.typed_of_exec"):
     add(_o, [], "MODEL-DROPPED", "8c08a6a: internal step between a run and a proof, no user promise; deleted with the certified files (6a10bd1)")
+# --- 26b0e06: 34 rows read again, verdicts kept. No sentence that they name changed. Definitions below them did: the offer loops of a trade and a
+# takeover step with `AccountView.nextPassed`, which checks the account's address first (1eb77f72), and the unused `entrypoint` wrappers went (0018c520).
 R = list({r[0]: r for r in R}.values())  # a later add() for the same row overrides an earlier one (re-reviews)
 # The theorems that each row named so far. A row that names fewer now is printed: when a sentence moves, a citation by page and line finds
 # nothing, and the row would stand without its theorem.
