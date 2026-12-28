@@ -9,6 +9,7 @@ import { Connection, PublicKey } from "@solana/web3.js";
 import * as fs from "fs";
 import { errText, maskSecrets } from "../src/lean/mask.js";
 import { findAll, readAll } from "../src/next/chain.js";
+import { contractsOf } from "../src/next/keeper.js";
 
 const plan = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
 const pub = (v: string) => new PublicKey(v);
@@ -34,7 +35,10 @@ async function main() {
     const money = p.capital + p.totalLockedMm;
     sum += money;
     let size = 0n;
-    for (const leg of p.legs) size += leg.rawBasis * (seen.markets.get(leg.market.toBase58())?.markPrice ?? 0n) / 1_000_000n;
+    for (const leg of p.legs) {
+      const m = seen.markets.get(leg.market.toBase58());
+      if (m) size += contractsOf(leg, m) * m.markPrice / 1_000_000n;
+    }
     console.log([names.get(key.toBase58()) ?? "portfolio", key.toBase58(), "money " + usd(money), "positions " + usd(size),
       "needs " + usd(p.totalMm)].join(", "));
   }
