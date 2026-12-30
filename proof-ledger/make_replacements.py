@@ -5474,6 +5474,9 @@ for _o in ("TypedCertifiedCore.entry_ok_iff", "TypedCertifiedEwmaOracle.entry_ok
 # --- d0ba6ef (#502, closes #478): 35 rows read again, verdicts kept. The market record has a new last word, the slot in which its wind-down started, so
 # every sentence about a whole market has a new definition below it. In content: Op 9 is refused where the market needs the insurance for the gains it
 # owes (`PotPayout.onlyIf` asks for more, `onlyThisPotPays` as before), Op 14 also writes that slot (`Cranks.windDown_effect`), Op 16 waits one slot.
+# --- cf82a21 (#503, closes #485): 34 rows read again, verdicts kept. The market record has a new last word, the share of the open positions' worth that
+# the buffer's key cannot take out, so every sentence about a whole market has a new definition below it. In content: Op 25 is refused where the open
+# positions ask for the buffer (`PotPayout.onlyIf` asks for more, for the buffer only), Op 2 takes the share. No cited sentence got a new premise.
 R = list({r[0]: r for r in R}.values())  # a later add() for the same row overrides an earlier one (re-reviews)
 # The theorems that each row named so far. A row that names fewer now is printed: when a sentence moves, a citation by page and line finds
 # nothing, and the row would stand without its theorem.
