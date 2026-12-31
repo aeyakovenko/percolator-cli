@@ -5480,6 +5480,8 @@ for _o in ("TypedCertifiedCore.entry_ok_iff", "TypedCertifiedEwmaOracle.entry_ok
 # --- abe5eed (#504, closes #457): 46 rows read again, verdicts kept. Op 12 also closes positions with a thin lock, Op 27 closes a portfolio that a
 # bankruptcy emptied, and paying in or taking out clears that mark, so most sentences about the whole program have a new definition below them. No cited
 # sentence got a new premise. Weaker, but cited by none of these rows: the ways out (`Exit`: a broke trader may lose thin locks too) and `Never` 3.
+# --- 4d1542f (#505, closes #456): 1 row read again, verdict kept. A veto's bar shrinks with coins burned before it, which is a new definition below
+# `History.theVaultHoldsEveryStake`; the sentence itself (the vault holds every stake) is as before.
 R = list({r[0]: r for r in R}.values())  # a later add() for the same row overrides an earlier one (re-reviews)
 # The theorems that each row named so far. A row that names fewer now is printed: when a sentence moves, a citation by page and line finds
 # nothing, and the row would stand without its theorem.
