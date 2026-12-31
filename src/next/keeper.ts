@@ -146,16 +146,18 @@ function smallestPiece(m: Market, isCut: boolean): bigint | null {
 
 /**
  * The amounts to ask for in turn, while they are refused: all of it, which also works if the fee pays for what the taker
- * lacks; the `contracts` that its money carries; and that without what the roundings and the cushion of a cut side cost,
- * and with a rest that is large enough.
+ * lacks; the `contracts` that its money carries; and that without what the roundings and a cut side cost (its cushion,
+ * and one contract, which the units handed over can be worth more), and with a rest that is large enough. The last one is
+ * at least the smallest piece: with the fee, a little too little money can carry that.
  */
 export function portions(contracts: bigint, l: Leg, m: Market): bigint[] {
   const [all, units] = l.side === LONG ? [m.oiLong, m.rawBasisLong] : [m.oiShort, m.rawBasisShort];
   const held = contractsOf(l, m), isCut = units > all, smallest = smallestPiece(m, isCut);
   if (smallest === null) return [U64_MAX];
   const extra = 6n + (isCut ? divUp(contracts, 2_000_000n) : 0n);
-  const careful = min(contracts - divUp(extra * BPS * COIN, m.imBps * m.markPrice), held - 2n * smallest);
-  return [U64_MAX, ...(contracts < held ? [contracts] : []), ...(careful >= smallest ? [careful] : [])];
+  const carried = contracts - divUp(extra * BPS * COIN, m.imBps * m.markPrice) - (isCut ? 1n : 0n);
+  const careful = max(min(carried, held - 2n * smallest), smallest);
+  return [U64_MAX, ...(contracts < held ? [contracts] : []), ...(held >= 3n * smallest ? [careful] : [])];
 }
 
 /** Both have to be up to date in the same transaction, so both are refreshed in it. */

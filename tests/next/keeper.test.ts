@@ -91,7 +91,10 @@ test("a takeover asks for all, then for what the money carries, then for less th
   assert.deepEqual(keeper.portions(100_000n, { ...x, rawBasis: 500_000n }, m), [all, 100_000n]);
   // a cut side: the money has to pay for the cushion too
   const cut = market({ imBps: 1000n, mmBps: 500n, liqFeeBps: 100n, oiLong: 5n * COIN, rawBasisLong: 10n * COIN });
-  assert.deepEqual(keeper.portions(4_000_000n, leg(cut, LONG, 10n), cut), [all, 4_000_000n, 3_999_999n]);
+  assert.deepEqual(keeper.portions(4_000_000n, leg(cut, LONG, 10n), cut), [all, 4_000_000n, 3_999_998n]);
+  // the money carries a little less than the smallest piece, and with the fee it can carry that (#168)
+  assert.deepEqual(keeper.portions(199_000n, x, m), [all, 199_000n, 200_000n]);
+  assert.deepEqual(keeper.portions(50_000n, { ...x, rawBasis: 600_000n }, m).at(-1), 200_000n);
   // where the fee eats the margin nothing is handed over in part
   assert.deepEqual(keeper.portions(5_000_000n, x, market({ mmBps: 50n })), [all]);
 });
