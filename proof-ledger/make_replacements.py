@@ -5477,6 +5477,9 @@ for _o in ("TypedCertifiedCore.entry_ok_iff", "TypedCertifiedEwmaOracle.entry_ok
 # --- cf82a21 (#503, closes #485): 34 rows read again, verdicts kept. The market record has a new last word, the share of the open positions' worth that
 # the buffer's key cannot take out, so every sentence about a whole market has a new definition below it. In content: Op 25 is refused where the open
 # positions ask for the buffer (`PotPayout.onlyIf` asks for more, for the buffer only), Op 2 takes the share. No cited sentence got a new premise.
+# --- abe5eed (#504, closes #457): 46 rows read again, verdicts kept. Op 12 also closes positions with a thin lock, Op 27 closes a portfolio that a
+# bankruptcy emptied, and paying in or taking out clears that mark, so most sentences about the whole program have a new definition below them. No cited
+# sentence got a new premise. Weaker, but cited by none of these rows: the ways out (`Exit`: a broke trader may lose thin locks too) and `Never` 3.
 R = list({r[0]: r for r in R}.values())  # a later add() for the same row overrides an earlier one (re-reviews)
 # The theorems that each row named so far. A row that names fewer now is printed: when a sentence moves, a citation by page and line finds
 # nothing, and the row would stand without its theorem.
