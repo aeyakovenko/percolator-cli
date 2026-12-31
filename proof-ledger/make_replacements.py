@@ -5549,6 +5549,15 @@ for _o in ("rewardModule_startEpoch_resolved_submin_clears", "startEpochTail_ter
 for _o in ("TypedInsuranceSpecs.compiled_requestWithdraw_locks_timer", "TypedInsSlippageAndNoSat.compiled_requestWithdraw_locks_timer"):
     _now(_o, [_BP + "Proofs.RequestPromises.is_queued", "def:" + _BP + "Audit.Withdraw.Due"], None,
          "the receipt holds the slot of the request; Due adds the pool's waiting time, which never changes")
+# --- be20f92 (#517, closes #499): 13 rows read again, verdicts kept. A pot goes without a reserve price only if the market is gone, or it is resolved,
+# the rewards are collected and, new, every gain is claimed (`StartEpoch.Call.over`). Until then a pot below the minimum waits, and anybody can send the
+# difference. New sentence: `StartEpoch.noReserveOnlyWhenOver`. The cited sentences keep their text and only have the new condition below them.
+_now = lambda old, news, verdict, why: _again(old, news, verdict, why, "be20f92")
+for _o in ("rewardModule_startEpoch_resolved_submin_clears", "startEpochTail_terminal_dust_succeeds"):
+    _now("TypedRewardModuleSpecs." + _o, [_RW + "StartEpoch.works", _RW + "StartEpoch.noReserveOnlyWhenOver", *_NEXT,
+         "def:Percolator.Reward.Audit.StartEpoch.Call.pot", "def:Percolator.Reward.Audit.StartEpoch.Call.over",
+         "def:Percolator.Reward.Audit.StartEpoch.Call.virtBids", _RW + "Collect.works"], None,
+         "a pot below the minimum also waits until every gain of the resolved market is claimed")
 R = [(r[0], r[1] if r[2] == "PARKED" else [_renamed(n) for n in r[1]], *r[2:]) for r in R]
 R = list({r[0]: r for r in R}.values())  # a later add() for the same row overrides an earlier one (re-reviews)
 # The theorems that each row named so far. A row that names fewer now is printed: when a sentence moves, a citation by page and line finds
