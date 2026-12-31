@@ -5519,6 +5519,9 @@ for _o in ("TypedCertifiedCore.entry_ok_iff", "TypedCertifiedEwmaOracle.entry_ok
 # takes out all the free money, also when that is none (`WithdrawCollateral`: what leaves is `amount`, the instruction's word or the free money; the
 # same signer and the same margin stay asked), and an adapter has no after-hours mode, so Init takes 100 bytes and its record is a field shorter
 # (`AdapterInit.effect`). The other cited sentences keep their text and only have the new withdrawal below them.
+# --- 239bb9d (#512, closes #497): 1 row read again, verdict kept. The EWMA crank refuses one case more: at a mark and a last good price of $0.01 only a
+# good feed of $0.01 or more is taken (`EwmaCrank.UnderAPenny`), so that such a market goes old and can be wound down. What is said of a crank that is
+# taken stays.
 R = [(r[0], r[1] if r[2] == "PARKED" else [_renamed(n) for n in r[1]], *r[2:]) for r in R]
 R = list({r[0]: r for r in R}.values())  # a later add() for the same row overrides an earlier one (re-reviews)
 # The theorems that each row named so far. A row that names fewer now is printed: when a sentence moves, a citation by page and line finds
