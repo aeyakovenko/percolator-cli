@@ -68,9 +68,12 @@ export function tending({ conn, d, live, self, ours, takers, maker, show, send, 
       const found = keeper.takerFor(own, l, keeper.marketOf(seen.markets, l));
       if (!found) { log(`ALARM: nobody of ours can take ${short(loser.key)}'s position in ${short(l.market)}`); continue; }
       try {
-        const o = await send(`take over from ${short(loser.key)} in ${short(l.market)}`,
-          keeper.takeoverSteps(d, { market: l.market, loser, taker: found.taker, contracts: found.contracts }));
-        sent ||= o.kind === "sent";
+        for (const contracts of keeper.portions(found.contracts, l, keeper.marketOf(seen.markets, l))) {
+          const o = await send(`take over from ${short(loser.key)} in ${short(l.market)}`,
+            keeper.takeoverSteps(d, { market: l.market, loser, taker: found.taker, contracts }));
+          sent ||= o.kind === "sent";
+          if (o.kind !== "refused") break;
+        }
       } catch (e) { log(`WARNING: takeover from ${short(loser.key)} failed: ${errText(e)}`); }
     }
     return sent;

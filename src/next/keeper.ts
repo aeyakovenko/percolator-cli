@@ -136,6 +136,28 @@ export function takerFor(takers: At<Portfolio>[], l: Leg, m: Market): { taker: A
   return fitting[0] ?? null;
 }
 
+/** `Takeover.smallestPiece`: less than this is not handed over in part, and twice this has to stay. Null: only all of it. */
+function smallestPiece(m: Market, isCut: boolean): bigint | null {
+  if (m.mmBps <= m.liqFeeBps) return null;
+  const worth = (money: bigint) => divUp(money * COIN, m.markPrice);
+  const rounding = isCut ? 6n + 2n * (m.markPrice / COIN) : 6n;
+  return max(worth(divUp(m.minMm * BPS, m.mmBps)), worth(divUp(rounding * BPS, m.mmBps - m.liqFeeBps)));
+}
+
+/**
+ * The amounts to ask for in turn, while they are refused: all of it, which also works if the fee pays for what the taker
+ * lacks; the `contracts` that its money carries; and that without what the roundings and the cushion of a cut side cost,
+ * and with a rest that is large enough.
+ */
+export function portions(contracts: bigint, l: Leg, m: Market): bigint[] {
+  const [all, units] = l.side === LONG ? [m.oiLong, m.rawBasisLong] : [m.oiShort, m.rawBasisShort];
+  const held = contractsOf(l, m), isCut = units > all, smallest = smallestPiece(m, isCut);
+  if (smallest === null) return [U64_MAX];
+  const extra = 6n + (isCut ? divUp(contracts, 2_000_000n) : 0n);
+  const careful = min(contracts - divUp(extra * BPS * COIN, m.imBps * m.markPrice), held - 2n * smallest);
+  return [U64_MAX, ...(contracts < held ? [contracts] : []), ...(careful >= smallest ? [careful] : [])];
+}
+
 /** Both have to be up to date in the same transaction, so both are refreshed in it. */
 export function takeoverSteps(d: core.DexKeys, a: {
   market: PublicKey; loser: At<Portfolio>; taker: At<Portfolio>; contracts: bigint;

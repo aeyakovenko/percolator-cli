@@ -2,6 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as keeper from "../../src/next/keeper.js";
 import * as rec from "../../src/next/records.js";
+import type { Seen } from "../../src/next/chain.js";
+import { tending } from "../../src/next/tend.js";
 import { COIN, K0, LONG, SHORT, USD, key, known, leg, market, portfolio } from "./world.js";
 
 test("margins: 2.5% of the value, the market's minimum, and a cushion on a side that was cut", () => {
@@ -76,6 +78,24 @@ test("the taker is on the same side or empty there, and has money for the initia
   assert.ok(keeper.takerFor([flat], x, m)!.taker.key.equals(key(60)));
 });
 
+test("a takeover asks for all, then for what the money carries, then for less that leaves enough (#167)", () => {
+  const all = (1n << 64n) - 1n;
+  // margins 10% and 5%, fee 1%, minimum $1: a piece is worth $20 at least, which is 0.2 coins at $100
+  const m = market({ imBps: 1000n, mmBps: 500n, liqFeeBps: 100n });
+  const x = leg(m, LONG, 10n);
+  assert.deepEqual(keeper.portions(9_800_000n, x, m), [all, 9_800_000n, 9_600_000n]);
+  assert.deepEqual(keeper.portions(5_000_000n, x, m), [all, 5_000_000n, 4_999_999n]);
+  // money for more than there is: the second amount would be the first again
+  assert.deepEqual(keeper.portions(20_000_000n, x, m), [all, 9_600_000n]);
+  // too small to be split
+  assert.deepEqual(keeper.portions(100_000n, { ...x, rawBasis: 500_000n }, m), [all, 100_000n]);
+  // a cut side: the money has to pay for the cushion too
+  const cut = market({ imBps: 1000n, mmBps: 500n, liqFeeBps: 100n, oiLong: 5n * COIN, rawBasisLong: 10n * COIN });
+  assert.deepEqual(keeper.portions(4_000_000n, leg(cut, LONG, 10n), cut), [all, 4_000_000n, 3_999_999n]);
+  // where the fee eats the margin nothing is handed over in part
+  assert.deepEqual(keeper.portions(5_000_000n, x, market({ mmBps: 50n })), [all]);
+});
+
 test("a visit is a refresh, or the call that closes what is broke", () => {
   const d = { program: key(80), dex: key(90), mint: key(81), vault: key(82) };
   const { refresh, closeBroke } = keeper.visit(d, portfolio(10, 0n, [leg(market(), LONG, 10n)]));
@@ -133,4 +153,25 @@ test("with our markets named, a price in another one refreshes nobody, and one i
   const theirsMoved = known(a, market({ marketId: 2n, ...moved }));
   assert.deepEqual([keeper.toRefresh(both, theirsMoved).length, keeper.toRefresh(both, theirsMoved, ours).length], [1, 0]);
   assert.equal(keeper.toRefresh(both, known(market(moved), b), ours).length, 1);
+});
+
+test("a refused takeover is asked again for another amount, and one that is sent is not (#167)", async () => {
+  const m = market({ imBps: 1000n, mmBps: 500n, liqFeeBps: 100n });
+  const loser = portfolio(10, 0n, [leg(m, LONG, 10n, { lockedMm: 10n * USD })]), taker = portfolio(20, 98n * USD, []);
+  const seen = { portfolios: [loser, taker], markets: known(m), slot: 0n } as unknown as Seen;
+  const run = async (works: (asked: bigint) => boolean) => {
+    const asked: bigint[] = [];
+    const { takeOver } = tending({ conn: null as never, d: { program: key(80), dex: key(90), mint: key(81), vault: key(82) },
+      live: true, self: key(21), ours: new Set([key(1).toBase58()]), takers: new Set([taker.key.toBase58()]), maker: key(70),
+      show: async () => null, log: () => {},
+      send: async (_what, steps) => {
+        asked.push(steps[2].data.readBigUInt64LE(1));
+        return works(asked.at(-1)!) ? { kind: "sent", signature: "", slot: 1 } : { kind: "refused", refused: 103, text: "" };
+      } });
+    return { sent: await takeOver(seen), asked };
+  };
+  const all = (1n << 64n) - 1n;
+  assert.deepEqual(await run((q) => q <= 9_600_000n), { sent: true, asked: [all, 9_800_000n, 9_600_000n] });
+  assert.deepEqual(await run(() => true), { sent: true, asked: [all] });
+  assert.deepEqual(await run(() => false), { sent: false, asked: [all, 9_800_000n, 9_600_000n] });
 });
