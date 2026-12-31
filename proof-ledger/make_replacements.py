@@ -5161,6 +5161,30 @@ def _provers():
     return {k: min(v)[1] for k, v in by_def.items()}
 
 
+# The names that changed in ad5a115 (see there), and the folder that moved with them.
+_NEW = {"Insurance": "BufferPools", "ShareInsurance": "ShareCrossMarginBuffer", "ShareBuffer": "ShareBankruptcyBuffer",
+        "Buffer": "BankruptcyBuffer", "Insurers": "CrossMarginTotal",
+        "insuranceNeverFalls": "crossMarginBufferNeverFalls", "bufferFallsOnlyByLosses": "bankruptcyBufferFallsOnlyByLosses",
+        "bufferNeverFallsOtherwise": "bankruptcyBufferNeverFallsOtherwise",
+        "bufferPaysOnlyPriceRisk_holds": "bankruptcyBufferPaysOnlyPriceRisk_holds",
+        "insuranceFallsOnlyByItsKey_holds": "crossMarginBufferFallsOnlyByItsKey_holds",
+        "lentInsuranceComesBack_holds": "lentCrossMarginBufferComesBack_holds",
+        "InsuranceFallsOnlyByItsKey": "CrossMarginBufferFallsOnlyByItsKey", "BufferPaysOnlyPriceRisk": "BankruptcyBufferPaysOnlyPriceRisk",
+        "LentInsuranceComesBack": "LentCrossMarginBufferComesBack", "InsuranceNeverFalls": "CrossMarginBufferNeverFalls",
+        "BufferFallsOnlyByLosses": "BankruptcyBufferFallsOnlyByLosses",
+        "BufferNeverFallsOtherwise": "BankruptcyBufferNeverFallsOtherwise"}
+
+
+def _renamed(n):
+    kind, name = ("def:", n[4:]) if n.startswith("def:") else ("", n)
+    return kind + ".".join(_NEW.get(c, c) for c in name.split("."))
+
+
+def _renamed_file(f):
+    return (f.replace("Percolator/Insurance/Audit/Insurance", "Percolator/BufferPools/Audit/BufferPools")
+            .replace("Percolator/Insurance/", "Percolator/BufferPools/"))
+
+
 def _port_rows():
     provers, unproved = _provers(), []
     for line in open(os.path.join(HERE, "rows-5b6d71e.tsv"), encoding="utf-8"):
@@ -5170,7 +5194,8 @@ def _port_rows():
             if c in ("", "none"):
                 continue
             name, loc = c.rsplit(" ", 1)
-            f, short = loc.split(":")[0], name.split(".")[-1]
+            name = _renamed(name)
+            f, short = _renamed_file(loc.split(":")[0]), name.split(".")[-1]
             t = [d for d in ix.full.values() if d["file"] == f and d["name"].endswith("." + name)]
             q = [d for d in ix.dshort.get(short, []) if d["file"] == f and d["name"].endswith("." + name)]
             n = t[0]["name"] if t else next((provers[d["key"]] for d in q if d["key"] in provers), None)
@@ -5482,11 +5507,15 @@ for _o in ("TypedCertifiedCore.entry_ok_iff", "TypedCertifiedEwmaOracle.entry_ok
 # sentence got a new premise. Weaker, but cited by none of these rows: the ways out (`Exit`: a broke trader may lose thin locks too) and `Never` 3.
 # --- 4d1542f (#505, closes #456): 1 row read again, verdict kept. A veto's bar shrinks with coins burned before it, which is a new definition below
 # `History.theVaultHoldsEveryStake`; the sentence itself (the vault holds every stake) is as before.
+# --- ad5a115: 99 rows read again, verdicts kept. The commit only renames: the insurance is called cross-margin buffer, the buffer bankruptcy buffer,
+# and the module Insurance is BufferPools. Checked token by token without comments: in the programs and the promises every old name has one new name
+# and no two share one, and nothing else differs. The rows above keep the old names; `_renamed` carries them over, one part of a name at a time.
+R = [(r[0], r[1] if r[2] == "PARKED" else [_renamed(n) for n in r[1]], *r[2:]) for r in R]
 R = list({r[0]: r for r in R}.values())  # a later add() for the same row overrides an earlier one (re-reviews)
 # The theorems that each row named so far. A row that names fewer now is printed: when a sentence moves, a citation by page and line finds
 # nothing, and the row would stand without its theorem.
 with open(os.path.join(HERE, "replacements.tsv"), encoding="utf-8") as fh:
-    NAMED = {c[0]: {n.split("@")[0] for n in c[1].split(",") if n != "-"} for c in (l.split("\t") for l in fh) if len(c) > 2}
+    NAMED = {c[0]: {_renamed(n.split("@")[0]) for n in c[1].split(",") if n != "-"} for c in (l.split("\t") for l in fh) if len(c) > 2}
 with open(os.path.join(HERE, "replacements.tsv"), "w", encoding="utf-8") as fh:
     sha = pl.git("rev-parse", "--short=7", REV).decode().strip()
     fh.write(f"# reviewed replacements for non-SAME ledger rows; fingerprints pinned at {sha} by proof-ledger/make_replacements.py\n")
