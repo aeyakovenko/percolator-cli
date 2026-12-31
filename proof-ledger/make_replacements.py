@@ -5522,6 +5522,9 @@ for _o in ("TypedCertifiedCore.entry_ok_iff", "TypedCertifiedEwmaOracle.entry_ok
 # --- 239bb9d (#512, closes #497): 1 row read again, verdict kept. The EWMA crank refuses one case more: at a mark and a last good price of $0.01 only a
 # good feed of $0.01 or more is taken (`EwmaCrank.UnderAPenny`), so that such a market goes old and can be wound down. What is said of a crank that is
 # taken stays.
+# --- 5247fa8 (#513, closes #501): 2 rows read again, verdicts kept. A vote now locks the coins for one whole voting period from the slot of the vote
+# (`Vote.Effect`), which is at least until voting ends (`VotedCoinsStay`), and a proposal that has passed takes no more votes. The coins still stay in
+# the escrow. `TheVaultHoldsEveryStake` is word for word the same and only follows a definition.
 R = [(r[0], r[1] if r[2] == "PARKED" else [_renamed(n) for n in r[1]], *r[2:]) for r in R]
 R = list({r[0]: r for r in R}.values())  # a later add() for the same row overrides an earlier one (re-reviews)
 # The theorems that each row named so far. A row that names fewer now is printed: when a sentence moves, a citation by page and line finds
