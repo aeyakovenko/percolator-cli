@@ -5525,6 +5525,30 @@ for _o in ("TypedCertifiedCore.entry_ok_iff", "TypedCertifiedEwmaOracle.entry_ok
 # --- 5247fa8 (#513, closes #501): 2 rows read again, verdicts kept. A vote now locks the coins for one whole voting period from the slot of the vote
 # (`Vote.Effect`), which is at least until voting ends (`VotedCoinsStay`), and a proposal that has passed takes no more votes. The coins still stay in
 # the escrow. `TheVaultHoldsEveryStake` is word for word the same and only follows a definition.
+# --- 8935543 (#514, closes #459; #515, closes #486; #516, closes #467): 37 rows read again, verdicts kept. In content:
+# - A receipt of a buffer pool holds the slot of the request, not the end of the waiting time; `Withdraw.Due` adds the pool's waiting time. That is
+#   written once, by InitPool, and is a seed of the pool's address, so the end is as fixed as before. The two rows about it name `Due` too.
+# - A deposit into a pool: the limit on the price of a share is exact now, and the DEX account is only read.
+# - Reward: the quote that is rolled over is no number in the record any more. It is what the vault holds and nobody is owed, and
+#   `SellsOnlyWhatIsThere` (was `PotIsConserved`) makes the next pot of it. The market's fees come in by `Collect`, an instruction of its own.
+#   The history sentences no longer assume that the reward's Core is Percolator Core. They assume one more thing: that no claim address is
+#   the reward's authority (a SHA-256 collision).
+_now = lambda old, news, verdict, why: _again(old, news, verdict, why, "8935543")
+_RW, _BP = "Percolator.Reward.Proofs.", "Percolator.BufferPools."
+_NEXT = [_RW + "StartEpoch.sellsOnlyWhatIsThere", "def:Percolator.Reward.Audit.StartEpoch.Call.total"]
+_now("TypedRewardExitLiveness.reward_epoch_conserved", [_RW + "SettleEpoch.potIsShared", _RW + "ClaimQuote.owesLess", *_NEXT], None,
+     "the bidders are owed their part, at most the pot; the rest stays in the vault, owed to nobody, and is part of the next pot")
+_now("TypedRewardModuleSpecs.rewardModule_deposit_claim_conserved", [_RW + "SettleEpoch.potIsShared", _RW + "History.sharesCovered",
+     _RW + "SubmitBid.onlyIf", *_NEXT], None,
+     "the rest of a pot is no number in the record any more: it stays in the vault, owed to nobody, and is part of the next pot")
+for _o in ("rewardModule_startEpoch_resolved_submin_clears", "startEpochTail_terminal_dust_succeeds"):
+    _now("TypedRewardModuleSpecs." + _o, [_RW + "StartEpoch.works", *_NEXT, "def:Percolator.Reward.Audit.StartEpoch.Call.pot",
+         "def:Percolator.Reward.Audit.StartEpoch.Call.virtBids", _RW + "Collect.works"], None,
+         "two instructions now: Collect takes what the market has accrued, then a pot below the minimum starts whole and without a reserve bid. Only "
+         "Collect needs Core's yes, as the claim did before")
+for _o in ("TypedInsuranceSpecs.compiled_requestWithdraw_locks_timer", "TypedInsSlippageAndNoSat.compiled_requestWithdraw_locks_timer"):
+    _now(_o, [_BP + "Proofs.RequestPromises.is_queued", "def:" + _BP + "Audit.Withdraw.Due"], None,
+         "the receipt holds the slot of the request; Due adds the pool's waiting time, which never changes")
 R = [(r[0], r[1] if r[2] == "PARKED" else [_renamed(n) for n in r[1]], *r[2:]) for r in R]
 R = list({r[0]: r for r in R}.values())  # a later add() for the same row overrides an earlier one (re-reviews)
 # The theorems that each row named so far. A row that names fewer now is printed: when a sentence moves, a citation by page and line finds
