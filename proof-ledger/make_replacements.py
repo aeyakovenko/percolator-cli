@@ -5199,6 +5199,8 @@ def _port_rows():
             t = [d for d in ix.full.values() if d["file"] == f and d["name"].endswith("." + name)]
             q = [d for d in ix.dshort.get(short, []) if d["file"] == f and d["name"].endswith("." + name)]
             n = t[0]["name"] if t else next((provers[d["key"]] for d in q if d["key"] in provers), None)
+            if name == "marginNeeded":  # a formula: pin it, not the smallest theorem that happens to use it
+                n = None
             if n is None and len(q) == 1:
                 n = "def:" + q[0]["key"]
             if n is None:
@@ -5510,6 +5512,9 @@ for _o in ("TypedCertifiedCore.entry_ok_iff", "TypedCertifiedEwmaOracle.entry_ok
 # --- ad5a115: 99 rows read again, verdicts kept. The commit only renames: the insurance is called cross-margin buffer, the buffer bankruptcy buffer,
 # and the module Insurance is BufferPools. Checked token by token without comments: in the programs and the promises every old name has one new name
 # and no two share one, and nothing else differs. The rows above keep the old names; `_renamed` carries them over, one part of a name at a time.
+# --- 0c69855 (#506, closes #481): 34 rows read again, verdicts kept. A bankruptcy ends a market only if its bankruptcy buffer is empty; with too few
+# contracts left everybody in it is out at the last price instead. In content: Op 25 is refused while a side has units and no contract
+# (`PotPayout.onlyIf` asks for more, for the bankruptcy buffer only). The other cited sentences only have new definitions below them.
 R = [(r[0], r[1] if r[2] == "PARKED" else [_renamed(n) for n in r[1]], *r[2:]) for r in R]
 R = list({r[0]: r for r in R}.values())  # a later add() for the same row overrides an earlier one (re-reviews)
 # The theorems that each row named so far. A row that names fewer now is printed: when a sentence moves, a citation by page and line finds
