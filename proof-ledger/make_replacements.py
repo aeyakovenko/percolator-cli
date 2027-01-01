@@ -5560,6 +5560,10 @@ for _o in ("rewardModule_startEpoch_resolved_submin_clears", "startEpochTail_ter
          "a pot below the minimum also waits until every gain of the resolved market is claimed")
 # --- 06bd6ed (#488): 3 rows read again, verdicts kept. An order of the limit book ends at a Unix time, not at a slot. The cited sentences keep their
 # text; `CanAnswer` below them compares the expiry with the clock's time. New sentence: `neverAfterItsTime`.
+# The lines of the cited page moved, so one row names its theorems here.
+_again("TypedCompanionStrengthened.tryFillOrderSlot_partial_stop_latches_triggered", ["Percolator.LimitBook.Audit.Trade.tradeGoesThrough",
+       "Percolator.LimitBook.Proofs.effects", "Percolator.LimitBook.Proofs.neverGrows"], None,
+       "a partly filled stop, take-profit or trailing order is marked as triggered and stays so", "06bd6ed")
 R = [(r[0], r[1] if r[2] == "PARKED" else [_renamed(n) for n in r[1]], *r[2:]) for r in R]
 R = list({r[0]: r for r in R}.values())  # a later add() for the same row overrides an earlier one (re-reviews)
 # The theorems that each row named so far. A row that names fewer now is printed: when a sentence moves, a citation by page and line finds
