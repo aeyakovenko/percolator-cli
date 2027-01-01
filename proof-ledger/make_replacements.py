@@ -5564,6 +5564,19 @@ for _o in ("rewardModule_startEpoch_resolved_submin_clears", "startEpochTail_ter
 _again("TypedCompanionStrengthened.tryFillOrderSlot_partial_stop_latches_triggered", ["Percolator.LimitBook.Audit.Trade.tradeGoesThrough",
        "Percolator.LimitBook.Proofs.effects", "Percolator.LimitBook.Proofs.neverGrows"], None,
        "a partly filled stop, take-profit or trailing order is marked as triggered and stays so", "06bd6ed")
+# --- 7e386b1 (#480): 4 rows read again, verdicts kept. An order that may only reduce, all or nothing, is complete when it closes the whole position that
+# is left: that fill ends it (`Completes`). `filled` below the cited sentences has that case, and so has `CanAnswer`. What a linked order loses, who may
+# place and cancel, and the mark of a triggered order are as they were.
+_now = lambda old, news, verdict, why: _again("TypedCompanionStrengthened." + old, news, verdict, why, "7e386b1")
+_LBP, _LBA = "Percolator.LimitBook.Proofs.", "Percolator.LimitBook.Audit."
+_now("limitMatcher_place_and_cancel_require_owner_signer", [_LBP + "onlyIf", "def:" + _LBA + "ByOwner", _LBP + "ownerStays"], None,
+     "placing and cancelling need the signature of the owner of the book; the owner never changes")
+_now("limitMatcher_oco_sync_reduces_sibling", ["def:" + _LBA + "filled"], None,
+     "the linked order of the same market loses min(fill, its size), and at 0 it is inactive, also when the fill completes the other order")
+_now("tryFillOrderSlot_partial_stop_latches_triggered", [_LBA + "Trade.tradeGoesThrough", _LBP + "effects", _LBP + "neverGrows"], None,
+     "a stop, take-profit or trailing order of which something is left after a fill is marked as triggered and stays so")
+_now("tryFillOrderSlot_latched_stop_fills_after_retrace", [_LBP + "quoteWorks", _LBP + "marketOrderPrice"], None,
+     "a triggered order still trades after the price goes back, not at an old price or in a winddown (#430)")
 R = [(r[0], r[1] if r[2] == "PARKED" else [_renamed(n) for n in r[1]], *r[2:]) for r in R]
 R = list({r[0]: r for r in R}.values())  # a later add() for the same row overrides an earlier one (re-reviews)
 # The theorems that each row named so far. A row that names fewer now is printed: when a sentence moves, a citation by page and line finds
